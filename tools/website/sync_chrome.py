@@ -19,6 +19,7 @@ GH = "https://github.com/n1m21n/Infinite"
 CSS_VERSION = __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "website", "style.css"), "rb").read()).hexdigest()[:8]   # style.css cache key: a hash, so it changes with the file
 _hash = lambda f: __import__("hashlib").md5(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "website", f), "rb").read()).hexdigest()[:8]
 SYSTEM_VERSION, SCALE_VERSION, NEUMO_VERSION = _hash("system.css"), _hash("scale.css"), _hash("neumo.css")
+FCW_CSS_VERSION, FCW_JS_VERSION = _hash("fc-widget.css"), _hash("fc-widget.js")
 BIRD_VERSION = _hash("bird.js")
 SEARCH_CSS_VERSION, SEARCH_JS_VERSION = _hash("search.css"), _hash("search.js")
 SHARE_JS_VERSION = _hash("share.js")
@@ -47,6 +48,7 @@ GROUPS = [
         ("manual/", "Manual", "Node reference, headless CLI and Field"),
         ("philosophy.html", "Philosophy", "Why Infinite is built this way"),
         ("chat.html", "Agents &amp; terminal", "Talk to your patch with an agent"),
+        ("field-coder-chat.html", "Field Coder chat", "Ask docs, shortcuts or write code"),
         ("research/", "Research", "Technical reports and open problems"),
         ("blog/", "Blog", "Guides and how things work"),
         ("releases.html", "Release notes", "Every version from v0.1 to v2.4.0"),
@@ -62,7 +64,7 @@ FOOTER_COLS = [
         ("library.html", "Library"), ("samples/", "Sample generator"), ("artworks.html", "Art gallery"), ("nodes/", "Nodes"), ("embeds/", "Embeds"),
     ]),
     ("Learn", [
-        ("index.html#learn", "Get started"), ("manual/", "Manual"), ("philosophy.html", "Philosophy"), ("chat.html", "Agents &amp; terminal"), ("research/", "Research"), ("blog/", "Blog"),
+        ("index.html#learn", "Get started"), ("manual/", "Manual"), ("philosophy.html", "Philosophy"), ("chat.html", "Agents &amp; terminal"), ("field-coder-chat.html", "Field Coder chat"), ("research/", "Research"), ("blog/", "Blog"),
         ("buy.html", "Buy the plugin"),
     ]),
     ("Docs", [
@@ -126,7 +128,7 @@ def is_current(path, rel):
 
 
 NAV_ICON = {"artists.html": "family-compositing", "musicians.html": "family-notes", "vjs.html": "perform", "creative-coders.html": "edit",
-            "developers.html": "cube", "game-developers.html": "cube", "library.html": "library", "artworks.html": "viewport", "embeds/": "grid-dots", "nodes/": "cube", "extensions.html": "pointer", "chat.html": "chat",
+            "developers.html": "cube", "game-developers.html": "cube", "library.html": "library", "artworks.html": "viewport", "embeds/": "grid-dots", "nodes/": "cube", "extensions.html": "pointer", "chat.html": "chat", "field-coder-chat.html": "chat",
             "benchmarks.html": "range", "samples/": "range", "index.html#learn": "play", "manual/": "library", "philosophy.html": "loop", "research/": "range", "blog/": "pencil", "releases.html": "history"}
 
 
@@ -311,6 +313,11 @@ def sync(rel, text):
     # the digit bird is on every page
     s = re.sub(r'\n?[ \t]*<script src="(?:\.\./)*bird\.js[^"]*" defer></script>', '', s)
     s = s.replace('</body>', '  <script src="' + depth_prefix(rel) + 'bird.js?v=' + BIRD_VERSION + '" defer></script>\n</body>', 1)
+    # floating Field Coder orb + mini-chat widget on every page
+    s = re.sub(r'\n?[ \t]*<link rel="stylesheet" href="(?:\.\./)*fc-widget\.css[^"]*">', '', s)
+    s = s.replace('</head>', '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'fc-widget.css?v=' + FCW_CSS_VERSION + '">\n</head>', 1)
+    s = re.sub(r'\n?[ \t]*<script src="(?:\.\./)*fc-widget\.js[^"]*" defer></script>', '', s)
+    s = s.replace('</body>', '  <script src="' + depth_prefix(rel) + 'fc-widget.js?v=' + FCW_JS_VERSION + '" defer></script>\n</body>', 1)
     # the brand link goes home from any page
     if rel != "index.html":
         s = re.sub(r'(<a href=")(?:\.\./)*#top(" class="brand")', lambda m: m.group(1) + depth_prefix(rel) + "index.html" + m.group(2), s)

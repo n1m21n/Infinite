@@ -534,8 +534,8 @@ MANUAL = {   # chapters worth reading first, per audience
     "artists": [("manual/#ch-01-2d-sources-visual-generators", "2D Sources & Generators"), ("manual/#ch-05-color-grading-tone-mapping", "Color Grading & Tone Mapping"), ("manual/#ch-06-compositing-layering", "Compositing & Layering")],
     "musicians": [("manual/#ch-11-audio-synthesizers", "Audio Synthesizers"), ("manual/#ch-12-audio-effects-plugin-hosting", "Audio Effects & Plugins"), ("manual/#ch-14-midi-note-shaping", "MIDI & Note Shaping")],
     "vjs": [("manual/#ch-19-output-sharing", "Output, Syphon & Projection"), ("manual/#ch-07-feedback-trails-ai-vision", "Feedback, Trails & Vision"), ("manual/#ch-29-using-the-app", "Performance & Session Panels")],
-    "creative-coders": [("manual/field/", "Field Language Manual"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes"), ("manual/headless/", "Headless CLI Guide")],
-    "developers": [("manual/headless/", "Headless Engine Guide"), ("manual/field/", "Field Language Manual"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes")],
+    "creative-coders": [("manual/field/", "Field Language Manual"), ("field-coder-chat.html", "Field Coder chat"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes"), ("manual/headless/", "Headless CLI Guide")],
+    "developers": [("manual/headless/", "Headless Engine Guide"), ("field-coder-chat.html", "Field Coder chat"), ("manual/field/", "Field Language Manual"), ("manual/#ch-20-the-field-language-programmable-nodes", "Programmable Field Nodes")],
 }
 
 
@@ -635,7 +635,8 @@ def artist_parts():
         '        <h2 class="ax-h">Agentic rendering engine</h2>\n'
         + home.renders() + '\n'
         + links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"),
-                 ("developers.html", "Set up your agent")]) + "\n      </section>\n"
+                 ("developers.html", "Set up your agent"),
+                 ("field-coder-chat.html", "Try Field Coder chat")]) + "\n      </section>\n"
     )
     watch = ('      <section class="aud-section reveal">\n        <h2 class="ax-h">Watch it made</h2>\n' + home.tutorials(("3d", "picture"), ()) + "\n      </section>\n")
     return views + engine + watch
