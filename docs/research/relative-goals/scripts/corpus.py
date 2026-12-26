@@ -18,12 +18,13 @@ def row(f):
     return {"path": str(f.relative_to(ROOT)), "sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
 
 
-old = json.loads((FIRST / "data/corpus.json").read_text())
-spent = {w["path"] for w in old["calibration"] + old["held_out"]}
-templates = [f for f in usable("website/assets/templates/*.inf") if str(f.relative_to(ROOT)) not in spent]
-sets = {"practice": [ROOT / w["path"] for w in old["calibration"] + old["held_out"] if "/community/" not in w["path"]],
-        "T": sorted(random.Random(20261226).sample(templates, 100)),
-        "U": usable("website/assets/community/*.inf*") + usable("art/**/*.inf") + usable("docs/showcase/**/*.inf")}
-out = pathlib.Path(__file__).resolve().parents[1] / "data/corpus.json"
-out.write_text(json.dumps({"seed": 20261226, "templates_never_used": len(templates), **{k: [row(f) for f in v] for k, v in sets.items()}}, indent=1) + "\n")
-print(len(templates), {k: len(v) for k, v in sets.items()})
+if __name__ == "__main__":
+    old = json.loads((FIRST / "data/corpus.json").read_text())
+    spent = {w["path"] for w in old["calibration"] + old["held_out"]}
+    templates = [f for f in usable("website/assets/templates/*.inf") if str(f.relative_to(ROOT)) not in spent]
+    sets = {"practice": [ROOT / w["path"] for w in old["calibration"] + old["held_out"] if "/community/" not in w["path"]],
+            "T": sorted(random.Random(20261226).sample(templates, 100)),
+            "U": usable("website/assets/community/*.inf*") + usable("art/**/*.inf") + usable("docs/showcase/**/*.inf")}
+    out = pathlib.Path(__file__).resolve().parents[1] / "data/corpus.json"
+    out.write_text(json.dumps({"seed": 20261226, "templates_never_used": len(templates), **{k: [row(f) for f in v] for k, v in sets.items()}}, indent=1) + "\n")
+    print(len(templates), {k: len(v) for k, v in sets.items()})

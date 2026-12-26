@@ -30,7 +30,7 @@ prior_art: "docs/prior-art/2026-12-24-same-twice.md"
 
 ## 3. Pre-registered hypotheses and kill criteria
 
-Locked 2026-12-24, before any run of this study. Patches: the split of `docs/research/proof-of-done/data/corpus.json` (26 to debug on, 44 held out). Engine changes come from the 26 only. The 44 are measured on the engine as it is before those changes and after them.
+Locked 2026-12-24, before any run of this study. Patches: at first the split of `docs/research/proof-of-done/data/corpus.json` (26 to debug on, 44 held out), changed before the first row, see 3.1. Engine changes come from the practice set only. The held-out set is measured on the engine as it is before those changes and after them.
 
 | ID | Hypothesis | Bar on held-out patches | Kill criterion |
 |---|---|---|---|
@@ -41,6 +41,17 @@ Locked 2026-12-24, before any run of this study. Patches: the split of `docs/res
 | H5 | Another graphics path is close, not the same | `other path` is the same or close for at least 90 % | under 70 % |
 
 Intervals: 95 %, bootstrap over patches. A patch counts as failed when a run ends in an error in one condition and not in another; it is dropped, and counted, when it fails in all.
+
+### 3.1 Changed before the first row (2026-12-26)
+
+No run of this study had been made when these were changed.
+
+- **Other sets.** The 26 practice pieces are Infinite's own and hardly show the fault, while the pieces made by people do: in `docs/research/cheap-looking`, 16 of the 20 community pieces differed between two openings in one process, and 6 of the 26. Fixes drawn from the 26 alone would miss what matters. So 10 of the 20 community pieces, drawn by seed, join the practice set (36). Held out are now the other 10, 7 larger pieces by the owner that no study has opened (`art/`, `docs/showcase`) and 40 templates no study has used: 57. `data/corpus.json`. The bars did not change.
+- **What was already seen of the held-out ones:** which outputs of the 10 community pieces differed between two openings, from the study above. Not why. No cause is looked for in them.
+- **Time limit.** A run that takes over 5 minutes is stopped and counted as not measured; a piece whose reference is stopped is left out and counted. Without a graphics card six of the community pieces need 15 minutes to an hour a run.
+- **`used`** plays the next *template* of the list first, not the next piece, so that a heavy neighbour does not use up the time.
+- **Before** is the app of commit `fc2b0a21` plus the `everywhere` option of `proof.make`, which changes nothing when it is not asked for. It already leaves unseen frames undrawn.
+- The hunt for causes uses `proof.make ... everywhere`, which measures every node and marks where in the chain a difference starts.
 
 Known before starting: on the calibration patches of proof-of-done `bci_alpha_bell` (sound) and `compositing` (picture) differed between two measurements in one process, and Shape Resonator did before its wait was added. So H1 may well fail.
 

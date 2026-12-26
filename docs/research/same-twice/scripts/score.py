@@ -34,7 +34,7 @@ def far(a, b, at=""):
 
 def verdict(ref, run):
     """same, close, different or error, and the outputs that are not the same."""
-    if "error" in run:
+    if "measured" not in run:
         return "error", []
     a, b = ref["measured"], run["measured"]
     if a == b:
@@ -59,8 +59,8 @@ if __name__ == "__main__":
         runs.setdefault(r["patch"], {})[r["condition"]] = r
     out, patches, dropped = {"set": sys.argv[1], "tag": sys.argv[2]}, {}, []
     for p, r in sorted(runs.items()):
-        if "error" in r["reference"]:
-            dropped.append({"patch": p, "error": r["reference"]["error"], "every condition": all("error" in x for x in r.values())})
+        if "measured" not in r["reference"]:
+            dropped.append({"patch": p, "error": r["reference"].get("error", "over 5 minutes"), "every condition": all("measured" not in x for x in r.values())})
             continue
         if not r["reference"]["measured"]:
             dropped.append({"patch": p, "error": "no output to measure"})
