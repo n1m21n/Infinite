@@ -1,0 +1,1063 @@
+{
+ "lines": 790,
+ "not read": 168,
+ "kernels": 91,
+ "do not agree": 0.1511,
+ "95 by kernel": [
+  0.081,
+  0.2361
+ ],
+ "not accepted": 94,
+ "other numbers": 5,
+ "which": [
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 15,
+   "line": "a * step(0.5, b) / 1.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 18,
+   "line": "a * step(1.5, b) / 2.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 21,
+   "line": "a * step(2.5, b) / 3.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 24,
+   "line": "a * step(3.5, b) / 4.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 27,
+   "line": "a * step(4.5, b) / 5.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 30,
+   "line": "a * step(5.5, b) / 6.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 33,
+   "line": "a * step(6.5, b) / 7.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Lens Dirt + Flare",
+   "at_line": 36,
+   "line": "a * step(7.5, b) / 8.0",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Organic Blobs / Metaballs",
+   "at_line": 12,
+   "line": "smoothstep(0.85, 1.15, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Chladni Nodal Pattern",
+   "at_line": 5,
+   "line": "1.0 - smoothstep(0.0, 0.08, abs(a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Reaction Diffusion (Gray-Scott)",
+   "at_line": 13,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Reaction Diffusion (Gray-Scott)",
+   "at_line": 14,
+   "line": "a * step(1.0 - b, c)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Voronoi Cells",
+   "at_line": 28,
+   "line": "1.0 - smoothstep(0.0, 0.55, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Halftone Dither",
+   "at_line": 10,
+   "line": "1.0 - smoothstep(0.0, 0.03, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 8,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 18,
+   "line": "smoothstep(-a - 0.01, -a + 0.01, b) * (1.0 - smoothstep(c - 0.01, c + 0.01, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 20,
+   "line": "(1.0 - smoothstep(a, a + 0.008, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 23,
+   "line": "smoothstep(0.0, a, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 26,
+   "line": "(1.0 - smoothstep(a, a + 0.006, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 29,
+   "line": "(1.0 - smoothstep(0.0, a, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 32,
+   "line": "(1.0 - smoothstep(0.0, a * 0.4, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 34,
+   "line": "1.0 - smoothstep(0.0, 0.01, abs(a - b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 35,
+   "line": "1.0 - smoothstep(0.0, 0.01, abs(a + b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 43,
+   "line": "(1.0 - smoothstep(0.0, 0.004, abs(a))) * smoothstep(0.0, 0.01, b) * (1.0 - smoothstep(c - 0.01, c, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 50,
+   "line": "(1.0 - smoothstep(0.0, 0.004, abs(a))) * smoothstep(0.0, 0.01, b) * (1.0 - smoothstep(c - 0.01, c, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Eye",
+   "at_line": 57,
+   "line": "(1.0 - smoothstep(0.0, 0.004, abs(a))) * smoothstep(0.0, 0.01, b) * (1.0 - smoothstep(c - 0.01, c, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 8,
+   "line": "smoothstep(a, 1.0, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 14,
+   "line": "1.0 - smoothstep(a, a * 3.0, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 15,
+   "line": "1.0 - smoothstep(a, a + 0.01, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 20,
+   "line": "1.0 - smoothstep(a - 0.004, a + 0.004, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 24,
+   "line": "1.0 - smoothstep(a - 0.004, a + 0.004, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 28,
+   "line": "1.0 - smoothstep(a - 0.004, a + 0.004, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 31,
+   "line": "1.0 - smoothstep(a - 0.01, a + 0.01, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 37,
+   "line": "(1.0 - smoothstep(a * 0.5, a * 2.5, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Sunset / Landscape",
+   "at_line": 39,
+   "line": "smoothstep(a - 0.15, a, b) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 9,
+   "line": "1.0 - smoothstep(a - 0.015, a + 0.015, abs(b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 10,
+   "line": "1.0 - smoothstep(a - 0.015, a + 0.015, abs(b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 13,
+   "line": "(1.0 - smoothstep(0.0, 0.004, abs(a - b * 0.18))) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 15,
+   "line": "(1.0 - smoothstep(0.0, 0.004, abs(a))) * b",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 21,
+   "line": "1.0 - smoothstep(a, a + 0.02, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 22,
+   "line": "1.0 - smoothstep(a, a + 0.02, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 25,
+   "line": "1.0 - smoothstep(a * 0.62, a * 0.62 + 0.012, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 26,
+   "line": "1.0 - smoothstep(a * 0.62, a * 0.62 + 0.012, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 32,
+   "line": "a * smoothstep(0.82, 1.0, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 33,
+   "line": "a * smoothstep(0.82, 1.0, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 38,
+   "line": "(1.0 - smoothstep(0.0, a * 0.18, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 39,
+   "line": "(1.0 - smoothstep(0.0, a * 0.18, b)) * c",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 45,
+   "line": "1.0 - smoothstep(a - 0.006, a + 0.006, abs(b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 46,
+   "line": "1.0 - smoothstep(a - 0.006, a + 0.006, abs(b - c))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 49,
+   "line": "a * (1.0 - smoothstep(0.0, 0.006, abs(b - c - 0.05)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 50,
+   "line": "a * (1.0 - smoothstep(0.0, 0.006, abs(b - c - 0.017)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 51,
+   "line": "a * (1.0 - smoothstep(0.0, 0.006, abs(b - c + 0.017)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 52,
+   "line": "a * (1.0 - smoothstep(0.0, 0.006, abs(b - c + 0.05)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Robot",
+   "at_line": 61,
+   "line": "1.0 - smoothstep(0.02, 0.032, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Nebula / Galaxy",
+   "at_line": 9,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Nebula / Galaxy",
+   "at_line": 34,
+   "line": "smoothstep(0.94, 1.0, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Nebula / Galaxy",
+   "at_line": 36,
+   "line": "(1.0 - smoothstep(0.0, 0.12, a)) * b * (0.5 + 0.5 * c)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Bioluminescent Jellyfish",
+   "at_line": 8,
+   "line": "smoothstep(0.24, 0.22, a) * step(0.0, -b + 0.08)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Bioluminescent Jellyfish",
+   "at_line": 9,
+   "line": "smoothstep(0.23, 0.20, a) - smoothstep(0.20, 0.16, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Bioluminescent Jellyfish",
+   "at_line": 11,
+   "line": "sin(a * b * 20.0) * step(c, 0.08) * step(-0.45, c)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Bioluminescent Jellyfish",
+   "at_line": 12,
+   "line": "smoothstep(0.85, 0.98, a) * (1.0 - smoothstep(-0.45, 0.05, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Nautilus Golden Spiral",
+   "at_line": 6,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Nautilus Golden Spiral",
+   "at_line": 9,
+   "line": "smoothstep(0.0, 0.08, a) * smoothstep(1.0, 0.92, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Physarum Slime Mold",
+   "at_line": 9,
+   "line": "1.0 - smoothstep(0.0, 0.12, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Ferrofluid Spikes",
+   "at_line": 6,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Ferrofluid Spikes",
+   "at_line": 9,
+   "line": "smoothstep(a + 0.015, a - 0.015, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Super-Formula Floral Mandala",
+   "at_line": 8,
+   "line": "smoothstep(0.025, 0.005, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Super-Formula Floral Mandala",
+   "at_line": 9,
+   "line": "smoothstep(0.06, 0.02, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cybernetic Skull Hologram",
+   "at_line": 5,
+   "line": "smoothstep(0.24, 0.22, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cybernetic Skull Hologram",
+   "at_line": 6,
+   "line": "step(abs(a), 0.12) * step(-0.25, b) * step(b, -0.05)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cybernetic Skull Hologram",
+   "at_line": 10,
+   "line": "smoothstep(0.05, 0.038, min(a, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cybernetic Skull Hologram",
+   "at_line": 12,
+   "line": "smoothstep(0.035, 0.025, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cybernetic Skull Hologram",
+   "at_line": 13,
+   "line": "step(abs(a), 0.09) * step(-0.22, b) * step(b, -0.16) * (0.5 + 0.5 * sin(a * 140.0))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Retro Synthwave Grid",
+   "at_line": 4,
+   "line": "step(0.0, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Retro Synthwave Grid",
+   "at_line": 6,
+   "line": "step(0.35, fract(a * 30.0))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Retro Synthwave Grid",
+   "at_line": 10,
+   "line": "1.0 - smoothstep(0.0, 0.08, abs(fract(a * 2.0) - 0.5))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Retro Synthwave Grid",
+   "at_line": 11,
+   "line": "1.0 - smoothstep(0.0, 0.08, abs(fract(a * 0.8) - 0.5))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Game of Life",
+   "at_line": 7,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Game of Life",
+   "at_line": 8,
+   "line": "step(2.5, a) * (1.0 - step(3.5, a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Game of Life",
+   "at_line": 9,
+   "line": "step(1.5, a) * (1.0 - step(3.5, a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Game of Life",
+   "at_line": 11,
+   "line": "1.0 - step(0.5 / a, fract(b / a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Smooth Life (Lenia-lite)",
+   "at_line": 15,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Spiral Feedback Illusion",
+   "at_line": 9,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Spiral Feedback Illusion",
+   "at_line": 11,
+   "line": "step(0.0, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Spiral Feedback Illusion",
+   "at_line": 14,
+   "line": "step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Bouncing Boxes Collision",
+   "at_line": 32,
+   "line": "step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Verlet Rope",
+   "at_line": 7,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Buckling Ribbon",
+   "at_line": 6,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Limit to Box",
+   "at_line": 4,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Limit to Box",
+   "at_line": 5,
+   "line": "step(0.5, a) * (1.0 - step(1.5, a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Limit to Box",
+   "at_line": 6,
+   "line": "step(1.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Project onto Shape",
+   "at_line": 8,
+   "line": "1.0 - step(0.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Project onto Shape",
+   "at_line": 9,
+   "line": "step(0.5, a) * (1.0 - step(1.5, a))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "element/Points: Project onto Shape",
+   "at_line": 10,
+   "line": "step(1.5, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  }
+ ]
+}
