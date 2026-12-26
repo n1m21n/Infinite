@@ -30,15 +30,19 @@ def card(pic, title, text):
           </article>'''
 
 
-def spider_morph():
+def render_morph(mesh_src, nodes_src, pic_src, w, h, alt_mesh, alt_nodes, alt_pic, eager=False):
     wipe_svg = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg>'
-    return f'''<div class="eng-morph" role="slider" tabindex="0" aria-label="Compare render with patch or wireframe shapes" aria-valuemin="4" aria-valuemax="96" aria-valuenow="48">
+    attr_m = f'src="{mesh_src}"' if eager else f'data-src="{mesh_src}"'
+    attr_n = f'src="{nodes_src}"' if eager else f'data-src="{nodes_src}"'
+    attr_p = f'src="{pic_src}"' if eager else f'data-src="{pic_src}"'
+    load_attr = ' decoding="async"' if eager else ' loading="lazy" decoding="async"'
+    return f'''<div class="eng-morph" role="slider" tabindex="0" aria-label="Compare wireframe shapes or patch with final render" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50">
                 <div class="eng-morph-under">
-                  <img class="active" data-layer="shapes" src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
-                  <img data-layer="nodes" src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
+                  <img class="active" data-layer="shapes" {attr_m} alt="{html.escape(alt_mesh)}" width="{w}" height="{h}"{load_attr}>
+                  <img data-layer="nodes" {attr_n} alt="{html.escape(alt_nodes)}" width="{w}" height="{h}"{load_attr}>
                 </div>
                 <div class="eng-morph-over">
-                  <img src="assets/v4/spider-1488.webp" alt="Giant spider and robot render under a full moon" width="1488" height="836" loading="lazy" decoding="async">
+                  <img {attr_p} alt="{html.escape(alt_pic)}" width="{w}" height="{h}"{load_attr}>
                 </div>
                 <div class="eng-morph-line"><span class="eng-morph-knob">{wipe_svg}</span></div>
                 <div class="eng-morph-steps" role="group" aria-label="Layer">
@@ -48,19 +52,52 @@ def spider_morph():
               </div>'''
 
 
+def spider_morph():
+    return render_morph(
+        "assets/v4/post-meet-mesh-1088.webp", "assets/v4/post-meet-nodes-1088.webp", "assets/v4/spider-1488.webp",
+        1488, 836,
+        "Wireframe shapes of the giant spider scene",
+        "Node patch of the giant spider scene",
+        "Giant spider and robot render under a full moon",
+        eager=True,
+    )
+
+
+def colossus_morph():
+    return render_morph(
+        "assets/v4/colossus-mesh-1328.webp", "assets/v4/colossus-nodes-1328.webp", "assets/v4/colossus-1328.webp",
+        1328, 746,
+        "Wireframe shapes of the colossal spider scene",
+        "Node patch of the colossal spider scene",
+        "Colossal spider and robot render among ruined towers",
+        eager=False,
+    )
+
+
 def renders():
-    """The Rendering Engine showcase: Spider pipeline wipe only (Patch / Shapes)."""
+    """Shared Agentic Rendering Engine interactive carousel: Spider + Colossus (Shapes first on the left, Patch toggle)."""
+    prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
+    next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
     return f'''        <div class="app-window eng-win reveal" data-eng-carousel>
           <div class="app-bar">
             <div class="app-bar-left">
               <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="app-title" data-eng-title>Spider pipeline</span>
+              <span class="app-title" data-eng-title>Spider</span>
             </div>
           </div>
-          <div class="eng-stage" tabindex="0" aria-label="Spider pipeline showcase">
-            <div class="eng-slide active" data-title="Spider pipeline">
+          <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Rendering engine showcase">
+            <div class="eng-slide active" data-title="Spider">
               {spider_morph()}
             </div>
+            <div class="eng-slide" data-title="Colossus">
+              {colossus_morph()}
+            </div>
+            <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous scene">{prev_svg}</button>
+            <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next scene">{next_svg}</button>
+          </div>
+          <div class="showcase-tabs" role="tablist" aria-label="Rendering engine scenes">
+            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
           </div>
         </div>'''
 

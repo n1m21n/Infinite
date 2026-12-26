@@ -49,6 +49,29 @@ html input[type=range]::-moz-range-thumb { width: var(--ui-sl-thumb); height: va
 html input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.06); }
 html input[type=range]:active::-webkit-slider-thumb { transform: scale(0.94); background: var(--nm-down); box-shadow: var(--nm-pocket); }
 html input[type=range]:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 999px; }
+/* dropdowns: one raised pill select everywhere (Library, Nodes, Blog, Releases, Studio tools, Research). Native popup follows the mode. */
+html select.nat-pick, html select.rel-select, html select.st-select, html select#rn-kernel {
+  -webkit-appearance: none; appearance: none;
+  display: inline-block; height: var(--ui-ctl-h); min-height: var(--ui-ctl-h); min-width: 96px; max-width: 100%;
+  padding: 0 38px 0 18px; border: 0; border-radius: 999px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23eef1fa' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") right 14px center / 14px 14px no-repeat, var(--nm-up);
+  box-shadow: var(--nm-raise); color: var(--nm-ink);
+  font-family: var(--font-sans, 'Geist', system-ui, sans-serif); font-size: var(--size-caption, 0.875rem); font-weight: 500; line-height: 1;
+  cursor: pointer; color-scheme: dark;
+  transition: box-shadow 160ms ease, transform 160ms ease, background 160ms ease;
+}
+html:not([data-mode="midnight"]) select.nat-pick, html:not([data-mode="midnight"]) select.rel-select, html:not([data-mode="midnight"]) select.st-select, html:not([data-mode="midnight"]) select#rn-kernel {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2312152a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") right 14px center / 14px 14px no-repeat, var(--nm-up);
+  color-scheme: light;
+}
+html select.nat-pick:hover, html select.rel-select:hover, html select.st-select:hover, html select#rn-kernel:hover { transform: translateY(-1px); }
+html select.nat-pick:active, html select.rel-select:active, html select.st-select:active, html select#rn-kernel:active { transform: translateY(1px); box-shadow: var(--nm-pocket); }
+html select.nat-pick:focus-visible, html select.rel-select:focus-visible, html select.st-select:focus-visible, html select#rn-kernel:focus-visible { outline: 0; box-shadow: var(--nm-raise), 0 0 0 2px var(--signal); }
+html select.nat-pick option, html select.nat-pick optgroup, html select.rel-select option, html select.rel-select optgroup, html select.st-select option, html select.st-select optgroup, html select#rn-kernel option, html select#rn-kernel optgroup { background: #1c213a; color: #eef1fa; }
+html:not([data-mode="midnight"]) select.nat-pick option, html:not([data-mode="midnight"]) select.nat-pick optgroup, html:not([data-mode="midnight"]) select.rel-select option, html:not([data-mode="midnight"]) select.rel-select optgroup, html:not([data-mode="midnight"]) select.st-select option, html:not([data-mode="midnight"]) select.st-select optgroup, html:not([data-mode="midnight"]) select#rn-kernel option, html:not([data-mode="midnight"]) select#rn-kernel optgroup { background: #eceef7; color: #12152a; }
+@media (max-width: 680px) {
+  html select.nat-pick, html select.rel-select, html select.st-select, html select#rn-kernel { height: 44px; min-height: 44px; }
+}
 /* brand-lint: on */
 """
 

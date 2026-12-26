@@ -15,7 +15,7 @@
    "up": "linear-gradient(160deg, #fdfdff 0%, #eceef7 55%, #d9dcec 100%)",
    "down": "linear-gradient(160deg, #cfd3e6, #e4e7f2)",
    "pearl": "linear-gradient(160deg, #3a4272 0%, #232a4f 60%, #151930 100%)",
-   "raise": "inset 0 1px 0 #fff, inset 0 -2px 4px rgb(21 25 48 / 0.14), 0 0 0 1px rgb(21 25 48 / 0.09), -4px -4px 10px #fff, 5px 8px 16px rgb(21 25 48 / 0.24)",
+   "raise": "inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -2px 4px rgb(21 25 48 / 0.14), 0 0 0 1px rgb(21 25 48 / 0.09), 0 6px 16px rgb(21 25 48 / 0.14)",
    "pearl-raise": "inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 -3px 5px rgb(4 5 14 / 0.4), 0 0 0 1px rgb(21 25 48 / 0.4), 4px 8px 16px rgb(21 25 48 / 0.28)",
    "pocket": "inset 3px 5px 10px rgb(21 25 48 / 0.28), inset -3px -3px 7px #fff, 0 0 0 1px rgb(21 25 48 / 0.06)",
    "ink": "#12152a",

@@ -1094,6 +1094,7 @@ p.mono { font-size: 0.84375rem; }
    Uses the exact .app-window / .showcase-* tokens from above.
    -------------------------------------------------------------------------- */
 .eng-win { max-width: 940px; margin-inline: auto; }
+.eng-win:has(.eng-morph) .eng-stage { aspect-ratio: 16 / 9; }
 .eng-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--midnight-950); }
 .eng-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scale(1.015); transition: opacity var(--dur-medium) var(--ease-out), transform var(--dur-large) var(--ease-out); }
 .eng-slide.active { opacity: 1; pointer-events: auto; transform: scale(1); z-index: 2; }
@@ -1106,7 +1107,7 @@ p.mono { font-size: 0.84375rem; }
 .eng-morph-under { position: absolute; inset: 0; }
 .eng-morph-under img { opacity: 0; transition: opacity var(--dur-medium) var(--ease-out); }
 .eng-morph-under img.active { opacity: 1; }
-.eng-morph-over { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--cut)) 0 0); will-change: clip-path; }
+.eng-morph-over { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut)); will-change: clip-path; }
 .eng-morph-over.is-anim { transition: clip-path var(--dur-large) var(--ease-out); }
 .eng-morph-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: color-mix(in srgb, var(--app-text) 85%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--signal) 55%, transparent); pointer-events: none; z-index: 4; }
 .eng-morph-line.is-anim { transition: left var(--dur-large) var(--ease-out); }

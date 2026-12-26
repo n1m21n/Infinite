@@ -202,7 +202,7 @@
 
   <link rel="stylesheet" href="brand.css?v=7b069b32">
 
-  <link rel="stylesheet" href="style.css?v=876ea786">
+  <link rel="stylesheet" href="style.css?v=f977d860">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
 
   <!-- Google tag (gtag.js) -->
@@ -218,7 +218,7 @@
   </style>
   <link rel="stylesheet" href="system.css?v=b1c45a5a">
   <link rel="stylesheet" href="scale.css?v=0fc401be">
-  <link rel="stylesheet" href="neumo.css?v=2d967bf3">
+  <link rel="stylesheet" href="neumo.css?v=a2e20459">
   <link rel="stylesheet" href="search.css?v=bf695ec5">
 </head>
 <body>
@@ -744,18 +744,18 @@
           <div class="app-bar">
             <div class="app-bar-left">
               <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="app-title" data-eng-title>Spider pipeline</span>
+              <span class="app-title" data-eng-title>Spider</span>
             </div>
           </div>
-          <div class="eng-stage" tabindex="0" aria-label="Spider pipeline showcase">
-            <div class="eng-slide active" data-title="Spider pipeline">
-              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare render with patch or wireframe shapes" aria-valuemin="4" aria-valuemax="96" aria-valuenow="48">
+          <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Rendering engine showcase">
+            <div class="eng-slide active" data-title="Spider">
+              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare wireframe shapes or patch with final render" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50">
                 <div class="eng-morph-under">
-                  <img class="active" data-layer="shapes" src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
-                  <img data-layer="nodes" src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" loading="lazy" decoding="async">
+                  <img class="active" data-layer="shapes" src="assets/v4/post-meet-mesh-1088.webp" alt="Wireframe shapes of the giant spider scene" width="1488" height="836" decoding="async">
+                  <img data-layer="nodes" src="assets/v4/post-meet-nodes-1088.webp" alt="Node patch of the giant spider scene" width="1488" height="836" decoding="async">
                 </div>
                 <div class="eng-morph-over">
-                  <img src="assets/v4/spider-1488.webp" alt="Giant spider and robot render under a full moon" width="1488" height="836" loading="lazy" decoding="async">
+                  <img src="assets/v4/spider-1488.webp" alt="Giant spider and robot render under a full moon" width="1488" height="836" decoding="async">
                 </div>
                 <div class="eng-morph-line"><span class="eng-morph-knob"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg></span></div>
                 <div class="eng-morph-steps" role="group" aria-label="Layer">
@@ -764,6 +764,28 @@
                 </div>
               </div>
             </div>
+            <div class="eng-slide" data-title="Colossus">
+              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare wireframe shapes or patch with final render" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50">
+                <div class="eng-morph-under">
+                  <img class="active" data-layer="shapes" data-src="assets/v4/colossus-mesh-1328.webp" alt="Wireframe shapes of the colossal spider scene" width="1328" height="746" loading="lazy" decoding="async">
+                  <img data-layer="nodes" data-src="assets/v4/colossus-nodes-1328.webp" alt="Node patch of the colossal spider scene" width="1328" height="746" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-over">
+                  <img data-src="assets/v4/colossus-1328.webp" alt="Colossal spider and robot render among ruined towers" width="1328" height="746" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-line"><span class="eng-morph-knob"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg></span></div>
+                <div class="eng-morph-steps" role="group" aria-label="Layer">
+                  <button type="button" class="is-on" data-step="shapes" aria-pressed="true">Shapes</button>
+                  <button type="button" data-step="nodes" aria-pressed="false">Patch</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous scene"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next scene"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          </div>
+          <div class="showcase-tabs" role="tablist" aria-label="Rendering engine scenes">
+            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
           </div>
         </div>
         <!-- /gen:renders -->

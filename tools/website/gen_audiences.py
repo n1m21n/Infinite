@@ -633,21 +633,7 @@ def artist_parts():
     engine = (
         '      <section class="aud-section reveal" id="engine">\n'
         '        <h2 class="ax-h">Agentic rendering engine</h2>\n'
-        '        <div class="app-window eng-win" data-eng-carousel>'
-        '<div class="app-bar"><div class="app-bar-left"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>'
-        '<span class="app-title" data-eng-title>Spider</span></div></div>'
-        '<div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Spider and Watcher renders">'
-        f'<div class="eng-slide active" data-title="Spider">{home.spider_morph()}</div>'
-        '<div class="eng-slide is-contain" data-title="Watcher">'
-        '<img data-src="assets/v4/watcher-rising-1080.webp" alt="The Watcher rising over a checkered hill between a cloaked figure and a robot" width="1080" height="1350" loading="lazy" decoding="async">'
-        '</div>'
-        f'<button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous render">{prev_svg}</button>'
-        f'<button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next render">{next_svg}</button>'
-        '</div>'
-        '<div class="showcase-tabs" role="tablist" aria-label="Spider and Watcher">'
-        '<button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>'
-        '<button type="button" class="showcase-tab" role="tab" aria-selected="false">Watcher</button>'
-        '</div></div>\n'
+        + home.renders() + '\n'
         + links([("blog/ai-agents-make-music-art-3d-headless.html", "How agents make 3D"),
                  ("developers.html", "Set up your agent")]) + "\n      </section>\n"
     )

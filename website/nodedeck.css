@@ -8,6 +8,8 @@
 .nd-card img { position: absolute; left: 50%; top: 56%; height: 80%; width: auto; max-width: 86%; transform: translate(-50%, -50%); object-fit: contain; filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.5)); pointer-events: none; }
 .nd-cat { position: absolute; left: 12px; top: 12px; height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: var(--r-pill); color: var(--midnight-50); font: 500 var(--size-micro-mono)/1.2 var(--font-sans, 'Geist', system-ui, sans-serif); background: rgb(32 38 63 / 0.55); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); }
 .nd-hud { display: flex; align-items: center; justify-content: center; gap: 4px; width: fit-content; max-width: calc(100% - 16px); margin: 8px auto 0; padding: 5px; border-radius: var(--r-pill); background: var(--mid); color: var(--mid-ink); box-shadow: var(--shadow-2); }
+html:not([data-mode="midnight"]) .nd-hud { background: var(--surface-1); box-shadow: 0 0 0 1px rgb(21 25 48 / 0.1), 0 4px 12px rgb(21 25 48 / 0.08); }
+html:not([data-mode="midnight"]) .nd-btn { box-shadow: 0 0 0 1px rgb(21 25 48 / 0.08); background: var(--surface-2); }
 .nd-btn { width: 40px; height: 40px; border: 0; border-radius: 50%; flex: none; display: inline-grid; place-items: center; cursor: pointer; color: var(--mid-ink); background: rgb(238 241 250 / 0.1); transition: background var(--dur-short, 188ms) var(--ease-out, ease), transform var(--dur-micro) ease; }
 .nd-btn:hover { background: rgb(238 241 250 / 0.2); }
 .nd-btn:active { transform: scale(0.92); }
