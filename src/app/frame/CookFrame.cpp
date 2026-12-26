@@ -262,6 +262,7 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame, bool seen)
    // step also makes a repeat call at the same T (the normal-frame call during a take, a re-exported
    // --frame) tick by 0 rather than a second time.
    double tickDt = 0.0;
+   bool takeStarts = false;
    {
       static double sLastTickTime = -1.0;
       static double sLastTickEngine = -1.0;
@@ -271,6 +272,7 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame, bool seen)
       if (transport.IsOfflineMode())
       {
          const double videoT = transport.Seconds();
+         takeStarts = !sWasOfflineTick || videoT < sLastOfflineT;
          tickDt = sWasOfflineTick ? std::clamp(videoT - sLastOfflineT, 0.0, 0.25) : 0.0;
          sLastOfflineT = videoT;
          sWasOfflineTick = true;
@@ -308,7 +310,7 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame, bool seen)
       // ramps finish early and hold for that frame instead).
       static double sDelay = 0.0;
       if (transport.IsOfflineMode())
-         sDelay = tickDt > 0.0 ? tickDt : sDelay;
+         sDelay = tickDt > 0.0 ? tickDt : takeStarts ? 0.0 : sDelay;   // the first frame has none yet: the window's follows the machine
       else if (tickDt > 0.0)
       {
          const double want = std::min(tickDt, 0.05) + transport.LastBlockSeconds();

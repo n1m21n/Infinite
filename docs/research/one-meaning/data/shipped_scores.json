@@ -1,0 +1,88 @@
+{
+ "kernels": 132,
+ "not run": 0,
+ "pixel": {
+  "n": 45,
+  "same as before": 0.6444,
+  "median cost, after over before": 1.0135,
+  "95": [
+   0.9258,
+   1.0378
+  ],
+  "moved": [
+   "Voronoi Caustics (Formula)",
+   "Organic Blobs / Metaballs",
+   "Radial Rings / Waves",
+   "Sound-Colored Field",
+   "Kinetic Moire Ripples",
+   "Advected Smoke / Vortex",
+   "Liquid Marble (Domain Warp)",
+   "Quasicrystal Kaleidoscope",
+   "Voronoi Cells",
+   "Hashed Flow-Field Streaklines",
+   "Robot",
+   "Bioluminescent Jellyfish",
+   "Physarum Slime Mold",
+   "Super-Formula Floral Mandala",
+   "Cybernetic Skull Hologram",
+   "Organic Liquid Warp"
+  ]
+ },
+ "element": {
+  "n": 36,
+  "same as before": 1.0,
+  "median cost, after over before": 1.0864,
+  "95": [
+   0.9925,
+   1.1768
+  ],
+  "moved": []
+ },
+ "synth": {
+  "n": 27,
+  "same as before": 1.0,
+  "median cost, after over before": 0.9377,
+  "95": [
+   0.7895,
+   1.0122
+  ],
+  "moved": []
+ },
+ "effect": {
+  "n": 24,
+  "same as before": 1.0,
+  "median cost, after over before": 1.0396,
+  "95": [
+   1.0005,
+   1.082
+  ],
+  "moved": []
+ },
+ "all": {
+  "n": 132,
+  "same as before": 0.8788,
+  "median cost, after over before": 1.0191,
+  "95": [
+   0.9779,
+   1.0429
+  ],
+  "moved": [
+   "Voronoi Caustics (Formula)",
+   "Organic Blobs / Metaballs",
+   "Radial Rings / Waves",
+   "Sound-Colored Field",
+   "Kinetic Moire Ripples",
+   "Advected Smoke / Vortex",
+   "Liquid Marble (Domain Warp)",
+   "Quasicrystal Kaleidoscope",
+   "Voronoi Cells",
+   "Hashed Flow-Field Streaklines",
+   "Robot",
+   "Bioluminescent Jellyfish",
+   "Physarum Slime Mold",
+   "Super-Formula Floral Mandala",
+   "Cybernetic Skull Hologram",
+   "Organic Liquid Warp"
+  ]
+ }
+}

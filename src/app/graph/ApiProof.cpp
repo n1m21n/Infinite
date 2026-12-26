@@ -1032,6 +1032,8 @@ namespace app::api
             if (!fill(*fresh, error))
                return false;
             sPlayed = AudioEngine::Instance().SampleRate() > 0.0;
+            if (sPlayed)
+               AudioEngine::Instance().Stop();   // or it plays the pieces from the moment they open to the moment they are measured
             PutAside();
             sCase = std::move(fresh);
          }

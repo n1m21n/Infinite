@@ -7,7 +7,7 @@
 Both apps are open at once and take turns, so that a busy machine slows both. A kernel is the same when nothing it gives
 moves by more than one step of an 8-bit picture (1/255), or for a sound 0.001 of full scale.
 """
-import json, os, random, statistics, sys
+import json, os, random, re, statistics, sys
 
 import lines
 
@@ -20,7 +20,14 @@ GRID = {"pixel": [[(x + 0.5) / 24, (y + 0.5) / 24] for y in range(24) for x in r
         "synth": [i / 997 for i in range(1000)], "effect": [i / 997 for i in range(1000)]}
 
 
+def held_still(code):
+    """The clock of a session runs on by itself, so two apps never read a picture at the same moment: hold it."""
+    for name, v in (("t", "1.7"), ("dt", "0.0166667"), ("frame", "102.0")): code = re.sub(rf"(?<![\w.]){name}\b(?!\s*=[^=])", v, code)
+    return code
+
+
 def look(app, kind, code):
+    if kind == "pixel": code = held_still(code)
     q = {"frames": 12, "time": 1.7} if kind in ("pixel", "element") else {"hz": 220}
     v = app.call("field.probe", kind=kind, code=code, at=GRID[kind], width=96, height=96, **q)["values"] if kind == "pixel" else app.call("field.probe", kind=kind, code=code, at=GRID[kind], **q)["values"]
     return [x if isinstance(x, list) else [x] for x in v]
@@ -49,7 +56,7 @@ if sys.argv[1] == "run":
                     row["became_a_number"] = sum(x is None and y is not None for x, y in pairs)
                     row["share_moved"] = sum(x is not None and y is not None and abs(x - y) > (0.004 if kind in ("pixel", "element") else 0.001) for x, y in pairs) / len(pairs)
                     times = {"before": [], "after": []}
-                    for k in range(5):
+                    for k in range(9):
                         for s in ("before", "after") if k % 2 else ("after", "before"): times[s].append(cost(apps[s], kind, code)[0])
                     row["cost"] = {s: min(v) for s, v in times.items()}
                 except (Refused, TypeError) as e: row["error"] = str(e)[:200]

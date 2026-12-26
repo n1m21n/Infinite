@@ -36,6 +36,8 @@
 #include "nodes/TimeMachineNode.h"
 #include "platform/AppPaths.h"
 
+namespace app { void GestureStartLoops(double seconds); }   // PatchIO.cpp
+
 namespace app::api
 {
    void CookNow()
@@ -77,6 +79,7 @@ namespace app::api
       t.SetPlaying(true);
       for (GraphNode& gn : gNodes)
          ForgetFrames(gn.node.get());
+      GestureStartLoops(0.0);   // recorded movements were stamped with the clock the window runs on
       Settle();
       Step();
    }
