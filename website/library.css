@@ -241,7 +241,7 @@ body:has(.lib-hero) { overflow-x: clip; font-family: var(--font-sans); }
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  .lib-card { will-change: auto; }
+  .lib-stage[data-deck-mode="grid"] .lib-card { will-change: auto; }
 }
 @media (max-width: 1024px) {
   .lib-stage[data-deck-mode="grid"] .lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
