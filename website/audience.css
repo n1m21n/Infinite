@@ -206,17 +206,17 @@
 /* ---------- shared by every audience page (artists, musicians, VJs, creative coders, developers) ---------- */
 
 /* the other audiences as keycaps: a pressable top on a deep base (refs: Swapper Arcade tiles, Writtl 3D buttons, the dot-matrix glyph sheet) */
-.ax-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.ax-key { display: block; border-radius: var(--web-card-radius); background: var(--mid-deep); padding-bottom: 8px; text-decoration: none; box-shadow: 0 10px 24px rgb(13 16 32 / 0.25); }
-.ax-key-top { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 0 18px; border-radius: var(--web-card-radius);
+.ax-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ax-key { display: block; border-radius: var(--web-card-radius); background: var(--mid-deep); padding-bottom: 4px; text-decoration: none; box-shadow: 0 6px 16px rgb(13 16 32 / 0.22); }
+.ax-key-top { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: var(--web-card-radius);
   background: linear-gradient(180deg, var(--key-top, #232A4A), var(--mid)); color: var(--mid-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
   transition: transform var(--dur-micro) cubic-bezier(.3,.7,.4,1.4); }
-.ax-key .ic { width: 20px; height: 20px; color: var(--mid-sig); }
-.ax-key b { font: 600 1.0625rem/1.25 'Geist', system-ui, sans-serif; }
-.ax-key:hover .ax-key-top { transform: translateY(3px); }
-.ax-key:active .ax-key-top { transform: translateY(8px); transition-duration: var(--dur-micro); }
+.ax-key .ic { width: 16px; height: 16px; color: var(--mid-sig); flex-shrink: 0; }
+.ax-key b { font: 600 var(--fs-small)/1.2 var(--font-sans); }
+.ax-key:hover .ax-key-top { transform: translateY(2px); }
+.ax-key:active .ax-key-top { transform: translateY(4px); transition-duration: var(--dur-micro); }
 .ax-key:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
-@media (max-width: 640px) { .ax-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .ax-key-top { min-height: 64px; padding: 0 14px; gap: 8px; } }
+@media (max-width: 640px) { .ax-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .ax-key-top { min-height: 44px; padding: 0 12px; gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { .ax-key-top { transition: none; } }
 html:not([data-mode="midnight"]) .ax-key { background: var(--surface-3); box-shadow: 0 8px 20px rgb(21 25 48 / 0.12); }
 html:not([data-mode="midnight"]) .ax-key-top { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(21 25 48 / 0.06); }
