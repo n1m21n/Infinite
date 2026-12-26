@@ -118,9 +118,6 @@
   const localInput = document.getElementById("fc-local-url");
   const localTestBtn = document.getElementById("fc-local-test");
   const localDot = document.getElementById("fc-local-dot");
-  const statusDot = document.getElementById("fc-status-dot");
-  const quotaText = document.getElementById("fc-quota-text");
-  const sideQuota = document.getElementById("fc-side-quota");
   const scrim = document.getElementById("fc-scrim");
 
   const activeRafs = [];
@@ -421,20 +418,6 @@
       b.setAttribute("aria-selected", String(b.dataset.engine === state.engine));
     });
     localInline.hidden = state.engine !== "local";
-    statusDot.className = "fc-dot";
-    if (state.engine === "local") {
-      statusDot.classList.add("fc-dot--local");
-      quotaText.textContent = "∞";
-      if (sideQuota) sideQuota.textContent = "Local v7 · unlimited";
-    } else if (state.cloudConfigured) {
-      const label = state.remaining !== null ? `${state.remaining}/${state.dailyLimit}` : `${state.dailyLimit}`;
-      quotaText.textContent = label;
-      if (sideQuota) sideQuota.textContent = `${label} left today`;
-    } else {
-      statusDot.classList.add("fc-dot--off");
-      quotaText.textContent = "—";
-      if (sideQuota) sideQuota.textContent = "Offline";
-    }
   }
 
   function setMode(domain) {
@@ -572,10 +555,21 @@
     };
   }
 
-  function appendErr(text) {
+  function appendErr(text, isLimit) {
     emptyEl.hidden = true;
     const el = document.createElement("div");
-    el.className = "fc-err"; el.textContent = text;
+    el.className = isLimit ? "fc-err fc-err--limit" : "fc-err";
+    if (isLimit) {
+      const p = document.createElement("p");
+      p.textContent = text || "You have reached today's free tier limit. This web chat is just the free tier; download Infinite and run Field Coder v7 locally for unlimited offline use.";
+      const links = document.createElement("div");
+      links.className = "fc-err-links";
+      links.innerHTML = '<a href="index.html#download">Download Infinite</a><a href="field-coder.html">Run Field Coder locally</a>';
+      el.appendChild(p);
+      el.appendChild(links);
+    } else {
+      el.textContent = text;
+    }
     messagesEl.appendChild(el);
     scrollBottom();
   }
@@ -646,8 +640,6 @@
           signal: state.abortCtrl.signal,
           body: JSON.stringify({ domain, messages: reqMsgs, temperature: 0.25, max_tokens: 1024, stream: true }),
         });
-        const rem = res.headers.get("x-ratelimit-remaining");
-        if (rem !== null) { state.remaining = Number(rem); updateEngineUI(); }
         const fcMode = res.headers.get("x-fc-mode");
         card.setReplyMode(fcMode || "ask");
       }
@@ -655,7 +647,8 @@
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         card.el.remove();
-        appendErr(err.message || (res.status === 429 ? "Daily limit reached" : "Unavailable"));
+        const isLimit = res.status === 429;
+        appendErr(err.message || (isLimit ? "You have reached today's free tier limit. Download Infinite and run Field Coder v7 locally for unlimited offline use." : "Unavailable"), isLimit);
         return;
       }
 

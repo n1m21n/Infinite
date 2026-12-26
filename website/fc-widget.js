@@ -236,8 +236,19 @@
         var errJ = await res.json().catch(function () { return {}; });
         bEl.remove();
         var eEl = document.createElement("div");
-        eEl.className = "fcw-err";
-        eEl.textContent = errJ.message || (res.status === 429 ? "Daily limit reached" : "Unavailable right now");
+        eEl.className = res.status === 429 ? "fcw-err fcw-err--limit" : "fcw-err";
+        var msg = errJ.message || (res.status === 429 ? "You have reached today's free tier limit. Download Infinite and run Field Coder v7 locally for unlimited offline use." : "Unavailable right now");
+        if (res.status === 429) {
+          var p = document.createElement("p");
+          p.textContent = msg;
+          var lk = document.createElement("div");
+          lk.className = "fcw-err-links";
+          lk.innerHTML = '<a href="' + prefix + 'index.html#download">Download Infinite</a><a href="' + prefix + 'field-coder.html">Run locally</a>';
+          eEl.appendChild(p);
+          eEl.appendChild(lk);
+        } else {
+          eEl.textContent = msg;
+        }
         bodyEl.appendChild(eEl);
         scrollBot();
         return;
