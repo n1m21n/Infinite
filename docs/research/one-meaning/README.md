@@ -49,6 +49,12 @@ Intervals: 95 %, bootstrap over lines. Held-out lines are run once on the app be
 
 **Seen before registering, by reading the source, not by running:** `mod` by zero, `clamp` with its limits the wrong way round, `sqrt` and `log` of numbers at or under zero and division by zero are written differently in the four places; `field.docs` says `mod` is "always 0..m", which the code does not do for negative numbers. How often a line meets them is not known.
 
+### 3.1 Settled on the first 120 practice lines, before any held-out line was run
+
+- **A line that a place does not accept does not agree.** The definition above did not say. The two parts are always shown apart: accepted everywhere, and the same numbers wherever it is accepted.
+- Written lines are also run at `a` and `b` they never meet in their own kernel. `score.py` therefore shows, besides, how many of them differ inside 0..1 only (not a hypothesis).
+- 1,698 practice and 1,666 held-out written lines came out of the draw. Many are variations of one another.
+
 ## 4. Results
 
 Not measured yet.

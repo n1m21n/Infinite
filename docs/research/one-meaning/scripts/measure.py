@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Runs every line in the four places over the grid.
+
+    INFINITE_BIN=... xvfb-run -a python3 measure.py practice before        -> data/practice_before.jsonl
+
+One row per line: for each place the 256 answers (null = not a number, "x" = the place refused), or why it did not
+compile there. score.py judges; nothing is judged here.
+"""
+import argparse, json, math, socket, sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import local
+
+import lines
+
+sys.path.insert(0, str(lines.ROOT / "docs/research/proof-of-done/scripts"))
+from session import Refused, Session  # noqa: E402
+
+HEAD = "param float c = 0.0 [-8.0, 8.0]"
+STEPS = [i for i in range(256)]
+
+
+def number(app, line, c):
+    text = lines.re.sub(r"\b([abc])\b", lambda m: {"a": "((t - 16.0 * floor(t / 16.0)) * 0.5 - 4.0)", "b": "(floor(t / 16.0) * 0.5 - 4.0)", "c": f"({float(lines.np.float32(c))!r})"}[m[1]], line)
+    app.call("field.check", kind="signal", code=text)
+    ask = lambda at: [v if isinstance(v, (int, float)) or v is None else v[0] for v in app.call("field.probe", kind="signal", code=text, at=at)["values"]]
+    def part(at):
+        try: return ask(at)
+        except Refused:
+            if len(at) == 1: return ["x"]
+            half = len(at) // 2
+            return part(at[:half]) + part(at[half:])
+    return part(STEPS)
+
+
+def sound(app, line, c):
+    code = f"{HEAD}\na = (n - 16.0 * floor(n / 16.0)) * 0.5 - 4.0\nb = floor(n / 16.0) * 0.5 - 4.0\nv = {line}\nout = if(v == v, clamp(v, -60000.0, 60000.0), 99999.0)"
+    v = app.call("field.probe", kind="synth", code=code, set={"c": c}, at=[(i + 0.5) / 48000 for i in STEPS])["values"]
+    v = [x if isinstance(x, (int, float)) else x[0] for x in v]
+    return [None if x > 90000 else x for x in v]
+
+
+def point(app, line, c):
+    code = f"{HEAD}\nattrib float v = 0.0\na = P.x\nb = P.y\nv = {line}"
+    r = app.call("field.probe", kind="element", code=code, set={"c": c}, at=[[float(a), float(b), 0] for a, b in zip(lines.A, lines.B)])
+    k = r["columns"].index("v")
+    return [x[k] for x in r["values"]]
+
+
+def pixel(app, line, c):
+    code = f"{HEAD};\na = floor(uv.x * 16.0) * 0.5 - 4.0;\nb = floor(uv.y * 16.0) * 0.5 - 4.0;\nv = {line};\ncol = vec3(v);"
+    r = app.call("field.probe", kind="pixel", code=code, set={"c": c}, width=16, height=16, at=[[(i % 16 + 0.5) / 16, (i // 16 + 0.5) / 16] for i in STEPS])
+    return [x[0] for x in r["values"]]
+
+
+PLACES = {"number": number, "sound": sound, "point": point, "pixel": pixel}
+
+
+def tidy(v):
+    return [x if x is None or isinstance(x, str) else None if math.isnan(x) else float(f"{max(-6e4, min(6e4, x)):.6g}") for x in v]
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("set"); ap.add_argument("tag"); ap.add_argument("--kind", default="random,written"); ap.add_argument("--first", type=int, default=0)
+    a = ap.parse_args()
+    sets = json.loads((lines.DATA / "lines.json").read_text())[a.set]
+    app, mine = Session(), local()
+
+    # The app answers each connection once a frame, so many connections at once cost no more than one.
+    class Line:
+        def __init__(self):
+            self.sock = socket.create_connection(app.sock.getpeername())
+            self.file, self.token = self.sock.makefile("r", encoding="utf-8"), app.token
+        call = Session.call
+
+    def one(job):
+        if not hasattr(mine, "app"): mine.app = Line()
+        kind, x = job
+        row = {"kind": kind, **x}
+        for name, go in PLACES.items():
+            try: row[name] = tidy(go(mine.app, x["line"], x["c"]))
+            except Refused as e: row[name] = {"no": str(e)[:200]}
+        return row
+
+    jobs = [(kind, x) for kind in a.kind.split(",") for x in sets[kind][:a.first or None]]
+    with open(lines.DATA / f"{a.set}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(48) as pool:
+        for row in pool.map(one, jobs):
+            f.write(json.dumps(row) + "\n")
+    app.proc.kill()

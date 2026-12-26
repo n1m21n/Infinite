@@ -1,0 +1,82 @@
+{
+ "set": "practice",
+ "tag": "before",
+ "random": {
+  "agrees": {
+   "value": 0.2333,
+   "95": [
+    0.1333,
+    0.35
+   ],
+   "n": 60
+  },
+  "accepted everywhere": {
+   "value": 0.5167,
+   "95": [
+    0.4,
+    0.65
+   ],
+   "n": 60
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.3833,
+   "95": [
+    0.2667,
+    0.5
+   ],
+   "n": 60
+  },
+  "not accepted in": {
+   "number": 0,
+   "sound": 29,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 6,
+   "number/point": 3,
+   "number/sound": 2,
+   "point/pixel": 37,
+   "sound/pixel": 16,
+   "sound/point": 6
+  },
+  "delicate share of the grid": 0.0313
+ },
+ "written": {
+  "agrees": {
+   "value": 0.7833,
+   "95": [
+    0.6833,
+    0.8833
+   ],
+   "n": 60
+  },
+  "accepted everywhere": {
+   "value": 0.8667,
+   "95": [
+    0.7833,
+    0.95
+   ],
+   "n": 60
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.9167,
+   "95": [
+    0.8333,
+    0.9833
+   ],
+   "n": 60
+  },
+  "not accepted in": {
+   "number": 0,
+   "sound": 8,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "point/pixel": 5,
+   "sound/pixel": 5
+  },
+  "delicate share of the grid": 0.0
+ }
+}
