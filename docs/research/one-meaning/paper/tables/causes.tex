@@ -1,0 +1,18 @@
+% written by scripts/build_tables.py
+\begin{tabular}{lrr}
+\toprule
+Met by a line that disagrees & Ours & Outside \\
+\midrule
+function missing in sound & 358 & 66 \\
+function missing as a number & 98 & 16 \\
+$x/0$ & 286 & 145 \\
+remainder by 0 & 135 & 3 \\
+power without a real answer & 140 & 26 \\
+$\log x$, $x\le 0$ & 70 & 19 \\
+too large for single precision & 58 & 22 \\
+clamp, low $>$ high & 58 & 1 \\
+$\sqrt{x}$, $x<0$ & 37 & 16 \\
+atan2 on an axis & 25 & 10 \\
+\midrule lines that disagree & 680 & 267 \\
+\bottomrule
+\end{tabular}

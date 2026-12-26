@@ -1,0 +1,108 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,amsmath,url,pgfplots}
+\usepackage[margin=19mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.16}
+\input{tables/numbers}
+\title{One Line, Five Machines:\\Does a Creative-Coding Language Mean the Same\\in Sound, Picture and Shape?}
+\author{\textit{Author line to be set before submission}}
+\date{Draft of 26 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Some creative-coding systems offer one notation for sound, pictures and shapes. Whether one line of it also gives one \emph{number} in each of them has, as far as we could find, not been measured. We measure it for Field, the language of the audiovisual workstation Infinite, which works a line out on five machines: a double-precision interpreter for controls, a single-precision one for audio samples, a double-precision one for the points of a shape, and two shader back ends for pixels and points. Hypotheses, pass marks and failure marks were fixed before each run. On held-out lines taken from shipped kernels, \writtenBad\,\% did not agree in the four places first studied; on 2,106
+lines that other people wrote for MilkDrop, Shadertoy and Faust, \othersBad\,\% did not. Ten causes explain all but five of the 947 disagreements, none of them ordinary rounding: cases where arithmetic has no answer, decided anew in every back end, and functions that one place lacked. With one table of rules shared by all back ends every shipped line agrees, and all but one of the outside lines, also in a fifth place that was not measured until the repair was done. No shipped kernel changed its output. Two pass marks were missed: randomly made lines agree in 97.0\,\% where 99 were asked, and audio kernels cost about 7\,\% more.
+\end{abstract}
+
+\section{Introduction}
+A visual artist finds a curve that makes a shape breathe and wants the filter of a synthesiser to breathe the same way. In a language that is shared by sound, picture and shape this is a matter of copying one line. A programming agent does the same for another reason: it tries a line where that is cheap, as a single number on the processor, and then puts it into a shader or an audio kernel. Both assume that the line \emph{means} the same there.
+
+Shader languages do not promise this. GLSL leaves the results of \texttt{pow} for a negative base, \texttt{sqrt} below zero, \texttt{log} at or below zero, \texttt{atan} of two zeros and \texttt{clamp} with crossed limits undefined~\cite{glsl}. A language that translates to several targets has to decide such cases itself. If each back end decides alone, one syntax has several meanings, and nobody is told.
+
+We ask three questions. How often does one line give different numbers in different places? Why? And can it be repaired without changing finished work or slowing it down?
+
+\textbf{Contributions.} (1)~A measurement of agreement for one language over sound, picture and shape, on random lines, on lines from shipped kernels and on 2{,}106 lines that other people wrote for other systems. (2)~A breakdown of causes. (3)~A repair, one table of rules used by every back end, tested on lines, a driver and a back end that were not measured while it was made. (4)~All scripts and per-line results.
+
+\section{Related work}
+That a program's floating-point result depends on more than its source is well known; Monniaux gives concrete cases and what they mean for analysis~\cite{monniaux2008}. For graphics, Donaldson et al.\ explain why drivers cannot be compared pixel by pixel, since the shading language expects no particular result in many cases, and compare variants of one shader on one driver instead~\cite{donaldson2017}. Zahid et al.\ run random programs on GPUs of two makers and find differences in about 1\,\% of double-precision and 9\,\% of single-precision runs, with library functions such as \texttt{fmod} among the causes~\cite{zahid2024}. In these studies one language definition meets several implementations of the same target. Here one line meets targets that differ in kind, and the definition itself is in question.
+
+Systems that bring sound and pictures together share time, control or notation. ChuGL places graphics beside audio generators in one strongly timed language~\cite{zhu2024}. Gibber shares mappings and sequencing between audio and graphics, while its shaders are written in GLSL~\cite{roberts2014}. We found no measurement of whether a shared expression gives a shared number. Our search was limited (two web searches for the study and four for this text), so this is not a proof of absence.
+
+\section{The five places}
+Field is a small typed expression language. The same operators and functions are documented for all places. A line is worked out by
+\textbf{number}, a bytecode interpreter in double precision, once a frame, for controls;
+\textbf{sound}, a register machine in single precision, once a sample;
+\textbf{point}, a double-precision interpreter over the points of a mesh;
+\textbf{pixel}, a GLSL fragment shader; and
+\textbf{graphics point}, the point kernel translated to GLSL and run as a pass over a texture of points. A Metal back end exists and is not studied here. The application exposes a command that runs a kernel and returns its numbers at chosen places. Every value below was read through it from the running application.
+
+\section{Method}
+\textbf{Agreement.} Each line is written in three names $a,b,c$ and run on a grid of $16\times16$ values, $a,b\in\{-4,-3.5,\dots,3.5\}$, exact in every place, with one $c$ per line. Two answers are the same when they differ by at most 0.002, or 0.2\,\% of the larger when that is more, after both are held to $\pm60{,}000$ (the range of the picture format). Not-a-number equals only itself. Where the number place reports an error for a cell, that cell is not compared with it. A cell is \emph{delicate}, and not judged, when a relative error of a few units in the last place at any inexact step moves the answer by more than the tolerance in one of twelve trials. A line \emph{agrees} when every place accepts it and all judged cells are the same.
+
+\textbf{Lines.} \emph{Random}: drawn from a grammar, two to six levels deep. \emph{Shipped}: right-hand sides from the kernels that come with the application and from pieces in its repository, with names replaced by $a,b,c$; split in half by hash. \emph{Outside}: right-hand sides from the MilkDrop presets, Shadertoy shaders and Faust libraries packaged in Ubuntu 24.04, spelled as Field; an eighth of the \emph{files} for practice, \othersFiles{} files held out. A line is used as an input, not as a port: it need not mean what it meant at home.
+
+\textbf{Registration.} Hypotheses, pass marks and failure (``kill'') marks were committed to version control before each round. Practice lines served for debugging and for finding causes; held-out lines were run once before and once after the repair. The outside lines, the fifth place, the second driver and the home values below form a second round, registered after the first round's results and before any of its lines was run.
+
+\textbf{Statistics.} Intervals are 95\,\% bootstrap intervals. For outside lines and home values we draw files and kernels, not lines, because lines of one file resemble each other. When every line agrees we give the exact binomial lower end for $n$ lines.
+
+\section{Results}
+\begin{table*}[t]\centering
+\caption{Held-out lines that agree in number, sound, point and pixel, in per cent. For outside lines ``after'' also includes graphics points.}\label{tab:agree}
+\input{tables/agree}
+\end{table*}
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.72\columnwidth, height=62mm, xmin=0, xmax=104, bar width=5pt, y dir=reverse, ytick=data,
+  symbolic y coords={Random,Shipped kernels,MilkDrop (music),Shadertoy (picture),Faust (sound)}, xlabel={lines that agree (\%)}, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  axis x line*=bottom, axis y line*=left, xmajorgrids, grid style={gray!25}, legend style={font=\footnotesize, draw=none, at={(0.5,1.02)}, anchor=south}, legend columns=2, cycle list={{fill=gray!45,draw=none},{fill=black!80,draw=none}}]
+\input{tables/bars}
+\legend{before,after}
+\end{axis}
+\end{tikzpicture}
+\caption{The data of Table~\ref{tab:agree}.}\label{fig:agree}
+\end{figure}
+
+\textbf{How often.} Before the repair \writtenBad\,\% of the shipped lines and \othersBad\,\% (\othersCI) of the outside lines do not agree (Table~\ref{tab:agree}, Figure~\ref{fig:agree}). Outside lines vary by origin: about one in twenty from MilkDrop, about one in three from the shaders and from Faust. Most random lines disagree, which is expected, since they meet special cases on purpose.
+
+\begin{table}[t]\centering
+\caption{What a disagreeing line meets at a place where it differs, held-out sets before the repair. A line can meet several.}\label{tab:causes}
+\small\input{tables/causes}
+\end{table}
+
+\textbf{Why.} Table~\ref{tab:causes} lists what the lines meet. Five of the 947 are left without a known cause. Division by zero comes first for outside lines and a missing function for ours. The documentation promised seven functions in every place that the audio machine did not have, among them \texttt{smoothstep}, \texttt{step} and \texttt{atan2}.
+
+\textbf{Repair.} One header states what every place does: division and remainder by zero give 0; $\sqrt{x}$ is 0 below zero; $\log$ is held at $\log 10^{-9}$; a power without a real answer gives 0; large powers are held inside single precision; crossed limits give the last limit; the angle of two zeros is 0. The interpreters call it and both shader back ends print it as text. The missing functions were added. The values are a choice: they keep one bad sample or point from spoiling a signal, and they hide an error that not-a-number would show. The number place, where people type, reports an error in the first four cases instead.
+
+After it every shipped line agrees and \fiveOthers{} outside lines do, in all five places. The exception, \texttt{mod(a, 0.05)}, sits on multiples of its divisor, where a last-digit difference decides between 0 and 0.05. Of the random lines 97.0\,\% agree, below the registered mark of 99 and above the failure mark of 95; what is left are very large remainders and powers near the edge of single precision.
+
+\textbf{A place and a driver not measured before.} The graphics points got the same rules and were first read after the repair. There the shipped lines agree in \fiveWritten{} cases. With softpipe, a second software driver that executes shaders by another route than llvmpipe, \softWritten{} shipped and \softOthers{} outside lines agree.
+
+\textbf{Does it matter at the values lines really meet?} The grid contains values that a line may never see. So we stopped \homeKernels{} held-out kernels at \homeLines{} scalar lines, kept what the line was about to read at 16 moments or positions, and ran the line on those values in the four places. Before the repair \homeBad\,\% (\homeCI) did not agree. But \homeMissing{} of these lines failed because sound lacked a function, and only \homeNumbers{} gave different numbers, all the same expression. After the repair none disagrees. So for finished kernels the practical fault was mostly a line that would not compile elsewhere. Silent differences belong to new values: a control turned to zero, an input nobody tried.
+
+\begin{table}[t]\centering
+\caption{Shipped kernels before and after the repair. Output compared at 400 to 1,000 places each; cost is the median ratio of the best of nine runs, taken in turns.}\label{tab:cost}
+\footnotesize\input{tables/cost}
+\end{table}
+
+\textbf{Side effects.} All 132 shipped kernels give exactly the numbers they gave before (Table~\ref{tab:cost}). Pixel and shape kernels cost the same. Audio kernels cost about 7\,\% more, so that picture and sound together miss the registered mark of 3\,\% at 3.6\,\%. The checks run on every sample; proving at compile time that a divisor cannot be zero would remove most of them. We have not done that.
+
+\section{Threats to validity}
+\textbf{Internal.} The people who made the repair also made the test. The second round uses lines, a back end and a driver from outside, and its marks were fixed beforehand, but not by someone else. The first round's shipped lines contain near-copies, and their interval treats them as independent.
+\textbf{External.} One language and one application. Both drivers are software and share a front end; no hardware GPU and no Metal were tested, and hardware treats not-a-number more loosely. Vectors, memory between samples and noise are not covered. The Shadertoy set is small (197 lines from 33 files) and came with one add-on.
+\textbf{Construct.} Agreement on numbers is not agreement on what is heard or seen. The tolerance is a choice. Outside lines were respelled automatically, and lines that Field cannot spell were left out, so the rates describe what can be said in Field, not those systems.
+
+\section{Conclusion}
+One notation did not bring one meaning. About one real line in eight, ours or other people's, gave different numbers or was refused in another place, for reasons that fit in a short table. Deciding those cases once removed nearly all of it. For anyone who builds a language with several back ends the advice is plain: write the table of cases without an answer first, make every back end use it, and test by running the same lines everywhere.
+
+\section*{Artifact}
+Scripts, lines, per-line results and the registered hypotheses with their history are in \path{docs/research/one-meaning} of the project repository. \path{ARTIFACT.md} maps each claim to a script and a file; every table and number here is written by \path{scripts/build_tables.py}.
+
+\section*{Disclosure}
+\textit{To be worded by the author before submission: how AI tools were used in this work. Most venues ask for it.}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

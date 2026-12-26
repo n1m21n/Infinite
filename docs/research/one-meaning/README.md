@@ -136,4 +136,24 @@ Registered 2026-12-26, after the results above and before any line, driver or pl
 
 ### 8.2 Results
 
-Not measured yet.
+| ID | Measured (95 %, drawing sources) | By the registered bar | What it is worth |
+|---|---|---|---|
+| R1 | 12.7 % of 2,106 outside lines do not agree before (9.9 to 15.7): music 5 %, picture 36 %, sound 33 % | met | **Supported.** The first round's 12.8 % is not a habit of this owner |
+| R2 | after: 2,105 of 2,106 in four places (99.95 %) | met | **Supported.** The one left is `mod(a, 0.05)` on multiples of 0.05: a last digit decides between 0 and 0.05 |
+| R3 | after, five places: 1,666 of 1,666 written and 2,105 of 2,106 outside lines | met | **Supported.** The rules had been put into the fifth place too, but it had never been read |
+| R4 | running | | |
+| R5 | before: 94 of 622 lines of 91 kernels, 15.1 % (8.1 to 23.6); after: none | met | **Supported, with a catch.** All 94 fail because sound lacks a function. Only 5 give other numbers, all `atan2(a, b)`. For a finished kernel the fault was a line that would not run elsewhere, seldom a silent difference |
+
+168 of 790 lines could not be read in place (vectors, lines before the declarations, no room left in the sound machine) and are left out.
+
+### 8.3 The paper
+
+`paper/paper.pdf`, written from `data/` by `scripts/build_tables.py`. Before it can go to a venue:
+
+| Still missing | Who or what can close it |
+|---|---|
+| R4, the second driver | running here |
+| A real graphics card, and Metal on a Mac | a machine with one; not here |
+| Someone from outside who repeats the quick check and reads the claims against the data | a person |
+| Author line, and a sentence on how AI tools were used, which most venues ask for | the owner |
+| The venue's own template, a fixed archive with a DOI | when a venue is chosen; both are the owner's step |

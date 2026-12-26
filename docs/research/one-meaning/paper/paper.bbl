@@ -1,0 +1,41 @@
+\begin{thebibliography}{1}
+
+\bibitem{donaldson2017}
+Alastair~F. Donaldson, Hugues Evrard, Andrei Lascu, and Paul Thomson.
+\newblock Automated testing of graphics shader compilers.
+\newblock {\em Proceedings of the ACM on Programming Languages},
+  1(OOPSLA):article 93, 2017.
+
+\bibitem{monniaux2008}
+David Monniaux.
+\newblock The pitfalls of verifying floating-point computations.
+\newblock {\em ACM Transactions on Programming Languages and Systems},
+  30(3):article 12, 2008.
+\newblock arXiv:cs/0701192.
+
+\bibitem{roberts2014}
+Charles Roberts, Matthew Wright, JoAnn Kuchera-Morin, and Tobias H{\"o}llerer.
+\newblock Gibber: Abstractions for creative multimedia programming.
+\newblock In {\em Proceedings of the 22nd ACM International Conference on
+  Multimedia (MM '14)}, Orlando, FL, USA, 2014.
+
+\bibitem{glsl}
+{The Khronos Group}.
+\newblock The {OpenGL} shading language, version 4.60: Built-in functions.
+\newblock
+  \url{https://docs.vulkan.org/glsl/latest/chapters/builtinfunctions.html},
+  read 26 December 2026.
+
+\bibitem{zahid2024}
+Anwar~Hossain Zahid, Ignacio Laguna, and Wei Le.
+\newblock Testing {GPU} numerics: Finding numerical differences between
+  {NVIDIA} and {AMD} {GPUs}, 2024.
+\newblock arXiv:2410.09172.
+
+\bibitem{zhu2024}
+Andrew Zhu and Ge~Wang.
+\newblock {ChuGL}: Unified audiovisual programming in {ChucK}.
+\newblock In {\em Proceedings of the International Conference on New Interfaces
+  for Musical Expression (NIME)}, Utrecht, Netherlands, 2024.
+
+\end{thebibliography}
