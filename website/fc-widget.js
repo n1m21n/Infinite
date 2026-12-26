@@ -25,6 +25,7 @@
       '<stop offset="0%" stop-color="#FF6B35"/><stop offset="100%" stop-color="#A7B1FF"/></linearGradient></defs>' +
       '<path d="M8.5 3.2C5.3 3.2 3 5.3 3 8s2.3 4.8 5.5 4.8c4.1 0 6.8-9.6 11-9.6 3.2 0 5.5 2.1 5.5 4.8s-2.3 4.8-5.5 4.8c-4.1 0-6.8-9.6-11-9.6Z" stroke="url(#' + id + ')" stroke-width="2.7" stroke-linecap="round"/></svg>';
   }
+  var CHAT_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></svg>';
   var CLOSE_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5.5 5.5 9 9M14.5 5.5l-9 9"/></svg>';
   var EXPAND_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5h4.5V8M16.5 3.5l-5.5 5.5M8 16.5H3.5V12M3.5 16.5 9 11"/></svg>';
   var SEND_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15.5V4.5M5.5 9 10 4.5 14.5 9"/></svg>';
@@ -121,7 +122,7 @@
   fab.setAttribute("aria-label", "Ask Field Coder");
   fab.setAttribute("aria-expanded", "false");
   fab.setAttribute("aria-controls", "fcw-panel");
-  fab.innerHTML = '<span class="fcw-ic-open">' + makeMarkSvg() + '</span><span class="fcw-ic-close">' + CLOSE_SVG + '</span><span class="fcw-fab-dot" aria-hidden="true"></span>';
+  fab.innerHTML = '<span class="fcw-ic-open">' + CHAT_SVG + '</span><span class="fcw-ic-close">' + CLOSE_SVG + '</span><span class="fcw-fab-dot" aria-hidden="true"></span>';
 
   var panel = document.createElement("section");
   panel.id = "fcw-panel";
