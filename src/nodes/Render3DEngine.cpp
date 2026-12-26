@@ -78,7 +78,7 @@ struct Render3DNode::EngineState
    unsigned int envTex = 0;
    unsigned long long envRev = ~0ull, envSerial = 0;
    // Material maps read back from GL, by (texture, the source's texture revision); dropped when a frame stops using them.
-   struct Map { unsigned int tex = 0; unsigned long long rev = 0, key = 0; int w = 0, h = 0; std::vector<uint8_t> px; bool used = false; };
+   struct Map { unsigned int tex = 0; unsigned long long rev = 0, key = 0; int w = 0, h = 0, ch = 4; std::vector<uint8_t> px; bool used = false; };
    std::vector<Map> maps;
    unsigned long long mapSerial = 0;
    // Row 8.6: the map with its sun taken out, for pure live frames (LiveSun).
@@ -225,7 +225,7 @@ namespace
    }
 
    template <class State> // Render3DNode::EngineState (private, so deduced, not named)
-   auto CacheMap(State& E, unsigned int tex, unsigned long long rev) -> decltype(E.maps.data())
+   auto CacheMap(State& E, unsigned int tex, unsigned long long rev, int ch = 4) -> decltype(E.maps.data())
    {
       decltype(E.maps.data()) m = nullptr;
       for (auto& c : E.maps)
@@ -237,6 +237,8 @@ namespace
          m->tex = tex;
          m->key = 0;
       }
+      if (m->key != 0 && m->ch == 1 && ch == 4)
+         m->key = 0;
       if (m->key == 0 || m->rev != rev)
       {
          glBindTexture(GL_TEXTURE_2D, tex);
@@ -245,9 +247,10 @@ namespace
          glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
          if (tw <= 0 || th <= 0)
             return nullptr;
-         m->px.assign((size_t)tw * th * 4, 0);
+         m->ch = ch;
+         m->px.assign((size_t)tw * th * (size_t)ch, 0);
          glPixelStorei(GL_PACK_ALIGNMENT, 1);
-         glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, m->px.data());
+         glGetTexImage(GL_TEXTURE_2D, 0, ch == 1 ? GL_RED : GL_RGBA, GL_UNSIGNED_BYTE, m->px.data());
          glPixelStorei(GL_PACK_ALIGNMENT, 4);
          glBindTexture(GL_TEXTURE_2D, 0);
          m->w = tw; m->h = th; m->rev = rev;
@@ -257,11 +260,11 @@ namespace
       return m;
    }
    template <class State>
-   int MapIndex(State& E, engine::Frame& fr, unsigned int tex, unsigned long long rev)
+   int MapIndex(State& E, engine::Frame& fr, unsigned int tex, unsigned long long rev, int ch = 4)
    {
       if (tex == 0)
          return -1;
-      auto* m = CacheMap(E, tex, rev);
+      auto* m = CacheMap(E, tex, rev, ch);
       if (m == nullptr)
          return -1;
       for (size_t i = 0; i < fr.textures.size(); i++)
@@ -270,7 +273,7 @@ namespace
       if ((int)fr.textures.size() >= engine::kMaxTextures)
          return -1;
       engine::TextureData t;
-      t.rgba = m->px.data(); t.w = m->w; t.h = m->h; t.key = m->key;
+      t.rgba = m->px.data(); t.w = m->w; t.h = m->h; t.channels = m->ch; t.key = m->key;
       fr.textures.push_back(t);
       return (int)fr.textures.size() - 1;
    }
@@ -307,7 +310,7 @@ namespace
       size_t len = sizeof(mem);
       sysctlbyname("hw.memsize", &mem, &len, nullptr, 0);
 #endif
-      return (size_t)(mem / 2048);
+      return (size_t)(mem / (mem <= (8ull << 30) ? 4096 : 2048));
    }
    template <class MapT>
    void Displace(engine::MeshData& d, const MapT& map, const Material& mat, const MappingTransform& mt, int wrap, size_t cap)
@@ -755,16 +758,27 @@ bool Render3DNode::CookEngine(int frameId)
       in.sheenDir = mat.sheenDirection;
       in.wrap = src->MaterialWrap();
       {
-         const int kinds[10] = { kMapAlbedo, kMapRoughness, kMapMetallic, kMapNormal, kMapAmbientOcclusion,
-                                 kMapEmission, kMapSheen, kMapOpacity, kMapClearcoat, kMapTransmission };
-         int* slots[10] = { &in.mapAlbedo, &in.mapRoughness, &in.mapMetallic, &in.mapNormal, &in.mapAo,
-                            &in.mapEmission, &in.mapSheen, &in.mapOpacity, &in.mapClearcoat, &in.mapTransmission };
-         for (int k = 0; k < 10; k++)
-            *slots[k] = MapIndex(E, fr, src->GetMaterialTexture(kinds[k]), src->SurfaceTextureRevision());
+         const int kinds[11] = { kMapAlbedo, kMapRoughness, kMapMetallic, kMapNormal, kMapAmbientOcclusion,
+                                 kMapEmission, kMapSheen, kMapOpacity, kMapClearcoat, kMapTransmission, kMapSpecular };
+         // Colour/vector maps stay RGBA8 (4 ch); scalar PBR maps store R8Unorm (1 ch = 4x less RAM!).
+         const int chans[11] = { 4, 1, 1, 4, 1, 4, 1, 1, 1, 1, 1 };
+         int* slots[11] = { &in.mapAlbedo, &in.mapRoughness, &in.mapMetallic, &in.mapNormal, &in.mapAo,
+                            &in.mapEmission, &in.mapSheen, &in.mapOpacity, &in.mapClearcoat, &in.mapTransmission, &in.mapSpecular };
+         for (int k = 0; k < 11; k++)
+            *slots[k] = MapIndex(E, fr, src->GetMaterialTexture(kinds[k]), src->SurfaceTextureRevision(), chans[k]);
       }
       in.clearcoat = mat.clearcoat;
       in.clearcoatRoughness = mat.clearcoatRoughness;
       in.specular = mat.specular;
+      in.transmissionRoughness = mat.transmissionRoughness;
+      in.dispersion = mat.dispersion;
+      in.anisotropy = mat.anisotropy;
+      in.anisotropyRotation = mat.anisotropyRotation;
+      in.coatIor = mat.coatIor;
+      std::memcpy(in.coatTint, mat.coatTint, 12);
+      std::memcpy(in.specTint, mat.specularTint, 12);
+      in.diffuseRoughness = mat.diffuseRoughness;
+      in.matFlags = (mat.holdout ? 1u : 0u) | (mat.shadowCatcher ? 2u : 0u);
       in.opacity = mat.opacity;
       in.alphaCutoff = mat.alphaCutoff;
       in.fieldProgram = mat.fieldProgram;

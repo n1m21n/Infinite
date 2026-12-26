@@ -77,6 +77,15 @@ struct Material
    // Prismatic chromatic dispersion for transmission
    float dispersion = 0.0f;
 
+   // Industry-standard Principled BSDF v4 additions (Metal path tracer + raster)
+   float coatIor = 1.5f;
+   float coatTint[3] = { 1.0f, 1.0f, 1.0f };
+   float specularTint[3] = { 1.0f, 1.0f, 1.0f };
+   float diffuseRoughness = 0.0f; // Oren-Nayar roughness for matte clay, plaster, sand
+   bool holdout = false;          // Masks pixel as transparent alpha while occluding GI
+   bool shadowCatcher = false;    // Outputs shadow matte on primary hit; bounces GI
+   unsigned char padC[2] = { 0, 0 };
+
    // Alpha test / cutout threshold (0 = smooth alpha blend, >0 = mask cutoff)
    float alphaCutoff = 0.0f;
 
@@ -141,6 +150,7 @@ enum MaterialMap
    kMapSheen,
    kMapOpacity,
    kMapTransmission,
+   kMapSpecular,
    kMapCount
 };
 
