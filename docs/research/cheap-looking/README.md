@@ -76,18 +76,20 @@ Practice set, 26 patches: 20 of 20 steady patches the same, median speed-up 11.9
 
 All patches together: 12,276 s against 22,050 s, so 44 % less.
 
-### 5.1 Why the gain is uneven
+### 5.1 Why the gain is uneven (looked at after the score)
 
-| Slow patches | Count | Speed-up |
-|---|---|---|
-| Nothing remembers in the way | 9 | 5.8 to 17.3 (`blue-cube` 3.3 or more) |
-| Something draws on every frame anyway | 7 | 0.9 to 1.4 |
+| Slow patches | Count | Speed-up | What the cables show |
+|---|---|---|---|
+| gained | 9 | 5.8 to 17.3 (`blue-cube` at least 3.3) | nothing needs the pictures in between |
+| gained nothing | 7 | 0.9 to 1.4 | 3 have a synth that makes its sound from the picture (Wave Terrain, Spectral Synth), so it reads every frame; 3 have a picture that feeds itself (Feedback, Trails); 1, `stretched-blend`, is not explained |
 
-WHERE
+None of the nine has either. So the limit is in the pieces: where sound listens to a picture there is no frame nobody looks at.
+
+**One cost stands out.** Four of the seven were stopped 14 to 16 times during a check (`scripts/where.py`). In `shifted-blend`, `lens-spectral` and `stretched-blend` 12 to 14 of 16 stops were inside one step, the light probes of Render 3D; in `trail-glitch` 5 of 14. An offline run traces them again from nothing whenever anything in the scene has moved.
 
 ### 5.2 Why H3 failed
 
-The new way still draws the frames it looks at. On a slow patch without a graphics card one frame alone takes seconds, so few frames are still too many: of the nine patches that gained, eight still need between 58 and 1,092 seconds. Leaving out frames has given what it can. What is left is the price of one frame: a smaller picture, or fewer samples. That changes the result, so it needs a study of its own.
+The new way still draws the frames it looks at. On a slow patch without a graphics card one frame alone takes seconds, so few frames are still too many: of the nine patches that gained, eight still need between 58 and 1,092 seconds. Leaving out frames has given what it can. What is left is the price of one frame, and most of that is the light probes of 5.1. A cheaper frame changes the result, so it needs a study of its own.
 
 ### 5.3 Two machines
 
