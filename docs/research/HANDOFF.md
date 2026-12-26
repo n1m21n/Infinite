@@ -10,6 +10,18 @@ For the agent that carries this on in a fresh session. Branch `claude/amazing-ha
 - Limits: one session, no subagents, test once at the end of each topic, push to a branch only. No release, tag, website change or pull request. No AI attribution in commits, no em dashes. Take routine decisions alone.
 - Read first: `AGENTS.md`, `docs/project/DECISIONS.md`, skills `infinite-lifecycle` and `research-standard`.
 
+## Where it stands now (26 December, second machine)
+
+**`src/` is no longer the app of the cheap-looking run.** That run uses the app of `853e99b5`. To resume it on a new machine, build that commit in another folder.
+
+| Topic | State | Next |
+|---|---|---|
+| Cheap looking | The bits of the second machine match the first (`templates/3d`, `effects`, `field`, `source`, all ways). `all again` is running, rows go to `held_out.jsonl` | When it is done: `score.py held_out`, write up |
+| Relative goals (the weak spots of proof of done) | `proof.make` takes `"is": "more"` and `"less"`. Registered, practice done once, least step raised to 1 dB | Practice again on the new build, lock, then held-out T and U |
+| Same twice | Sets and limit settled before the first row. Causes found on practice pieces and repaired in the engine. No row yet | Measure `before` with the app of `fc2b0a21` plus `everywhere`, then `after` |
+| One meaning (one language) | Registered. Practice and held-out lines run on the old app. Repair written (`src/core/field/FieldRules.h`) | Build, run `measure.py ... after`, score |
+| End-of-topic tests | Not run yet on the new engine | `test_proof.py`, `test_session.py`, `test_unseen.py`, `test_same_twice.py`, `headless_smoke.sh`; write `docs/api/commands.json` again |
+
 ## State of each topic
 
 | Topic | State | Where |
@@ -45,7 +57,7 @@ The times do not depend on `all again`; `score.py` uses that run only to decide 
 
 ### Build
 
-The held-out app is the source of commit `30f43050`. `src/` and `CMakeLists.txt` have not changed since, so the head of this branch builds the same app. Do not change `src/` before the run is over.
+The held-out app is the source of commit `30f43050`; `853e99b5` is the last commit that builds the same app.
 
 ```
 apt-get update && bash tools/linux/deps-apt.sh
