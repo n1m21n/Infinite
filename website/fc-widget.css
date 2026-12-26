@@ -38,7 +38,7 @@
 .fcw-fab:hover::before { opacity: 1; }
 .fcw-fab:active { transform: scale(0.94); }
 .fcw-fab:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-.fcw-fab svg { position: relative; width: 24px; height: 24px; }
+.fcw-fab svg { position: relative; display: block; width: 21px; height: 21px; }
 .fcw-fab-dot {
   position: absolute;
   top: 7px;
