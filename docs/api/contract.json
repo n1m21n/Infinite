@@ -2105,6 +2105,10 @@
 "required": true,
 "type": "text"
 },
+"everywhere": {
+"required": false,
+"type": "bool"
+},
 "goal": {
 "required": false,
 "type": "list"

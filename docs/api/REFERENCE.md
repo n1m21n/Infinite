@@ -173,9 +173,10 @@ Prove an edit: the goal failed before and passes now, nothing outside the reques
 | `before` | text | needed; the patch before the edit: a name given to moment.keep, a patch file, or patch text |
 | `after` | text | default now; the same, or now |
 | `targets` | list | the nodes the request is about, or /transport, /globals, /timeline, /session; what they feed may change, the rest may not |
-| `goal` | list | checks as in verify; each has to fail before and pass after |
+| `goal` | list | checks as in verify; each has to fail before and pass after. For a request like brighter or louder say "is":"more" or "less" with no value ("by" is optional): it is compared with the piece before the edit at the same moments, which also works on a piece that moves |
 | `kinds` | list | which outputs may change: picture, sound, shape; what the targets already reach unless said |
 | `seconds` | number 0.2 to 30 | default 2; how much of the piece to measure |
+| `everywhere` | bool | default false; measure every node and not only what comes out: slower, and changed and unsteady then say with first where a difference starts |
 | `save` | text | write the receipt to this new file |
 
 Answers: verdict: done or not_done, findings, goal, changed, unsteady, edits, measured, before, after, contract
