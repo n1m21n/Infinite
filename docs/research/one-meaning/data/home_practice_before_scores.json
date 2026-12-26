@@ -1,0 +1,160 @@
+{
+ "lines": 101,
+ "not read": 20,
+ "kernels": 11,
+ "do not agree": 0.1605,
+ "95 by kernel": [
+  0.0,
+  0.2748
+ ],
+ "not accepted": 13,
+ "other numbers": 1,
+ "which": [
+  {
+   "kernel": "pixel/Sound-Colored Field",
+   "at_line": 5,
+   "line": "atan2(a, b)",
+   "not_accepted": [
+    "number",
+    "sound"
+   ],
+   "apart": [
+    "point/pixel"
+   ],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 14,
+   "line": "1.0 - smoothstep(a - 0.004, a + 0.004, abs(b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 15,
+   "line": "1.0 - smoothstep(a - 0.01, a + 0.01, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 16,
+   "line": "smoothstep(-0.02, 0.01, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 23,
+   "line": "1.0 - smoothstep(a - 0.003, a + 0.003, abs(b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 24,
+   "line": "1.0 - smoothstep(a - 0.01, a + 0.01, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 25,
+   "line": "smoothstep(-0.01, 0.01, a)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 27,
+   "line": "1.0 - smoothstep(a - 0.01, a + 0.01, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 37,
+   "line": "(1.0 - smoothstep(0.010, 0.014, a)) * (1.0 - smoothstep(b * 1.4 - 0.01, b * 1.4 + 0.01, abs(c)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 46,
+   "line": "(1.0 - smoothstep(0.006, 0.010, a)) * (1.0 - smoothstep(b * 0.22 - 0.01, b * 0.22 + 0.01, abs(c)))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 51,
+   "line": "(1.0 - smoothstep(0.0025, 0.004, abs(a))) * smoothstep(0.0, 0.02, b) * (1.0 - smoothstep(c * 0.55, c * 0.6, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Cat",
+   "at_line": 56,
+   "line": "(1.0 - smoothstep(0.0025, 0.004, abs(a))) * smoothstep(0.0, 0.02, b) * (1.0 - smoothstep(c * 0.55, c * 0.6, b))",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  },
+  {
+   "kernel": "pixel/Japanese Great Wave",
+   "at_line": 6,
+   "line": "step(a, b)",
+   "not_accepted": [
+    "sound"
+   ],
+   "apart": [],
+   "refused": 0,
+   "agrees": false
+  }
+ ]
+}

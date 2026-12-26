@@ -130,6 +130,8 @@ Registered 2026-12-26, after the results above and before any line, driver or pl
 
 - 495 lines by other people: 88.5 % agree on the app before (80 to 95, drawing sources), all 495 on the app after, in all five places, with llvmpipe and with softpipe. No fault to repair was found, so the engine stays as it was at registration.
 - Where the reading of the graphics points put "not a number", the number is moved out of range inside the kernel and read back as such, as for sound.
+- **R5** (`scripts/home.py`). 81 lines of 11 practice kernels could be read. A line is left out when it stands before the declarations, when what it reads is a vector, or when it reads more than three numbers. For the sound place the 16 sets go in as controls, for the number place written out, because 16 sets at once are more than those places have room for; before that was seen, "no room" had wrongly counted as a refusal.
+- What the practice lines show already: at home values the *numbers* hardly ever differ (1 of 81). What fails is a function that sound does not have (13 of 81). R5 counts both, as registered; the two are shown apart. **R5 locked** here.
 - **Method locked** here for R1 to R4. The app after is `m3`, built from the commit that registers this round.
 
 ### 8.2 Results

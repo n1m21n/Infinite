@@ -392,6 +392,7 @@ namespace app
    // assignments so the next occupant hashes fresh instead of inheriting them.
    void ForgetDiscreteSlots(int nodeIndex)
    {
+      ForgetMenus(nodeIndex);
       for (auto it = gDiscreteSlotByLabel.begin(); it != gDiscreteSlotByLabel.end();)
          it = (it->first.first == nodeIndex) ? gDiscreteSlotByLabel.erase(it) : std::next(it);
       for (auto it = gDiscreteLabelBySlot.begin(); it != gDiscreteLabelBySlot.end();)
@@ -401,6 +402,7 @@ namespace app
 
    void ForgetAllDiscreteSlots()
    {
+      ForgetMenus();
       gDiscreteSlotByLabel.clear();
       gDiscreteLabelBySlot.clear();
    }

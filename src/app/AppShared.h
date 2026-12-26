@@ -2339,6 +2339,34 @@ DiscreteParamHandle RegisterDiscreteParam(const char* label, float current, floa
                                              bool isBool, const std::vector<std::string>* options,
                                              bool momentary = false);
 
+// A menu, a switch or a whole-number control that a cable, an expression or a recorded movement drives takes its value when
+// it is drawn. A run that plays many frames with nothing drawn between them (api::OfflineRun) asks for it here instead.
+void RememberMenu(const DiscreteParamHandle& h, const std::function<void(int)>& onSelect);
+void ForgetMenus(int nodeIndex = -1);
+
+class WholeControls
+{
+public:
+   WholeControls();    // the controls registered in the last drawn frame
+   void Take();        // hands every changed value to its node
+   int Unreached() const { return mUnreached; }   // driven, but only the drawn control knows where the value goes
+
+private:
+   struct One
+   {
+      std::pair<int, int> key;
+      const float* slot = nullptr;
+      float lo = 0.0f, hi = 0.0f;
+      int* whole = nullptr;
+      bool* flag = nullptr;
+      std::function<void(int)> menu;
+      int last = 0;
+      bool isInt = false;   // kept in gIntParamStore, else in gDiscreteParamStore
+   };
+   std::vector<One> mAll;
+   int mUnreached = 0;
+};
+
 ImVec4 AccentEmphasisHover();
 
 ImVec4 AccentEmphasisSelected();
@@ -3374,6 +3402,7 @@ void EndAudioSection();
 
          const DiscreteParamHandle h =
             RegisterDiscreteParam(label, (float)safe, (float)lastIndex, /*isBool=*/false, &options);
+         RememberMenu(h, onSelect);
 
          const float knobW = (maxDia >= kKnobLarge) ? kKnobLarge : kKnobSmall;
          const float pinX = cellX0 + std::max(tok::cell_edge_min, (cellW - knobW) * 0.5f - tok::cell_pin_lead);
@@ -3471,6 +3500,7 @@ void EndAudioSection();
             // Modulatable, same as AudioKnobRow::Dropdown above.
             const DiscreteParamHandle h =
                RegisterDiscreteParam(dropId, (float)safe, (float)lastIndex, /*isBool=*/false, &options);
+            RememberMenu(h, onSelect);
             bool drawIt = true;
             if (h.registered)
             {

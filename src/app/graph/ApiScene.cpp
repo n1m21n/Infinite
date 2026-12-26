@@ -80,6 +80,7 @@ namespace app::api
       for (GraphNode& gn : gNodes)
          ForgetFrames(gn.node.get());
       GestureStartLoops(0.0);   // recorded movements were stamped with the clock the window runs on
+      mWhole = std::make_unique<WholeControls>();
       Settle();
       Step();
    }
@@ -95,6 +96,7 @@ namespace app::api
       for (int i = 0; i < kMost; i++)
       {
          ApplyModulationAndPalette(kSettling + i, false, false);
+         mWhole->Take();
          is.clear();
          for (const ParamRef& r : Modulation::Instance().FrameParams())
             if (r.value != nullptr)
@@ -134,6 +136,7 @@ namespace app::api
       for (GraphNode& gn : gNodes)
          if (gn.node != nullptr && !gn.node->bypassed)
             seen ? gn.node->CookIfNeeded(frame) : gn.node->CookUnseen(frame);
+      mWhole->Take();   // where a window would draw the controls, so a frame later than the cables, as in a live piece and an export
    }
 
    namespace
