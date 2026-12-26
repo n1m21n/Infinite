@@ -43,7 +43,7 @@
 @media (max-width: 640px) {
   .dv-sec .table-wrap { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .dv-sec table { width: 100%; min-width: 300px; text-align: left; }
-  .dv-sec th, .dv-sec td { padding: 8px 10px; text-align: left; font-size: 0.8125rem; line-height: 1.4; }
+  .dv-sec th, .dv-sec td { padding: 8px 10px; text-align: left; font-size: var(--size-caption); line-height: 1.4; }
   .dv-sec { padding: 14px; }
 }
 

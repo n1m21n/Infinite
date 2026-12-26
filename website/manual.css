@@ -22,7 +22,7 @@ body.manual-page { overflow-x: clip; font-family: var(--font-sans); background: 
 .back-top { display: inline-block; margin-top: 14px; font-size: 0.85rem; font-family: var(--font-sans, 'Geist', system-ui, sans-serif); color: var(--signal); text-decoration: none; }
 
 .man-chapter { background: var(--surface-1); border-radius: var(--r-lg, 24px); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-1); max-width: 100%; overflow-x: clip; content-visibility: auto; contain-intrinsic-size: 600px; }
-@media (max-width: 720px) { .man-chapter { padding: 16px; border-radius: 16px; margin-bottom: 16px; } }
+@media (max-width: 720px) { .man-chapter { padding: 16px; border-radius: var(--r-md); margin-bottom: 16px; } }
 .man-chapter h2 { font-size: var(--size-h2, clamp(1.5rem, 2.8vw, 2.2rem)); letter-spacing: -0.025em; margin: 6px 0 14px; scroll-margin-top: 90px; }
 .man-chapter h3 { font-size: var(--size-h3, clamp(1.15rem, 1.8vw, 1.45rem)); margin: 24px 0 12px; color: var(--ink); scroll-margin-top: 90px; }
 .man-chapter p { max-width: 70ch; line-height: 1.6; margin: 0 0 12px; }
