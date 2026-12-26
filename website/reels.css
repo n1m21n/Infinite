@@ -190,8 +190,8 @@ body.reels-page {
 }
 
 .rail-btn.is-done svg {
-  background: var(--ember, var(--ember-400));
-  color: var(--midnight-900);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .rail-btn:focus-visible {

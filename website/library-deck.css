@@ -78,7 +78,7 @@
 .lib-stage[data-deck-mode="grid"] .lib-chip-open { display: none; }
 .lib-stage[data-deck-mode="grid"] .lib-acts { display: flex; position: absolute; z-index: 4; top: 12px; right: 12px; gap: 6px; }
 .lib-stage[data-deck-mode="grid"] .lib-acts .lib-chip { position: static; }
-.lib-stage[data-deck-mode="grid"] .lib-acts .lib-copy.done { background: var(--accent); color: var(--on-accent); }
+.lib-stage[data-deck-mode="grid"] .lib-acts .lib-copy.done { background: var(--nm-pearl); color: var(--nm-ink-on-pearl); }
 .lib-stage[data-deck-mode="grid"] .lib-card-title {
   display: block; position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 12px 16px; border-radius: var(--web-media-radius); color: #fff;
   background: color-mix(in srgb, #000 30%, transparent); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);

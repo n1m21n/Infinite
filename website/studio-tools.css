@@ -113,7 +113,7 @@
 }
 
 .st-badge.is-busy .st-badge-dot { background: var(--signal); }
-.st-badge.is-rec .st-badge-dot  { background: var(--accent); }
+.st-badge.is-rec .st-badge-dot  { background: var(--ink); }
 
 .st-meters {
   position: absolute;
@@ -138,7 +138,7 @@
   width: 3px;
   height: 3px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--ink);
 }
 
 /* Action bar: centred primary pill + quiet circular/pill icon controls */
@@ -222,8 +222,8 @@
 }
 
 .st-btn.is-active {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--nm-pearl);
+  color: var(--nm-ink-on-pearl);
   box-shadow: var(--shadow-1);
 }
 
@@ -416,7 +416,7 @@
   margin: -10px 0 0 -10px;
   border-radius: 50%;
   pointer-events: none;
-  background: var(--accent);
+  background: var(--ink);
   border: 2px solid var(--surface-1);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ground) 50%, transparent);
   transition: transform var(--dur-micro) var(--ease-out);
@@ -474,8 +474,8 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 10px var(--accent);
+  background: var(--ink);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ink) 40%, transparent);
   pointer-events: none;
   z-index: var(--z-raised);
 }

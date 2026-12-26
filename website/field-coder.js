@@ -120,6 +120,8 @@
   const localDot = document.getElementById("fc-local-dot");
   const statusDot = document.getElementById("fc-status-dot");
   const quotaText = document.getElementById("fc-quota-text");
+  const sideQuota = document.getElementById("fc-side-quota");
+  const scrim = document.getElementById("fc-scrim");
 
   const activeRafs = [];
 
@@ -423,12 +425,15 @@
     if (state.engine === "local") {
       statusDot.classList.add("fc-dot--local");
       quotaText.textContent = "∞";
+      if (sideQuota) sideQuota.textContent = "Local v7 · unlimited";
     } else if (state.cloudConfigured) {
-      quotaText.textContent =
-        state.remaining !== null ? `${state.remaining}/${state.dailyLimit}` : `${state.dailyLimit}`;
+      const label = state.remaining !== null ? `${state.remaining}/${state.dailyLimit}` : `${state.dailyLimit}`;
+      quotaText.textContent = label;
+      if (sideQuota) sideQuota.textContent = `${label} left today`;
     } else {
       statusDot.classList.add("fc-dot--off");
       quotaText.textContent = "—";
+      if (sideQuota) sideQuota.textContent = "Offline";
     }
   }
 
@@ -738,6 +743,7 @@
   window.addEventListener("resize", () => {
     if (window.innerWidth <= 820 && root.getAttribute("data-side") === "open") root.setAttribute("data-side", "closed");
   });
+  if (scrim) scrim.addEventListener("click", () => root.setAttribute("data-side", "closed"));
   document.addEventListener("click", (e) => {
     if (window.innerWidth <= 820 && root.getAttribute("data-side") === "open" && !e.target.closest("#fc-side") && !e.target.closest("#fc-side-open")) {
       root.setAttribute("data-side", "closed");
@@ -750,6 +756,7 @@
     modelMenu.hidden = !open;
     modelBtn.setAttribute("aria-expanded", String(open));
   });
+  if (scrim) scrim.addEventListener("click", () => root.setAttribute("data-side", "closed"));
   document.addEventListener("click", (e) => {
     if (!modelMenu.hidden && !modelMenu.contains(e.target) && e.target !== modelBtn) {
       modelMenu.hidden = true;

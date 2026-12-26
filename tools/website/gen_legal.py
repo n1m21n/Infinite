@@ -14,7 +14,7 @@ CSS = """
     .legal h2 { margin: var(--ui-sp-4, 24px) 0 0; font-size: var(--size-h3, 1.25rem); letter-spacing: -0.02em; }
     .legal p, .legal li { color: var(--muted); line-height: 1.65; margin: 0; }
     .legal ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
-    .legal a { color: var(--accent-ink); }
+    .legal a:not(.btn) { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
     .legal .when { font: 500 var(--size-micro-mono, .75rem)/1 'Geist Mono', ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 """
 

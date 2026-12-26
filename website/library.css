@@ -342,7 +342,7 @@ body:has(.lib-hero) { overflow-x: clip; font-family: var(--font-sans); }
   background: color-mix(in srgb, var(--ink) 86%, var(--signal));
 }
 .lib-act-btn.lib-copy.done {
-  background: var(--accent); color: var(--on-accent);
+  background: var(--nm-pearl); color: var(--nm-ink-on-pearl);
 }
 
 /* ==========================================================================
@@ -395,7 +395,7 @@ body:has(.lib-hero) { overflow-x: clip; font-family: var(--font-sans); }
   color: var(--paper);
 }
 .lib-hud-act.done {
-  background: var(--accent); color: var(--on-accent);
+  background: var(--nm-pearl); color: var(--nm-ink-on-pearl);
 }
 .lib-arrow-ic { width: 20px; height: 20px; }
 .lib-arrow-ic.is-prev { transform: rotate(180deg); }

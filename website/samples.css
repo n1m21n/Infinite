@@ -104,7 +104,7 @@
 /* Filters: part segments, style and key picks. A plain well, no chevron. */
 .smp-pick { appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; padding: 10px 14px; border-radius: 999px; max-width: 200px;
   background: color-mix(in srgb, var(--surface-2) 70%, transparent); color: var(--ink); font: 600 0.85rem/1 var(--font-sans); box-shadow: var(--glass-hi), var(--shadow-1); }
-.smp-pick:focus-visible, .smp-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.smp-pick:focus-visible, .smp-seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 680px) {
   .smp-seg { flex-wrap: wrap; border-radius: 18px; }
   .smp-pick { flex: 1; max-width: none; }
@@ -121,7 +121,7 @@
 .smp-sub { margin: 0; color: var(--muted); font: 400 1rem/1.5 var(--font-sans); max-width: 46ch; }
 .smp-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .smp-blob { width: 100%; max-width: 760px; height: clamp(280px, 52vh, 520px); display: block; cursor: pointer; border-radius: 24px; }
-.smp-blob:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.smp-blob:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .smp-genbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
 .smp-genb.is-busy { opacity: 0.7; cursor: progress; }
 .smp-gen { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 40px; }
@@ -143,7 +143,7 @@
 .smp-pickw.is-set { padding: 0 14px 0 12px; }
 .smp-pickw.is-set .smp-pickv { display: inline; }
 .smp-pickw .smp-pick { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; padding: 0; flex: none; }
-.smp-pickw:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.smp-pickw:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 680px) { .smp-picks .smp-pickw { flex: 0 0 auto; } }
 
 /* Header and steps, in the same voice as the other pages: hand word, slab headline, one plain line, 3D icons. */
@@ -198,5 +198,5 @@
   box-shadow: 0 0 calc(14px * var(--amt, 0.5)) var(--c); transition: transform .12s ease, opacity .12s ease; }
 .smp-legend { margin: 6px 0 0; text-align: center; color: var(--ink-3); font: 500 0.72rem/1.4 var(--font-sans, 'Geist', system-ui, sans-serif); }
 .smp-legend i { display: inline-block; width: 8px; height: 8px; margin: 0 4px 0 10px; border-radius: 50%; background: var(--c); vertical-align: 0; }
-.smp-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.smp-dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 680px) { .smp-dot { width: 26px; height: 26px; } .smp-dot::after { width: 12px; height: 12px; } }
