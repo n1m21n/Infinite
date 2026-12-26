@@ -128,7 +128,9 @@ Registered 2026-12-26, after the results above and before any line, driver or pl
 
 ### 8.1 Settled on the practice lines
 
-Nothing yet.
+- 495 lines by other people: 88.5 % agree on the app before (80 to 95, drawing sources), all 495 on the app after, in all five places, with llvmpipe and with softpipe. No fault to repair was found, so the engine stays as it was at registration.
+- Where the reading of the graphics points put "not a number", the number is moved out of range inside the kernel and read back as such, as for sound.
+- **Method locked** here for R1 to R4. The app after is `m3`, built from the commit that registers this round.
 
 ### 8.2 Results
 
