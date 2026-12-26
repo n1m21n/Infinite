@@ -1,0 +1,109 @@
+{
+ "set": "calibration",
+ "tag": "after",
+ "patches": 33,
+ "dropped": [
+  {
+   "patch": "website/assets/community/lens-spectral.inf",
+   "error": "over 5 minutes",
+   "every condition": true
+  },
+  {
+   "patch": "website/assets/community/shifted-blend.inf",
+   "error": "over 5 minutes",
+   "every condition": true
+  },
+  {
+   "patch": "website/assets/community/trail-glitch.inf",
+   "error": "over 5 minutes",
+   "every condition": true
+  }
+ ],
+ "conditions": {
+  "again": {
+   "same": 33,
+   "close": 0,
+   "different": 0,
+   "error": 0,
+   "same_share": 1.0,
+   "same_95": [
+    1.0,
+    1.0
+   ]
+  },
+  "used": {
+   "same": 33,
+   "close": 0,
+   "different": 0,
+   "error": 0,
+   "same_share": 1.0,
+   "same_95": [
+    1.0,
+    1.0
+   ]
+  },
+  "busy": {
+   "same": 30,
+   "close": 0,
+   "different": 0,
+   "error": 0,
+   "same_share": 1.0,
+   "same_95": [
+    1.0,
+    1.0
+   ]
+  },
+  "other path": {
+   "same": 26,
+   "close": 0,
+   "different": 0,
+   "error": 0,
+   "same_share": 1.0,
+   "same_95": [
+    1.0,
+    1.0
+   ]
+  },
+  "twice in one process": {
+   "same": 33,
+   "close": 0,
+   "different": 0,
+   "error": 0,
+   "same_share": 1.0,
+   "same_95": [
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "stopped": {
+  "again": 0,
+  "used": 0,
+  "busy": 3,
+  "other path": 7
+ },
+ "other_path_same_or_close": [
+  1.0,
+  [
+   1.0,
+   1.0
+  ]
+ ],
+ "missed_by_the_usual_test": {
+  "passed": 30,
+  "missed": 0,
+  "share": 0.0,
+  "share_95": [
+   0.0,
+   0.0
+  ]
+ },
+ "same_in_all_three": [
+  1.0,
+  [
+   1.0,
+   1.0
+  ]
+ ],
+ "not_same": {}
+}
