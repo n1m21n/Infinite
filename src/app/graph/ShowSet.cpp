@@ -8,6 +8,7 @@
 //
 // Program Change n picks entry n+1 (index n); PageDown / PageUp, the Menu tile
 // and OSC (/infinite/show/next, /prev, /go) step through it.
+#include "app/graph/StartOver.h"
 #include "platform/Platform.h"
 #include "app/AppShared.h"
 
@@ -297,7 +298,14 @@ namespace app
       }
    }
 
-   void LaunchRequestTogglePlay() { if (Platform::PluginModeActive()) return; /* the DAW plays and stops */ SayLaunch(Transport::Instance().RequestTogglePlay()); }
+   void LaunchRequestTogglePlay() { if (Platform::PluginModeActive()) return; /* the DAW plays and stops */
+      const Transport& tr = Transport::Instance();
+      if (StartingOver())
+         return CancelStartingOver();   // a second press before it began
+      if (!tr.IsPlaying() && tr.Seconds() <= 0.0)
+         return PlayStartingOver(0.0);
+      SayLaunch(Transport::Instance().RequestTogglePlay());
+   }
    void LaunchRequestRewind() { if (Platform::PluginModeActive()) return; SayLaunch(Transport::Instance().RequestRewind()); }
    float& ShowSetFadeMs() { return gFadeMs; }
    const std::string& ShowSetPath() { return gSetPath; }

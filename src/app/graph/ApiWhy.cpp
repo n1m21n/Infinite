@@ -15,6 +15,7 @@
 #include <set>
 
 #include "app/AppShared.h"
+#include "app/graph/StartOver.h"
 #include "app/graph/OfflineGraph.h"
 #include "platform/AppPaths.h"
 #include "core/NodeFactory.h"
@@ -682,11 +683,10 @@ namespace app::api
          Transport& t = Transport::Instance();
          sTakePlayed = t.IsPlaying();
          t.SetPlaying(false);
-         t.Seek(p.value("from", 0.0));
          if (!to->StartRecording(path, 0.0, 24))
             return error = "the file could not be written", false;
          to->SetTakeWindow(0, (int64_t)std::llround(p.value("seconds", 4.0) * AudioEngine::Instance().SampleRate()));
-         t.SetPlaying(true);
+         PlayStartingOver(p.value("from", 0.0));   // nothing reaches the file before the piece plays
          sTake = to;
          gTakeFps = p.value("fps", 0);
          out = { { "path", path }, { "rate", AudioEngine::Instance().SampleRate() }, { "block", Platform::AudioDeviceBufferFrames(gAudioOutputDeviceId) } };

@@ -1,6 +1,7 @@
 // The RPC verbs the `infinite` command adds to the existing set (Rpc.cpp): what the human is
 // pointing at, the transport, modulation by control name, bypass, and the code errors of the
 // open patch. Same rules as Rpc.cpp: main thread, between frames, one undo step per edit.
+#include "app/graph/StartOver.h"
 #include <algorithm>
 #include <climits>
 #include <cstdlib>
@@ -157,9 +158,12 @@ namespace app
          Transport& tr = Transport::Instance();
          const std::string action = params.value("action", std::string());
          if (action == "play")
-            tr.SetPlaying(true);
+            !tr.IsPlaying() && tr.Seconds() <= 0.0 ? PlayStartingOver(0.0) : tr.SetPlaying(true);
          else if (action == "stop")
+         {
+            CancelStartingOver();
             tr.SetPlaying(false);
+         }
          else if (action == "rewind")
             tr.Rewind();
          else if (action == "seek")
