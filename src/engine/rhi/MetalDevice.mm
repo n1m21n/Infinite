@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <sys/sysctl.h>
 #include <map>
 #include <chrono>
 #include <thread>
@@ -322,7 +323,7 @@ float sunVisStrand(instance_acceleration_structure tlas, constant RInst* inst, f
 float3 cosineDir(float3 n, float u1, float u2);
 // One hit: closest hit -> vertex normal, Lambert from every light (RT shadowed), ambient, env spec. Miss -> env.
 // hp/hn/alb return the hit (alb = diffuse albedo, 0 on a miss) so GI can take one more bounce from it.
-float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, float3 o, float3 d, float rough,
+float3 shadeHit(constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 64> maps, float3 o, float3 d, float rough,
                 bool giMode, thread float3& hp, thread float3& hn, thread float3& alb, thread float3& mir, bool withEnv = true, int pick = -1,
                 bool withSpec = true, float2 envU = float2(-1.0), float3 missDir = float3(0.0))
 {
@@ -520,7 +521,7 @@ kernel void wl_k(device uint* wl [[buffer(0)]], constant uint4& u [[buffer(1)]],
 // Noisy per frame; res_fs accumulates reflections over time.
 // A ray that leaves the scene reads the sky prefiltered over the lobe along the mirror direction (its expected value),
 // not along its own jittered direction: one sample of a sun disc in the sky made a speckled blob on the glitter path.
-float3 traceReflection(constant PrevU& pv, constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, float3 o, float3 d, float rough, thread uint& seed,
+float3 traceReflection(constant PrevU& pv, constant FrameU& f, texture2d<float> et, instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 64> maps, float3 o, float3 d, float rough, thread uint& seed,
                        texture2d<float> nz, texture2d<float> hist, bool hv, float3 dMirror, device atomic_uint* wl, bool wlOn)
 {
    float3 hp, hn, alb, mir;
@@ -746,9 +747,72 @@ float pomShadow(texture2d<float> t, MapX x, float2 c, float h, float2 gx, float2
    for (int i = 1; i <= 8; i++) m = max(m, pomH(t, x, c + dUv * float(i), gx, gy) - (h + (1.0 - h) * float(i) / 8.0));
    return 1.0 - smoothstep(0.0, 0.05, m);
 }
-float coatSpec(float nDotH, float nDotV, float nDotL, float vDotH, float r)
+// Industry-standard BSDF helpers: Burley/Heitz anisotropic GGX + Oren-Nayar diffuse roughness
+inline void anisoAlphas(float rough, float aniso, thread float& ax, thread float& ay)
 {
-   return distGGX(nDotH, r) * R3D_G2(nDotV, nDotL, r) * (0.04 + 0.96 * pow(1.0 - vDotH, 5.0)) / max(4.0 * nDotV * nDotL, 1e-7);
+   const float a = max(0.002, rough * rough);
+   const float aspect = sqrt(max(1.0 - 0.9 * abs(aniso), 0.01));
+   ax = max(0.001, aniso >= 0.0 ? a / aspect : a * aspect);
+   ay = max(0.001, aniso >= 0.0 ? a * aspect : a / aspect);
+}
+inline void anisoRotate(float3 n, thread float3& t, thread float3& b, float anisoRot)
+{
+   if (abs(anisoRot) > 1e-4)
+   {
+      const float rad = anisoRot * 3.14159265;
+      const float3 tr = normalize(t * cos(rad) + b * sin(rad));
+      b = normalize(cross(n, tr));
+      t = tr;
+   }
+}
+inline float ptDAniso(float nH, float tH, float bH, float ax, float ay)
+{
+   const float d = (tH * tH) / (ax * ax) + (bH * bH) / (ay * ay) + nH * nH;
+   return 1.0 / max(3.14159265 * ax * ay * d * d, 1e-7);
+}
+inline float ptVisAniso(float nV, float tV, float bV, float nL, float tL, float bL, float ax, float ay)
+{
+   const float lV = nL * sqrt(ax * ax * tV * tV + ay * ay * bV * bV + nV * nV);
+   const float lL = nV * sqrt(ax * ax * tL * tL + ay * ay * bL * bL + nL * nL);
+   return 0.5 / max(lV + lL, 1e-7);
+}
+inline float ptG1Aniso(float nW, float tW, float bW, float ax, float ay)
+{
+   return 2.0 * nW / max(nW + sqrt(ax * ax * tW * tW + ay * ay * bW * bW + nW * nW), 1e-7);
+}
+inline float3 ggxSampleHVndfAniso(float3 n, float3 t, float3 b, float3 V, float ax, float ay, float u1, float u2)
+{
+   const float3 Vloc = float3(dot(t, V), dot(b, V), max(dot(n, V), 1e-4));
+   const float3 Vh = normalize(float3(ax * Vloc.x, ay * Vloc.y, Vloc.z));
+   const float lensq = Vh.x * Vh.x + Vh.y * Vh.y;
+   const float3 T1 = lensq > 1e-7 ? float3(-Vh.y, Vh.x, 0.0) * rsqrt(lensq) : float3(1.0, 0.0, 0.0);
+   const float3 T2 = cross(Vh, T1);
+   const float r = sqrt(u1), phi = 6.2831853 * u2;
+   float t1 = r * cos(phi), t2 = r * sin(phi);
+   const float s = 0.5 * (1.0 + Vh.z);
+   t2 = (1.0 - s) * sqrt(max(1.0 - t1 * t1, 0.0)) + s * t2;
+   const float3 Nh = t1 * T1 + t2 * T2 + sqrt(max(0.0, 1.0 - t1 * t1 - t2 * t2)) * Vh;
+   const float3 Hloc = normalize(float3(ax * Nh.x, ay * Nh.y, max(0.0, Nh.z)));
+   return normalize(t * Hloc.x + b * Hloc.y + n * Hloc.z);
+}
+inline float orenNayar(float3 n, float3 V, float3 L, float nV, float nL, float diffRough)
+{
+   if (diffRough <= 0.0) return 1.0 / 3.14159265;
+   const float s = diffRough * diffRough;
+   const float A = 1.0 - 0.5 * s / (s + 0.33);
+   const float B = 0.45 * s / (s + 0.09);
+   const float sDot = dot(L, V) - nL * nV;
+   const float t = sDot > 0.0 ? max(nL, nV) : 1.0;
+   return (A + B * max(sDot, 0.0) / max(t, 1e-4)) / 3.14159265;
+}
+inline float coatF0(float ior)
+{
+   const float r = (max(ior, 1.0001) - 1.0) / (max(ior, 1.0001) + 1.0);
+   return r * r;
+}
+float coatSpec(float nDotH, float nDotV, float nDotL, float vDotH, float r, float cf0 = 0.04)
+{
+   return distGGX(nDotH, r) * R3D_G2(nDotV, nDotL, r) * (cf0 + (1.0 - cf0) * pow(1.0 - vDotH, 5.0)) / max(4.0 * nDotV * nDotL, 1e-7);
 }
 // Sheen: Cycles' microfiber lobe (Render3DSheen.h, shared with GL).
 )" R3D_SHEEN_MSL R3D_DENOISE_MSL R"(
@@ -1114,7 +1178,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
                      depth2d<float> sm [[texture(0)]], constant RTArgs& rtArgs [[buffer(3)]],
                      constant RInst* instInfo [[buffer(4)]], texture2d<float> et [[texture(9)]],
                      texture2d<float> visT [[texture(7)]], texture2d<float> visD [[texture(8)]], texture2d<float> visF [[texture(6)]],
-                     array<texture2d<float>, 16> maps [[texture(10)]], uint prim [[primitive_id]], texture2d<float> visE [[texture(26)]],
+                     array<texture2d<float>, 64> maps [[texture(10)]], uint prim [[primitive_id]], texture2d<float> visE [[texture(80)]],
                      constant LightU* LL [[buffer(6)]], constant uint* CL [[buffer(7)]], bool frontF [[front_facing]])
 {
    float3 n = normalize(in.n);
@@ -1168,6 +1232,7 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    if (kMaps && m.mat.mapOpacity > 0.5) alpha *= MAPR(m.mat.mapOpacity).r;
    const float ccW = kLayers ? m.mat.coat * (kMaps && m.mat.mapCoat > 0.5 ? MAPR(m.mat.mapCoat).r : 1.0) : 0.0;
    const float transMap = kMaps && m.mat.mapTransmission > 0.5 ? MAPR(m.mat.mapTransmission).r : 1.0;
+   const float specMap = kMaps && m.mat.mapSpecular > 0.5 ? MAPR(m.mat.mapSpecular).r : 1.0;
 #undef MAPR
 #if FLD_MAT_ANY
    // Field material program (row 1.3): after the maps, before the cut; it replaces what it writes. Its normal and
@@ -1250,12 +1315,24 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
    const float shEv = shMax > 0.0 ? sheenE(shNV, m.mat.sheenRoughness) : 0.0;
    const float shV = 1.0 - shMax * shEv;          // the base layer's share under the sheen
    const float3 shAmb = float3(m.mat.sheenColor) * (shW * shEv); // the sheen's own share of ambient light
-   const float3 f0 = mix(float3(0.04 + m.mat.f0Extra), base, metal); // GL's dielectric F0 from ior and specular
+   const float3 f0 = mix(float3(clamp((0.04 + m.mat.f0Extra) * specMap, 0.0, 1.0)) * float3(m.mat.specTint), base, metal); // dielectric F0 from ior, specular, mapSpecular and specTint
    const float3 iridK = kLayers ? iridGain(m.mat.iridescence, m.mat.iridIor, m.mat.iridThickness, nDotV, f0) : float3(1.0);
-   // Clearcoat (GL's): a layer on top; what it reflects at this angle never reaches the base below.
+   float3 anT = abs(n.z) < 0.999 ? normalize(cross(n, float3(0.0, 0.0, 1.0))) : normalize(cross(n, float3(1.0, 0.0, 0.0)));
+   if (dot(dp1, dp1) > 1e-12 && abs(m.mat.anisotropy) > 0.001)
+   {
+      const float3 dp2p = cross(dp2, n), dp1p = cross(n, dp1);
+      const float3 rawT = dp2p * shDu1.x + dp1p * shDu2.x;
+      if (dot(rawT, rawT) > 1e-12) anT = normalize(rawT);
+   }
+   float3 anB = normalize(cross(n, anT));
+   if (abs(m.mat.anisotropy) > 0.001) anisoRotate(n, anT, anB, m.mat.anisoRot);
+   float anAx = 0.0, anAy = 0.0;
+   if (abs(m.mat.anisotropy) > 0.001) anisoAlphas(rough, m.mat.anisotropy, anAx, anAy);
+   // Clearcoat (GL's + IOR & tint): a layer on top; what it reflects at this angle never reaches the base below.
    const float ccR = clamp(m.mat.coatRoughness, 0.02, 1.0);
-   const float ccFv = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
-   const float ccAt = 1.0 - ccW * ccFv;
+   const float ccF0 = coatF0(m.mat.coatIor > 0.5 ? m.mat.coatIor : 1.5);
+   const float ccFv = ccF0 + (1.0 - ccF0) * pow(1.0 - nDotV, 5.0);
+   const float3 ccAt = mix(float3(1.0), float3(m.mat.coatTint), ccW) * (1.0 - ccW * ccFv);
    float3 coatCol = float3(0.0);
    float3 col = float3(0.0);
    float3 floorBounce = float3(0.0);
@@ -1349,10 +1426,13 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       if (nDotL <= 0.0 && !((sssW > 0.0 && any(nlS + ssW > 0.0)) || (tlW > 0.0 && type != 5))) continue;
       const float3 nS = dot(n, lightDir) < 0.0 ? -n : n; // shadow rays leave on the light's side
       const float nDotH = max(dot(n, halfway), 0.0);
-      const float d = distGGX(nDotH, rough);
-      const float g = R3D_G2(nDotV, nDotL, rough);
       const float3 fr = fresnel(max(dot(halfway, viewDir), 0.0), f0);
-      float3 spec = (d * g * fr) / max(4.0 * nDotV * nDotL, 1e-7);
+      float3 spec;
+      if (abs(m.mat.anisotropy) > 0.001)
+         spec = ptDAniso(nDotH, dot(anT, halfway), dot(anB, halfway), anAx, anAy) *
+                ptVisAniso(nDotV, dot(anT, viewDir), dot(anB, viewDir), nDotL, dot(anT, lightDir), dot(anB, lightDir), anAx, anAy) * fr;
+      else
+         spec = (distGGX(nDotH, rough) * R3D_G2(nDotV, nDotL, rough) * fr) / max(4.0 * nDotV * nDotL, 1e-7);
       spec *= ggxMs(f0, rough, nDotV) * iridK;
       const float3 kD = (float3(1.0) - fr) * (1.0 - metal);
       const float3 radiance = radiance0 * atten;
@@ -1399,8 +1479,8 @@ fragment FOut r_fs(VOut in [[stage_in]], constant FrameU& f [[buffer(1)]], const
       float3 dif = float3(frontD * nDotL * shadow);
       if (sssW > 0.0) dif += (1.0 - tlW) * sssW * max(nlS + ssW, 0.0) / ((1.0 + ssW) * (1.0 + ssW)) * (nlS > 0.0 ? shadow : 1.0);
       if (tlW > 0.0) dif += tlW * max(-nlS, 0.0) * shadow;
-      col += ((kD * base / 3.14159265 * dif * L.terms.x + spec * nDotL * shadow * L.terms.y) * shK + shS * nDotL * shadow * L.terms.y) * radiance;
-      if (ccW > 0.0) coatCol += ccW * coatSpec(nDotH, nDotV, nDotL, max(dot(halfway, viewDir), 0.0), ccR) * L.terms.y * radiance * nDotL * shadow;
+      col += ((kD * base * orenNayar(n, viewDir, lightDir, nDotV, nDotL, m.mat.diffuseRough) * dif * L.terms.x + spec * nDotL * shadow * L.terms.y) * shK + shS * nDotL * shadow * L.terms.y) * radiance;
+      if (ccW > 0.0) coatCol += ccW * coatSpec(nDotH, nDotV, nDotL, max(dot(halfway, viewDir), 0.0), ccR, ccF0) * L.terms.y * radiance * nDotL * shadow;
    }
    if (!(f.gi.x > 0.5)) col += base / 3.14159265 * floorBounce * (0.25 * (1.0 - n.y)) * (1.0 - metal); // fake bounce only without real GI
    // GI and traced reflections run in tr_fs at half res; this pass writes their demodulated weights instead.
@@ -1508,7 +1588,7 @@ fragment TrOut tr_fs(SkyOut in [[stage_in]], constant TrU& u [[buffer(0)]], cons
                      device atomic_uint* wl [[buffer(2)]], // hist.y: 1 = the world's light memory is on
                      texture2d<float> nz [[texture(0)]], texture2d<float> gw [[texture(1)]], texture2d<float> rw [[texture(2)]],
                      texture2d<float> hist [[texture(3)]], texture2d<float> pnz [[texture(4)]], texture2d<float> et [[texture(9)]],
-                     array<texture2d<float>, 16> maps [[texture(10)]])
+                     array<texture2d<float>, 64> maps [[texture(10)]])
 {
    const bool hv = u.hist.x > 0.5, wlOn = u.hist.y > 0.5;
    TrOut o; o.g = float4(0.0); o.r = float4(0.0);
@@ -1865,7 +1945,7 @@ static inline float3 offRay(float3 p, float3 n)
                  abs(p.z) < kOrigin ? p.z + kFloat * n.z : pi.z);
 }
 
-struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; float4 rest; }; // rest.x: noise under which an 8x8 block sits a pass out (0: none does); info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one
+struct PtU { float4x4 invVP; float4 info; float4 em; float4 lens; float4 lr; float4 lu; float4 lf; float4 fog; float4 fogC; float4 fogLo; float4 fogHi; float4 fogN; float4 rest; float4 tile; }; // rest.x: noise under which an 8x8 block sits a pass out (0: none does); info: x prior samples, y max bounces, z frame, w width; em: x emitter triangles, y chance to sample one; tile: x0, y0, fullW, fullH (0 = full)
 // lens: thin-lens radius, focus distance, blades (below 3 round), blade turn; lr/lu/lf: camera right (w = bokeh ratio), up, forward
 // fog (row 5.3): x extinction per unit (0 off), y HG g; fogC the scattered share; fogLo/fogHi the medium's box;
 // absorption per unit r, g, b in fog.w, fogLo.w, fogHi.w; fogN: x patchiness 0..1, y patches per unit
@@ -1896,7 +1976,7 @@ float2 ptProbs(float3 f0, float metal, float nV)
 }
 // Glass: the exact unpolarised dielectric Fresnel (eta = n_i / n_t, 1 past the critical angle) and Smith G1 for GGX.
 // f(V, L) * cos(L), and the pdf of drawing L by ptProbs. w: a light's diffuse and specular terms.
-float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float rough, float3 f0, float2 w, float3 ms, thread float& pdf)
+float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float rough, float3 f0, float2 w, float3 ms, thread float& pdf, float diffRough = 0.0)
 {
    const float nL = dot(n, L);
    if (nL <= 1e-6) { pdf = 0.0; return float3(0.0); }
@@ -1906,7 +1986,7 @@ float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float roug
    const float a = max(0.002, rough * rough);
    const float D = ptD(nH, a);
    const float3 F = ptF(vH, f0);
-   const float3 fr = D * ptVis(nV, nL, a) * F * ms * w.y + (float3(1.0) - F) * (1.0 - metal) * base * (w.x / 3.14159265);
+   const float3 fr = D * ptVis(nV, nL, a) * F * ms * w.y + (float3(1.0) - F) * (1.0 - metal) * base * (w.x * orenNayar(n, V, L, nV, nL, diffRough));
    const float2 p = ptProbs(f0, metal, nV);
    pdf = p.x * D * nH / max(4.0 * vH, 1e-6) + p.y * nL / 3.14159265;
    return fr * nL;
@@ -1916,7 +1996,7 @@ float3 ptEval(float3 n, float3 V, float3 L, float3 base, float metal, float roug
 struct PtHit { intersection_type type; float distance; uint primitive_id, geometry_id, instance_id; float2 triangle_barycentric_coord; };
 inline bool cutBy(constant RInst& I) { return kCut && I.mat.mapOpacity > 0.5 && I.mat.program == 0.0; } // as CutOut() marks them for the tree
 #if __METAL_VERSION__ >= 240
-bool cutOpen(constant RInst& I, array<texture2d<float>, 16> maps, uint prim, float2 bc, uint salt)
+bool cutOpen(constant RInst& I, array<texture2d<float>, 64> maps, uint prim, float2 bc, uint salt)
 {
    const device uint* ib = reinterpret_cast<const device uint*>(I.ib);
    const uint3 ix = uint3(ib[prim * 3], ib[prim * 3 + 1], ib[prim * 3 + 2]);
@@ -1950,7 +2030,7 @@ bool cutOpen(constant RInst& I, array<texture2d<float>, 16> maps, uint prim, flo
    // Part coverage by chance: the same draw however often the walk meets this triangle.
    return alpha < (cutAt > 0.0 ? cutAt : float(pcg(salt ^ (prim * 0x9e3779b9u)) >> 8) / 16777216.0);
 }
-template <typename Q> bool cutWalk(thread Q& q, constant RInst* inst, array<texture2d<float>, 16> maps, uint salt)
+template <typename Q> bool cutWalk(thread Q& q, constant RInst* inst, array<texture2d<float>, 64> maps, uint salt)
 {
    while (q.next())
    {
@@ -1961,7 +2041,7 @@ template <typename Q> bool cutWalk(thread Q& q, constant RInst* inst, array<text
    return q.get_committed_intersection_type() == intersection_type::triangle;
 }
 #endif
-PtHit ptTrace(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps, ray r, uint mask, uint salt)
+PtHit ptTrace(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 64> maps, ray r, uint mask, uint salt)
 {
    PtHit o; o.type = intersection_type::none; o.distance = 0.0; o.primitive_id = 0u; o.geometry_id = 0u; o.instance_id = 0u; o.triangle_barycentric_coord = float2(0.0);
 #if __METAL_VERSION__ >= 240
@@ -1987,9 +2067,24 @@ PtHit ptTrace(instance_acceleration_structure tlas, constant RInst* inst, array<
    }
    return o;
 }
+float3 ptEvalAniso(float3 n, float3 t, float3 b, float3 V, float3 L, float3 base, float metal, float ax, float ay, float3 f0, float2 w, float3 ms, thread float& pdf, float diffRough = 0.0)
+{
+   const float nL = dot(n, L);
+   if (nL <= 1e-6) { pdf = 0.0; return float3(0.0); }
+   const float nV = max(dot(n, V), 1e-4);
+   const float3 H = normalize(V + L);
+   const float nH = max(dot(n, H), 0.0), vH = max(dot(V, H), 1e-4);
+   const float D = ptDAniso(nH, dot(t, H), dot(b, H), ax, ay);
+   const float Vis = ptVisAniso(nV, dot(t, V), dot(b, V), nL, dot(t, L), dot(b, L), ax, ay);
+   const float3 F = ptF(vH, f0);
+   const float3 fr = D * Vis * F * ms * w.y + (float3(1.0) - F) * (1.0 - metal) * base * (w.x * orenNayar(n, V, L, nV, nL, diffRough));
+   const float2 p = ptProbs(f0, metal, nV);
+   pdf = p.x * D * ptG1Aniso(nV, dot(t, V), dot(b, V), ax, ay) / max(4.0 * nV, 1e-6) + p.y * nL / 3.14159265;
+   return fr * nL;
+}
 // Settle's shadow ray: it passes cut-outs and see-through surfaces as the camera ray does (opacity and the opacity
 // map against the cutoff, or by chance below 1), so a leaf's holes let light through as in Cycles.
-bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 16> maps,
+bool occludedAlpha(instance_acceleration_structure tlas, constant RInst* inst, array<texture2d<float>, 64> maps,
                    float3 o, float3 d, float tmax, float eps, thread uint& seed, int li = -1)
 {
    if (kPlain) // the first thing met settles it
@@ -2446,7 +2541,7 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
                       texture2d<float> ecdf [[texture(3)]],
                       texture2d<float, access::write> oAcc [[texture(4)]], texture2d<float, access::write> oAux [[texture(5)]], texture2d<float, access::write> oGd [[texture(6)]],
                       texture2d<float> eLut [[texture(8)]], texture2d<float> et [[texture(9)]],
-                      array<texture2d<float>, 16> maps [[texture(10)]])
+                      array<texture2d<float>, 64> maps [[texture(10)]])
 {
    const uint2 px = uint2(in.pos.xy);
    // An 8x8 block whose own noise is already well under the picture's sits this pass out, so the rays go where the grain is.
@@ -2480,11 +2575,14 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          return;
       }
    }
-   const uint pxId = px.x + 8192u * px.y;
-   uint seed = pcg(pxId) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
-   Lds qs = { uint(u.info.x), pcg(pxId), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
+   // Native region/tile support: fpx & fw/fh address the full image while prev/out stay tile-local.
+   const uint2 fpx = px + uint2(u.tile.xy);
    const float H = float(prev.get_height());
-   float2 ndc = float2(2.0 * (float(px.x) + rnd(qs)) / u.info.w - 1.0, 2.0 * (float(px.y) + rnd(qs)) / H - 1.0);
+   const float fw = u.tile.z > 0.0 ? u.tile.z : u.info.w;
+   const float fh = u.tile.w > 0.0 ? u.tile.w : H;
+   uint seed = pcg(fpx.x + 8192u * fpx.y) ^ pcg(uint(u.info.z) * 2654435761u + 17u);
+   Lds qs = { uint(u.info.x), pcg(fpx.x + 8192u * fpx.y), 0u, 0u, pcg(seed ^ 0x5bd1e995u) }; // u.info.x: samples so far
+   float2 ndc = float2(2.0 * (float(fpx.x) + rnd(qs)) / fw - 1.0, 2.0 * (float(fpx.y) + rnd(qs)) / fh - 1.0);
    const float2 ndc0 = ndc;
    // Row 6.2 lens: radial distortion k r^2 (lf.w, + pincushion, - barrel) and lateral chromatic
    // aberration (fogC.w): each sample sees one channel through its own scale and counts 3x in that channel.
@@ -2653,13 +2751,14 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          else if (lcAsk && !lcCut && lcRead(lc, p, lcN, float3(rnd(seed), rnd(seed), rnd(seed)) - 0.5, lcCell, lcLv, recOf(inst, h), seed, v)) { L += T * v; break; }
       }
       float3 emMap = float3(1.0); float shW = hairM ? 0.0 : I.mat.sheen, ccW = hairM ? 0.0 : I.mat.coat;
+      float specMap = 1.0, transMap = 1.0;
 #if FLD_MAT_ANY
       float3 fldEm = float3(0.0); bool fldEmSet = false;
       const bool fldOn = abs(I.mat.program) > 0.5;
 #else
       const bool fldOn = false;
 #endif
-      if (I.mat.mapAlbedo > 0.5 || I.mat.mapRoughness > 0.5 || I.mat.mapMetallic > 0.5 || I.mat.mapNormal > 0.5 || I.mat.mapAo > 0.5 || I.mat.mapEmission > 0.5 || I.mat.mapSheen > 0.5 || I.mat.mapOpacity > 0.5 || I.mat.mapCoat > 0.5 || I.mat.mapTransmission > 0.5 || I.mat.hairShift > 0.5 || fldOn)
+      if (I.mat.mapAlbedo > 0.5 || I.mat.mapRoughness > 0.5 || I.mat.mapMetallic > 0.5 || I.mat.mapNormal > 0.5 || I.mat.mapAo > 0.5 || I.mat.mapEmission > 0.5 || I.mat.mapSheen > 0.5 || I.mat.mapOpacity > 0.5 || I.mat.mapCoat > 0.5 || I.mat.mapTransmission > 0.5 || I.mat.mapSpecular > 0.5 || I.mat.hairShift > 0.5 || fldOn)
       {
          // Maps at the hit, through the mapping: full detail on the camera hit (the jittered samples filter it), a
          // blurred level after a bounce. Normal maps take the triangle's uv tangent frame.
@@ -2684,6 +2783,8 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          if (I.mat.mapEmission > 0.5) emMap = mapLin(MAPT(I.mat.mapEmission).rgb);
          if (I.mat.mapSheen > 0.5) shW *= MAPT(I.mat.mapSheen).r;
          if (I.mat.mapCoat > 0.5) ccW *= MAPT(I.mat.mapCoat).r;
+         if (I.mat.mapTransmission > 0.5) transMap = MAPT(I.mat.mapTransmission).r;
+         if (I.mat.mapSpecular > 0.5) specMap = MAPT(I.mat.mapSpecular).r;
          float alpha = 1.0 - I.mat.clear;
          if (I.mat.mapOpacity > 0.5) alpha *= MAPT(I.mat.mapOpacity).r;
 #undef MAPT
@@ -2876,7 +2977,53 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       }
       const float shNV = max(dot(shN, V), 1e-4);
       const float shMax = shW * maxc(float3(I.mat.sheenColor)), shV = shMax > 0.0 ? 1.0 - shMax * sheenE(shNV, I.mat.sheenRoughness) : 1.0;
-      const float3 f0 = mix(float3(0.04 + I.mat.f0Extra), base, metal);
+      const float3 f0 = mix(float3(clamp((0.04 + I.mat.f0Extra) * specMap, 0.0, 1.0)) * float3(I.mat.specTint), base, metal);
+      const uint mf = as_type<uint>(I.mat.matFlags);
+      if ((mf & 1u) != 0u) // holdout: transparent alpha on primary ray, blocks GI on bounces
+      {
+         if (b == 0) { cov = 0.0; L = float3(0.0); L0 = float3(0.0); alb0 = float3(0.0); }
+         break;
+      }
+      if ((mf & 2u) != 0u && b == 0) // shadow catcher: outputs shadow ratio matte on primary hit; bounces GI for b > 0
+      {
+         float3 ldsc = float3(0.0, 1.0, 0.0), Lesc = float3(0.0); float tmsc = 0.0, pLsc = -1.0; float2 ltsc = float2(1.0); int lixsc = -1;
+         ptPickLight(f, LL, ems, nEm, pEm, int(f.fld.y + 0.5), p, qs, ldsc, Lesc, tmsc, pLsc, ltsc, I.mat.unlit, lixsc);
+         const float nLsc = max(dot(n, ldsc), 0.0);
+         float uLum = 0.0, sLum = 0.0;
+         if (nLsc > 1e-5 && dot(ns, ldsc) > 0.0 && any(Lesc > 0.0))
+         {
+            const float3 uLe = Lesc * fogTr(u, p, ldsc, tmsc);
+            float3 sLe = uLe;
+            if (pLsc > -1.5 && occludedAlpha(rtArgs.tlas, inst, maps, offRay(p, ns), ldsc, tmsc, f.shQ.w, seed, lixsc))
+               sLe *= (pLsc > 0.0 ? 0.0 : 1.0 - f.shP.w);
+            uLum = dot(uLe * nLsc * ltsc.x, float3(0.2126, 0.7152, 0.0722));
+            sLum = dot(sLe * nLsc * ltsc.x, float3(0.2126, 0.7152, 0.0722));
+         }
+         cov = uLum > 1e-5 ? clamp(1.0 - sLum / uLum, 0.0, 1.0) : 0.0;
+         L = float3(0.0); L0 = float3(0.0); alb0 = float3(1.0);
+         break;
+      }
+      const bool useAniso = !hairM && abs(I.mat.anisotropy) > 0.001;
+      float3 anT = float3(1.0, 0.0, 0.0), anB = float3(0.0, 1.0, 0.0);
+      float anAx = 0.0, anAy = 0.0;
+      if (useAniso)
+      {
+         anT = abs(n.z) < 0.999 ? normalize(cross(n, float3(0.0, 0.0, 1.0))) : normalize(cross(n, float3(1.0, 0.0, 0.0)));
+         if (I.uvb != 0)
+         {
+            const device float* uvs = reinterpret_cast<const device float*>(I.uvb);
+            const float2 u0 = float2(uvs[ix.x * 2], uvs[ix.x * 2 + 1]);
+            const float2 d1 = float2(uvs[ix.y * 2], uvs[ix.y * 2 + 1]) - u0, d2 = float2(uvs[ix.z * 2], uvs[ix.z * 2 + 1]) - u0;
+            const float3 a0 = float3(vb[ix.x * 6], vb[ix.x * 6 + 1], vb[ix.x * 6 + 2]);
+            const float3 e1 = float3(vb[ix.y * 6], vb[ix.y * 6 + 1], vb[ix.y * 6 + 2]) - a0, e2 = float3(vb[ix.z * 6], vb[ix.z * 6 + 1], vb[ix.z * 6 + 2]) - a0;
+            const float det = d1.x * d2.y - d2.x * d1.y;
+            if (abs(det) > 1e-12) { const float3 rawT = (I.normalM * float4((e1 * d2.y - e2 * d1.y) / det, 0.0)).xyz; if (dot(rawT, rawT) > 1e-12) anT = normalize(rawT - n * dot(rawT, n)); }
+         }
+         anB = normalize(cross(n, anT));
+         if (backHit) { anT = -anT; anB = -anB; }
+         anisoRotate(n, anT, anB, I.mat.anisoRot);
+         anisoAlphas(rough, I.mat.anisotropy, anAx, anAy);
+      }
       const float3 msK = ptMs(f0, rough, nDotV, eLut) * iridGain(I.mat.iridescence, I.mat.iridIor, I.mat.iridThickness, nDotV, f0);
       // Subsurface and translucency (C9) take the diffuse share by chance: mode 1 walks the volume, mode 2 passes the
       // diffuse to the far side; otherwise the plain diffuse.
@@ -2887,19 +3034,35 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          const float um = rnd(qs);
          dm = um < tlW ? 2 : (um < tlW + ssW && max(float3(I.mat.sssRadius).x, max(float3(I.mat.sssRadius).y, float3(I.mat.sssRadius).z)) > 1e-4 ? 1 : 0);
       }
-      const float glW = hairM ? 0.0 : clamp(I.mat.transmission, 0.0, 1.0) * (1.0 - metal);
+      const float glW = hairM ? 0.0 : clamp(I.mat.transmission * transMap, 0.0, 1.0) * (1.0 - metal);
       if (glW > 0.0 && rnd(qs) < glW)
       {
          // Glass by its share, as the GL tracer: a GGX microfacet, then reflect or refract by the exact Fresnel; the
          // weight is Walter et al. 2007's for a microfacet drawn from D * nDotH. Transmission takes the base colour.
-         const float ta = max(0.002, rough * rough);
+         const float tRough = I.mat.transRough > 0.0 ? clamp(I.mat.transRough, 0.0, 1.0) : rough;
+         const float ta = max(0.002, tRough * tRough);
          const float3 Hm = ggxSampleH(n, ta, rnd(qs), rnd(qs));
          const float cosI = dot(V, Hm);
          if (cosI <= 1e-5) break;
-         const float ior = max(I.mat.ior, 1.0001), eta = backHit ? ior : 1.0 / ior;
+         float ior = max(I.mat.ior, 1.0001);
+         if (I.mat.dispersion > 0.0 && b == 0)
+         {
+            const int ch = min(int(rnd(qs) * 3.0), 2);
+            const float shift = (ch == 0 ? -0.04 : (ch == 2 ? 0.04 : 0.0)) * I.mat.dispersion;
+            ior = max(ior + shift, 1.0001);
+            T *= ch == 0 ? float3(3.0, 0.0, 0.0) : (ch == 1 ? float3(0.0, 3.0, 0.0) : float3(0.0, 0.0, 3.0));
+         }
+         const float eta = backHit ? ior : 1.0 / ior;
          float3 nd; bool thru = false;
          if (rnd(qs) < ptFd(cosI, eta)) { nd = reflect(d, Hm); if (dot(ns, nd) <= 0.0) break; }
-         else { nd = refract(d, Hm, eta); if (dot(nd, nd) < 1e-6 || dot(ns, nd) >= 0.0) break; T *= base; thru = true; }
+         else
+         {
+            nd = refract(d, Hm, eta);
+            if (dot(nd, nd) < 1e-6 || dot(ns, nd) >= 0.0) break;
+            // Beer-Lambert volume absorption on exit through the dielectric (thickness = h.distance).
+            if (backHit) T *= exp(-(-log(max(base, float3(1e-4)))) * h.distance);
+            thru = true;
+         }
          const float gV = max(abs(dot(n, V)), 1e-4), gL = max(abs(dot(n, nd)), 1e-4), gH = max(dot(n, Hm), 1e-4);
          T *= min(cosI * ptG1(gV, ta) * ptG1(gL, ta) / (gV * gH), 4.0);
          lastPdfB = 1e8; skyK = float3(1.0); rk = thru ? 16u : 8u; // a sharp lobe: an emitter it finds counts in full
@@ -2944,17 +3107,19 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          float pB = 0.0;
          float3 fe = hairM ? hairBsdf(V, ld, hT, float3(I.mat.hairSigma), hBm, hBn, I.mat.hairShift, I.mat.ior, hH, pB) * lterms.x
                   : dm == 2 ? ptEvalT(n, V, ld, base, metal, rough, f0, lterms, msK, pB)
-                           : ptEval(n, V, ld, base, metal, rough, f0, dm == 1 ? float2(0.0, lterms.y) : lterms, msK, pB);
+                  : useAniso ? ptEvalAniso(n, anT, anB, V, ld, base, metal, anAx, anAy, f0, dm == 1 ? float2(0.0, lterms.y) : lterms, msK, pB, I.mat.diffuseRough)
+                           : ptEval(n, V, ld, base, metal, rough, f0, dm == 1 ? float2(0.0, lterms.y) : lterms, msK, pB, I.mat.diffuseRough);
          if (shW > 0.0 || ccW > 0.0)
          {
-            // Sheen and clearcoat on the light sample (the raster's lobes); bounces see the base BSDF.
+            // Sheen and clearcoat (with coatIor & coatTint) on the light sample; bounces see the base BSDF.
             const float nL = max(dot(n, ld), 0.0), nH = max(dot(n, normalize(V + ld)), 0.0), vH = max(dot(V, normalize(V + ld)), 0.0);
-            const float cF = 0.04 + 0.96 * pow(1.0 - nDotV, 5.0);
-            fe *= 1.0 - ccW * cF;
+            const float ccF0 = coatF0(I.mat.coatIor > 0.5 ? I.mat.coatIor : 1.5);
+            const float cF = ccF0 + (1.0 - ccF0) * pow(1.0 - nDotV, 5.0);
+            fe *= mix(float3(1.0), float3(I.mat.coatTint), ccW) * (1.0 - ccW * cF);
             if (shW > 0.0)
                fe = fe * shV
                   + float3(I.mat.sheenColor) * (I.mat.sheenDir != 0.0 ? sheenLtc(max(dot(shN, ld), 0.0), shNV, dot(ld, V), I.mat.sheenRoughness) * max(dot(shN, ld), 0.0) : sheenLtc(nL, nDotV, dot(ld, V), I.mat.sheenRoughness) * nL) * shW * lterms.y;
-            if (ccW > 0.0) fe += ccW * coatSpec(nH, nDotV, max(nL, 1e-4), vH, clamp(I.mat.coatRoughness, 0.02, 1.0)) * nL * lterms.y;
+            if (ccW > 0.0) fe += ccW * coatSpec(nH, nDotV, max(nL, 1e-4), vH, clamp(I.mat.coatRoughness, 0.02, 1.0), ccF0) * nL * lterms.y;
          }
          shOffer(sh, offRay(p, dot(ns, ld) < 0.0 ? -ns : ns), ld, tmax, T * fe * Le * (pL > 0.0 ? pL / max(pL * pL + pB * pB, 1e-20) : 1.0), // emitters: power-heuristic MIS
                  pL > 0.0 ? 0.0 : pL > -1.5 ? 1.0 - f.shP.w : 1.0, lix, seed);
@@ -2990,7 +3155,9 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
          if (pE > 0.0 && abs(eL) > 1e-5 && (dot(ns, ed) > 0.0) != under)
          {
             float pB = 0.0;
-            float3 fe = dm == 2 ? ptEvalT(n, V, ed, base, metal, rough, f0, float2(1.0), msK, pB) : ptEval(n, V, ed, base, metal, rough, f0, float2(1.0), msK, pB);
+            float3 fe = dm == 2 ? ptEvalT(n, V, ed, base, metal, rough, f0, float2(1.0), msK, pB)
+                      : useAniso ? ptEvalAniso(n, anT, anB, V, ed, base, metal, anAx, anAy, f0, float2(1.0), msK, pB, I.mat.diffuseRough)
+                                 : ptEval(n, V, ed, base, metal, rough, f0, float2(1.0), msK, pB, I.mat.diffuseRough);
             const float nLe = max(eL, 0.0);
             if (shW > 0.0) fe = fe * shV + float3(I.mat.sheenColor) * (I.mat.sheenDir != 0.0 ? sheenLtc(max(dot(shN, ed), 0.0), shNV, dot(ed, V), I.mat.sheenRoughness) * max(dot(shN, ed), 0.0) : sheenLtc(nLe, nDotV, dot(ed, V), I.mat.sheenRoughness) * nLe) * shW;
             fe *= mix(float3(1.0), f.ambient.xyz * 3.0, clamp((1.0 - ptProbs(f0, metal, nDotV).x) * abs(eL) / 3.14159265 / max(pB, 1e-6), 0.0, 1.0));
@@ -3136,10 +3303,12 @@ fragment void pt_fs(SkyOut in [[stage_in]], constant FrameU& f [[buffer(1)]], co
       const bool coatB = pC > 0.0 && rnd(qs) < pC;
       float3 nd; rk = 8u;
       if (coatB) { nd = reflect(d, ggxSampleH(n, ccR * ccR, rnd(qs), rnd(qs))); skyK = float3(1.0); }
-      else if (rnd(qs) < lp.x) { nd = reflect(d, ggxSampleH(n, a, rnd(qs), rnd(qs))); skyK = float3(1.0); }
+      else if (rnd(qs) < lp.x) { nd = reflect(d, useAniso ? ggxSampleHVndfAniso(n, anT, anB, V, anAx, anAy, rnd(qs), rnd(qs)) : ggxSampleH(n, a, rnd(qs), rnd(qs))); skyK = float3(1.0); }
       else { nd = cosineDir(dm == 2 ? -n : n, rnd(qs), rnd(qs)); skyK = f.ambient.xyz * 3.0; gath = true; rk = 4u; }
       float pdfB = 0.0;
-      float3 fB = dm == 2 ? ptEvalT(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB) : ptEval(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB);
+      float3 fB = dm == 2 ? ptEvalT(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB)
+                : useAniso ? ptEvalAniso(n, anT, anB, V, nd, base, metal, anAx, anAy, f0, float2(1.0), msK, pdfB, I.mat.diffuseRough)
+                           : ptEval(n, V, nd, base, metal, rough, f0, float2(1.0), msK, pdfB, I.mat.diffuseRough);
       float pdfC = 0.0;
       const float cnL = dot(n, nd);
       if (pC > 0.0 && cnL > 0.0)
@@ -3496,7 +3665,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
 
    using namespace rr;
    struct RInstH { uint64_t vb, ib, uvb, wr, cb, pad; float normalM[16]; R3dMatH mat; };
-   static_assert(sizeof(RInstH) == 512, "RInst layout as the shader's");
+   static_assert(sizeof(RInstH) == 560, "RInst layout as the shader's");
 
    class MetalRaster final : public RasterRenderer
    {
@@ -4449,12 +4618,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                if (e.key == t.key) { c = &e; break; }
             if (!c)
             {
-               MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:(NSUInteger)t.w height:(NSUInteger)t.h mipmapped:YES];
+               const NSUInteger ch = (NSUInteger)std::max(1, t.channels);
+               MTLTextureDescriptor* d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:(ch == 1 ? MTLPixelFormatR8Unorm : MTLPixelFormatRGBA8Unorm) width:(NSUInteger)t.w height:(NSUInteger)t.h mipmapped:YES];
                d.usage = MTLTextureUsageShaderRead;
                id<MTLTexture> tex = [mDev newTextureWithDescriptor:d];
                if (!tex)
                   continue;
-               [tex replaceRegion:MTLRegionMake2D(0, 0, (NSUInteger)t.w, (NSUInteger)t.h) mipmapLevel:0 withBytes:t.rgba bytesPerRow:(NSUInteger)t.w * 4];
+               [tex replaceRegion:MTLRegionMake2D(0, 0, (NSUInteger)t.w, (NSUInteger)t.h) mipmapLevel:0 withBytes:t.rgba bytesPerRow:(NSUInteger)t.w * ch];
                if (!blit) blit = [cb blitCommandEncoder];
                [blit generateMipmapsForTexture:tex];
                MapTex e;
@@ -4462,8 +4632,16 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
                double acc[3] = { 0, 0, 0 }; size_t n = 0;
                const size_t step = std::max<size_t>(1, ((size_t)t.w * t.h) / 65536);
                for (size_t k = 0; k < (size_t)t.w * t.h; k += step, n++)
-                  for (int ch = 0; ch < 3; ch++)
-                     acc[ch] += ToLin(t.rgba[k * 4 + ch] / 255.0f);
+               {
+                  if (ch == 1)
+                  {
+                     const float v = ToLin(t.rgba[k] / 255.0f);
+                     acc[0] += v; acc[1] += v; acc[2] += v;
+                  }
+                  else
+                     for (int ci = 0; ci < 3; ci++)
+                        acc[ci] += ToLin(t.rgba[k * 4 + ci] / 255.0f);
+               }
                for (int ch = 0; ch < 3; ch++)
                   e.mean[ch] = n ? (float)(acc[ch] / n) : 1.0f;
                mMapCache.push_back(e);
@@ -4902,7 +5080,7 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          [enc setFragmentTexture:mVis atIndex:7];
          [enc setFragmentTexture:mVisD atIndex:8];
          [enc setFragmentTexture:(mask && fr.fogDensity > 0.0f) ? mVisF : FogNone() atIndex:6]; // row 5.4: 1x1 = no fog
-         [enc setFragmentTexture:(mask && fr.fogDensity > 0.0f) ? mVisE : FogNone() atIndex:26];
+         [enc setFragmentTexture:(mask && fr.fogDensity > 0.0f) ? mVisE : FogNone() atIndex:80];
          const bool envBg = fr.envBackground && (int(f.envm[0]) & 2) != 0, fogBg = !envBg && mask && fr.fogDensity > 0.0f;
          if ((envBg || fogBg) && mBgPsoMrt && mBgPsoDir)
          {
@@ -5451,9 +5629,18 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          for (int s = 0; s < std::max(1, spp) && ok; s++)
          {
             const int cur = 1 - mPtCur;
-            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4], rest[4]; } pu;
+            struct { float invVP[16]; float info[4]; float em[4]; float lens[4], lr[4], lu[4], lf[4], fog[4], fogC[4], fogLo[4], fogHi[4], fogN[4], rest[4], tile[4]; } pu;
             constexpr float kRest = 0.5f;
             pu.rest[0] = mPtN >= 16 && mPtNoise > 0.0f ? kRest * mPtNoise : 0.0f; pu.rest[1] = pu.rest[2] = pu.rest[3] = 0.0f;
+            pu.tile[0] = (float)fr.tileX; pu.tile[1] = (float)fr.tileY; pu.tile[2] = (float)fr.fullW; pu.tile[3] = (float)fr.fullH;
+            if (const char* te = std::getenv("INFINITE_ENGINE_TILE"))
+            {
+               int tx = 0, ty = 0, tw = 0, th = 0;
+               if (std::sscanf(te, "%d,%d,%d,%d", &tx, &ty, &tw, &th) == 4 && tw > 0 && th > 0)
+               {
+                  pu.tile[0] = (float)tx; pu.tile[1] = (float)ty; pu.tile[2] = (float)tw; pu.tile[3] = (float)th;
+               }
+            }
             pu.fog[0] = fr.fogDensity; pu.fog[1] = fr.fogAnisotropy; pu.fog[2] = fr.fogFalloff;
             for (int k = 0; k < 3; k++) { pu.fogC[k] = fr.fogColor[k]; pu.fogLo[k] = fr.fogMin[k]; pu.fogHi[k] = fr.fogMax[k]; }
             pu.fogN[0] = fr.fogPatch; pu.fogN[1] = 1.0f / std::max(fr.fogPatchSize, 1e-3f);
@@ -5552,6 +5739,58 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
          id<MTLTexture> dn = mDenoise ? Denoise(cb, img.Width(), img.Height()) : nil;
          PtResolve(cb, img, fr, dn, dn ? 1.0f : 0.0f);
          run(cb);
+         // Optional native AOV export (beauty, albedo, normal, depth, variance) when INFINITE_ENGINE_AOV_DIR is set.
+         if (const char* aovDir = std::getenv("INFINITE_ENGINE_AOV_DIR"); aovDir && aovDir[0] && cb.status == MTLCommandBufferStatusCompleted && mPtN > 0)
+         {
+            const NSUInteger aw = (NSUInteger)img.Width(), ah = (NSUInteger)img.Height();
+            id<MTLTexture> srcs[3] = { mPtAcc[mPtCur], mPtAux[mPtCur], mPtGd[mPtCur] };
+            id<MTLBuffer> stg[3] = {};
+            const NSUInteger bpr = aw * 16;
+            id<MTLCommandBuffer> acb = [mQueue commandBuffer];
+            id<MTLBlitCommandEncoder> abe = [acb blitCommandEncoder];
+            for (int k = 0; k < 3; k++)
+            {
+               stg[k] = [mDev newBufferWithLength:bpr * ah options:MTLResourceStorageModeShared];
+               [abe copyFromTexture:srcs[k] sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
+                         sourceSize:MTLSizeMake(aw, ah, 1) toBuffer:stg[k] destinationOffset:0 destinationBytesPerRow:bpr destinationBytesPerImage:bpr * ah];
+            }
+            [abe endEncoding];
+            [acb commit];
+            [acb waitUntilCompleted];
+            const float* accP = (const float*)stg[0].contents;
+            const float* auxP = (const float*)stg[1].contents;
+            const float* gdP  = (const float*)stg[2].contents;
+            const size_t np = (size_t)aw * ah;
+            std::vector<float> beauty(np * 3), albedo(np * 3), normal(np * 3), depth(np), var(np);
+            for (size_t i = 0; i < np; i++)
+            {
+               const float hits = std::max(accP[i * 4 + 3], 1e-4f);
+               const float br = accP[i * 4 + 0] / hits, bg = accP[i * 4 + 1] / hits, bb = accP[i * 4 + 2] / hits;
+               beauty[i * 3 + 0] = br; beauty[i * 3 + 1] = bg; beauty[i * 3 + 2] = bb;
+               albedo[i * 3 + 0] = auxP[i * 4 + 0] / hits; albedo[i * 3 + 1] = auxP[i * 4 + 1] / hits; albedo[i * 3 + 2] = auxP[i * 4 + 2] / hits;
+               const float nx = gdP[i * 4 + 0], ny = gdP[i * 4 + 1], nz = gdP[i * 4 + 2];
+               const float nl = std::sqrt(nx * nx + ny * ny + nz * nz);
+               if (nl > 1e-5f) { normal[i * 3 + 0] = nx / nl; normal[i * 3 + 1] = ny / nl; normal[i * 3 + 2] = nz / nl; }
+               depth[i] = gdP[i * 4 + 3] / hits;
+               const float lum = 0.2126f * br + 0.7152f * bg + 0.0722f * bb;
+               var[i] = std::max(auxP[i * 4 + 3] / hits - lum * lum, 0.0f) / hits;
+            }
+            auto dumpF = [&](const char* name, const float* data, size_t cnt) {
+               std::string p = std::string(aovDir) + "/" + name;
+               if (FILE* fp = std::fopen(p.c_str(), "wb")) { std::fwrite(data, sizeof(float), cnt, fp); std::fclose(fp); }
+            };
+            dumpF("beauty.f32", beauty.data(), beauty.size());
+            dumpF("albedo.f32", albedo.data(), albedo.size());
+            dumpF("normal.f32", normal.data(), normal.size());
+            dumpF("depth.f32", depth.data(), depth.size());
+            dumpF("variance.f32", var.data(), var.size());
+            std::string mp = std::string(aovDir) + "/aovs.json";
+            if (FILE* fp = std::fopen(mp.c_str(), "w"))
+            {
+               std::fprintf(fp, "{\"width\":%lu,\"height\":%lu,\"samples\":%d,\"passes\":[\"beauty.f32\",\"albedo.f32\",\"normal.f32\",\"depth.f32\",\"variance.f32\"]}\n", (unsigned long)aw, (unsigned long)ah, mPtN);
+               std::fclose(fp);
+            }
+         }
          if (gpuMs) *gpuMs = gpuSum;
          if (sProf) std::fprintf(stderr, "ENGINE_PROF jobs=%d longest_ms=%.1f\n", jobs, longest);
          mPtNoise = -1.0f;
@@ -6266,7 +6505,13 @@ fragment float4 bg_fs(SkyOut in [[stage_in]], constant BgU& u [[buffer(0)]], con
       std::vector<char> mBlasDirty;   // vertices moved in place; refit before the next instance build
       // Merged still copies (BuildMerged): mMgList the instances in structure order, mMgSet each structure's stretch of
       // it. mTlasSrc: the instance behind each ray record; mTlasLink: see recOf. The TLAS is rebuilt only when its key changes.
-      const long long kMergeTris = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_TRIS"); return e ? std::atoll(e) : 10000000LL; }();
+      const long long kMergeTris = [] {
+         if (const char* e = std::getenv("INFINITE_ENGINE_MERGE_TRIS")) return std::atoll(e);
+         unsigned long long mem = 8ull << 30;
+         size_t len = sizeof(mem);
+         sysctlbyname("hw.memsize", &mem, &len, nullptr, 0);
+         return mem <= (8ull << 30) ? 2000000LL : 10000000LL;
+      }();
       const long long kMergeChunk = [] { const char* e = std::getenv("INFINITE_ENGINE_MERGE_CHUNK"); return e ? std::atoll(e) : 3000000LL; }();
       std::vector<int> mTlasSrc, mMgList;
       std::vector<uint32_t> mTlasLink;

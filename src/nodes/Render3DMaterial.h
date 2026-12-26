@@ -41,7 +41,9 @@
    F1(p8) F1(p9) F1(p10) F1(p11) F1(p12) F1(p13) F1(p14) F1(p15) \
    F1(sheenDir) F1(strandFrom) F1(objRand) F1(unlit) \
    F1(noShadow) F1(tint) F1(microKind) F1(bevel) \
-   F1(microSize) F1(microStrength) F1(spare6) F1(spare7)
+   F1(microSize) F1(microStrength) F1(mapSpecular) F1(transRough) \
+   F1(dispersion) F1(anisotropy) F1(anisoRot) F1(coatIor) \
+   F1(diffuseRough) F3(coatTint) F3(specTint) F1(matFlags)
 
 #define R3D_MAT_MSL_F3(n) "packed_float3 " #n "; "
 #define R3D_MAT_MSL_F1(n) "float " #n "; "
@@ -50,4 +52,4 @@
 #define R3D_MAT_C_F3(n) float n[3];
 #define R3D_MAT_C_F1(n) float n;
 struct R3dMatH { R3D_MAT_FIELDS(R3D_MAT_C_F3, R3D_MAT_C_F1) };
-static_assert(sizeof(R3dMatH) == 400, "MatRec: 100 floats (keep a multiple of 16 bytes)");
+static_assert(sizeof(R3dMatH) == 448, "MatRec: 112 floats (keep a multiple of 16 bytes)");
