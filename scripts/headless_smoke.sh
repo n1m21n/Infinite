@@ -712,7 +712,13 @@ case "$BIN" in *.com|*.exe) ;; *)
   check "session: whole control lists, no pile of undrawn frames (tests/headless/session)" $rc
   INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_unseen.py" > "$OUT/unseen.log" 2>&1; rc=$?
   [ $rc = 0 ] || tail -30 "$OUT/unseen.log"
-  check "session: frames nobody looks at change nothing (tests/headless/session)" $rc ;;
+  check "session: frames nobody looks at change nothing (tests/headless/session)" $rc
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_same_twice.py" > "$OUT/twice.log" 2>&1; rc=$?
+  [ "$rc" = 0 ] || tail -20 "$OUT/twice.log"
+  check "session: a piece plays the same twice (tests/headless/session)" $rc
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_heard.py" > "$OUT/heard.log" 2>&1; rc=$?
+  [ "$rc" = 0 ] || tail -20 "$OUT/heard.log"
+  check "session: what is heard is what is exported (tests/headless/session)" $rc ;;
 esac
 
 rm -rf "$OUT"

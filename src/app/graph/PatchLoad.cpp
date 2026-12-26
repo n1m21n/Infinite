@@ -1,6 +1,7 @@
 // Patch load, auto layout, field graph regenerate, undo/redo, copy/paste (moved verbatim from main.cpp).
 #include "app/graph/ApiRegistry.h"
 #include "app/AppShared.h"
+#include "app/graph/PendingNames.h"
 #include "core/UndoDescribe.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/MediaCollect.h"
@@ -527,7 +528,7 @@ namespace app
    void StashPendingKeyed(PendingKeyed& p)
    {
       // A render has probed every type before it loads; a session answering calls has not, so it waits like the window.
-      p.active = (!p.mods.empty() || !p.exprs.empty()) && (!HeadlessJobActive() || gHeadlessJob.serve);
+      p.active = (!p.mods.empty() || !p.exprs.empty() || !PendingNames().empty()) && (!HeadlessJobActive() || gHeadlessJob.serve);
       gHeadlessProbeAll = p.active; // draw every body each frame until the keys are joined
       gPendingKeyed = std::move(p);
    }
@@ -694,11 +695,12 @@ namespace app
 
       std::string openNote;
       PendingKeyed pending;
+      PendingNames().clear();
       if (data.hasKeyRefs)
       {
          // Keys and option names need a drawn node of each type (a headless run has probed
          // them). The window app has not: mod/expr lines wait until the nodes have drawn
-         // (PollPendingKeyed); dropdown option names cannot be resolved and are skipped.
+         // (PollPendingKeyed), and so do menu choices given by name.
          std::vector<Headless::Issue> keyErrors;
          PatchSchema::ResolveKeys(data, MakeSchemaEnv(false), keyErrors);
          if (!keyErrors.empty() || data.hasKeyRefs)
@@ -717,14 +719,18 @@ namespace app
                                    data.expressions.end());
             for (Patch::NodeRecord& n : data.nodes)
                n.params.erase(std::remove_if(n.params.begin(), n.params.end(),
-                                             [](const std::pair<std::string, std::string>& p)
+                                             [&n](const std::pair<std::string, std::string>& p)
                                              {
                                                 char* end = nullptr;
                                                 std::strtod(p.second.c_str(), &end);
-                                                return p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                const bool word = p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                if (word)
+                                                   PendingNames().push_back({ n.index, p.first, p.second });
+                                                return word;
                                              }),
                               n.params.end());
-            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size()) + " binding(s) by control name will attach once the nodes have drawn";
+            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size() + PendingNames().size()) +
+                       " binding(s) and choices by name will attach once the nodes have drawn";
          }
       }
 
