@@ -801,7 +801,7 @@ def index_page(items):
   {chrome.footer_html(rel)}
 
   <script src="../site.js?v={chrome.JS_VERSION}" defer></script>
-  <script src="../deck.js?v=6" defer></script>
+  <script src="../deck.js?v=7" defer></script>
   <script src="../nodebrowser.js?v={_jsv()}" defer></script>
 </body>
 </html>
