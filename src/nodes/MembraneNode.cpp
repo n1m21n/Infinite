@@ -25,7 +25,6 @@ namespace
    };
 
    constexpr int kModes = 14;
-   constexpr double kPi = 3.14159265358979323846;
    constexpr double kTwoPi = 6.28318530717958647692;
    constexpr int kChunk = 16; // update pitch-glide rotating phasors every 16 samples (~0.33 ms @ 48 kHz)
 
@@ -179,7 +178,7 @@ namespace
       float re = 0.0f, im = 0.0f;
       float c = 1.0f, s = 0.0f;
       float bIn = 0.0f;
-      float gOut = 0.0f;
+      float gIn = 0.0f; // how hard this strike drives the mode (position, tone, velocity)
       float ratio = 1.0f;
       float dampMul = 1.0f;
       float panL = 0.707f, panR = 0.707f;
@@ -203,6 +202,7 @@ namespace
       float pulseAmp = 0.0f;
       float noiseHp = 0.0f;
       float level = 0.0f;
+      float lastL = 0.0f, lastR = 0.0f; // the last output sample, for the steal fade
       uint64_t age = 0;
       int chunkLeft = 0;
 
@@ -217,10 +217,10 @@ namespace
          for (auto& m : modes)
          {
             m.re = m.im = 0.0f;
-            m.gOut = 0.0f;
+            m.gIn = 0.0f;
          }
          cavX1 = cavX2 = cavY1 = cavY2 = 0.0f;
-         bendEnv = excEnv = noiseHp = level = 0.0f;
+         bendEnv = excEnv = noiseHp = level = lastL = lastR = 0.0f;
          pulsePos = pulseLen = 0;
       }
    };
@@ -244,6 +244,8 @@ public:
       mMailbox.PrepareToPlay(mSampleRate);
       mDcL.SetSampleRate(mSampleRate);
       mDcR.SetSampleRate(mSampleRate);
+      mStealL.SetSampleRate(mSampleRate);
+      mStealR.SetSampleRate(mSampleRate);
       mNoiseClockInc = (float)(48000.0 / mSampleRate);
       Reset();
    }
@@ -254,6 +256,8 @@ public:
          v.active = false;
       mDcL.Reset();
       mDcR.Reset();
+      mStealL.Reset();
+      mStealR.Reset();
       mNoisePhase = 0.0f;
       mNoisePrev = mNoiseCur = 0.0f;
       mNextAge = 1;
@@ -326,7 +330,7 @@ public:
          }
          const float nz = mNoisePrev + (mNoiseCur - mNoisePrev) * mNoisePhase;
 
-         float sumL = 0.0f, sumR = 0.0f;
+         float sumL = mStealL.Next(), sumR = mStealR.Next();
          for (auto& v : mVoices)
          {
             if (!v.active)
@@ -339,6 +343,8 @@ public:
             v.chunkLeft--;
             float vl = 0.0f, vr = 0.0f;
             RenderVoice(v, nz, position, tension, tone, body, vl, vr);
+            v.lastL = vl;
+            v.lastR = vr;
             sumL += vl;
             sumR += vr;
          }
@@ -377,8 +383,10 @@ private:
          const double f = (double)v.f0 * (double)ms.ratio;
          if (f >= maxHz || f < 16.0)
          {
+            // Out of band: drop what it holds. Left at c = 1 a mode that a bend pushed over the line froze where it
+            // was, and its voice held that offset for good.
             ms.bIn = 0.0f;
-            ms.c = 1.0f;
+            ms.c = 0.0f;
             ms.s = 0.0f;
             continue;
          }
@@ -435,16 +443,13 @@ private:
       for (int m = 0; m < kModes; m++)
       {
          ModeState& ms = v.modes[m];
-         if (ms.gOut == 0.0f)
-            continue;
-         const float t = ms.re + ms.bIn * exc;
+         const float t = ms.re + ms.bIn * ms.gIn * exc;
          const float nre = ms.c * t - ms.s * ms.im;
          const float nim = ms.s * t + ms.c * ms.im;
          ms.re = DspMath::FlushDenormal(nre);
          ms.im = DspMath::FlushDenormal(nim);
-         const float y = ms.gOut * nim;
-         mL += y * ms.panL;
-         mR += y * ms.panR;
+         mL += nim * ms.panL;
+         mR += nim * ms.panR;
       }
 
       // Coupled Helmholtz kettle / shell / Gu air cavity fed by membrane sum.
@@ -500,7 +505,14 @@ private:
       }
       MembraneVoice& v = mVoices[slot];
       if (!same)
+      {
+         if (v.active)
+         {
+            mStealL.Take(v.lastL);
+            mStealR.Take(v.lastR);
+         }
          v.Clear();
+      }
 
       const double sr = mSampleRate;
       const float position = mPosition.load(std::memory_order_relaxed);
@@ -548,15 +560,17 @@ private:
          }
          // Velocity + tone brightness tilt for upper partials.
          const float velTilt = std::pow(std::max(1.0f, ms.ratio), -0.45f * (1.0f - tone) + 0.25f * (v.velocity - 0.5f));
-         st.gOut = ms.gain * wRad * velTilt;
-         normSq += (double)st.gOut * (double)st.gOut;
+         // The weight goes in with the strike, not on the output: a roll on a ringing head must not re-scale what is
+         // already sounding (it clicked whenever velocity or position changed between two strikes).
+         st.gIn = ms.gain * wRad * velTilt;
+         normSq += (double)st.gIn * (double)st.gIn;
 
          const float pan = (m == 0 || ms.m == 0) ? 0.0f : ((m % 2 == 1 ? 1.0f : -1.0f) * 0.35f * ((float)m / (float)kModes));
          DspMath::EqualPowerPan(pan, st.panL, st.panR);
       }
       const float invNorm = normSq > 1e-6 ? (float)(1.0 / std::sqrt(normSq)) : 0.0f;
       for (int m = 0; m < kModes; m++)
-         v.modes[m].gOut *= invNorm;
+         v.modes[m].gIn *= invNorm;
 
       // Nonlinear tension pitch stretch: proportional to tension * velocity^2.
       v.bendPeakSemis = spec.bendSemis * tension * (0.15f + 0.85f * v.velocity * v.velocity);
@@ -565,11 +579,15 @@ private:
 
       // Exciter pulse: harder mallet / louder strike produces a shorter, brighter pulse.
       const double durMs = (double)spec.malletMs * (1.55 - 0.95 * (double)tone) * (1.15 - 0.45 * (double)v.velocity);
-      v.pulseLen = std::max(2, (int)std::lround(sr * std::clamp(durMs, 0.35, 12.0) * 0.001));
+      const double pulseMs = std::clamp(durMs, 0.35, 12.0);
+      v.pulseLen = std::max(2, (int)std::lround(sr * pulseMs * 0.001));
       v.pulsePos = 0;
       // pulseLen * bIn (=sin(w)) is independent of sr, so dividing by pulse duration
       // in seconds (via sr/48000 / pulseLen) keeps strike energy identical at every rate.
-      v.pulseAmp = 2.6f * v.velocity * (float)(sr / 48000.0) / std::max(1.0f, (float)v.pulseLen * 0.025f);
+      v.pulseAmp = 2.6f * v.velocity * (float)(sr / 48000.0) / ((float)v.pulseLen * 0.025f);
+      // Never longer than the note's own period: a longer blow cancels itself, and the notes from about C6 up fell 20 to
+      // 30 dB, by a different amount at every sample rate. Cut short and not made harder, the top stays level.
+      v.pulseLen = std::max(2, std::min(v.pulseLen, (int)std::lround(sr / f0)));
       v.excEnv = v.velocity;
       v.excDecay = (float)std::exp(-1.0 / (std::max(1.5, durMs * 2.2) * 0.001 * sr));
 
@@ -585,6 +603,7 @@ private:
    DspMath::WhiteNoise mNoise;
    float mNoisePhase = 0.0f, mNoiseClockInc = 1.0f, mNoisePrev = 0.0f, mNoiseCur = 0.0f;
    DspMath::DcBlocker mDcL, mDcR;
+   DspMath::StealFade mStealL, mStealR;
 
    ParamMailbox mMailbox;
    NoteEventQueue* mNoteInbox = nullptr;

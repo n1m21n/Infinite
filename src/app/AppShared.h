@@ -6814,6 +6814,7 @@ bool RunSaturatorFixture();
 bool RunFMFixture();
 bool RunPartialsFixture();
 bool RunStringFixture();
+bool RunPhysModelFixture();
 bool RunSplitterFixture();
 bool RunSpatialFixture();
 

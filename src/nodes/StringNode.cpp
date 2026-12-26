@@ -190,6 +190,7 @@ namespace
       float bowPole = 0.0f;
 
       float level = 0.0f; // decaying peak of the output, to free the voice
+      float last = 0.0f;  // the last output sample, for the steal fade
 
       void Clear()
       {
@@ -199,7 +200,7 @@ namespace
          for (int d = 0; d < kDispersionStages; d++)
             dx[d] = dy[d] = 0.0f;
          tx = ty = 0.0f;
-         level = 0.0f;
+         level = last = 0.0f;
          bowEnv = 0.0f;
          bowLp = 0.0f;
       }
@@ -232,6 +233,7 @@ public:
       SetBodyType(mBodyType.load(std::memory_order_relaxed));
       mDc.SetSampleRate(mSampleRate);
       mDcR.SetSampleRate(mSampleRate);
+      mSteal.SetSampleRate(mSampleRate);
       Reset();
    }
 
@@ -242,6 +244,7 @@ public:
       mBody.Reset();
       mDc.Reset();
       mDcR.Reset();
+      mSteal.Reset();
       mNextAge = 1;
    }
 
@@ -319,7 +322,7 @@ public:
          mBowSlope = 3.5f * std::exp2(1.5f * (1.0f - 2.0f * std::clamp(mMailbox.SmoothedValue(kParamPressure), 0.0f, 1.0f)));
          mBowNoise = std::clamp(mMailbox.SmoothedValue(kParamNoise), 0.0f, 1.0f);
 
-         float dry = 0.0f;
+         float dry = mSteal.Next();
          for (auto& v : mVoices)
          {
             if (!v.active)
@@ -340,9 +343,7 @@ public:
          if (!std::isfinite(y) || !std::isfinite(yR))
          {
             y = yR = 0.0f;
-            mBody.Reset();
-            mDc.Reset();
-            mDcR.Reset();
+            Reset(); // the voices too: a string that went non-finite would hold its voice forever
          }
          outL[i] = std::clamp(y, -4.0f, 4.0f);
          if (outR)
@@ -439,6 +440,7 @@ private:
          }
          out = acc / (float)(v.os * (v.os + 1));
       }
+      v.last = out;
       v.level = std::max(std::fabs(out), v.level * 0.9995f);
       const bool exciting = v.pulsePos < v.pulseLen || v.bowEnv > 0.0f || (v.held && v.exciter == StringNode::kBow);
       if (!exciting && v.level < 1e-5f)
@@ -531,8 +533,12 @@ private:
             const float r = std::min(1.0f, std::pow(std::fabs(dv * mBowSlope) + 0.75f, -4.0f));
             const float dRaw = r * dv * v.bowEnv;
             v.bowLp = DspMath::FlushDenormal(v.bowPole * v.bowLp + (1.0f - v.bowPole) * dRaw);
-            const float d0 = v.bowLp * w0;
-            const float d1 = v.bowLp * w1;
+            // The junction moves the string at the bow by exactly d on each wave. Spread over two samples and read
+            // back through the same weights, d arrives as d (w0^2 + w1^2): as little as half between samples, which
+            // drained the string so that a heavy bow stopped speaking at all. Divide that out.
+            const float d = v.bowLp / (w0 * w0 + w1 * w1);
+            const float d0 = d * w0;
+            const float d1 = d * w1;
             v.buf[idxL0] += d0;
             v.buf[idxL1] += d1;
             v.buf[idxR0] -= d0;
@@ -593,7 +599,11 @@ private:
       // A new exciter on a ringing string changes its loop rate; start clean.
       const bool same = sameNote && v.exciter == exciter;
       if (!same)
+      {
+         if (v.active)
+            mSteal.Take(v.last);
          v.Clear();
+      }
       v.active = true;
       v.held = true;
       v.note = e.note;
@@ -634,7 +644,17 @@ private:
       // One pulse peaked ~18 dB under a sustained bow, so switching exciters jumped in level: strike x4, pluck x2 for
       // a hard pick up to x4 for a soft one (a longer pulse peaks lower), keeping a hard full-velocity pluck under 1.
       const float pulseGain = v.exciter == StringNode::kStrike ? 4.0f : 2.0f + 2.0f * (1.0f - mHardness.load(std::memory_order_relaxed));
-      v.pulseAmp = v.pulseLen > 0 ? pulseGain * 2.0f * 3.0f * v.velocity / (float)v.pulseLen : 0.0f;
+      // The pulse's area in seconds is fixed (referenced to 48 kHz), so a note is as loud at every sample rate; a fixed
+      // area in samples lost 6 dB each time the rate doubled.
+      v.pulseAmp = v.pulseLen > 0 ? pulseGain * 2.0f * 3.0f * v.velocity * (float)(sr / 48000.0) / (float)v.pulseLen : 0.0f;
+      // A pulse never outlasts the string's period. A longer one cancels itself: a 2 ms felt hammer or a soft pick left
+      // the notes from about C6 up 30 to 50 dB down. It is cut short and not made taller, as a real hammer is lighter
+      // up the keyboard, which keeps the loudness level from there up.
+      if (v.pulseLen > 0)
+      {
+         const double period = sr / (440.0 * std::exp2(((double)e.note - 69.0 + (double)e.bendSemitones) / 12.0));
+         v.pulseLen = std::clamp(v.pulseLen, 2, std::max(2, (int)std::lround(period)));
+      }
       v.bowSpeed = 0.07f * (0.4f + 0.6f * v.velocity);
    }
 
@@ -643,6 +663,7 @@ private:
    uint64_t mNextAge = 1;
    DenseBody::Bank mBody;
    DspMath::DcBlocker mDc, mDcR;
+   DspMath::StealFade mSteal;
 
    ParamMailbox mMailbox;
    NoteEventQueue* mNoteInbox = nullptr;

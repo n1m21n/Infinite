@@ -51,7 +51,7 @@ namespace
    constexpr double kFeltDamp = 0.08;    // Hunt-Crossley felt hysteresis s/m (Stulov 1995 / Chaigne & Askenfelt 1994)
    constexpr double kBridgeCoupleDb = 4.5; // extra prompt-mode damping (dB/s) via shared bridge (Weinreich 1977)
    constexpr float kPolCouple = 0.006f;  // transverse->second-polarisation bridge transfer
-   constexpr float kSympCouple = 0.0035f; // cross-voice passive shared-bridge coupling (48 kHz ref; Bank et al. 2010)
+   constexpr float kSympCouple = 0.0035f; // cross-voice passive shared-bridge coupling, per trip (Bank et al. 2010)
    constexpr float kLongGain = 0.45f;    // bass longitudinal/phantom partial level on out^2 (Bank & Sujbert 2005)
 
    // Soundboard: a dense modal bank (DenseBody.h). A ribbed spruce plate has a
@@ -109,8 +109,9 @@ namespace
       const double gh = std::pow(10.0, -3.0 * P / (Th * sr));
       const double R = (gh / g0) * (gh / g0);
       const double c0 = std::cos(2.0 * M_PI * f / sr), ch = std::cos(2.0 * M_PI * fh / sr);
-      const double b = (R * ch - c0) / (1.0 - R);
-      double pole = b < -1.0 ? -b - std::sqrt(b * b - 1.0) : 0.0;
+      // R = 1 (tone at 1: no extra loss up high) has no pole. It used to come out as inf - inf, and the piano went silent.
+      const double b = R < 1.0 - 1e-9 ? (R * ch - c0) / (1.0 - R) : 0.0;
+      double pole = b < -1.0 ? 1.0 / (-b + std::sqrt(b * b - 1.0)) : 0.0;
       pole = std::clamp(pole, 0.0, 0.95);
       const double h0 = (1.0 - pole) / std::sqrt(1.0 - 2.0 * pole * c0 + pole * pole);
       g = (float)std::min(0.9999, g0 / h0);
@@ -181,6 +182,7 @@ namespace
       PianoString str[kStrings];
       float fitStiffness = -1.0f;
       float level = 0.0f;
+      float last = 0.0f; // the last output sample, for the steal fade
       float gain = 0.0f;
 
       // Hammer.
@@ -194,6 +196,7 @@ namespace
 
       // Coupled bridge + bass longitudinal resonator (Weinreich 1977; Bank & Sujbert 2005).
       float bridgeC = 0.0f;
+      float sympC = 0.0f; // what this voice takes from the others: never more than half its own loss
       float lastSum = 0.0f;
       float longGain = 0.0f;
       float longB0 = 0.0f, longA1 = 0.0f, longA2 = 0.0f;
@@ -209,7 +212,7 @@ namespace
             std::fill_n(s.ap, kDispersion, 0.0f);
          }
          w = 0;
-         level = 0.0f;
+         level = last = 0.0f;
          lastSum = 0.0f;
          longX1 = longX2 = longY1 = longY2 = 0.0f;
          sqMean = 0.0f;
@@ -230,6 +233,7 @@ public:
       mDcR = (float)std::exp(-2.0 * M_PI * 20.0 / mSampleRate);
       mBoard.Design(BoardSpec(), mSampleRate);
       mElectric.Prepare(mSampleRate);
+      mSteal.SetSampleRate(mSampleRate);
       Reset();
    }
 
@@ -242,6 +246,7 @@ public:
       mDcIn[0] = mDcIn[1] = mDcOut[0] = mDcOut[1] = 0.0f;
       mSympBus = 0.0f;
       mSympOpen = 0;
+      mSteal.Reset();
       mNextAge = 1;
    }
 
@@ -337,10 +342,10 @@ public:
          const float body = std::clamp(mMailbox.SmoothedValue(kParamBody), 0.0f, 1.0f);
          const float volume = mMailbox.SmoothedValue(kParamVolume);
 
-         const float sympScale = kSympCouple * (float)(48000.0 / mSampleRate) / (float)std::max(1, mSympOpen - 1);
+         const float sympScale = 1.0f / (float)std::max(1, mSympOpen - 1);
          float nextSympBus = 0.0f;
          int nextSympOpen = 0;
-         float dry = 0.0f;
+         float dry = mSteal.Next();
          for (auto& v : mVoices)
          {
             if (!v.active)
@@ -438,7 +443,7 @@ public:
             // Self-excluded passive shared-bridge sympathetic drive into held / undamped voices.
             const bool open = v.held || v.note >= kUndamped;
             const float sympDrive = (open && mSympOpen > 1)
-               ? std::clamp(mSympBus - v.lastSum, -6.0f, 6.0f) * sympScale
+               ? std::clamp(mSympBus - v.lastSum, -6.0f, 6.0f) * v.sympC * sympScale
                : 0.0f;
             for (int k = 0; k < n; k++)
             {
@@ -469,6 +474,7 @@ public:
                v.longY1 = ly;
                out += v.longGain * ly;
             }
+            v.last = out;
             v.level = std::max(std::fabs(out), v.level * 0.9995f);
             if (v.struck && v.tail <= 0 && v.level < 1e-6f)
                v.active = false;
@@ -605,6 +611,16 @@ private:
          s.M = std::clamp(M, 1, kStrBuf - 2);
          s.eta = (float)((1.0 - d) / (1.0 + d));
       }
+      // Sympathetic drive is a gain per trip of the loop, so it is the same number at every sample rate. It stays under
+      // half the string's own loss per trip: with every open voice taking less than it loses, no chord can feed itself.
+      // At full decay two low strings used to lose less than they gave each other, and the sound grew by itself.
+      {
+         const double loss = 1.0 - std::pow(10.0, -3.0 / (T * f0));
+         double mixSq = 0.0;
+         for (int k = 0; k <= v.strings; k++)
+            mixSq += (double)v.str[k].mix * (double)v.str[k].mix;
+         v.sympC = (float)std::min((double)kSympCouple, 0.5 * loss / std::max(1e-6, mixSq));
+      }
       // Symmetric-mode bridge damping (~kBridgeCoupleDb dB/s extra while held)
       // creates Weinreich's prompt-to-aftersound transition across unison strings.
       if (v.held && v.strings >= 2)
@@ -699,7 +715,11 @@ private:
       }
       PianoVoice& v = mVoices[slot];
       if (!sameNote)
+      {
+         if (v.active)
+            mSteal.Take(v.last);
          v.Clear();
+      }
       v.active = true;
       v.held = true;
       v.note = std::clamp(e.note, 0, 127);
@@ -745,6 +765,7 @@ private:
    float mSympBus = 0.0f;
    int mSympOpen = 0;
    DenseBody::Bank mBoard;
+   DspMath::StealFade mSteal;
    ElectricPiano::Engine mElectric;
    int mPlayingModel = PianoNode::kGrand;
 

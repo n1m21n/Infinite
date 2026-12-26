@@ -781,6 +781,9 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    if (getenv("INFINITE_STRINGTEST") != nullptr)
       return RunStringFixture() ? 0 : 1;
 
+   if (getenv("INFINITE_PHYSMODELTEST") != nullptr)
+      return RunPhysModelFixture() ? 0 : 1;
+
    if (getenv("INFINITE_SPLITTERTEST") != nullptr)
       return RunSplitterFixture() ? 0 : 1;
 

@@ -41,12 +41,13 @@ namespace
       float pressureMin, pressureRange;
       float loop;
       float gain;
+      float speak; // least pressure that sets it sounding; 0 = it always does
    };
    constexpr InstrumentSpec kSpecs[WindNode::kInstrumentCount] = {
-      { 0.60f, 0.40f, 0.5f, 1.70f },    // clarinet (matched after bell-filtered output tap)
-      { 0.68f, 0.22f, 1.0f, 0.6f },     // sax: speaks from p ~0.6
-      { 0.88f, 0.32f, 1.9930f, 0.85f }, // flute: centered for jR=0.31; gain matched for embouchure h2
-      { 0.40f, 0.45f, 2.0f, 1.9f },     // brass
+      { 0.60f, 0.40f, 0.5f, 0.83f, 0.62f },    // clarinet
+      { 0.68f, 0.22f, 1.0f, 1.0f, 0.61f },     // sax
+      { 0.88f, 0.32f, 1.9930f, 0.85f, 0.79f }, // flute: loop centered for jR=0.31; gain matched for embouchure h2
+      { 0.40f, 0.45f, 2.054f, 2.3f, 0.0f },    // brass
    };
    // Output trim: an ff 4-note chord at volume 0.8 peaks under -1 dBFS (it hard-clipped at +7).
    constexpr float kHeadroom = 0.35f;
@@ -56,20 +57,44 @@ namespace
    constexpr double kTongueMs = 40.0;    // its decay time constant
    // Brass lip resonator: a constant Q (so its bandwidth follows the note) and
    // a fixed DC gain, so the valve neither saturates open on low notes nor
-   // stays shut on high ones; tuned slightly under the note, since the lip
-   // pulls the pitch sharp (further under at the register extremes).
+   // stays shut on high ones. The lip sits exactly on the bore's mode (this
+   // tuning times half the 2.054 loop is 1), which is where the two lock, a little
+   // sharp of both: that is the note. With the lip lower they sounded side by side,
+   // 8% apart: a growl on every note.
    constexpr double kLipQ = 25.0;
    constexpr double kLipDcGain = 3.0;
-   constexpr double kLipTune = 0.950;
+   constexpr double kLipTune = 0.9737;
    constexpr float kFluteJetAsym = 0.18f; // subtle jet asymmetry prevents 3rd-harmonic overblow lock
    constexpr float kFluteEven = 1.15f;    // open-embouchure labium quadratic radiation restores 2nd harmonic (Fletcher 1975)
    constexpr float kBrassSteep = 0.85f;   // pressure-dependent wave steepening at ff (Hirschberg 1996)
+
+   // What the jet and the lips still pull the pitch by once the loop is solved, in cents of loop length, fitted so that
+   // breath 0.6 lands on the note every six keys from C1 to C7 (the same at every sample rate). That leaves the breath's
+   // own bend as the only thing that moves a note.
+   constexpr int kPullKeys = 13;
+   constexpr float kFlutePull[kPullKeys] = { -1.8f, -8.4f, -15.1f, -20.1f, -16.0f, -13.2f, -10.7f, -8.8f, -7.4f, -6.2f, -5.2f, -4.5f, -4.4f };
+   constexpr float kBrassPull[kPullKeys] = { 9.5f, 11.0f, 9.4f, 5.2f, 2.3f, 0.4f, -0.6f, -1.2f, -1.3f, -1.1f, -0.3f, 0.9f, 2.9f };
+
+   double PullCents(const float* table, double note)
+   {
+      const double x = std::clamp((note - 24.0) / 6.0, 0.0, (double)(kPullKeys - 1));
+      const int i = std::min((int)x, kPullKeys - 2);
+      return table[i] + (table[i + 1] - table[i]) * (x - i);
+   }
 
    // Phase delay in samples of the one-pole lowpass (1 - a) / (1 - a z^-1)
    // at w radians per sample.
    double OnePoleDelay(double a, double w)
    {
       return std::atan2(a * std::sin(w), 1.0 - a * std::cos(w)) / w;
+   }
+
+   // Phase advance in samples of the loop's DC guard (1 - z^-1) / (1 - R z^-1) at w.
+   double DcGuardAdvance(double R, double w)
+   {
+      const double num = std::atan2(std::sin(w), 1.0 - std::cos(w));
+      const double den = std::atan2(R * std::sin(w), 1.0 - R * std::cos(w));
+      return (num - den) / w;
    }
 
    struct WindVoice
@@ -93,11 +118,14 @@ namespace
       float lp = 0.0f;    // bell loss state
       float outLp = 0.0f; // radiated bell/tone filter state
       float outPole = 0.0f;
+      float poleCap = 1.0f; // most bell loss this note can take and still sound
       float chiffLp = 0.0f; // flute embouchure noise HP helper
       float dcIn = 0.0f, dcOut = 0.0f;
       // Brass lip: two-pole resonator at the note's frequency.
-      float lipA1 = 0.0f, lipA2 = 0.0f, lipG = 0.0f, lipY1 = 0.0f, lipY2 = 0.0f;
+      float lipA1 = 0.0f, lipA2 = 0.0f, lipG = 0.0f, lipX1 = 0.0f, lipY1 = 0.0f, lipY2 = 0.0f;
       float level = 0.0f; // decaying peak of the output, to free the voice
+      float last = 0.0f;  // the last output sample, for the steal fade
+      float velNow = 0.0f; // velocity, gliding over 5 ms when a sounding note is tongued again
       float tongue = 0.0f; // onset pressure overshoot, 1 at note-on, decays
 
       void Clear()
@@ -106,8 +134,8 @@ namespace
          std::memset(aux, 0, sizeof(aux));
          w = 0;
          env = lp = outLp = chiffLp = dcIn = dcOut = 0.0f;
-         lipY1 = lipY2 = 0.0f;
-         level = 0.0f;
+         lipX1 = lipY1 = lipY2 = 0.0f;
+         level = last = 0.0f;
       }
    };
 
@@ -151,6 +179,8 @@ public:
       mDc.SetSampleRate(mSampleRate);
       mHighpass.SetHighpass(60.0, 0.707, mSampleRate);
       mLoopDcR = (float)std::exp(-2.0 * M_PI * 20.0 / mSampleRate);
+      mVelGlide = (float)(1.0 - std::exp(-1.0 / (0.005 * mSampleRate)));
+      mSteal.SetSampleRate(mSampleRate);
       mTongueDecay = (float)std::exp(-1.0 / (kTongueMs * 0.001 * mSampleRate));
       Reset();
    }
@@ -161,6 +191,7 @@ public:
          v.active = false;
       mDc.Reset();
       mHighpass.Reset();
+      mSteal.Reset();
       mNextAge = 1;
       mVibPhase = 0.0;
    }
@@ -244,7 +275,7 @@ public:
             mVibPhase -= 2.0 * M_PI;
          const float vibMod = 0.12f * vib * (float)std::sin(mVibPhase);
 
-         float dry = 0.0f;
+         float dry = mSteal.Next();
          for (auto& v : mVoices)
          {
             if (!v.active)
@@ -259,11 +290,16 @@ public:
             // The tongue's release puts a short pressure overshoot on the
             // onset, which is where a played note's attack is heard.
             v.tongue *= mTongueDecay;
-            float p = v.env * (spec.pressureMin + spec.pressureRange * breath) * (0.7f + 0.3f * v.velocity)
-                      * (1.0f + kTongueAmount * v.tongue);
+            // A reed or a jet under its threshold makes no note at all, so a soft key at a low breath was silent. Blow it
+            // just hard enough to speak and play it quieter instead.
+            v.velNow += (v.velocity - v.velNow) * mVelGlide;
+            const float blown = (spec.pressureMin + spec.pressureRange * breath) * (0.7f + 0.3f * v.velNow);
+            const float under = blown < spec.speak ? blown / spec.speak : 1.0f;
+            float p = v.env * std::max(blown, spec.speak) * (1.0f + kTongueAmount * v.tongue);
             const float nz = mNoise.Next();
             p += p * (0.2f * noiseAmt * nz + vibMod);
-            const float out = Tick(v, inst, p, pole, tone, noiseAmt, nz) * spec.gain;
+            const float out = Tick(v, inst, p, std::min(pole, v.poleCap), tone, noiseAmt, nz) * spec.gain * (under * under * under);
+            v.last = out;
             v.level = std::max(std::fabs(out), v.level * 0.9995f);
             if (!v.held && v.env <= 0.0f && v.level < 1e-5f)
                v.active = false;
@@ -306,8 +342,23 @@ private:
       f = std::clamp(f, sr * loopPeriods / (double)(kBufSize - 64), sr / 6.0);
       const double P = sr / f;
       const double w = 2.0 * M_PI * f / sr;
-      const double lossDelay = OnePoleDelay(pole, w);
-      const double loop = std::max(4.0, loopPeriods * P - lossDelay);
+      // The bell's loss takes more from a high note. Past about 1 dB a trip the reed cannot make it up, so with tone
+      // all the way down the clarinet stopped at C#6: hold the loss there for the notes above.
+      v.poleCap = 1.0f;
+      if (inst == WindNode::kClarinet)
+      {
+         constexpr double keep = 0.90 * 0.90;
+         const double b = 1.0 - keep * std::cos(w);
+         v.poleCap = (float)((b - std::sqrt(std::max(0.0, b * b - (1.0 - keep) * (1.0 - keep)))) / (1.0 - keep));
+      }
+      const double lossDelay = OnePoleDelay(std::min(pole, v.poleCap), w);
+      // The flute's and the brass's loops hold a 20 Hz DC guard. Its phase advance is nothing up high and a twentieth
+      // of a period at C2, which played low notes up to 80 cents sharp until the delay made up for it.
+      const bool dcGuard = inst == WindNode::kFlute || inst == WindNode::kBrass;
+      const double dcAdvance = dcGuard ? DcGuardAdvance(mLoopDcR, w) : 0.0;
+      const double key = 69.0 + 12.0 * std::log2(f / 440.0);
+      const double pull = dcGuard ? PullCents(inst == WindNode::kFlute ? kFlutePull : kBrassPull, key) : 0.0;
+      const double loop = std::max(4.0, loopPeriods * P * std::exp2(pull / 1200.0) - lossDelay + dcAdvance);
       if (inst == WindNode::kSax)
       {
          v.d1 = (float)std::max(2.0, loop * kSaxReedPos);
@@ -322,9 +373,7 @@ private:
          v.d0 = (float)loop;
       if (inst == WindNode::kBrass)
       {
-         const double lowPull = 0.015 * std::clamp((64.0 - (double)v.note) / 24.0, 0.0, 1.0);
-         const double highPull = 0.009 * std::clamp(((double)v.note - 72.0) / 12.0, 0.0, 1.0);
-         const double wl = w * (kLipTune - lowPull - highPull);
+         const double wl = w * kLipTune;
          const double r = std::exp(-wl / (2.0 * kLipQ));
          v.lipA1 = (float)(-2.0 * r * std::cos(wl));
          v.lipA2 = (float)(r * r);
@@ -367,8 +416,10 @@ private:
          const float mouth = p + diff * r;
          v.bore[v.w] = mouth;
          v.aux[v.w] = 0.0f;
-         // Tap radiated bell blend (more bell warmth at low tone, more presence at high tone).
-         out = v.lp + tone * (mouth - v.lp) * 0.5f;
+         // Radiated bell blend: more bell warmth at low tone, more presence at high tone. Both parts are the wave at the
+         // bell, before and after its loss. Blending in the reed's end instead, half a period away and so upside down,
+         // cancelled the note: tone turned the clarinet down, to silence at 1.
+         out = v.lp + tone * (boreOut - v.lp) * 0.5f;
          break;
       }
       case WindNode::kSax:
@@ -402,7 +453,10 @@ private:
          v.chiffLp = DspMath::FlushDenormal(0.65f * v.chiffLp + 0.35f * nz);
          const float chiff = (nz - v.chiffLp) * (0.04f + 0.14f * v.tongue) * noiseAmt * v.env;
          v.aux[v.w] = p - 0.5f * back + chiff;
-         const float jet = std::tanh(1.1f * (jetOut * (jetOut * jetOut - 1.0f) + kFluteJetAsym * jetOut * jetOut));
+         // No breath, no jet: at rest the jet and the bore gave back 5% more than they took each trip, so the flute
+         // swelled up by itself seconds after the key was let go, and never stopped.
+         const float air = 0.8f + 0.3f * std::min(1.0f, 5.0f * v.env);
+         const float jet = std::tanh(air * (jetOut * (jetOut * jetOut - 1.0f) + kFluteJetAsym * jetOut * jetOut));
          v.bore[v.w] = jet + 0.5f * back;
          out = 0.3f * (v.lp + kFluteEven * v.lp * v.lp);
          break;
@@ -416,7 +470,10 @@ private:
          v.lp = (1.0f - pole) * boreOut + pole * v.lp;
          const float mouth = 0.3f * p;
          const float boreP = 0.85f * v.lp;
-         float lip = v.lipG * (mouth - boreP) - v.lipA1 * v.lipY1 - v.lipA2 * v.lipY2;
+         // Driven by the last sample's pressure: the resonator then turns the phase by exactly a quarter at its
+         // peak at every sample rate. Driven by this one it runs a sample early, and high notes went sharp.
+         float lip = v.lipG * v.lipX1 - v.lipA1 * v.lipY1 - v.lipA2 * v.lipY2;
+         v.lipX1 = mouth - boreP;
          lip = DspMath::FlushDenormal(lip);
          v.lipY2 = v.lipY1;
          v.lipY1 = lip;
@@ -480,14 +537,21 @@ private:
             }
       }
       WindVoice& v = mVoices[slot];
-      if (!sameNote || v.instrument != inst)
+      const bool fresh = !sameNote || v.instrument != inst;
+      if (fresh)
+      {
+         if (v.active)
+            mSteal.Take(v.last);
          v.Clear();
+      }
       v.instrument = inst;
       v.active = true;
       v.held = true;
       v.note = e.note;
       v.voiceId = e.voiceId;
       v.velocity = std::clamp(e.velocity, 0.0f, 1.0f);
+      if (fresh)
+         v.velNow = v.velocity;
       v.bend = e.bendSemitones;
       v.age = mNextAge++;
       v.chunkLeft = 0;
@@ -504,6 +568,8 @@ private:
    double mVibPhase = 0.0;
    float mLoopDcR = 0.997f;
    float mTongueDecay = 0.9995f;
+   float mVelGlide = 0.004f;
+   DspMath::StealFade mSteal;
 
    ParamMailbox mMailbox;
    NoteEventQueue* mNoteInbox = nullptr;

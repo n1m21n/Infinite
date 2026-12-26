@@ -433,10 +433,12 @@ namespace MetallicDsp
    // -------------------------------------------------------------------
    struct ResonantMode
    {
-      float s1 = 0.0f;
-      float s2 = 0.0f;
-      float a1 = 0.0f;
-      float a2 = 0.0f;
+      // Double: a low mode's whole pitch sits in the last digits of a1 = 2 r cos(w), and in floats E1 played
+      // 14 cents flat at 192 kHz.
+      double s1 = 0.0;
+      double s2 = 0.0;
+      double a1 = 0.0;
+      double a2 = 0.0;
       float gain = 0.0f;
       float panL = 0.707f;
       float panR = 0.707f;
@@ -446,16 +448,16 @@ namespace MetallicDsp
       // frequency stepped with state preserved - the discontinuity train that
       // produces is the buzz. SnapToTargets() is for note-on, where a jump is
       // correct because the state is being cleared anyway.
-      float targetA1 = 0.0f;
-      float targetA2 = 0.0f;
+      double targetA1 = 0.0;
+      double targetA2 = 0.0;
       float targetGain = 0.0f;
       float targetPanL = 0.707f;
       float targetPanR = 0.707f;
 
       void Reset()
       {
-         s1 = 0.0f;
-         s2 = 0.0f;
+         s1 = 0.0;
+         s2 = 0.0;
       }
 
       // The mode mute line, fixed in Hz across rates (F1): at 0.45 * SR a 96 kHz
@@ -487,10 +489,10 @@ namespace MetallicDsp
          // a hard sub-1.0 guard so the Direct Form II biquad (a2 = -r*r)
          // never sees an undamped pole.
          const float rMax = std::min(0.999999f, expf(-6.907755f * dt / 40.0f));
-         const float r = std::clamp(expf(-6.907755f * dt / std::max(0.005f, t60Sec)), 0.0f, rMax);
-         const float w = 2.0f * (float)M_PI * f * dt;
+         const double r = std::clamp(std::exp(-6.907755 / (std::max(0.005, (double)t60Sec) * sampleRate)), 0.0, (double)rMax);
+         const double w = 2.0 * M_PI * (double)f / sampleRate;
 
-         targetA1 = 2.0f * r * cosf(w);
+         targetA1 = 2.0 * r * std::cos(w);
          targetA2 = -r * r;
          // This is an all-pole resonator (H(z) = gain / (1 - a1 z^-1 - a2
          // z^-2), no zero) struck once by the mallet's impulse-like burst,
@@ -511,7 +513,7 @@ namespace MetallicDsp
          // `gain = amplitude * sin(w)` cancels the peak's own 1/sin(w) and
          // is independent of r, matching a struck material where a longer
          // natural ring isn't a quieter strike.
-         targetGain = inBand ? amplitude * sinf(w) : 0.0f;
+         targetGain = inBand ? amplitude * (float)std::sin(w) : 0.0f;
 
          DspMath::EqualPowerPan(pan, targetPanL, targetPanR);
       }
@@ -533,11 +535,11 @@ namespace MetallicDsp
          panL += (targetPanL - panL) * slew;
          panR += (targetPanR - panR) * slew;
 
-         const float y = gain * in + a1 * s1 + a2 * s2;
+         const double y = (double)(gain * in) + a1 * s1 + a2 * s2;
          s2 = s1;
          s1 = y;
-         outL += y * panL;
-         outR += y * panR;
+         outL += (float)y * panL;
+         outR += (float)y * panR;
       }
    };
 
@@ -667,6 +669,7 @@ namespace MetallicDsp
       int voiceId = 0;
       float velocity = 0.0f;
       float currentFreq = 220.0f;
+      float bend = 0.0f; // semitones, from the note or a pitch bend
       uint64_t age = 0;
       bool active = false;
       float ampDecay = 0.0f;
@@ -705,6 +708,7 @@ namespace MetallicDsp
       // silence-window used to free a voice - see silentSamples above.
       double voiceSampleRate = 44100.0;
       float waveguideMix = 0.0f;
+      float lastL = 0.0f, lastR = 0.0f; // the last output sample, for the steal fade
 
       void Reset()
       {
@@ -722,6 +726,8 @@ namespace MetallicDsp
          voiceLevel = 0.0f;
          released = false;
          silentSamples = 0;
+         bend = 0.0f;
+         lastL = lastR = 0.0f;
          cachedMaterial = -1;
          cachedFreq = -1.0f;
          cachedDecay = -1.0f;
@@ -1054,6 +1060,8 @@ namespace MetallicDsp
 
          outL += vL;
          outR += vR;
+         lastL = vL;
+         lastR = vR;
 
          voiceLevel *= ampDecay;
 

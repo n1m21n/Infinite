@@ -142,6 +142,23 @@ namespace DspMath
       return std::fabs(x) < 1.0e-20f ? 0.0f : x;
    }
 
+   // A voice taken for a new note while it still rings stops on a step, which is a click. Take() keeps the level it
+   // was cut at and Next() lets that level fall away over about 3 ms, so what is left is a bend and not a step.
+   struct StealFade
+   {
+      float level = 0.0f, k = 0.99f;
+
+      void SetSampleRate(double sampleRate) { k = (float)std::exp(-1.0 / (0.003 * std::max(1.0, sampleRate))); }
+      void Reset() { level = 0.0f; }
+      void Take(float lastOut) { level += lastOut; }
+      float Next()
+      {
+         const float y = level;
+         level = std::fabs(level) < 1e-7f ? 0.0f : level * k;
+         return y;
+      }
+   };
+
    // Soft ceiling: the identity below `knee`, then a tanh shoulder that is C1
    // at the knee and tops out at 1. For a feedback loop or a resonator that
    // must stay bounded without colouring anything at normal levels -

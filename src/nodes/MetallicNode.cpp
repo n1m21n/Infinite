@@ -60,6 +60,8 @@ public:
    {
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
+      mStealL.SetSampleRate(mSampleRate);
+      mStealR.SetSampleRate(mSampleRate);
       for (int stage = 0; stage < SynthModes::kMaxFilterStages; stage++)
       {
          mFilterL[stage].SetSampleRate(mSampleRate);
@@ -79,6 +81,8 @@ public:
       }
       mCombL.Reset();
       mCombR.Reset();
+      mStealL.Reset();
+      mStealR.Reset();
       mNextAge = 1;
       mFreeRunTriggerTimer = 0;
       mLastNoteHz = 0.0f;
@@ -145,10 +149,21 @@ public:
       // multi-second sweep. Advancing them `chunk` times per chunk keeps the
       // smoothing honest while still recomputing voice coefficients only at
       // control rate.
+      // Notes land on their own sample: a chunk ends where the next one starts. They used to all start at the top of
+      // the block, up to 10 ms early at 512 frames.
+      NoteEvent evts[64];
+      const int numEvts = mNoteInbox ? mNoteInbox->Pop(mNoteCursor, evts, 64) : 0;
+      int nextEvt = 0;
       int frame = 0;
       while (frame < output.numFrames)
       {
-         const int chunk = std::min(kControlChunk, output.numFrames - frame);
+         int chunk = std::min(kControlChunk, output.numFrames - frame);
+         for (int e = nextEvt; e < numEvts; e++)
+            if (evts[e].frameOffset > frame)
+            {
+               chunk = std::min(chunk, evts[e].frameOffset - frame);
+               break;
+            }
 
          float transientVal = 0.0f;
          float decayVal = 0.0f;
@@ -170,20 +185,28 @@ public:
 
          if (mNoteInbox != nullptr)
          {
-            NoteEvent evts[64];
-            const int numEvts = mNoteInbox->Pop(mNoteCursor, evts, 64);
-            for (int i = 0; i < numEvts; i++)
+            // The last chunk also takes anything stamped past the end of the block.
+            const bool lastChunk = frame + chunk >= output.numFrames;
+            while (nextEvt < numEvts && (evts[nextEvt].frameOffset <= frame || (lastChunk && evts[nextEvt].frameOffset >= output.numFrames)))
             {
-               const auto& event = evts[i];
-               if (event.isNoteOn && event.velocity > 0.0f)
+               const auto& event = evts[nextEvt++];
+               if (event.bendUpdate)
                {
-                  const float noteHz = MidiNoteToHz(event.note, fineVal) * powf(2.0f, tuningSemis / 12.0f);
+                  // A bend is not a note-off: it retunes the voice below, where the pitch is worked out.
+                  for (int v = 0; v < kMaxVoices; v++)
+                     if (mVoices[v].active && mVoices[v].voiceId == event.voiceId)
+                        mVoices[v].bend = event.bendSemitones;
+               }
+               else if (event.isNoteOn && event.velocity > 0.0f)
+               {
+                  const float noteHz = MidiNoteToHz(event.note, fineVal) * powf(2.0f, (tuningSemis + event.bendSemitones) / 12.0f);
                   const int voiceIdx = AllocateVoice();
                   mVoices[voiceIdx].age = mNextAge++;
                   const float startPitch = (mHasLastNote && glideSec > 0.001f) ? mLastNoteHz : noteHz;
                   mVoices[voiceIdx].Trigger(event.note, event.velocity, event.voiceId, noteHz,
                                             transientVal, decayVal, stiffnessVal,
                                             currentMaterial, widthVal, mSampleRate, startPitch);
+                  mVoices[voiceIdx].bend = event.bendSemitones;
                   mLastNoteHz = noteHz;
                   mHasLastNote = true;
                }
@@ -221,7 +244,7 @@ public:
             {
                if (!mVoices[v].active || mVoices[v].midiNote < 0)
                   continue;
-               const float targetHz = MidiNoteToHz(mVoices[v].midiNote, fineVal) * powf(2.0f, tuningSemis / 12.0f);
+               const float targetHz = MidiNoteToHz(mVoices[v].midiNote, fineVal) * powf(2.0f, (tuningSemis + mVoices[v].bend) / 12.0f);
                const float glidedHz = mVoices[v].GlideTo(targetHz, glideSec, chunk, mSampleRate);
                mVoices[v].UpdateAcoustics(glidedHz, decayVal, stiffnessVal, currentMaterial, widthVal, mSampleRate);
             }
@@ -271,8 +294,8 @@ public:
                mFilterR[stage].SetCutoff(cutoffHz, resQ);
             }
 
-            float sL = 0.0f;
-            float sR = 0.0f;
+            float sL = mStealL.Next();
+            float sR = mStealR.Next();
 
             for (int v = 0; v < kMaxVoices; v++)
             {
@@ -378,6 +401,8 @@ private:
             oldestIdx = v;
          }
       }
+      mStealL.Take(mVoices[oldestIdx].lastL);
+      mStealR.Take(mVoices[oldestIdx].lastR);
       return oldestIdx;
    }
 
@@ -401,6 +426,7 @@ private:
    DspMath::TptSvf mFilterR[SynthModes::kMaxFilterStages];
    DspMath::CombFilter mCombL;
    DspMath::CombFilter mCombR;
+   DspMath::StealFade mStealL, mStealR;
 
    std::atomic<int> mMaterial{ MetallicDsp::kSteel };
    std::atomic<int> mOctave{ 0 };
