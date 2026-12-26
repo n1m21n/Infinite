@@ -2,6 +2,7 @@
 // Known faults (a wire, a file, an error in code) are read directly. For the rest the answer is proved, not guessed:
 // find the first node on the way where the signal dies, put its controls back to their defaults, and keep only the
 // ones without which it stays dead.
+#include "audio/AudioEngine.h"
 #include "audio/ParamMailbox.h"
 #include "app/graph/ApiRegistry.h"
 
@@ -17,6 +18,7 @@
 #include "app/graph/OfflineGraph.h"
 #include "platform/AppPaths.h"
 #include "core/NodeFactory.h"
+#include "nodes/AudioNodes.h"
 #include "nodes/Geometry3DNodes.h"
 #include "nodes/SceneNodes.h"
 
@@ -648,6 +650,61 @@ namespace app::api
          return true;
       }
 
+      AudioOutputNode* sTake = nullptr;   // the Audio Output being recorded by take.start
+      bool sTakePlayed = false;
+
+      AudioOutputNode* TakeNode()   // null when it was deleted in the meantime
+      {
+         for (GraphNode& gn : gNodes)
+            if (sTake != nullptr && gn.node.get() == static_cast<INode*>(sTake))
+               return sTake;
+         return sTake = nullptr;
+      }
+
+      // The Record button of an Audio Output, from a chosen second on. It records what goes to the sound device while the
+      // piece plays in real time, which an export does not have to equal.
+      bool TakeStart(const json& p, json& out, std::string& error)
+      {
+         const int index = ResolveNode(p["node"], error);
+         GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index);
+         auto* to = gn == nullptr ? nullptr : dynamic_cast<AudioOutputNode*>(gn->node.get());
+         if (to == nullptr)
+            return error = error.empty() ? "not an Audio Output" : error, false;
+         if (TakeNode() != nullptr || to->IsRecording())
+            return error = "a take is being recorded already", false;
+         const std::string path = p.value("path", std::string());
+         if (std::filesystem::exists(std::filesystem::u8path(path)))
+            return error = "that file exists already", false;
+         if (!(AudioEngine::Instance().SampleRate() > 0.0) && !StartAudioEngine(gAudioStartError))
+            return error = "the sound device does not start: " + gAudioStartError, false;
+         Transport& t = Transport::Instance();
+         sTakePlayed = t.IsPlaying();
+         t.SetPlaying(false);
+         t.Seek(p.value("from", 0.0));
+         if (!to->StartRecording(path, 0.0, 24))
+            return error = "the file could not be written", false;
+         to->SetTakeWindow(0, (int64_t)std::llround(p.value("seconds", 4.0) * AudioEngine::Instance().SampleRate()));
+         t.SetPlaying(true);
+         sTake = to;
+         out = { { "path", path }, { "rate", AudioEngine::Instance().SampleRate() } };
+         return true;
+      }
+
+      bool TakeState(const json&, json& out, std::string& error)
+      {
+         AudioOutputNode* to = TakeNode();
+         if (to == nullptr)
+            return error = "no take is being recorded", false;
+         out = { { "seconds", Round(to->ElapsedSeconds()) }, { "done", to->TakeComplete() }, { "lost_samples", to->DroppedSampleCount() } };
+         if (!to->TakeComplete())
+            return true;
+         to->StopRecording();
+         Transport::Instance().SetPlaying(sTakePlayed);
+         out["peak_db"] = Db(to->TakePeak());
+         sTake = nullptr;
+         return true;
+      }
+
       bool LibrarySearch(const json& p, json& out, std::string& error)
       {
          const bool media = p.value("kind", std::string("sample")) == "media";
@@ -691,6 +748,10 @@ namespace app::api
           "node:node! {where you noticed it: the output, or any node}", "causes, first one first: id, code, why, fix", R"j({"node":"out"})j", Cost::Cook, Why);
       add("measure.audio", "analysis", "Listen to any node without playing it: level, pitch, tone balance, width, level over time",
           "node:node! seconds:number[0.2,30]=1", "peak_db, rms_db, pitch_hz, balance, brightness_hz", R"j({"node":"o","seconds":1})j", Cost::Cook, MeasureAudio);
+      add("take.start", "audio", "Play from a chosen second and record what goes to the sound device, as the Record button of an Audio Output does",
+          "node:node! path:text! {.wav, a new file} seconds:number[0.1,600]=4 from:number=0", "path, rate; then ask take.state until done",
+          R"j({"node":"out","path":"take.wav","seconds":4})j", Cost::Instant, TakeStart);
+      add("take.state", "audio", "How far the take is; the call that finds it done closes the file", "", "seconds, done, lost_samples, peak_db", "{}", Cost::Instant, TakeState);
       add("measure.picture", "analysis", "Look at any node as numbers: colour, brightness, contrast, where the content sits, or a small grid of colours",
           "node:node! grid:int[0,32]=0 {also give the picture as this many squares a side}", "color, brightness, contrast, content, grid",
           R"j({"node":"out","grid":8})j", Cost::Cook, MeasurePicture);

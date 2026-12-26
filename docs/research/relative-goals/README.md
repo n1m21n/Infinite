@@ -61,10 +61,11 @@ Known before starting: results of two pieces in U (`spectrum-slide`, `pad-wash`)
 - **A price known in advance:** a request that says only "quieter" is met by anything downstream of the asked-for node that makes the output quieter. The line, which sits halfway to the reference edit, refuses small accidents of that kind.
 - **Names.** 14 of the 27 community pieces, 10 of the 20 in U, were saved before nodes had lasting names. Opened twice, every node of such a piece had another name, so `proof.make` given the *file* called every node gone and rejected everything. The studies before this one were not hit: they first let the app write the text again. Repaired: a node without a name takes its number in the file.
 - **What a transparent picture looks like is not settled in the app.** The proof counts transparent as black, as the output window does; `picture.strip` and exported movies show the colour underneath. A change of a background's opacity can therefore be plain in one and invisible in the other. Left as it is and counted as it falls.
+- **Method locked 2026-12-26** after 50 practice pieces (42 judged): no change to the rule, the planter or the bars from here on. T and U run on the app of the commit that adds this line. The practice app was three repairs older; none touches the rule. T runs one piece at a time beside another study, U three at a time. That moves only how much fits into 45 minutes.
 
 ## 4. Results
 
-Not measured yet.
+Practice only, so no evidence yet: of 193 good edits the line refuses 11.4 % (4.7 to 18.5) and the relative request none. Of 347 wrong ones the line catches 98.6 %, the relative request 98.0 %. The 7 it accepts are 4 of W4, all of them the transparent backgrounds of 3.1, and 3 of W2.
 
 ## 5. Held-out validation
 

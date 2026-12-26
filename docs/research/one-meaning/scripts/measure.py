@@ -78,7 +78,7 @@ def tidy(v):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("set"); ap.add_argument("tag"); ap.add_argument("--kind", default="random,written,music,picture,sound"); ap.add_argument("--first", type=int, default=0)
-    ap.add_argument("--file", default="lines.json"); ap.add_argument("--graphics", action="store_true")
+    ap.add_argument("--file", default="lines.json"); ap.add_argument("--graphics", action="store_true"); ap.add_argument("--lines-at-once", type=int, default=32)
     a = ap.parse_args()
     sets = json.loads((lines.DATA / a.file).read_text())[a.set]
     if a.graphics: PLACES["graphics"] = graphics
@@ -111,7 +111,7 @@ if __name__ == "__main__":
         return rows
 
     jobs = [(kind, x) for kind in a.kind.split(",") for x in sets.get(kind, [])[:a.first or None]]
-    with open(lines.DATA / f"{name}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(32) as pool:
+    with open(lines.DATA / f"{name}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(a.lines_at_once) as pool:
         for rows in pool.map(some, [jobs[i:i + 3] for i in range(0, len(jobs), 3)]):
             for row in rows: f.write(json.dumps(row) + "\n")
             f.flush()

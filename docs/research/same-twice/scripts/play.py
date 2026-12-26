@@ -87,7 +87,12 @@ if __name__ == "__main__":
                 for row in pool.imap_unordered(one, jobs, chunksize=1):
                     f.write(json.dumps(row, sort_keys=True) + "\n")
                     f.flush()
-        run([(p, c, after[p]) for p in paths for c in QUIET])
+                    if "over" in row and row["condition"] == "reference":
+                        over.add(row["patch"])
+        over = set()
+        run([(p, "reference", after[p]) for p in paths])
+        paths = [p for p in paths if p not in over]      # left out whatever the other runs say (README 3.1)
+        run([(p, c, after[p]) for p in paths for c in QUIET[1:]])
         busy = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(SPINNERS)]
         try:
             run([(p, "busy", after[p]) for p in paths])

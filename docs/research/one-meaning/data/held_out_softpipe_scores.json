@@ -1,0 +1,47 @@
+{
+ "set": "held_out",
+ "tag": "softpipe",
+ "written": {
+  "agrees": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1666
+  },
+  "accepted everywhere": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1666
+  },
+  "same numbers wherever it is accepted": {
+   "value": 1.0,
+   "95": [
+    1.0,
+    1.0
+   ],
+   "n": 1666
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 1666
+  },
+  "not accepted in": {
+   "number": 0,
+   "sound": 0,
+   "point": 0,
+   "pixel": 0,
+   "graphics": 0
+  },
+  "apart": {},
+  "delicate share of the grid": 0.0014
+ }
+}

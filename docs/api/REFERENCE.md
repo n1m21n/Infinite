@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.1, 213 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.1, 215 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -469,6 +469,33 @@ Render the sound for a moment: hash, peak and level (renders)
 
 Answers: hash, peak, rms
 
+### take.start
+
+Play from a chosen second and record what goes to the sound device, as the Record button of an Audio Output does
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `path` | text | needed; .wav, a new file |
+| `seconds` | number 0.1 to 600 | default 4 |
+| `from` | number | default 0 |
+
+Answers: path, rate; then ask take.state until done
+
+```json
+{"node": "out", "path": "take.wav", "seconds": 4}
+```
+
+### take.state
+
+How far the take is; the call that finds it done closes the file
+
+Answers: seconds, done, lost_samples, peak_db
+
+```json
+{}
+```
+
 ## curves
 
 ### curve.get
@@ -787,6 +814,7 @@ Run a kernel and read its value at chosen places: seconds for signal and sound, 
 | `input` | sine / noise / impulse / silence | default sine |
 | `width` | int 1 to 4096 | default 256 |
 | `height` | int 1 to 4096 | default 256 |
+| `on` | processor / graphics | default processor; where the points of an element kernel are worked out |
 
 Answers: values, columns
 

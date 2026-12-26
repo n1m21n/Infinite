@@ -988,6 +988,14 @@
 "required": false,
 "type": "node"
 },
+"on": {
+"choices": [
+"processor",
+"graphics"
+],
+"required": false,
+"type": "choice"
+},
 "set": {
 "required": false,
 "type": "object"
@@ -3168,6 +3176,25 @@
 "type": "object"
 }
 },
+"take.start": {
+"from": {
+"required": false,
+"type": "number"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"path": {
+"required": true,
+"type": "text"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
+"take.state": {},
 "template": {
 "name": {
 "required": false,

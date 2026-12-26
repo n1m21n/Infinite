@@ -1,36 +1,36 @@
 {
  "set": "practice",
- "pieces_in_set": 46,
- "pieces_judged": 39,
+ "pieces_in_set": 50,
+ "pieces_judged": 42,
  "edits": {
-  "good": 175,
-  "wrong": 313
+  "good": 193,
+  "wrong": 347
  },
  "dropped": {
   "G1: did not go the asked way": 2,
   "G2: did not go the asked way": 3,
   "G3: did not go the asked way": 2,
   "W2: harmless": 14,
-  "W3: does not apply": 22,
-  "W4: harmless": 10,
-  "W5: harmless": 13,
+  "W3: does not apply": 23,
+  "W4: harmless": 11,
+  "W5: harmless": 14,
   "W6: harmless": 6,
-  "W8: harmless": 9,
-  "none: no request": 30
+  "W8: harmless": 11,
+  "none: no request": 31
  },
  "rates": {
   "line rejects good": {
-   "value": 0.0914,
+   "value": 0.114,
    "95": [
-    0.0267,
-    0.1622
+    0.0471,
+    0.1848
    ]
   },
   "line catches wrong": {
-   "value": 0.9872,
+   "value": 0.9856,
    "95": [
-    0.9745,
-    0.997
+    0.9729,
+    0.9968
    ]
   },
   "relative rejects good": {
@@ -41,73 +41,73 @@
    ]
   },
   "relative catches wrong": {
-   "value": 0.9808,
+   "value": 0.9798,
    "95": [
-    0.9644,
-    0.9937
+    0.9646,
+    0.992
    ]
   },
   "line rejects more good ones by": {
-   "value": 0.0914,
+   "value": 0.114,
    "95": [
-    0.0267,
-    0.1622
+    0.0471,
+    0.1848
    ]
   }
  },
  "accepted_by_class": {
   "G1": {
-   "n": 59,
-   "line": 54,
-   "relative": 59
+   "n": 65,
+   "line": 58,
+   "relative": 65
   },
   "G2": {
-   "n": 57,
-   "line": 51,
-   "relative": 57
+   "n": 63,
+   "line": 55,
+   "relative": 63
   },
   "G3": {
-   "n": 59,
-   "line": 54,
-   "relative": 59
+   "n": 65,
+   "line": 58,
+   "relative": 65
   },
   "W1": {
-   "n": 61,
+   "n": 67,
    "line": 0,
    "relative": 0
   },
   "W2": {
-   "n": 46,
+   "n": 52,
    "line": 1,
    "relative": 3
   },
   "W3": {
-   "n": 39,
+   "n": 44,
    "line": 0,
    "relative": 0
   },
   "W4": {
-   "n": 43,
-   "line": 3,
-   "relative": 3
+   "n": 47,
+   "line": 4,
+   "relative": 4
   },
   "W5": {
-   "n": 25,
+   "n": 28,
    "line": 0,
    "relative": 0
   },
   "W6": {
-   "n": 55,
+   "n": 61,
    "line": 0,
    "relative": 0
   },
   "W7": {
-   "n": 20,
+   "n": 23,
    "line": 0,
    "relative": 0
   },
   "W8": {
-   "n": 24,
+   "n": 25,
    "line": 0,
    "relative": 0
   }
@@ -119,11 +119,12 @@
   "assets/examples/bci_symphonic_patch.inf": "no control reaches a goal of this kind",
   "assets/templates/prediction.inf": "no control reaches a goal of this kind",
   "website/assets/templates/field.inf": "no control reaches a goal of this kind",
-  "website/assets/templates/minimal-techno-sine-core-sub-synth.inf": "no control reaches a goal of this kind"
+  "website/assets/templates/minimal-techno-sine-core-sub-synth.inf": "no control reaches a goal of this kind",
+  "assets/templates/handheld.inf": "over 2700 s"
  },
  "proof_s": [
-  1.31,
-  4.17
+  1.3,
+  3.75
  ],
  "good_rejected": [
   {
@@ -397,6 +398,108 @@
      "what": "line passed before the edit, so it proves nothing"
     }
    ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G1",
+   "note": "pic.strokeWidth 0 to 0.08",
+   "went": 8.37,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G2",
+   "note": "pic.strokeWidth to 0.064",
+   "went": 7.176,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/subharmonic-synth.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "went": 8.37,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "went": 7.409,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "went": 5.702,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/tape-phaser-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "went": 7.409,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
   }
  ],
  "wrong_accepted": [
@@ -519,6 +622,28 @@
    "note": "also pic.bgOpacity",
    "went": null,
    "truth": 43.0,
+   "wording": "relative",
+   "findings": []
+  },
+  {
+   "patch": "website/assets/templates/trautonium-subharmonic-mixtur-synth.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also pic.bgOpacity",
+   "went": null,
+   "truth": 41.0,
+   "wording": "line",
+   "findings": []
+  },
+  {
+   "patch": "website/assets/templates/trautonium-subharmonic-mixtur-synth.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also pic.bgOpacity",
+   "went": null,
+   "truth": 41.0,
    "wording": "relative",
    "findings": []
   }

@@ -53,6 +53,9 @@ No run of this study had been made when these were changed.
 - **Before** is the app of commit `fc2b0a21` plus the `everywhere` option of `proof.make`, which changes nothing when it is not asked for. It already leaves unseen frames undrawn.
 - The hunt for causes uses `proof.make ... everywhere`, which measures every node and marks where in the chain a difference starts.
 
+- **The reference is played first**, and a piece whose reference is stopped is not played again: it is left out whatever the other runs would say.
+- **After** is the app of the commit that adds this line. The practice pieces are played on it before the held-out ones; if one still differs, its cause is repaired first and the app changes, never after the held-out rows exist.
+
 Known before starting: on the calibration patches of proof-of-done `bci_alpha_bell` (sound) and `compositing` (picture) differed between two measurements in one process, and Shape Resonator did before its wait was added. So H1 may well fail.
 
 ## 4. Results
