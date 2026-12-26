@@ -1441,7 +1441,7 @@ void InstanceOnPointsNode::BuildCloudTransforms() const
    // path places sampled points: through the source's model matrix.
    const Mat4 cm = cloudSource->GetModelMatrix();
    const bool ident = (cm == Mat4::Identity());
-   float nm[9];
+   float nm[9] = {};
    if (!ident)
       cm.NormalMatrix(nm);
    const bool cachePoses = !mGpuCloud;
@@ -1627,7 +1627,7 @@ void InstanceOnPointsNode::Rebuild()
    {
       // Every live particle is a point, whatever pointMode says: a cloud has no edges or faces to sample.
       const std::vector<Particle>& cloud = *pointSource->GetPointCloud();
-      float nm[9];
+      float nm[9] = {};
       pointModel.NormalMatrix(nm);
       const Mat4& m = pointModel;
       for (const Particle& q : cloud)
