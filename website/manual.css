@@ -2,9 +2,17 @@
 body.manual-page { overflow-x: clip; font-family: var(--font-sans); background: var(--ground); color: var(--ink); }
 .man-kicker { font-family: var(--font-sans, 'Geist', system-ui, sans-serif); font-size: var(--size-micro, 12px); letter-spacing: 0; color: var(--signal); }
 .man-lead { font-size: var(--size-lead, 1.15rem); line-height: 1.5; color: var(--ink-2); max-width: 68ch; margin: 0 0 16px; }
-.man-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.man-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .man-hero-art { width: 180px; height: auto; border-radius: var(--r-md, 16px); display: block; }
-@media (max-width: 720px) { .man-hero-art { width: 120px; } }
+@media (max-width: 960px) {
+  .man-main { order: -1; }
+  .man-toc { order: 2; margin-top: 8px; }
+}
+@media (max-width: 720px) {
+  .man-hero-art { width: min(240px, 68vw); margin: 8px auto 0; }
+  .man-hero-actions { gap: 6px; }
+  .man-hero-actions .btn { flex: 0 1 auto; }
+}
 
 .toc-summary { font-weight: 700; font-size: 1rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .toc-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: 0.9rem; }
@@ -13,8 +21,8 @@ body.manual-page { overflow-x: clip; font-family: var(--font-sans); background: 
 .toc-sub { list-style: none; padding-left: 12px; margin: 4px 0 6px; border-left: 1px solid var(--line); display: grid; gap: 3px; font-size: 0.82rem; }
 .back-top { display: inline-block; margin-top: 14px; font-size: 0.85rem; font-family: var(--font-sans, 'Geist', system-ui, sans-serif); color: var(--signal); text-decoration: none; }
 
-.man-chapter { background: var(--surface-1); border-radius: var(--r-lg, 24px); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-1); }
-@media (max-width: 720px) { .man-chapter { padding: 18px; } }
+.man-chapter { background: var(--surface-1); border-radius: var(--r-lg, 24px); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-1); max-width: 100%; overflow-x: clip; content-visibility: auto; contain-intrinsic-size: 600px; }
+@media (max-width: 720px) { .man-chapter { padding: 16px; border-radius: 16px; margin-bottom: 16px; } }
 .man-chapter h2 { font-size: var(--size-h2, clamp(1.5rem, 2.8vw, 2.2rem)); letter-spacing: -0.025em; margin: 6px 0 14px; scroll-margin-top: 90px; }
 .man-chapter h3 { font-size: var(--size-h3, clamp(1.15rem, 1.8vw, 1.45rem)); margin: 24px 0 12px; color: var(--ink); scroll-margin-top: 90px; }
 .man-chapter p { max-width: 70ch; line-height: 1.6; margin: 0 0 12px; }

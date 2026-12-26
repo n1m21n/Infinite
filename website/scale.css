@@ -4,34 +4,60 @@
    pill 36 / button 40, 13px label, 12px side padding, 18px glyph. */
 :root { --ctl-h: 40px; --ctl-fs: 0.8438rem; --btn-h: 44px; }
 @media (max-width: 640px) {
-  :root { --ctl-h: 32px; --ctl-fs: 0.7813rem; --btn-h: 36px; --pill-h: 32px; --pill-px: 11px; --header-h: 52px; }
+  :root {
+    --ctl-h: 32px; --ctl-fs: 0.7813rem; --btn-h: 36px; --pill-h: 32px; --pill-px: 11px; --header-h: 48px;
+    --glass-blur: blur(8px); --glass-blur-lg: blur(10px);
+  }
   /* Hide decorative digit bird on small phones so it never overlaps cards/badges */
   #bird { display: none !important; }
-  /* Slim balanced header icons (were huge 40px circles dwarfing the logo) */
-  .site-header .nav-container { min-height: 52px; padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+  /* Containment & overflow safety across every page */
+  html, body, body > main, body > .page { max-width: 100%; overflow-x: clip; }
+  img, video, svg { max-width: 100%; }
+  pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap, .cmp-table-wrap { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  h1, h2, h3, p, li, td, th, summary { overflow-wrap: break-word; }
+  /* Mobile GPU perf budget: keep subtle blur only on fixed chrome, disable on scrolling cards/chips/pills */
+  .card, .ax-bub, .ax-ghost, .ax-hint, .ax-nodes figcaption, .ax-ttl, .starter-badge, .eng-morph-tag,
+  .eng-morph-knob, .eng-morph-steps, .showcase-nav-btn, .vstage-tag, .post-chip, .yt-label, .man-toc,
+  .rail-btn svg, .lib-card, .lib-select, .lib-icon-pill, .lib-view, .pb, .ph-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Minimal decluttered header: logo left, Share + GitHub right (Discord/YouTube live in footer & nav sheet) */
+  .site-header .nav-container { min-height: 48px; padding-top: 6px; padding-bottom: 6px; gap: 6px; }
   .site-header .brand-icon { width: 24px; height: 24px; }
   .site-header .nav-actions { gap: 6px; }
   .site-header .icon-btn, .nav-actions .icon-btn { width: 32px; height: 32px; min-height: 32px; padding: 0; }
   .site-header .icon-btn svg, .nav-actions .icon-btn svg { width: 15px; height: 15px; }
-  /* Compact floating bottom dock */
+  .site-header .nav-actions a[href*="discord.gg"],
+  .site-header .nav-actions a[href*="youtube.com"],
+  .site-header .nav-actions a[href*="youtu.be"],
+  .site-header .nav-actions a[aria-label*="Discord"],
+  .site-header .nav-actions a[aria-label*="YouTube"] { display: none; }
+  /* Crisp floating bottom dock meeting 12px brand type floor */
   .dock { left: 10px; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); }
   .dock-bar { padding: 4px; gap: 1px; }
-  .dock-bar > .dock-stop { min-height: 44px; padding: 2px 2px; gap: 2px; font-size: 0.6875rem; line-height: 1.05; }
+  .dock-bar > .dock-stop { min-height: 44px; padding: 3px 2px; gap: 2px; font-size: 0.75rem; line-height: 1.05; }
   .dock-stop .ic { width: 17px; height: 17px; }
-  body { padding-bottom: 72px; }
-  /* Unified compact button & pill proportions (zero giant 44-52px blocks) */
-  .btn, .signup-row .btn, .signup-row input[type="email"] { min-height: 36px; height: auto; padding: 0 14px; font-size: 0.8125rem; gap: 6px; }
+  body { padding-bottom: 84px; }
+  /* Keep full-screen reel & gallery canvases clean on phones (no orb covering Share button) */
+  body.reels-page .fcw-fab { display: none !important; }
+  /* Unified compact button & pill proportions */
+  .btn, .signup-row .btn, .signup-row input[type="email"] { min-height: 36px; height: auto; padding: 0 13px; font-size: 0.8125rem; gap: 6px; }
   .btn svg { width: 15px; height: 15px; }
-  .hero-cta { gap: 8px; margin-top: 20px; }
+  .hero-cta { gap: 8px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
   .hero-cta .btn { flex: 0 1 auto; }
-  .aud-cta .btn, .ax-main .ax-cta .btn { flex: 0 1 auto; min-height: 34px; height: 34px; padding: 0 14px; font-size: 0.8125rem; }
+  .hero-cta-plugin { display: none; }
+  .hero-mobile-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .aud-cta .btn, .ax-main .ax-cta .btn { flex: 0 1 auto; min-height: 34px; height: 34px; padding: 0 13px; font-size: 0.8125rem; }
   .ax-cta { gap: 6px; flex-wrap: wrap; }
   .btn-sm, .tabs button, .bm-full > summary, .blog-select, .ax-bub, .ax-ghost, .ax-hint, .pill, .seg button, .cmd-tabs [role=tab], .copy, .run, .play, .pad,
   .aud-start a, .aud-others a, .counter, .modal-doc-link, .blog-opt, .lib-opt, .pw, .lib-dock-pill, .lib-select, .lib-icon-pill {
     min-height: var(--ctl-h); font-size: var(--ctl-fs);
   }
   .ax-bub, .ax-ghost, .pw { height: var(--ctl-h); padding: 0 10px 0 8px; gap: 5px; }
-  .ax-bubs { gap: 6px; }
+  .ax-bubs { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .ax-bubs::-webkit-scrollbar { display: none; }
   .ax-hint { height: var(--ctl-h); font-size: 0.75rem; padding: 0 10px; }
   .ax-bub .ic, .ax-ghost .ic { width: 14px; height: 14px; }
   /* Unified compact icon circles across decks, modals, and toolbars */
@@ -39,48 +65,64 @@
   .lib-hud-nav, .lib-hud-act, .deck-nav-btn, .deck-icon-btn, .round, html .copy { width: 32px; height: 32px; min-height: 32px; }
   .view-pill svg, .lib-view-btn svg, .reel-btn svg, .lib-hud-nav svg, .lib-hud-act svg, .deck-nav-btn svg, .deck-icon-btn svg, .round svg, html .copy .ic { width: 15px; height: 15px; }
   .lib-ctrl, .blog-ctrl, .deck-controls { gap: 6px; }
-  .btn-dl { min-height: 42px; padding: 0 14px; gap: 8px; }
+  .btn-dl { min-height: 40px; padding: 0 14px; gap: 8px; }
   .btn-dl svg { width: 17px; height: 17px; }
   .btn-dl b { font-size: 0.875rem; }
-  /* Unified compact dropdown selects (override neumo 44px mobile rule) */
+  /* Unified compact dropdown selects */
   html select.nat-pick, html select.rel-select, html select.st-select, html select#rn-kernel {
     height: 34px; min-height: 34px; padding: 0 30px 0 12px; font-size: 0.8125rem;
     background-position: right 10px center, 0 0; background-size: 12px 12px, auto;
   }
-  /* Balanced mobile type scale + tighter vertical rhythm across every page */
-  .section { padding-top: 28px; }
-  .hero { padding-top: 24px; padding-bottom: 24px; }
-  .site-footer { margin-top: 40px; padding-top: 32px; }
-  .ah { padding-top: 16px; }
-  .ah-text h1.slab { font-size: clamp(1.55rem, 6.8vw, 1.95rem); line-height: 1.06; margin: 2px 0 12px; padding: 0; }
-  .bench, .lab { padding: 14px; gap: 12px; }
-  .hero h1 { font-size: clamp(1.75rem, 8.2vw, 2.2rem); line-height: 1.04; }
-  .hero-sub, .hero p.lead { font-size: 0.9rem; line-height: 1.44; }
-  .ax-copy h1 { font-size: clamp(1.5rem, 7vw, 1.9rem); line-height: 1.05; }
+  /* Balanced mobile type scale + tighter vertical rhythm so screenshots lead */
+  .section { padding-top: 24px; }
+  .hero { padding-top: 16px; padding-bottom: 18px; }
+  .hero-logo { margin-bottom: 6px; }
+  .site-footer { margin-top: 32px; padding-top: 28px; }
+  .ah { padding-top: 12px; }
+  .ah-text h1.slab { font-size: clamp(1.45rem, 6.4vw, 1.85rem); line-height: 1.06; margin: 2px 0 10px; padding: 0; }
+  .bench, .lab { padding: 12px; gap: 10px; }
+  .hero h1 { font-size: clamp(1.65rem, 7.6vw, 2.05rem); line-height: 1.05; margin-bottom: 6px; }
+  .hero-sub, .hero p.lead { font-size: 0.875rem; line-height: 1.42; margin-top: 6px; }
+  .hero-window { margin-top: 16px; }
+  .ax-stage { height: clamp(410px, 66svh, 520px); }
+  .ax-copy { top: 18px; left: 16px; right: 16px; }
+  .ax-copy h1 { font-size: clamp(1.5rem, 6.8vw, 1.85rem); line-height: 1.05; }
   .ax-copy p { font-size: 0.875rem; line-height: 1.4; }
-  .legal { padding: 68px 14px 40px; gap: 10px; }
-  .legal h1 { font-size: clamp(1.55rem, 7vw, 1.95rem); line-height: 1.06; }
-  .legal h2 { font-size: 1.08rem; margin-top: 14px; }
-  .legal .lead { font-size: 0.9rem; line-height: 1.46; }
+  .ax-low { left: 12px; right: 12px; bottom: 14px; flex-direction: column; align-items: stretch; gap: 8px; }
+  .legal { padding: 62px 14px 36px; gap: 10px; }
+  .legal h1 { font-size: clamp(1.5rem, 6.6vw, 1.85rem); line-height: 1.08; }
+  .legal h2 { font-size: 1.05rem; margin-top: 14px; }
+  .legal .lead { font-size: 0.875rem; line-height: 1.46; }
   .legal p, .legal li, .post-body p, .post-body li, .aud-card p, .dev-card p, .doc-card p { font-size: 0.875rem; line-height: 1.48; }
-  main h1 { font-size: clamp(1.5rem, 7vw, 1.95rem); }
-  main h2 { font-size: clamp(1.15rem, 4.8vw, 1.38rem); }
-  main h3 { font-size: 1rem; }
+  main h1 { font-size: clamp(1.45rem, 6.5vw, 1.85rem); line-height: 1.08; }
+  main h2 { font-size: clamp(1.12rem, 4.6vw, 1.32rem); }
+  main h3 { font-size: 0.98rem; }
   .container { padding-left: 14px; padding-right: 14px; }
   .hero-window, .ax-video, .dv-sec .yt-embed, .legal figure img { border-radius: 14px; }
+  /* Manual pages: hero/content first, Contents second, compact padding */
+  .man-shell { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; padding: 14px 12px 48px !important; }
+  .man-main { order: -1; min-width: 0; max-width: 100%; }
+  .man-toc { order: 2; position: static !important; max-height: none !important; padding: 14px !important; }
+  .man-hero { padding: 16px !important; gap: 12px !important; margin-bottom: 14px !important; border-radius: 16px !important; }
+  .man-hero h1 { font-size: clamp(1.45rem, 6.5vw, 1.85rem) !important; margin: 4px 0 8px !important; }
+  /* Compact release note accordions */
+  .rel-sum { padding: 12px 14px !important; gap: 4px 10px !important; }
+  .rel-sum h2 { font-size: 1rem !important; line-height: 1.25 !important; }
+  .rel-links { gap: 6px !important; }
+  .rel-links .sys-ctl { min-height: 30px; font-size: 0.75rem; padding: 0 11px; }
   /* Tighter card padding & spacing on phones */
-  html .aud-card, html .dev-card, html .bm-card, html .dl-card, html .rel-card, html .predict-card, html .sys-card, .tile, .buy-card { padding: 16px; }
+  html .aud-card, html .dev-card, html .bm-card, html .dl-card, html .rel-card, html .predict-card, html .sys-card, .tile, .buy-card { padding: 14px; }
   .buy-price b { font-size: 2rem; }
   .deck-progress-dots, .lib-dots { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; padding: 2px 4px; }
   .deck-progress-dots::-webkit-scrollbar, .lib-dots::-webkit-scrollbar { display: none; }
   .ax-lab .ctl label { font-size: 0.7813rem; }
   .ax-lab .ctl input[type=range] { height: 28px; }
-  .rel-card h2 { font-size: 1.1rem; }
-  .rel-card p, .rel-card li { font-size: 0.875rem; line-height: 1.5; }
+  .rel-card h2 { font-size: 1.05rem; }
+  .rel-card p, .rel-card li { font-size: 0.875rem; line-height: 1.48; }
   .dv-cmd { padding: 8px 10px 8px 12px; }
   .dv-cmd code { font-size: 0.75rem; }
-  .bm-bento .tb b { font-size: 1.75rem; }
-  .bm-bento .rg { width: 46px; height: 46px; }
+  .bm-bento .tb b { font-size: 1.65rem; }
+  .bm-bento .rg { width: 44px; height: 44px; }
   .lib-hud-bar, .deck-hud-bar { gap: 4px; padding: 4px; }
   .lib-stage, .blog-stage, .nd-stage { gap: 10px; }
   /* Single-line mobile button & tab strips: zero 2-line wrapping, zero orphan rows, screenshot stays the star */
@@ -90,10 +132,9 @@
     scrollbar-width: none; -webkit-overflow-scrolling: touch; grid-template-columns: none !important;
     max-width: 100%; box-sizing: border-box;
   }
-  html, body { overflow-x: clip; }
   .ax-keys::-webkit-scrollbar { display: none; }
   .ax-key { flex: none; padding-bottom: 0; }
-  .ax-key-top { height: 34px; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 0.7813rem; }
+  .ax-key-top { height: 32px; min-height: 32px; padding: 0 11px; gap: 5px; font-size: 0.7813rem; }
   .ax-key-top b { font-size: 0.7813rem; font-weight: 550; }
   .ax-key-top .ic, .ax-key-top svg { width: 14px; height: 14px; flex: none; }
   .showcase-tabs {
@@ -113,8 +154,18 @@
   .cmd-tabs [role=tab], .tabs button, .seg button { flex: none; min-height: 30px; height: 30px; padding: 0 11px; font-size: 0.75rem; }
   .buy-resend .btn { min-height: 36px; height: 36px; padding: 0 14px; }
   .hero-cta .btn { min-height: 34px; padding: 0 13px; font-size: 0.7813rem; }
-  .aud-section .ax-h { font-size: 1.15rem; margin-bottom: 10px; }
-  .aud-section { margin-top: 24px; }
+  .aud-section .ax-h { font-size: 1.1rem; margin-bottom: 10px; }
+  .aud-section { margin-top: 22px; }
+  /* Library & compare & philosophy clean spacing */
+  .lib-head-bar { gap: 10px; margin-bottom: 12px; }
+  .lib-bar { gap: 6px; width: 100%; justify-content: space-between; }
+  .cmp-wrap { padding: 66px 14px 48px !important; max-width: 100%; }
+  .cmp-actions { gap: 8px !important; margin-bottom: 24px !important; }
+  .cmp-card { padding: 14px !important; margin-bottom: 16px !important; }
+  .ph-after { padding: 32px 14px !important; gap: 28px !important; max-width: 100%; overflow-x: clip; }
+  .ph-prin, .ph-for, .ph-faq { width: 100% !important; max-width: 100% !important; min-width: 0; }
+  /* Programmed field demo containment on system.html */
+  .sys-hero, .pfield { max-width: 100%; overflow-x: clip; }
 }
 @media (min-width: 641px) {
   .run, .play, .copy, .cmd-tabs [role=tab] { min-height: var(--ctl-h); }

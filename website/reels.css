@@ -80,6 +80,8 @@ body.reels-page {
   align-items: center;
   position: relative;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: 100vw 100dvh;
 }
 
 .reel-wrap {

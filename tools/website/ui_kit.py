@@ -87,12 +87,30 @@ def build(k):
     lay += "".join("  --ui-t-%s: %s;\n" % kv for kv in L["type"].items())
     lay += "".join("  --ui-sl-%s: %s;\n" % kv for kv in L["slider"].items())
     out = HEAD + ":root {\n" + lay + var(t["dark"]) + "}\nhtml:not([data-mode=\"midnight\"]) {\n" + var(t["light"]) + "}\n"
+    out += (
+        "@media (max-width: 640px) {\n"
+        "  :root {\n"
+        "    --ui-sp-5: 16px; --ui-sp-6: 22px; --ui-sp-7: 30px; --ui-sp-8: 40px;\n"
+        "    --ui-card-pad: 14px; --ui-card-pad-lg: 18px; --ui-card-radius: 16px; --ui-card-gap: 10px;\n"
+        "    --ui-ctl-h: 34px; --ui-ctl-h-sm: 30px; --ui-ctl-h-lg: 38px; --ui-ctl-px: 14px; --ui-ctl-icon: 32px;\n"
+        "    --ui-sl-track: 10px; --ui-sl-thumb: 22px;\n"
+        "    --nm-raise: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 3px 10px rgb(4 5 14 / 0.36);\n"
+        "    --nm-pearl-raise: inset 0 1px 0 #fff, 0 3px 10px rgb(4 5 14 / 0.34);\n"
+        "    --nm-pocket: inset 2px 3px 6px rgb(4 5 14 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.04);\n"
+        "  }\n"
+        "  html:not([data-mode=\"midnight\"]) {\n"
+        "    --nm-raise: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 2px 8px rgb(21 25 48 / 0.12);\n"
+        "    --nm-pearl-raise: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 3px 10px rgb(21 25 48 / 0.22);\n"
+        "    --nm-pocket: inset 2px 2px 5px rgb(21 25 48 / 0.22), 0 0 0 1px rgb(21 25 48 / 0.06);\n"
+        "  }\n"
+        "}\n"
+    )
     if k.get("dark_surfaces"):   # surfaces that stay dark in both modes use the dark tokens inside them (none today: the pages switch with the mode)
         out += "\n" + ", ".join("html " + x for x in k["dark_surfaces"]) + " {\n" + var(t["dark"]) + "}\n"
     out += "\n/* raised: secondary buttons, icon buttons, arrows, tabs that are not selected */\n" + h(k["raised"]) + " {\n  background: var(--nm-up); color: var(--nm-ink); border: 0; box-shadow: var(--nm-raise); -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1;\n  transition: box-shadow 160ms ease, transform 160ms ease, background 160ms ease;\n}\n"
-    out += h(k["pressable"], ":hover") + " { background: var(--nm-up); transform: translateY(-1px); }\n"
+    out += "@media (hover: hover) {\n  " + h(k["pressable"], ":hover") + " { background: var(--nm-up); transform: translateY(-1px); }\n}\n"
     out += "\n/* primary: a pearl face */\n" + h(k["primary"]) + " {\n  background: var(--nm-pearl); color: var(--nm-ink-on-pearl); border: 0; box-shadow: var(--nm-pearl-raise);\n  transition: box-shadow 160ms ease, transform 160ms ease, background 160ms ease;\n}\n"
-    out += h(k["primary"][:3], ":hover") + " { background: var(--nm-pearl); transform: translateY(-1px); }\n"
+    out += "@media (hover: hover) {\n  " + h(k["primary"][:3], ":hover") + " { background: var(--nm-pearl); transform: translateY(-1px); }\n}\n"
     out += "\n/* selected or on: the same pearl face */\n" + h(k["selected"]) + " {\n  background: var(--nm-pearl); color: var(--nm-ink-on-pearl); box-shadow: var(--nm-pearl-raise);\n}\n"
     out += "\n/* pressed: sinks into a pocket */\n" + h(k["pressable"], ":active") + " {\n  transform: translateY(1px); background: var(--nm-down); color: var(--nm-ink); box-shadow: var(--nm-pocket);\n}\n"
     out += "\n/* pocket: inputs, code blocks and tags sit in a recess */\n" + h(k["pocket"]) + " {\n  background: var(--nm-down); box-shadow: var(--nm-pocket); border: 0;\n}\n"

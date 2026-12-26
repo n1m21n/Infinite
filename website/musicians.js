@@ -12,7 +12,7 @@ import * as THREE from './vendor/three.module.min.js';
   var renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'low-power' }); }
   catch (err) { stage.classList.add('no-gl'); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.25 : 2));
   renderer.setClearColor(0x000000, 0);
 
   var scene = new THREE.Scene(), rig = new THREE.Group(); scene.add(rig);

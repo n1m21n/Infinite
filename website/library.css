@@ -229,6 +229,20 @@ body:has(.lib-hero) { overflow-x: clip; font-family: var(--font-sans); }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
+.lib-stage[data-deck-mode="grid"] .lib-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  will-change: auto;
+}
+@media (max-width: 680px) {
+  .lib-card, .lib-select, .lib-icon-pill, .lib-view {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .lib-card { will-change: auto; }
+}
 @media (max-width: 1024px) {
   .lib-stage[data-deck-mode="grid"] .lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
@@ -236,10 +250,10 @@ body:has(.lib-hero) { overflow-x: clip; font-family: var(--font-sans); }
   .lib-stage[data-deck-mode="grid"] .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
 @media (max-width: 460px) {
-  .lib-stage[data-deck-mode="grid"] .lib-grid { grid-template-columns: 1fr; gap: 16px; }
+  .lib-stage[data-deck-mode="grid"] .lib-grid { grid-template-columns: 1fr; gap: 14px; }
 }
-.lib-stage[data-deck-mode="grid"] .lib-card:hover {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .lib-stage[data-deck-mode="grid"] .lib-card:hover { transform: translateY(-4px); }
 }
 
 /* Inner product card structure */

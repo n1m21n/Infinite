@@ -2,6 +2,7 @@
    It makes its own canvas, picks its perches (.perch slabs, else main h2 and the footer line), and takes its colours from the mode. */
 (function () {
   'use strict';
+  if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) return;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));

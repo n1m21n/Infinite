@@ -99,7 +99,7 @@
     if (!still && st.idle > 2.2) st.tm = [0.5 + 0.35 * Math.sin(st.t * 0.31), 0.5 + 0.3 * Math.sin(st.t * 0.23 + 1)];
     var a = 1 - Math.exp(-dt * 5); st.m[0] += (st.tm[0] - st.m[0]) * a; st.m[1] += (st.tm[1] - st.m[1]) * a;
     st.p += ((st.tp || 0) - st.p) * (1 - Math.exp(-dt * 10));
-    dpr = Math.min(window.devicePixelRatio || 1, 2); var cw = canvas.clientWidth, ch = canvas.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+    dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.25 : 2); var cw = canvas.clientWidth, ch = canvas.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cw, ch); palette();
     if (st.scene === 0) drawLorenz(dt); else if (st.scene === 1) drawBloom(); else drawCells(dt);

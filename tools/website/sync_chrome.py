@@ -291,11 +291,11 @@ def sync(rel, text):
         s = re.sub(r'\n(\s*<script[^>]*src=)', lambda m: '\n  ' + footer_html(rel).lstrip() + '\n\n' + m.group(1), s, count=1)
     s = re.sub(r'\n?<nav class="dock".*?</nav>\n?', "\n", s, flags=re.S)
     s = s.replace('</body>', dock_html(rel) + '\n</body>', 1)
-    # system.css (design system primitives) then scale.css (device scale) then neumo.css close the head, so they win over page sheets
+    # system.css (primitives) -> neumo.css (control kit) -> scale.css (device scale & mobile design system)
     s = re.sub(r'\n?[ \t]*<link rel="stylesheet" href="(?:\.\./)*(?:system|scale|neumo)\.css[^"]*">', '', s)
     s = s.replace('</head>', '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'system.css?v=' + SYSTEM_VERSION + '">\n'
-                  '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'scale.css?v=' + SCALE_VERSION + '">\n'
-                  '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'neumo.css?v=' + NEUMO_VERSION + '">\n</head>', 1)
+                  '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'neumo.css?v=' + NEUMO_VERSION + '">\n'
+                  '  <link rel="stylesheet" href="' + depth_prefix(rel) + 'scale.css?v=' + SCALE_VERSION + '">\n</head>', 1)
     # the search button sits right after the brand: left on desktop, centred on phones (search.css)
     s = re.sub(r'\n?[ \t]*<button type="button" class="search-btn".*?</button>', '', s, flags=re.S)
     s = re.sub(r'\n?[ \t]*<button type="button" class="(?:search-btn|icon-btn) share-btn".*?</button>', '', s, flags=re.S)

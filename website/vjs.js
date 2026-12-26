@@ -82,7 +82,7 @@
     st.idle += dt;
     var a = 1 - Math.exp(-dt * 5); st.m[0] += (st.tm[0] - st.m[0]) * a; st.m[1] += (st.tm[1] - st.m[1]) * a;
     st.p += (st.tp - st.p) * (1 - Math.exp(-dt * 10)); st.k += (st.tk - st.k) * (1 - Math.exp(-dt * 6));
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5), cw = canvas.clientWidth, ch = canvas.clientHeight, w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr));
+    var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 640 ? 1.0 : 1.5), cw = canvas.clientWidth, ch = canvas.clientHeight, w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; g.viewport(0, 0, w, h); }
     var s = w / cw;
     g.uniform2f(U.u_res, w, h); g.uniform1f(U.u_t, still ? 3.2 : now / 1000); g.uniform2f(U.u_m, st.m[0], st.m[1]); g.uniform1f(U.u_p, st.p); g.uniform1f(U.u_k, st.k);
