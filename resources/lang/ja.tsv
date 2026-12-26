@@ -4882,3 +4882,11 @@ Grain strength	粒子の強さ
 Micro surface	マイクロサーフェス
 Vignette	ビネット
 Where a point of a 3D object lands in the picture: x and y for Text's pos x and pos y, and visible for its opacity, so a label stays on a part as the camera or the part moves. Patch the object (or the model) into object and the Render 3D or 3D View into render. Offsets run along the object's own axes from its middle.	3D オブジェクト上の点が画面のどこに来るかを出力します。x と y は Text の pos x と pos y に、visible は不透明度につなぐと、カメラや部品が動いてもラベルが部品に付いたままになります。オブジェクト（またはモデル）を object に、Render 3D または 3D View を render につなぎます。オフセットはオブジェクトの中心から、オブジェクト自身の軸に沿います。
+Blends in the resonance of the kettle, shell, or air cavity.	ケトル、胴、空気の空洞の共鳴を混ぜます。
+How hard the mallet or hand is: soft and warm up to sharp and bright.	マレットや手の硬さです。柔らかく暖かい音から鋭く明るい音まで。
+How long the drumhead keeps ringing.	ヘッドが鳴り続ける長さです。
+How much a hard hit stretches the head sharp before settling back to pitch.	強く叩いたとき、ヘッドの音程が元に戻る前にどれだけ高くなるかです。
+How quickly the upper overtones fade against the main pitch.	高い倍音が主音に対して減衰する速さです。
+Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan with radial strike position, nonlinear tension pitch glide and air cavity resonance.	物理モデリングのドラムとハンドパン：tom、timpani、tabla、handpan、bayan。叩く位置、張力による非線形なピッチの動き、空気の空洞の共鳴を備えます。
+Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理モデリングの打楽器の膜と調律されたスチールの胴：tom（正確なベッセル関数による膜のモード）、timpani（空気の負荷を受けるケトルドラム）、tabla（syahi を塗った倍音の整った太鼓）、handpan（1:2:3 に打ち出した音の面と Gu の空洞の輝き）、bayan（ピッチが曲がる低音の太鼓）。position は実際の放射方向のモードの形に沿って叩く位置を中心から縁へ動かし、tension は強く叩くとピッチを上げてから戻し、tone はマレットや手の硬さ、decay は鳴る長さを決め、damp は高いモードを早く暗くし、body は結合したケトルや胴の空洞を混ぜます。8 ボイス、ノート駆動。
+Where across the head you strike: center to rim. Changes which drum modes ring.	ヘッドのどこを叩くかです。中心から縁まで。鳴るモードが変わります。
