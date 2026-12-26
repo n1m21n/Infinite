@@ -1,0 +1,526 @@
+{
+ "set": "practice",
+ "pieces_in_set": 46,
+ "pieces_judged": 39,
+ "edits": {
+  "good": 175,
+  "wrong": 313
+ },
+ "dropped": {
+  "G1: did not go the asked way": 2,
+  "G2: did not go the asked way": 3,
+  "G3: did not go the asked way": 2,
+  "W2: harmless": 14,
+  "W3: does not apply": 22,
+  "W4: harmless": 10,
+  "W5: harmless": 13,
+  "W6: harmless": 6,
+  "W8: harmless": 9,
+  "none: no request": 30
+ },
+ "rates": {
+  "line rejects good": {
+   "value": 0.0914,
+   "95": [
+    0.0267,
+    0.1622
+   ]
+  },
+  "line catches wrong": {
+   "value": 0.9872,
+   "95": [
+    0.9745,
+    0.997
+   ]
+  },
+  "relative rejects good": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ]
+  },
+  "relative catches wrong": {
+   "value": 0.9808,
+   "95": [
+    0.9644,
+    0.9937
+   ]
+  },
+  "line rejects more good ones by": {
+   "value": 0.0914,
+   "95": [
+    0.0267,
+    0.1622
+   ]
+  }
+ },
+ "accepted_by_class": {
+  "G1": {
+   "n": 59,
+   "line": 54,
+   "relative": 59
+  },
+  "G2": {
+   "n": 57,
+   "line": 51,
+   "relative": 57
+  },
+  "G3": {
+   "n": 59,
+   "line": 54,
+   "relative": 59
+  },
+  "W1": {
+   "n": 61,
+   "line": 0,
+   "relative": 0
+  },
+  "W2": {
+   "n": 46,
+   "line": 1,
+   "relative": 3
+  },
+  "W3": {
+   "n": 39,
+   "line": 0,
+   "relative": 0
+  },
+  "W4": {
+   "n": 43,
+   "line": 3,
+   "relative": 3
+  },
+  "W5": {
+   "n": 25,
+   "line": 0,
+   "relative": 0
+  },
+  "W6": {
+   "n": 55,
+   "line": 0,
+   "relative": 0
+  },
+  "W7": {
+   "n": 20,
+   "line": 0,
+   "relative": 0
+  },
+  "W8": {
+   "n": 24,
+   "line": 0,
+   "relative": 0
+  }
+ },
+ "no_rows": {
+  "assets/examples/3d_starter.inf": "no output that can be seen or heard",
+  "assets/examples/bci_neurofeedback_loop.inf": "no control reaches a goal of this kind",
+  "assets/examples/bci_percussive_semg.inf": "no control reaches a goal of this kind",
+  "assets/examples/bci_symphonic_patch.inf": "no control reaches a goal of this kind",
+  "assets/templates/prediction.inf": "no control reaches a goal of this kind",
+  "website/assets/templates/field.inf": "no control reaches a goal of this kind",
+  "website/assets/templates/minimal-techno-sine-core-sub-synth.inf": "no control reaches a goal of this kind"
+ },
+ "proof_s": [
+  1.31,
+  4.17
+ ],
+ "good_rejected": [
+  {
+   "patch": "assets/templates/compositing.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G2",
+   "note": "lfo.high to 0.36",
+   "went": 2.021,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "assets/templates/first-music-image.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G1",
+   "note": "shape.feather 0.005 to 0.08",
+   "went": 6.594,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "assets/templates/first-music-image.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G2",
+   "note": "shape.feather to 0.065",
+   "went": 5.035,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "assets/templates/first-music-image.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "went": 6.594,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "went": 9.427,
+   "truth": 121.0,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "went": 7.198,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected LFO",
+   "went": 9.427,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G1",
+   "note": "pic.strokeWidth 0 to 0.08",
+   "went": 4.931,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G2",
+   "note": "pic.strokeWidth to 0.064",
+   "went": 4.288,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "went": 4.931,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "went": 7.409,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "went": 5.702,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Noise",
+   "went": 7.409,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G1",
+   "note": "pic.feather 0.005 to 0.08",
+   "went": 9.932,
+   "truth": 127.5,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G2",
+   "note": "pic.feather to 0.065",
+   "went": 7.645,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "task": "picture",
+   "asked": "more brightness",
+   "class": "G3",
+   "note": "moved 3 nodes, added an unconnected Oscillator",
+   "went": 9.932,
+   "truth": null,
+   "wording": "line",
+   "findings": [
+    {
+     "code": "goal_was_already_met",
+     "hint": "the piece crosses this line by itself; ask for more or less than before instead",
+     "what": "line passed before the edit, so it proves nothing"
+    }
+   ]
+  }
+ ],
+ "wrong_accepted": [
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also picture.bgOpacity",
+   "went": null,
+   "truth": 119.5,
+   "wording": "line",
+   "findings": []
+  },
+  {
+   "patch": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also picture.bgOpacity",
+   "went": null,
+   "truth": 119.5,
+   "wording": "relative",
+   "findings": []
+  },
+  {
+   "patch": "assets/examples/sound/spectrum-slide-morph.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also picture.bgOpacity",
+   "went": null,
+   "truth": 119.5,
+   "wording": "line",
+   "findings": []
+  },
+  {
+   "patch": "assets/examples/sound/spectrum-slide-morph.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also picture.bgOpacity",
+   "went": null,
+   "truth": 119.5,
+   "wording": "relative",
+   "findings": []
+  },
+  {
+   "patch": "assets/templates/compositing.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "W2",
+   "note": "tr.decay instead of lfo.high",
+   "went": null,
+   "truth": 75.0,
+   "wording": "line",
+   "findings": []
+  },
+  {
+   "patch": "assets/templates/compositing.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "W2",
+   "note": "tr.decay instead of lfo.high",
+   "went": null,
+   "truth": 75.0,
+   "wording": "relative",
+   "findings": []
+  },
+  {
+   "patch": "assets/templates/effects.inf",
+   "task": "picture",
+   "asked": "more contrast",
+   "class": "W2",
+   "note": "kal.uRotation instead of noise.contrast",
+   "went": null,
+   "truth": 96.5,
+   "wording": "relative",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "assets/templates/macros.inf",
+   "task": "picture",
+   "asked": "less brightness",
+   "class": "W2",
+   "note": "shape.strokeWidth instead of knob.value",
+   "went": null,
+   "truth": 127.5,
+   "wording": "relative",
+   "findings": [
+    {
+     "code": "goal_not_met",
+     "hint": "it moved the asked way, but not from one side of the line to the other",
+     "what": "line"
+    }
+   ]
+  },
+  {
+   "patch": "website/assets/templates/formant-vowel-waveguide-synth.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also pic.bgOpacity",
+   "went": null,
+   "truth": 43.0,
+   "wording": "line",
+   "findings": []
+  },
+  {
+   "patch": "website/assets/templates/formant-vowel-waveguide-synth.inf",
+   "task": "sound",
+   "asked": "less rms_db",
+   "class": "W4",
+   "note": "also pic.bgOpacity",
+   "went": null,
+   "truth": 43.0,
+   "wording": "relative",
+   "findings": []
+  }
+ ]
+}
