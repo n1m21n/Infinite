@@ -17,6 +17,7 @@ Searched 2026-12-24: arXiv index, web, this repo. Abstracts and search extracts 
 
 - Music: [Sound On Sound](https://www.soundonsound.com/sound-advice/q-why-arent-my-rendered-and-live-plugin-sounds-nulling?amp) and threads at [KVR](https://www.kvraudio.com/forum/viewtopic.php?p=5493407), [Ableton](https://forum.ableton.com/viewtopic.php?p=1711459) and [Image-Line](https://forum.image-line.com/viewtopic.php?p=1966986): exports of one project differ because modulation starts anywhere in its cycle.
 - 3D: [Maxon support](https://support.maxon.net/hc/en-us/articles/1500006438241-Why-does-my-dynamics-and-or-MoGraph-simulation-appear-to-stutter-or-look-jittery-when-using-Team-Render) tells farm users to cache simulations; [Blender 113443](https://projects.blender.org/blender/blender/issues/113443) is a simulation that renders unstably without its cache.
+- Live visuals (added 2026-12-26): a [Notch user](https://forum.notch.one/t/request-determinism-monitor-toggler/2948) asked in 2023 for a panel that shows and switches what keeps a project from running the same way every time, after a stalled export could not be taken up again and had to start over. Notch staff answered that some nodes had been reworked for it and that a dropped frame can still cause drift.
 - These are complaints and support pages. No figure for what it costs anyone was found, and nobody was found saying they would pay for a fix.
 
 ## In this repo

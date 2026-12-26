@@ -54,6 +54,14 @@ Every edit is proved once, with both wordings in one contract, and the verdict f
 
 Known before starting: results of two pieces in U (`spectrum-slide`, `pad-wash`) and of five proofs of a third (`blue-cube`) were seen in the first study. `spectrum-slide` is known not to be the same twice. No rule is tuned on U.
 
+### 3.1 Settled on the practice pieces
+
+- **The rule.** Over the five moments, the mean of (after minus before) must exceed the least step in the asked direction, and more moments must move that way than the other. The least step is `by` when the goal gives one, else 1 dB for a level (about what an ear can tell), else 2 % of the number itself and at least 0.002 for a picture. Three times the difference between two plays of the untouched piece is asked for when that is more.
+- **1 dB, not 0.5.** The first practice run (12 pieces, stopped) used 0.5 dB and accepted a wrong edit that made the piece 0.6 dB quieter by accident. The planter's own bar for "went the asked way" was moved with it.
+- **A price known in advance:** a request that says only "quieter" is met by anything downstream of the asked-for node that makes the output quieter. The line, which sits halfway to the reference edit, refuses small accidents of that kind.
+- **Names.** 14 of the 27 community pieces, 10 of the 20 in U, were saved before nodes had lasting names. Opened twice, every node of such a piece had another name, so `proof.make` given the *file* called every node gone and rejected everything. The studies before this one were not hit: they first let the app write the text again. Repaired: a node without a name takes its number in the file.
+- **What a transparent picture looks like is not settled in the app.** The proof counts transparent as black, as the output window does; `picture.strip` and exported movies show the colour underneath. A change of a background's opacity can therefore be plain in one and invisible in the other. Left as it is and counted as it falls.
+
 ## 4. Results
 
 Not measured yet.

@@ -19,7 +19,7 @@ from session import Refused, Session  # noqa: E402
 
 BUDGET = 45 * 60
 GOOD, HARM = ("G1", "G2", "G3"), ("W2", "W4", "W5", "W6", "W7", "W8")
-SEEN = {"/brightness": 0.005, "/contrast": 0.005, "/rms_db": 0.5}     # a move a person could notice; pitch of the sound: 2 %
+SEEN = {"/brightness": 0.005, "/contrast": 0.005, "/rms_db": 1.0}     # a move a person could notice; pitch of the sound: 2 %
 
 
 def went(piece, goal, was, text):
