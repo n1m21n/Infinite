@@ -3,10 +3,13 @@
 
     INFINITE_BIN=... xvfb-run -a python3 measure.py practice before        -> data/practice_before.jsonl
 
+--file others.json runs the lines of the second round, --graphics adds the points on the graphics card, and
+GALLIUM_DRIVER=softpipe in the environment changes the driver.
+
 One row per line: for each place the 256 answers (null = not a number, "x" = the place refused), or why it did not
 compile there. score.py judges; nothing is judged here.
 """
-import argparse, json, math, socket, sys
+import argparse, json, math, pathlib, socket, sys
 from concurrent.futures import ThreadPoolExecutor
 from threading import local
 
@@ -47,6 +50,13 @@ def point(app, line, c):
     return [x[k] for x in r["values"]]
 
 
+def graphics(app, line, c):
+    """The same points on the graphics card. Its kernel has no numbers of its own to read, so the place itself carries the answer."""
+    code = f"{HEAD}\na = P.x\nb = P.y\nv = {line}\nP = vec3(if(v == v, clamp(v, -60000.0, 60000.0), 99999.0), 0.0, 0.0)"
+    r = app.call("field.probe", kind="element", on="graphics", code=code, set={"c": c}, at=[[float(a), float(b), 0] for a, b in zip(lines.A, lines.B)])
+    return [None if x[0] is None or x[0] > 90000 else x[0] for x in r["values"]]
+
+
 def pixels(app, trio):
     """Up to three lines in one shader, one to a colour: compiling the shader is what costs."""
     code = "".join(f"param float c{k} = 0.0 [-8.0, 8.0];\n" for k in range(len(trio)))
@@ -67,9 +77,12 @@ def tidy(v):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("set"); ap.add_argument("tag"); ap.add_argument("--kind", default="random,written"); ap.add_argument("--first", type=int, default=0)
+    ap.add_argument("set"); ap.add_argument("tag"); ap.add_argument("--kind", default="random,written,music,picture,sound"); ap.add_argument("--first", type=int, default=0)
+    ap.add_argument("--file", default="lines.json"); ap.add_argument("--graphics", action="store_true")
     a = ap.parse_args()
-    sets = json.loads((lines.DATA / "lines.json").read_text())[a.set]
+    sets = json.loads((lines.DATA / a.file).read_text())[a.set]
+    if a.graphics: PLACES["graphics"] = graphics
+    name = a.set if a.file == "lines.json" else f"{pathlib.Path(a.file).stem}_{a.set}"
     app, mine = Session(), local()
 
     # The app answers each connection once a frame, so many connections at once cost no more than one.
@@ -97,8 +110,8 @@ if __name__ == "__main__":
         for row, v in zip(rows, got): row["pixel"] = v if isinstance(v, dict) else tidy(v)
         return rows
 
-    jobs = [(kind, x) for kind in a.kind.split(",") for x in sets[kind][:a.first or None]]
-    with open(lines.DATA / f"{a.set}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(32) as pool:
+    jobs = [(kind, x) for kind in a.kind.split(",") for x in sets.get(kind, [])[:a.first or None]]
+    with open(lines.DATA / f"{name}_{a.tag}.jsonl", "w") as f, ThreadPoolExecutor(32) as pool:
         for rows in pool.map(some, [jobs[i:i + 3] for i in range(0, len(jobs), 3)]):
             for row in rows: f.write(json.dumps(row) + "\n")
             f.flush()

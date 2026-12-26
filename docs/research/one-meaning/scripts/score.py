@@ -10,12 +10,13 @@ import argparse, json, random, re
 import lines
 from lines import np
 
-PLACES = ["number", "sound", "point", "pixel"]
+PLACES = ["number", "sound", "point", "pixel", "graphics"]
 
 
 def judge(row):
-    out = {"kind": row["kind"], "line": row["line"], "c": row["c"], "not_accepted": [p for p in PLACES if isinstance(row[p], dict)]}
-    here = [p for p in PLACES if p not in out["not_accepted"]]
+    out = {"kind": row["kind"], "line": row["line"], "c": row["c"], "not_accepted": [p for p in PLACES if isinstance(row.get(p), dict)]}
+    if "from" in row: out["from"] = row["from"]
+    here = [p for p in PLACES if p in row and p not in out["not_accepted"]]
     got = {p: row[p] for p in here}
     skip = lines.delicate(row["line"], row["c"])
     out["delicate"] = int(skip.sum())
@@ -45,21 +46,35 @@ def rate(v):
     return {"value": round(sum(v) / n, 4), "95": [round(b[50], 4), round(b[1949], 4)], "n": n}
 
 
+def by_source(rows, key):
+    """The interval when whole sources are drawn, not lines: lines of one file resemble each other."""
+    of = {}
+    for r in rows: of.setdefault(r["from"], []).append(bool(key(r)))
+    r, groups = random.Random(0), list(of.values())
+    b = []
+    for _ in range(2000):
+        pick = r.choices(groups, k=len(groups)); b.append(sum(map(sum, pick)) / sum(map(len, pick)))
+    b.sort()
+    return {"95 by source": [round(b[50], 4), round(b[1949], 4)], "sources": len(groups)}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("set"); ap.add_argument("tag"); ap.add_argument("--why", type=int, default=0)
     a = ap.parse_args()
     rows = [judge(json.loads(l)) for l in open(lines.DATA / f"{a.set}_{a.tag}.jsonl")]
     out = {"set": a.set, "tag": a.tag}
-    for kind in ("random", "written"):
-        k = [r for r in rows if r["kind"] == kind]
+    here = json.loads(open(lines.DATA / f"{a.set}_{a.tag}.jsonl").readline())
+    for kind in ("random", "written", "music", "picture", "sound", "others"):
+        k = [r for r in rows if r["kind"] == kind or kind == "others" and "from" in r]
         if not k: continue
         out[kind] = {"agrees": rate([r["agrees"] for r in k]), "accepted everywhere": rate([not r["not_accepted"] for r in k]),
                      "same numbers wherever it is accepted": rate([not r["apart"] for r in k]),
                      "numbers differ inside 0..1": rate([r.get("apart_inside_0_1", False) for r in k]),
-                     "not accepted in": {p: sum(p in r["not_accepted"] for r in k) for p in PLACES},
+                     "not accepted in": {p: sum(p in r["not_accepted"] for r in k) for p in PLACES if p in here},
                      "apart": {q: sum(q in r["apart"] for r in k) for q in sorted({q for r in k for q in r["apart"]})},
                      "delicate share of the grid": round(sum(r["delicate"] for r in k) / 256 / len(k), 4)}
+        if "from" in k[0]: out[kind]["agrees"].update(by_source(k, lambda r: r["agrees"]))
     (lines.DATA / f"{a.set}_{a.tag}_scores.json").write_text(json.dumps(out, indent=1) + "\n")
     with open(lines.DATA / f"{a.set}_{a.tag}_lines.jsonl", "w") as f:
         for r in rows: f.write(json.dumps(r) + "\n")
