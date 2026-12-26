@@ -74,8 +74,30 @@ def colossus_morph():
     )
 
 
+def watcher_morph():
+    return render_morph(
+        "assets/v4/watcher-top-mesh-960.webp", "assets/v4/watcher-top-nodes-960.webp", "assets/v4/watcher-top-final-960.webp",
+        960, 1200,
+        "Wireframe shapes of the watcher top-angle scene",
+        "Node patch of the watcher top-angle scene",
+        "Hooded figure and robot on a checkered path seen from above",
+        eager=False,
+    )
+
+
+def train_morph():
+    return render_morph(
+        "assets/v4/train-garden-mesh-960.webp", "assets/v4/train-garden-nodes-960.webp", "assets/v4/train-garden-final-960.webp",
+        960, 1190,
+        "Wireframe shapes of the overgrown train garden scene",
+        "Node patch of the overgrown train garden scene",
+        "Rabbit sitting inside an overgrown Garden Line 21 train carriage",
+        eager=False,
+    )
+
+
 def renders():
-    """Shared Agentic Rendering Engine interactive carousel: Spider + Colossus (Shapes first on the left, Patch toggle)."""
+    """Shared Agentic Rendering Engine interactive carousel: Spider + Colossus + Watcher + Train garden (Shapes first on the left, Patch toggle)."""
     prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
     next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
     return f'''        <div class="app-window eng-win reveal" data-eng-carousel>
@@ -92,12 +114,20 @@ def renders():
             <div class="eng-slide" data-title="Colossus">
               {colossus_morph()}
             </div>
+            <div class="eng-slide is-portrait" data-title="Watcher">
+              {watcher_morph()}
+            </div>
+            <div class="eng-slide is-portrait" data-title="Train garden">
+              {train_morph()}
+            </div>
             <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous scene">{prev_svg}</button>
             <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next scene">{next_svg}</button>
           </div>
           <div class="showcase-tabs" role="tablist" aria-label="Rendering engine scenes">
             <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Watcher</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Train garden</button>
           </div>
         </div>'''
 

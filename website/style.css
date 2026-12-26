@@ -1102,6 +1102,8 @@ p.mono { font-size: 0.84375rem; }
 .eng-slide.is-contain img { object-fit: contain; background: var(--midnight-950); }
 
 /* Interactive Patch -> Shapes -> Picture morph/wipe stage inside Slide 1 */
+.eng-slide.is-portrait { display: grid; place-items: center; background: var(--midnight-950); }
+.eng-slide.is-portrait .eng-morph { width: auto; height: 100%; max-width: 100%; aspect-ratio: 4 / 5; }
 .eng-morph { position: relative; width: 100%; height: 100%; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; --cut: 50%; background: var(--midnight-950); }
 .eng-morph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .eng-morph-under { position: absolute; inset: 0; }

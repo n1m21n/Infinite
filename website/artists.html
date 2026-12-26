@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="brand.css?v=7b069b32">
-  <link rel="stylesheet" href="style.css?v=f977d860">
+  <link rel="stylesheet" href="style.css?v=2a0cf395">
   <link rel="stylesheet" href="glass.css?v=c25dae44">
   <link rel="stylesheet" href="blog.css?v=823c9183">
   <link rel="stylesheet" href="audience.css?v=f73df30a">
@@ -182,12 +182,46 @@
                 </div>
               </div>
             </div>
+            <div class="eng-slide is-portrait" data-title="Watcher">
+              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare wireframe shapes or patch with final render" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50">
+                <div class="eng-morph-under">
+                  <img class="active" data-layer="shapes" data-src="assets/v4/watcher-top-mesh-960.webp" alt="Wireframe shapes of the watcher top-angle scene" width="960" height="1200" loading="lazy" decoding="async">
+                  <img data-layer="nodes" data-src="assets/v4/watcher-top-nodes-960.webp" alt="Node patch of the watcher top-angle scene" width="960" height="1200" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-over">
+                  <img data-src="assets/v4/watcher-top-final-960.webp" alt="Hooded figure and robot on a checkered path seen from above" width="960" height="1200" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-line"><span class="eng-morph-knob"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg></span></div>
+                <div class="eng-morph-steps" role="group" aria-label="Layer">
+                  <button type="button" class="is-on" data-step="shapes" aria-pressed="true">Shapes</button>
+                  <button type="button" data-step="nodes" aria-pressed="false">Patch</button>
+                </div>
+              </div>
+            </div>
+            <div class="eng-slide is-portrait" data-title="Train garden">
+              <div class="eng-morph" role="slider" tabindex="0" aria-label="Compare wireframe shapes or patch with final render" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50">
+                <div class="eng-morph-under">
+                  <img class="active" data-layer="shapes" data-src="assets/v4/train-garden-mesh-960.webp" alt="Wireframe shapes of the overgrown train garden scene" width="960" height="1190" loading="lazy" decoding="async">
+                  <img data-layer="nodes" data-src="assets/v4/train-garden-nodes-960.webp" alt="Node patch of the overgrown train garden scene" width="960" height="1190" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-over">
+                  <img data-src="assets/v4/train-garden-final-960.webp" alt="Rabbit sitting inside an overgrown Garden Line 21 train carriage" width="960" height="1190" loading="lazy" decoding="async">
+                </div>
+                <div class="eng-morph-line"><span class="eng-morph-knob"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg></span></div>
+                <div class="eng-morph-steps" role="group" aria-label="Layer">
+                  <button type="button" class="is-on" data-step="shapes" aria-pressed="true">Shapes</button>
+                  <button type="button" data-step="nodes" aria-pressed="false">Patch</button>
+                </div>
+              </div>
+            </div>
             <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous scene"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
             <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next scene"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
           </div>
           <div class="showcase-tabs" role="tablist" aria-label="Rendering engine scenes">
             <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>
             <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Watcher</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Train garden</button>
           </div>
         </div>
 <p class="part-links"><a href="blog/ai-agents-make-music-art-3d-headless.html">How agents make 3D</a><a href="developers.html">Set up your agent</a></p>
