@@ -1,0 +1,27 @@
+{
+ "lines that do not agree": 680,
+ "with no known cause": 4,
+ "explained": 0.9941,
+ "met": {
+  "a function is missing in sound": 358,
+  "divided by zero": 286,
+  "power without an answer": 140,
+  "remainder of zero": 135,
+  "a function is missing in number": 98,
+  "log at or under zero": 70,
+  "too big for single precision": 58,
+  "limits the wrong way round": 58,
+  "root of a negative": 37,
+  "angle of nothing": 25
+ },
+ "met alone": {
+  "divided by zero": 186,
+  "a function is missing in sound": 106,
+  "remainder of zero": 23,
+  "limits the wrong way round": 18,
+  "power without an answer": 16,
+  "log at or under zero": 12,
+  "root of a negative": 10,
+  "too big for single precision": 2
+ }
+}

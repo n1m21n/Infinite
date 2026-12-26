@@ -65,6 +65,22 @@ The type keywords are `float`, `int`, `bool`, `vec2`, `vec3`, `vec4`. There is n
 - `//` starts a line comment.
 - A scalar auto-broadcasts against a vector: `P += 0.1` adds to every component, with no `vec3(0.1, 0.1, 0.1)` needed.
 
+### Where arithmetic has no answer
+
+A line gives the same number as a control, a sound, a point and a pixel. Where there is no answer, all of them give the same stand-in, so that one point or one sample cannot spoil the rest:
+
+| Line | Gives |
+|---|---|
+| `x / 0`, `mod(x, 0)`, `x % 0` | 0 |
+| `sqrt` of a number below zero | 0 |
+| `log` of anything under 1e-9 | `log(1e-9)`, about -20.7 |
+| `pow` of a negative number to a power that is not whole; of zero to a negative one | 0 |
+| `exp` and `pow` that grow too big | held at 5.5e34 |
+| `clamp` with its limits the wrong way round | the last limit |
+| `atan2(0, 0)`, `normalize` of nothing | 0 |
+
+An expression typed on a control shows an error for the first four instead. `mod` and `%` keep the sign of `x`; for a remainder that is always 0 to m write `x - m * floor(x / m)`.
+
 ### Branching with if()
 
 `if(cond, a, b)` is a function: a ternary that always returns a value, not an if/else statement. In pixel kernels it lowers to a GLSL `mix()`, so both branches are evaluated on the GPU every time. In element and sample kernels (CPU, one path per element or voice) it is ordinary, cheap control flow.
