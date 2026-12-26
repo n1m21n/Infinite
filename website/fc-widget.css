@@ -376,11 +376,13 @@
 /* Mobile: raise FAB above bottom nav dock & open as rounded bottom sheet */
 @media (max-width: 760px) {
   .fcw-fab {
-    width: 48px;
-    height: 48px;
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(82px + env(safe-area-inset-bottom));
+    width: 38px;
+    height: 38px;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(68px + env(safe-area-inset-bottom));
   }
+  .fcw-fab svg { width: 19px; height: 19px; }
+  .fcw-fab-dot { top: 5px; right: 5px; width: 6px; height: 6px; }
   .fcw-panel {
     left: 0;
     right: 0;

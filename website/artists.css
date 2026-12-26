@@ -135,7 +135,7 @@
   .ax-bubs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .ax-bubs::-webkit-scrollbar { display: none; }
   .ax-cta { justify-content: flex-start; }
-  .ax-cta .btn { flex: 1 1 auto; justify-content: center; }
+  .ax-cta .btn { flex: 0 1 auto; justify-content: center; }
   .ax-cta .ax-ghost { flex: none; padding: 0 16px 0 12px; }
 }
 

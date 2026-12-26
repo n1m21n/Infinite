@@ -142,6 +142,6 @@ html select.nat-pick:focus-visible, html select.rel-select:focus-visible, html s
 html select.nat-pick option, html select.nat-pick optgroup, html select.rel-select option, html select.rel-select optgroup, html select.st-select option, html select.st-select optgroup, html select#rn-kernel option, html select#rn-kernel optgroup { background: #1c213a; color: #eef1fa; }
 html:not([data-mode="midnight"]) select.nat-pick option, html:not([data-mode="midnight"]) select.nat-pick optgroup, html:not([data-mode="midnight"]) select.rel-select option, html:not([data-mode="midnight"]) select.rel-select optgroup, html:not([data-mode="midnight"]) select.st-select option, html:not([data-mode="midnight"]) select.st-select optgroup, html:not([data-mode="midnight"]) select#rn-kernel option, html:not([data-mode="midnight"]) select#rn-kernel optgroup { background: #eceef7; color: #12152a; }
 @media (max-width: 680px) {
-  html select.nat-pick, html select.rel-select, html select.st-select, html select#rn-kernel { height: 44px; min-height: 44px; }
+  html select.nat-pick, html select.rel-select, html select.st-select, html select#rn-kernel { height: 34px; min-height: 34px; }
 }
 /* brand-lint: on */
