@@ -624,7 +624,7 @@ class Render3DNode : public INode
 public:
    static const int kSlots = 4;
    // Most sources one Render 3D draws once Group 3D containers are expanded.
-   static const int kMaxDraw = 256;
+   static const int kMaxDraw = 1024;
    // Lights the shader can take. The pins stop at kLightSlots; a Rig may use all of these.
    static const int kMaxLights = 64;
 
