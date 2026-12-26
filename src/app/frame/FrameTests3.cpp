@@ -2686,6 +2686,42 @@ void FrameTest_GROUP3DTEST(int frameId, GLFWwindow* window)
          printf("  self-referencing group flattens to %zu (cap %d)  %s\n", loopFlat,
                 Render3DNode::kMaxDraw, loopOk ? "OK" : "FAIL");
 
+         // More parts than the old 256: every one is drawn, up to the cap and no further.
+         auto many = [&](int count, size_t& flatOut, size_t& trisOut)
+         {
+            // Eight to a group, groups of groups, until four are left for the four pins.
+            std::vector<std::unique_ptr<Group3DNode>> groups;
+            std::vector<IGeometrySource*> level((size_t)count, cubes[0].get());
+            while (level.size() > (size_t)Render3DNode::kSlots)
+            {
+               std::vector<IGeometrySource*> up;
+               for (size_t i = 0; i < level.size(); i++)
+               {
+                  if (i % 8 == 0)
+                  {
+                     groups.emplace_back(new Group3DNode());
+                     up.push_back(groups.back().get());
+                  }
+                  groups.back()->inputs[i % 8] = level[i];
+               }
+               level = up;
+            }
+            Render3DNode r;
+            r.width = 64.0f; r.height = 64.0f;
+            for (size_t i = 0; i < level.size(); i++)
+               r.geometry[i] = level[i];
+            flatOut = r.FlattenedGeometry().size();
+            r.CookIfNeeded(frameId);
+            trisOut = r.LastTriangleCount();
+         };
+         size_t flat300 = 0, tris300 = 0, flat1100 = 0, tris1100 = 0;
+         many(300, flat300, tris300);
+         many(1100, flat1100, tris1100);
+         const size_t cap = (size_t)Render3DNode::kMaxDraw;
+         const bool manyOk = flat300 == 300 && tris300 == perCube * 300 && flat1100 == cap && tris1100 == perCube * cap;
+         printf("  300 parts draw %zu (%zu triangles), 1100 draw %zu (cap %zu)  %s\n", flat300, tris300, flat1100, cap,
+                manyOk ? "OK" : "FAIL");
+
          // The group's own thumbnail bakes the children (the same bake the
          // group hands mesh consumers). It used to read "no geometry".
          NodeViewport viewport;
@@ -2747,7 +2783,7 @@ void FrameTest_GROUP3DTEST(int frameId, GLFWwindow* window)
          printf("  self-referencing group into Join: %zu triangles (expect %zu)  %s\n",
                 loopJoin.GetMesh().indices.size() / 3, perCube * loopFlat, loopJoinOk ? "OK" : "FAIL");
 
-         const bool allOk = flatOk && trisOk && loopOk && previewOk && steadyOk && movedOk && loopPreviewOk &&
+         const bool allOk = manyOk && flatOk && trisOk && loopOk && previewOk && steadyOk && movedOk && loopPreviewOk &&
                             joinOk && xformOk && loopJoinOk;
          printf("%s\n", allOk ? "GROUP3DTEST OK" : "GROUP3DTEST FAIL - BUG");
       }
