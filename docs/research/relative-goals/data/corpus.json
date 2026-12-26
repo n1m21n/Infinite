@@ -1,0 +1,718 @@
+{
+ "seed": 20261226,
+ "templates_never_used": 398,
+ "practice": [
+  {
+   "path": "assets/examples/3d_starter.inf",
+   "sha256": "4ab0a4e110cd1541c419367616f6a1e87d9889a9d4bb4b79a831710db2ec7e68"
+  },
+  {
+   "path": "assets/examples/authoring/audio.inf",
+   "sha256": "b8dc6fb9608faa6e8042c22c5715997c4a3c4f9d5ae2ec34e080c4175510a987"
+  },
+  {
+   "path": "assets/examples/authoring/modulation.inf",
+   "sha256": "a2bb2f2e76b70d0f6c97379860f5a517e11b47cd2ee2195a109a10b87ec4aaac"
+  },
+  {
+   "path": "assets/examples/bci_alpha_bell.inf",
+   "sha256": "8ee5c942e0cce5d95d51abc881c62f39ef1a55d655d45ea5bc8934d72eb1ce5d"
+  },
+  {
+   "path": "assets/examples/bci_neurofeedback_loop.inf",
+   "sha256": "6975ca888a7b5e189c4f89ffedafc93768c0ea704a9e2cb934d008993543bf0b"
+  },
+  {
+   "path": "assets/examples/bci_percussive_semg.inf",
+   "sha256": "60f59ac26e2c90f5dd728046891d297fbc48ea66781cc4c57738b0cef1a5d6bf"
+  },
+  {
+   "path": "assets/examples/bci_symphonic_patch.inf",
+   "sha256": "43da714931ab9c554dd8a6804e2e107417ae7ca23e3b7ab799aa5b1ebd1f3970"
+  },
+  {
+   "path": "assets/examples/sound/keysnap-sync-harmony.inf",
+   "sha256": "3ec62e214509d12c92930b9c908a9978eed0716dcf395ccb2d56e8d4b4b10549"
+  },
+  {
+   "path": "assets/examples/sound/shape-resonator-strike.inf",
+   "sha256": "a109c8275de7f1980d83ca2876071fea5bafa4a4138a4c29567cfdc85cb099dd"
+  },
+  {
+   "path": "assets/examples/sound/spectrum-slide-morph.inf",
+   "sha256": "e8b5257ae4d9f98792e03ccc390b0fb17235772fbe60cb0fec7c178275200b99"
+  },
+  {
+   "path": "assets/templates/3d.inf",
+   "sha256": "a10c23f8937bae2f55443bdb3cfffbd4f50b793ca984a5eb377aa54dd2d003f1"
+  },
+  {
+   "path": "assets/templates/audio-effects.inf",
+   "sha256": "9c67da4db3f08bd6df2fc72559ceba7d139ff1ba710db244661aebb60976cc4b"
+  },
+  {
+   "path": "assets/templates/compositing.inf",
+   "sha256": "ebb41a48d534d2a3458651aa4750079d6d3f31d39553f6f59485a7c5b735e5d9"
+  },
+  {
+   "path": "assets/templates/effects.inf",
+   "sha256": "5dffc23a1de733a188cf55965ba6098848309eec0e4bb0bbaf29305ebe52a731"
+  },
+  {
+   "path": "assets/templates/field.inf",
+   "sha256": "fabd4ffaa2921b89bb8b3de21c7cf1d70ef88853e072b0703ad52c19b8ee4aa5"
+  },
+  {
+   "path": "assets/templates/first-image.inf",
+   "sha256": "f4251cf270c9a439120261bca86156d547501ec64ec90bb01ebd99a3e78d6a7f"
+  },
+  {
+   "path": "assets/templates/first-music-image.inf",
+   "sha256": "db2024a013530acf98ebd20b071bcde476adb0a3073d4cc3ba416bfed8f433ae"
+  },
+  {
+   "path": "assets/templates/first-sound.inf",
+   "sha256": "b62b5b371ae8c584044669c6cba6650c49d3e41ffc27aaee6389d84b77572811"
+  },
+  {
+   "path": "assets/templates/handheld.inf",
+   "sha256": "1e1b6c75a8bbf13158d6aab99ee79979d566a724a70e9fa1052718c7fd2aa760"
+  },
+  {
+   "path": "assets/templates/macros.inf",
+   "sha256": "35457a17bea96b8507cb9e2b4679f7e6beb8ed99d985b852daa82a3ecb6b3cab"
+  },
+  {
+   "path": "assets/templates/modulators.inf",
+   "sha256": "a004e9e534c956e9e732947f505437d40b8c488243dfb6ffa8941572a3bb6d05"
+  },
+  {
+   "path": "assets/templates/notes.inf",
+   "sha256": "ce8cc1830d2cef789d97c2eef1cf18d66e040e3b0384f3fb133b8f0e999b52e3"
+  },
+  {
+   "path": "assets/templates/prediction.inf",
+   "sha256": "33554d6e331946444ad15df5d7380654823676cd0a2de3238add5241d7a7049a"
+  },
+  {
+   "path": "assets/templates/source.inf",
+   "sha256": "a602ae51b5fa15cd5e0bb6b7ee90943a25e43258d01f15b75a585a122eeed313"
+  },
+  {
+   "path": "assets/templates/synths.inf",
+   "sha256": "3bdd7f98d9e4513c9ca9f61389a8af1c273dfa0be79830fdb7ded461471d8f62"
+  },
+  {
+   "path": "assets/templates/utility.inf",
+   "sha256": "21b54f0d9ddf721a2628c51400f38b9dc077bc94b5567fb2a05d233a97a0c324"
+  },
+  {
+   "path": "website/assets/templates/3d.inf",
+   "sha256": "a10c23f8937bae2f55443bdb3cfffbd4f50b793ca984a5eb377aa54dd2d003f1"
+  },
+  {
+   "path": "website/assets/templates/acid-bass-303-lead-synth.inf",
+   "sha256": "2e16dd56afa5210f4d7ac5f0f29b669452e88a4bd3bf7c2c44f8d4f20e8eaf5a"
+  },
+  {
+   "path": "website/assets/templates/ambient-piano-tape-flutter-delay-fx.inf",
+   "sha256": "c57ab2f497e553b184a5059c543b4eae35f7c9141794fa84f50942303e657c1d"
+  },
+  {
+   "path": "website/assets/templates/binson-echorec-drum-fx.inf",
+   "sha256": "4284414cad33af1af172f8a0433608e316a45600ff112c91d32cf23fa01d41e4"
+  },
+  {
+   "path": "website/assets/templates/buchla-easel-lpg-synth.inf",
+   "sha256": "15e091004d2979a6bd122031959c0f39eb72d252ace3c7356743e6049d187666"
+  },
+  {
+   "path": "website/assets/templates/cumbia-rebajada-tape-slow-fx.inf",
+   "sha256": "56b9b89667f6ff76d3973ddead93ecaa0d001e7751a26a9298a1802228489015"
+  },
+  {
+   "path": "website/assets/templates/ditherpunk-chiptune-lead-synth.inf",
+   "sha256": "a698ff6d421de50ba7e745b71b845b0e113ddd9a514203d760d42ce17ef230da"
+  },
+  {
+   "path": "website/assets/templates/dub-techno-resonant-space-reverb-fx.inf",
+   "sha256": "54dbbd67bb4f6951be142c95db27b3ead36d8afd120e518c73909a514844fc01"
+  },
+  {
+   "path": "website/assets/templates/field.inf",
+   "sha256": "c18b184a4140e1d3921fd36dea71b71665ca0e330664557273d330c20c5a9482"
+  },
+  {
+   "path": "website/assets/templates/formant-vowel-waveguide-synth.inf",
+   "sha256": "2d96c38e770b40e85f60df5fc0766e4209022e584f7bb96ce2b65d2f1399abe3"
+  },
+  {
+   "path": "website/assets/templates/french-filter-house-creamy-phaser-drive-fx.inf",
+   "sha256": "85aa0132008824a483d454f4c2549bcf052431db609f5df4a38e972a83981f06"
+  },
+  {
+   "path": "website/assets/templates/french-touch-disco-filter-fx.inf",
+   "sha256": "41229ae5591cbd9d0a436e5dba4b3cea65093e9d347dfe32f0d6a13a9f1a3e38"
+  },
+  {
+   "path": "website/assets/templates/helmholtz-bowed-cello-synth.inf",
+   "sha256": "137a32d51f83577dc5631664ac2bd6416ea315bd5ca86ac37a0230f7339d155f"
+  },
+  {
+   "path": "website/assets/templates/marimba-rosewood-resonator-synth.inf",
+   "sha256": "ee8d2464fb56dd671428b8ba4bd18465300778f964a2a6013eaca52d49c09a05"
+  },
+  {
+   "path": "website/assets/templates/minimal-techno-sine-core-sub-synth.inf",
+   "sha256": "84a1ea52f214dc22af6adbce4521e80a35daff87f86a21f80ce1ef503e78e5a5"
+  },
+  {
+   "path": "website/assets/templates/morley-oilcan-delay-fx.inf",
+   "sha256": "3ae77ae292399f83605b28dedd0f5ba924f01192fd88583a0da2d02c2488f43e"
+  },
+  {
+   "path": "website/assets/templates/multiband-tape-saturator-fx.inf",
+   "sha256": "b3092ed4069d5bd2f7c9c48e0e5f5dbae0eeea5fd6e32cb9ab540fe3b4d7cb15"
+  },
+  {
+   "path": "website/assets/templates/pipe-organ-flue-synth.inf",
+   "sha256": "2eeda73aa62c1108856746af9556c94e543b52cbca7a7797e10f1ad3abdc952c"
+  },
+  {
+   "path": "website/assets/templates/reed-pipe-physical-synth.inf",
+   "sha256": "4485036ec55f32038385f60b027d34ac46c9685683cdf39c72022bf7bcd5c25a"
+  },
+  {
+   "path": "website/assets/templates/spectral-additive-organ-synth.inf",
+   "sha256": "7ae928bbd855c934769785ba405b853fcc29c9e84961fea802b8eb5091f213ee"
+  },
+  {
+   "path": "website/assets/templates/spectral-gate-stutter-fx.inf",
+   "sha256": "13b01757a6de955173a3c4cb1616c412aace912f73e9b08dd9331205c616a8e7"
+  },
+  {
+   "path": "website/assets/templates/subharmonic-synth.inf",
+   "sha256": "7cb3df1f3b8e95fdfc38662f54c1eb69fc2505ac40b4fbbcc8684b97863ba6b3"
+  },
+  {
+   "path": "website/assets/templates/tape-phaser-fx.inf",
+   "sha256": "d0bddf059005b4f25bae3fa6c4aeaedf74ff045597d2ed6b4028087317fd075c"
+  },
+  {
+   "path": "website/assets/templates/trautonium-subharmonic-mixtur-synth.inf",
+   "sha256": "1f3a45d81c6a83f6cb652e0527a6752fae448db72da3b88a5be285b114e97117"
+  }
+ ],
+ "T": [
+  {
+   "path": "website/assets/templates/acid-house-303-resonant-filter-fx.inf",
+   "sha256": "f0027a4a2e2a72c6ec3e8eb3648ede2c6a540dfbe657659d8ce02a5e051d9699"
+  },
+  {
+   "path": "website/assets/templates/acid-house-accented-square-bass-synth.inf",
+   "sha256": "46aa56dea144f2e3bd45d8cf3ea9c39b3b8c0d1b3c50742f996f08f9bdd13f5f"
+  },
+  {
+   "path": "website/assets/templates/acid-house-overdrive-tape-delay-fx.inf",
+   "sha256": "ff8da5c9bfe00e86ce1580c6cc09261ab77af1380f39ce2ecd3a54db627ec765"
+  },
+  {
+   "path": "website/assets/templates/acid-house-resonant-sub-synth.inf",
+   "sha256": "ebd91fe06c0498c05f90223919c639db621e1240319da295ec9c3c0005195055"
+  },
+  {
+   "path": "website/assets/templates/additive-harmonic-synth.inf",
+   "sha256": "18b711be9494fb56eb3cd022958dd14c45684d0ef33eca2a39529e0178bca1a0"
+  },
+  {
+   "path": "website/assets/templates/analog-supershape-pad-synth.inf",
+   "sha256": "c9beb472329bec2ec65b61edc65a231c0050838a2a7cb10508c317a4b0e13782"
+  },
+  {
+   "path": "website/assets/templates/balearic-dub-phaser-echo-fx.inf",
+   "sha256": "77da8e6f64f73800eba4573a2f3d8306ba15e92ef6df7b8d2960c01fb5897f53"
+  },
+  {
+   "path": "website/assets/templates/bandoneon-free-reed-synth.inf",
+   "sha256": "09345f31fcccc84ffb8409d609773c0a07065a015a7f373fd0dabbcb8b1e4968"
+  },
+  {
+   "path": "website/assets/templates/binaural-haas-room-slit-fx.inf",
+   "sha256": "b45e8b7d5835a819019b2cbe00aeb4b98adfbdb437f10fdf995975c179cf5db7"
+  },
+  {
+   "path": "website/assets/templates/biquad-morph-filter-fx.inf",
+   "sha256": "d4f6ac1ab6202070298ed9bb99fe8d4d28f035d7fe46308921d0c26214aaf3b1"
+  },
+  {
+   "path": "website/assets/templates/boss-ce1-ensemble-fx.inf",
+   "sha256": "a445f62b97c1735222d7549d136e83bdc05f0b079822b09b89af94d2c6848b37"
+  },
+  {
+   "path": "website/assets/templates/breakbeat-hardcore-sub-roller-synth.inf",
+   "sha256": "a57c3a786a450113646f05f91c1a177966874678f04a63197ba5fc557c2e160c"
+  },
+  {
+   "path": "website/assets/templates/broken-beat-rhodes-bbd-ensemble-fx.inf",
+   "sha256": "08898f9be4726fa29192f37987068be1f663cd689da8c6acb15777d479ed1bbd"
+  },
+  {
+   "path": "website/assets/templates/brutalist-sub-bass-rumble-synth.inf",
+   "sha256": "89a075984699a1740d5666db880f25596ae3c4729afc568ed157c69e4034d3ff"
+  },
+  {
+   "path": "website/assets/templates/buchla-complex-oscillator-synth.inf",
+   "sha256": "d6f872c764081e69bb21f70f831053da75d822b13b65020d4b91126a02281c1e"
+  },
+  {
+   "path": "website/assets/templates/buchla-wavefolder-lpg-synth.inf",
+   "sha256": "0993e3def175a2e899708d0bc8642e8d6cb751f4b47f51854278b48f7d531167"
+  },
+  {
+   "path": "website/assets/templates/buchla-westcoast-wavefolder-synth.inf",
+   "sha256": "fbf63581f7617dd2eadde71a49ff40d81be5ad7f75fe89256202fe8cd61affb5"
+  },
+  {
+   "path": "website/assets/templates/chaos-duffing-synth.inf",
+   "sha256": "88a6b8cc0489863fcc94e61815017f8db1c39770747cf06e38bab5443ea30457"
+  },
+  {
+   "path": "website/assets/templates/chavetta-tape-saturator-fx.inf",
+   "sha256": "bb727dca997e768a4a94ee9fa38fc70ac49df370db68597637f85f25d783b382"
+  },
+  {
+   "path": "website/assets/templates/chua-chaotic-attractor-synth.inf",
+   "sha256": "bb0a0143a597b1a184bbbde6b8b1a6a4184d888632f3ce31f49b23e4938e2869"
+  },
+  {
+   "path": "website/assets/templates/classic-trance-supersaw-anthem-lead-synth.inf",
+   "sha256": "c7682cff1a68e5e27f21e69be6aeaa5e80b2d18aa3ea773d6c451cfecd5ad16b"
+  },
+  {
+   "path": "website/assets/templates/comb-lattice-resonator-fx.inf",
+   "sha256": "44be9469ec69dd2f8b0033a88a7e1bede99fa57c64450def823a53b7bff0ff04"
+  },
+  {
+   "path": "website/assets/templates/comb-resonator-fx.inf",
+   "sha256": "0de7e39c8d2cd87999051de4eeb0f583bfb807b18132c7f36ac106cf57eb51e7"
+  },
+  {
+   "path": "website/assets/templates/cyber-acid-303-synth.inf",
+   "sha256": "dda68fca65975c15c5eae845727754eb607f8f7733a208fb2276186ca4cdede9"
+  },
+  {
+   "path": "website/assets/templates/dattorro-figure8-hall-fx.inf",
+   "sha256": "b722d5f3e09725e8bc22161ea40943e3e2f5fd999c242dc3f55d5d3ab0e33a8e"
+  },
+  {
+   "path": "website/assets/templates/detroit-techno-machine-lead-synth.inf",
+   "sha256": "bdecb6b060906288716eed95eb870dfd700d6da7a9f5a4def024d78a4352af45"
+  },
+  {
+   "path": "website/assets/templates/dimension-spatial-chorus-fx.inf",
+   "sha256": "8770726c7b84b2284d96a3b6bec3fa470f6dc2a041a24382d2270602f8f79211"
+  },
+  {
+   "path": "website/assets/templates/downtempo-warm-sub-tape-bass-synth.inf",
+   "sha256": "3c6b35f48c179749d583bc08d8777ce3be384eb0e75cade399cd895a77feed25"
+  },
+  {
+   "path": "website/assets/templates/drone-kosmische-space-delay-fx.inf",
+   "sha256": "47b90595c477194943b15c4f35e36a98244589364e7a9c6326479656a96ef927"
+  },
+  {
+   "path": "website/assets/templates/drone-kosmische-sub-harmonic-meditation-generator-synth.inf",
+   "sha256": "99aa6f9db16954c762a35f6a8a686447b9d4c0448c1abd69f3ec837a90ed87a6"
+  },
+  {
+   "path": "website/assets/templates/dub-techno-tape-delay-diffusion-fx.inf",
+   "sha256": "87b4379dd9fcc45c9b5b9b409f2d5ec919d25377d8ef0a2f65ddff06ac66c78c"
+  },
+  {
+   "path": "website/assets/templates/dubstep-formant-vowel-filter-fx.inf",
+   "sha256": "6c2abdba2297be177e13f9d7f0738b6c5b3c2c54506c8af319ce49949bd36470"
+  },
+  {
+   "path": "website/assets/templates/dynamic-transient-shaper-fx.inf",
+   "sha256": "d1b04349d5306471c39148ed8535705646e1e69f5b90f2eb5e261ed85816a01d"
+  },
+  {
+   "path": "website/assets/templates/electro-cybernetic-sync-lead-synth.inf",
+   "sha256": "20d2fd6a49fa648c4d6483ccf1984a86bdb5a74c93bcde9b9cd4cb68c966eaec"
+  },
+  {
+   "path": "website/assets/templates/ems-synthi-pin-matrix-synth.inf",
+   "sha256": "3f38bad8ad9883b5291175c3eae184065dbbe53e83f7380ac152d29b909a2e11"
+  },
+  {
+   "path": "website/assets/templates/ethio-jazz-farfisa-vibrato-synth.inf",
+   "sha256": "bb4555df28bf058fa29a38e31ff73374dd21b05c378ad35caaf46472d15a400a"
+  },
+  {
+   "path": "website/assets/templates/first-image.inf",
+   "sha256": "f4251cf270c9a439120261bca86156d547501ec64ec90bb01ebd99a3e78d6a7f"
+  },
+  {
+   "path": "website/assets/templates/footwork-syncopated-808-sub-roller-synth.inf",
+   "sha256": "6ab5159d004f292210a59ccc68b1f9e7eaafc20822600427c3daeec8076d00cf"
+  },
+  {
+   "path": "website/assets/templates/formant-vocal-choir-synth.inf",
+   "sha256": "623bad0beb278ea23d51dd15085c1846d276c9606eb7f70d162bd004a55dd65f"
+  },
+  {
+   "path": "website/assets/templates/formant-vocal-synth.inf",
+   "sha256": "fbe167a2898ec7ffc62f3cd87cc2f1de1154e10b9a13f1ddecbb1fb40cc65a13"
+  },
+  {
+   "path": "website/assets/templates/french-filter-house-disco-stab-lead-synth.inf",
+   "sha256": "8aa58ea60defb1118702bddb684e5ac2f58dff00df430268f3a7c3a34e5dafab"
+  },
+  {
+   "path": "website/assets/templates/future-garage-dusk-tape-delay-fx.inf",
+   "sha256": "cd337d0f27f312d774bb128b1602ecec4dff685987e04d7c2d9e068144d448d3"
+  },
+  {
+   "path": "website/assets/templates/future-garage-ghost-reverb-fx.inf",
+   "sha256": "2b149f3ae9cd80fd2d3797912221624c4282416771f79ad56c08242e609b5b6d"
+  },
+  {
+   "path": "website/assets/templates/future-garage-sub-reese-bass-synth.inf",
+   "sha256": "b4b4cb47f5e3b49c68b8b82bef350c97874d838c67d746adad3ddb0948daa791"
+  },
+  {
+   "path": "website/assets/templates/future-garage-velvet-pad-drone-synth.inf",
+   "sha256": "2506c8ce7e63f2f85933bbc3599ecd1a0e91b40a357a2f289b4ba98a7749a289"
+  },
+  {
+   "path": "website/assets/templates/gabber-hoover-rave-stab-synth.inf",
+   "sha256": "d227789401c8df9b56589936e8d84915b81ddeda45c934519bb8a984ff272776"
+  },
+  {
+   "path": "website/assets/templates/haas-binaural-comb-fx.inf",
+   "sha256": "0cd90302169504cdb1f147294096ba82d8dc8e66125b180fd2aa7c565e0b830e"
+  },
+  {
+   "path": "website/assets/templates/handpan-nitride-steel-synth.inf",
+   "sha256": "a831b211ae96411505d4b9ac3d047e901b0e5ba166e8d4d2c9a06bd9855a0ddf"
+  },
+  {
+   "path": "website/assets/templates/idm-algorithmic-drift-reese-synth.inf",
+   "sha256": "4e532e5fac81fe8319b3dc7cb6c303815421f678b8d531f31f113d527d6641f5"
+  },
+  {
+   "path": "website/assets/templates/industrial-techno-warehouse-distortion-reverb-fx.inf",
+   "sha256": "a4353815024259bd28e39dffb49dae3bfdc57c82045cfea42d2bed5ea5c59a03"
+  },
+  {
+   "path": "website/assets/templates/karplus-bowed-cymbal-synth.inf",
+   "sha256": "d5ee43c891e8421648b3c5c9161093583e8061144ed3bf090b78d81f42389b05"
+  },
+  {
+   "path": "website/assets/templates/karplus-plucked-koto-synth.inf",
+   "sha256": "31139cfef2963d3030b16fbc361cc695020bb1a29958258d6588977bf1c8d179"
+  },
+  {
+   "path": "website/assets/templates/karplus-sympathetic-bridge-fx.inf",
+   "sha256": "a46b2e36bff02f1ec46d01b425734ece67d5421129e8f94a8a3ee8dccd883a65"
+  },
+  {
+   "path": "website/assets/templates/kora-calabash-harp-synth.inf",
+   "sha256": "60b077e4d499c696d3b0d95c55fdd4f25baaef997a7e9849058c9332e7b7a287"
+  },
+  {
+   "path": "website/assets/templates/koto-harmonic-pluck-synth.inf",
+   "sha256": "00a486147ceb5cb20b41550fc97bd5a20b610ea0c250f3a6bd39186236c0ec30"
+  },
+  {
+   "path": "website/assets/templates/leslie-doppler-horn-fx.inf",
+   "sha256": "e629e4d52fe3733742a805abb613fd11c14642aac6f8014797de9cd91c69575a"
+  },
+  {
+   "path": "website/assets/templates/leslie-rotary-cabinet-fx.inf",
+   "sha256": "9e1d2f20a0fb596b3c7d80dee8271c3f901b9612c5d96a1995d7b2fbd5982a7d"
+  },
+  {
+   "path": "website/assets/templates/leslie-rotary-horn-fx.inf",
+   "sha256": "f9e8d10276a8b4368a6a4ad40083e6ffcc338097800d674d82967a6107465ad5"
+  },
+  {
+   "path": "website/assets/templates/macros.inf",
+   "sha256": "35457a17bea96b8507cb9e2b4679f7e6beb8ed99d985b852daa82a3ecb6b3cab"
+  },
+  {
+   "path": "website/assets/templates/minimal-techno-transient-chirp-synth.inf",
+   "sha256": "ff39b8e19493c7a1b10f8b8282ebbcd1e0241c64aef1706a4bcfa4f537854854"
+  },
+  {
+   "path": "website/assets/templates/modal-vibraphone-mallet-synth.inf",
+   "sha256": "5f36adef433bb63aeb13c8b306cc8677e66156024542e2cb3ec3a9b1cb349679"
+  },
+  {
+   "path": "website/assets/templates/modulators.inf",
+   "sha256": "a004e9e534c956e9e732947f505437d40b8c488243dfb6ffa8941572a3bb6d05"
+  },
+  {
+   "path": "website/assets/templates/mutron-biphase-optical-fx.inf",
+   "sha256": "f9fafb16d51597fe2ace164313b3f059f72c5a0dfe46950d4344d258991b1f37"
+  },
+  {
+   "path": "website/assets/templates/neurofunk-modulated-growl-synth.inf",
+   "sha256": "177fdc79fbb8fe2b69aa6f4c9fed1aaac413a51fe7f99ee662f6cbd1a75382c0"
+  },
+  {
+   "path": "website/assets/templates/notes.inf",
+   "sha256": "970ac7fb1ee2022477397f6d80634403974d5026f3ea83ccb9a6a6b0dbce3b2a"
+  },
+  {
+   "path": "website/assets/templates/op-art-phaser-matrix-fx.inf",
+   "sha256": "3c46494f8f25e4dd7fdef86fc83609f27d71aa596d919a09df7ba0a883842516"
+  },
+  {
+   "path": "website/assets/templates/op-art-spectral-chime-synth.inf",
+   "sha256": "712b2f829f31536b3298d45ae24fad8d940bee0337867749b2e28d4ab3dcefae"
+  },
+  {
+   "path": "website/assets/templates/phase-resonance-synth.inf",
+   "sha256": "d0e36427735b18f9fda5f3c400575f596d80df526222b4b23de55d0f9a7a4a10"
+  },
+  {
+   "path": "website/assets/templates/pitch-shifter-delay-fx.inf",
+   "sha256": "e2a3c83cdebd7f966259708b42201e0fa31d6ee6ca9cd6ca7bcd3592ca98c319"
+  },
+  {
+   "path": "website/assets/templates/polivoks-dual-opamp-synth.inf",
+   "sha256": "469a82465318213eaa4f9fd5d636cc4ce80dbe6559983959a37b2d3cc5bf7c2a"
+  },
+  {
+   "path": "website/assets/templates/polyrhythmic-dub-matrix-fx.inf",
+   "sha256": "05c2eff01a47983eb730c023885b0c4b25bedb703693b824cab19ee27a3a2a86"
+  },
+  {
+   "path": "website/assets/templates/prediction.inf",
+   "sha256": "864738099fea5684eb19bd8b9ac25d25cd77d9e27442665df98b5684ec0fcb1d"
+  },
+  {
+   "path": "website/assets/templates/prepared-piano-bolt-harmonic-synth.inf",
+   "sha256": "75d5a4e2a2e80caa8009cc9e27c8a4bb0fb0e3a0776ae5c384901825cb2bc639"
+  },
+  {
+   "path": "website/assets/templates/psytrance-resonant-comb-fx.inf",
+   "sha256": "ba5faf95475c326c7bf8d85be852a9bb8d0f743a6fce6ead1a07e8b5034f8f86"
+  },
+  {
+   "path": "website/assets/templates/pulsar-train-synth.inf",
+   "sha256": "8087741e76729ee724d213822b92febfa3195ee61b64b42d32071aa012a2ae1b"
+  },
+  {
+   "path": "website/assets/templates/resonant-comb-matrix-fx.inf",
+   "sha256": "41bf3a5ca2ac3e2b46abc213c3bd6429a81b5eca5cdd4ca717e5809970ec79f0"
+  },
+  {
+   "path": "website/assets/templates/schroeder-allpass-prism-fx.inf",
+   "sha256": "bd65f65cbbec4635c0f1df76b373e6319aacba62d2d70066063a734d2d190b06"
+  },
+  {
+   "path": "website/assets/templates/schroeder-diffusion-hall-fx.inf",
+   "sha256": "502a657a5c4c66c506fe3cd78af60a5dfacf5e9945fa18e430c412f2bbd2d8c3"
+  },
+  {
+   "path": "website/assets/templates/schroeder-fdn-reverb-fx.inf",
+   "sha256": "967518b9d4392da90ec53ccb09220e3073e90d75993cb7fadbdb0ce92bffc76d"
+  },
+  {
+   "path": "website/assets/templates/schumann-resonant-phaser-fx.inf",
+   "sha256": "dd12049baf3ed0d8147d49087de025cd95333e94c8a6f5d46a7f218954774149"
+  },
+  {
+   "path": "website/assets/templates/serge-chaotic-resonator-synth.inf",
+   "sha256": "3c79ec8933a94fe2a05a6082c30be543271edc30990f6f57fd56b52e1c988cef"
+  },
+  {
+   "path": "website/assets/templates/serge-wavefolder-buchla-synth.inf",
+   "sha256": "7de76d238de58a3f0476f99f1383319e4e8732aa9a79441ff177fb8acda37176"
+  },
+  {
+   "path": "website/assets/templates/shakuhachi-bamboo-breath-synth.inf",
+   "sha256": "213ce09fc95099f45673d76b4e2aee46dd2bcf2a57f7e9602675a1b9ce43bcba"
+  },
+  {
+   "path": "website/assets/templates/solari-relay-comb-fx.inf",
+   "sha256": "d77bbd23d15397f55ad4484841844703d5d4946ee3c8ebdf1d49331475ae8252"
+  },
+  {
+   "path": "website/assets/templates/source.inf",
+   "sha256": "a602ae51b5fa15cd5e0bb6b7ee90943a25e43258d01f15b75a585a122eeed313"
+  },
+  {
+   "path": "website/assets/templates/space-tape-fx.inf",
+   "sha256": "578c16a644a1c43f8345d664be394d362ca0d9f7aedb0f48919366e5dd2f1fd7"
+  },
+  {
+   "path": "website/assets/templates/spectral-drone-synth.inf",
+   "sha256": "b694a73f8595dd2d3f12b378503c9fe0f29cffbeae53894293b899d8252c6c6a"
+  },
+  {
+   "path": "website/assets/templates/spectral-dub-chamber-pingpong-echo-fx.inf",
+   "sha256": "2da7e51a78a7e59d120b64e1406f50932e54b45914c2328aa7ff6aaa09791575"
+  },
+  {
+   "path": "website/assets/templates/spring-plate-dispersion-belton-tank-fx.inf",
+   "sha256": "7b41efa3c26e7715ed752984513b79ab3c8fae8a2dfc26b216c690637a2a6cf8"
+  },
+  {
+   "path": "website/assets/templates/studer-tape-head-bump-fx.inf",
+   "sha256": "62135a80725fa765f38a276decc2e21901cc8cc0e3cfc7b202da5e7abbdab3a8"
+  },
+  {
+   "path": "website/assets/templates/subharchord-subharmonic-synth.inf",
+   "sha256": "861635573bd72c1736cea8d6e66dc7e04501366019f463d0b503dd630973799f"
+  },
+  {
+   "path": "website/assets/templates/synthwave-ensemble-chorus-wash-fx.inf",
+   "sha256": "b8318d91156e0ba0f79bee5dc3d6f4b9ff4f15b2ae3a155ab3cd465599a96f79"
+  },
+  {
+   "path": "website/assets/templates/tel-ray-oil-can-delay-fx.inf",
+   "sha256": "82673f62b6b220a7c4e3ed084430fe46aaeabeb340f1a7de9bb591859a02f996"
+  },
+  {
+   "path": "website/assets/templates/theremin-heterodyne-glide-synth.inf",
+   "sha256": "0030c3e84249f2f635b74f9ac457b28748cbef4b0c60b730036e718da3c938fa"
+  },
+  {
+   "path": "website/assets/templates/trautonium-subharmonic-formant-bow-synth.inf",
+   "sha256": "f05f4a2e0a19442bc64067f2610286424326deb3127bf6091bd7b947b4a8b7e2"
+  },
+  {
+   "path": "website/assets/templates/twin-peak-formant-filter-fx.inf",
+   "sha256": "22dc66873c74d7d2f5b3a8b2c5dcfd872cd189c398fc8b59aeae8aabc3989b64"
+  },
+  {
+   "path": "website/assets/templates/utility.inf",
+   "sha256": "88bace039bfd3337d2050b6f1e96d2b7950930aa115512fce62c9acfb7c2adaf"
+  },
+  {
+   "path": "website/assets/templates/vaporwave-hypnagogic-slowdown-reverb-fx.inf",
+   "sha256": "1f76de26d964b338ea8420eb9765675e4ff1cbd94cad67cdf5dff57bdb3bde17"
+  },
+  {
+   "path": "website/assets/templates/vaporwave-midnight-chorus-lead-synth.inf",
+   "sha256": "08947edf81d8f1e5f076e42134e5d2487565a3dd4a47b932de8906af79696b00"
+  },
+  {
+   "path": "website/assets/templates/watkins-copicat-multihead-fx.inf",
+   "sha256": "29ca0c909aef05b9a80cc841f40ba69393850e1c2017434c1567eb079aa5c5f7"
+  }
+ ],
+ "U": [
+  {
+   "path": "website/assets/community/blue-cube.inf",
+   "sha256": "47b693cb88593f0c0b027840bc33732ddf01a7c85d5ff954824a63bc8505742c"
+  },
+  {
+   "path": "website/assets/community/checker-cube.inf",
+   "sha256": "0b9784ffc164bfb341c8d1256652c6b13e9a0863cc43392369f7b29011ef3059"
+  },
+  {
+   "path": "website/assets/community/displaced-wavetable.inf",
+   "sha256": "dd8be481435b84c7adb61585f2a00836ea7aec59d6e2cee9233b73e28db1a882"
+  },
+  {
+   "path": "website/assets/community/fairy-type.inf",
+   "sha256": "5b769ad613a2d69ddf3e989b17c7780a92f4aaefa0e532651154f2201c7b4613"
+  },
+  {
+   "path": "website/assets/community/glitch-feedback.inf",
+   "sha256": "eb259c007d4e59778c2f89848226f922bc435aabf236289630739930f1718d43"
+  },
+  {
+   "path": "website/assets/community/layered-blends.inf",
+   "sha256": "7b6e6e051298761f16372b42861ec2ee9d1db578300a1f1fadc055e395e96aa3"
+  },
+  {
+   "path": "website/assets/community/lens-spectral.inf",
+   "sha256": "dc1b46a23b4d678cd0ff3d121081d3ea4d24880e31358bebca1b422279cf8dd1"
+  },
+  {
+   "path": "website/assets/community/limited-stretch.inf",
+   "sha256": "61e85b66fd72df32d1d9c75a1a12783c7060fd303d0fecc2628614a7b8e315e4"
+  },
+  {
+   "path": "website/assets/community/occult-mandala.infinite",
+   "sha256": "9edb71d3fae77a1994d1f545edbdd2663e5e5bff7e2754478f2c2dbc1bdb54bb"
+  },
+  {
+   "path": "website/assets/community/oscillator-reverb.inf",
+   "sha256": "84af38f38da1a5dbf0b78c65518093998c297d5e48814f44404d95b0924ba643"
+  },
+  {
+   "path": "website/assets/community/pad-wash.inf",
+   "sha256": "075eff8ff149c527931d62203726eb470989c3f6239ee08e22a280d5712c90f0"
+  },
+  {
+   "path": "website/assets/community/pads-75-bpm.infinite",
+   "sha256": "19e2d6f56c66f5c6093232bd52780bda36795294ef4cb5eca10924448f5c1c3d"
+  },
+  {
+   "path": "website/assets/community/shifted-blend.inf",
+   "sha256": "98d038d72d4ca91bfd4cc62f2372f8a68ab49779c62cefbed1f69a7ab587214f"
+  },
+  {
+   "path": "website/assets/community/soft-render.inf",
+   "sha256": "ff7f4eacc2972dbfe80ab4c2b883fbff5be442d96645f558101675cb566e9f8c"
+  },
+  {
+   "path": "website/assets/community/spectrum-slide.inf",
+   "sha256": "8d466e46ce82cbbb537702ebc015a05d83f049e1cce96ff08559996aec3d3782"
+  },
+  {
+   "path": "website/assets/community/stretched-blend.inf",
+   "sha256": "b7227eef27eaafbc09060c28160151a93b33d0c192bda592a963d6b827f31028"
+  },
+  {
+   "path": "website/assets/community/stretched-sampler.inf",
+   "sha256": "d7fd6b0ed46b0ba3839e37ddb7b44491f25b4d8af3d84ddab6de4d5310a3180b"
+  },
+  {
+   "path": "website/assets/community/terrain-mandala.inf",
+   "sha256": "13e1bdffd04173199984afb8191352b808e2e8b0f27d50322698738bee4fbeff"
+  },
+  {
+   "path": "website/assets/community/trail-glitch.inf",
+   "sha256": "28f250a8a2a82d82dbf31f793c399e616a6a848de1f3dd4dde6c0ab8c245a367"
+  },
+  {
+   "path": "website/assets/community/welcome-home.infinite",
+   "sha256": "9a00a1f1d824bcb06d38afb923188df38e6ff431870b990d624ad6199185e3df"
+  },
+  {
+   "path": "art/dusk.inf",
+   "sha256": "2a9a09c9530cf94912627105a867132f8716d8f3957205577a9874a8ae1aafb8"
+  },
+  {
+   "path": "art/lily/lily.inf",
+   "sha256": "8c10f00b08c7c1f94379e1d90f88cb390a719b3ca5a8383f7179ffc3392b943a"
+  },
+  {
+   "path": "art/lily/tile.inf",
+   "sha256": "7ae58dec2636c05668f719a83713a0c03ee6f6651cfaf8e40bc4a0760b05ffe4"
+  },
+  {
+   "path": "art/molecule.inf",
+   "sha256": "bfa9dcbae9514f15dbef184cf6d740969ec50b7609fd19341f0f513f7d10c2da"
+  },
+  {
+   "path": "art/prism/prism.inf",
+   "sha256": "f6581a9ec6162d21393b26d8ed131cb3e963bf1293f73a0aacef04435531a121"
+  },
+  {
+   "path": "art/serpent/serpent.inf",
+   "sha256": "f0f561f84c022689e7415866823501e69565457ba9ce07f8529582166bfca1ba"
+  },
+  {
+   "path": "docs/showcase/handheld/handheld.inf",
+   "sha256": "1e1b6c75a8bbf13158d6aab99ee79979d566a724a70e9fa1052718c7fd2aa760"
+  }
+ ]
+}
