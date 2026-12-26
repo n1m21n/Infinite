@@ -13,6 +13,7 @@
 #include "app/AppShared.h"
 #include "audio/PhaseShape.h"
 #include "core/GLUtil.h"
+#include "core/GpuPoints.h"
 #include "core/field/BackendRegister.h"
 #include "core/field/ElementBackend.h"
 #include "core/field/FieldBytecode.h"
@@ -351,6 +352,71 @@ namespace app::api
          return out;
       }
 
+      // A cloud of the asked places, as a 3D source gives it to a Field Modifier.
+      class AskedPoints : public IGeometrySource
+      {
+      public:
+         explicit AskedPoints(const json& at)
+         {
+            for (const json& a : at)
+            {
+               auto n = Numbers(a);
+               n.resize(3, 0.0);
+               Particle q;
+               q.px = (float)n[0], q.py = (float)n[1], q.pz = (float)n[2];
+               mPoints.push_back(q);
+            }
+         }
+         ~AskedPoints() { GpuPointsGL::DestroyTarget(mTarget); }
+         const Mesh& GetMesh() override { return mMesh; }
+         unsigned long long MeshRevision() override { return 1; }
+         Mat4 GetModelMatrix() const override { return Mat4::Identity(); }
+         Material GetMaterial() const override { return Material(); }
+         const std::vector<Particle>* GetPointCloud() override { return &mPoints; }
+         unsigned long long PointCloudRevision() override { return 1; }
+         const GpuPoints* GetGpuPoints() override
+         {
+            if (mUp.count == 0 && !GpuPointsGL::Upload(mTarget, mUp, mPoints, 1.0f, "field.probe points"))
+               return nullptr;
+            return &mUp;
+         }
+
+      private:
+         Mesh mMesh;
+         std::vector<Particle> mPoints;
+         GpuPointsGL::Target mTarget;
+         GpuPoints mUp;
+      };
+
+      // The same kernel as Field Modifier runs it on the graphics card: the real node over a cloud of the asked places.
+      bool PointsOnGraphics(const Kernel& k, const json& at, const json& p, std::vector<std::vector<double>>& rows, std::vector<std::string>& names, std::string& error)
+      {
+         AskedPoints asked(at);
+         FieldElementNode node;
+         node.code = k.code;
+         node.input = &asked;
+         if (!node.Apply())
+            return error = node.LastError(), false;
+         for (auto& e : node.GetParamTable().Params())
+            for (const Control& c : k.controls)
+               if (c.name == e.name)
+                  e.value = (float)c.value;
+         static int sFrame = 1 << 27;   // its own frame ids: never one a patch node has seen
+         for (int f = 0; f < std::max(1, p.value("frames", 1)); f++)
+            node.CookIfNeeded(++sFrame);
+         const GpuPoints* got = node.GetGpuPoints();
+         if (got == nullptr)
+            return error = "this kernel stays on the processor" + (node.PointGpuFallback().empty() ? std::string() : ": " + node.PointGpuFallback()), false;
+         static unsigned int sFbo = 0;
+         std::vector<float> pos, col;
+         if (!GLUtil::ReadTexturePixels(sFbo, got->posTex, got->texW, got->texH, pos) || !GLUtil::ReadTexturePixels(sFbo, got->colorTex, got->texW, got->texH, col))
+            return error = "the points could not be read back (no graphics device here?)", false;
+         for (size_t i = 0; i < at.size(); i++)
+            rows.push_back({ pos[4 * i], pos[4 * i + 1], pos[4 * i + 2], col[4 * i], col[4 * i + 1], col[4 * i + 2] });
+         names = { "P.x", "P.y", "P.z", "Cd.r", "Cd.g", "Cd.b" };
+         return true;
+      }
+
       // One row of numbers per place asked for. What a place is depends on the kind: a time in seconds for signal and
       // sound, [u, v] or [u, v, time] for a picture, [x, y, z] for a point.
       bool Evaluate(Kernel& k, const json& at, const json& p, std::vector<std::vector<double>>& rows, std::vector<std::string>& names,
@@ -376,6 +442,8 @@ namespace app::api
             names = { "x", "y", "z", "w" };
             return true;
          }
+         if (k.kind == "element" && p.value("on", std::string()) == "graphics")
+            return PointsOnGraphics(k, at, p, rows, names, error);
          if (k.kind == "element")
          {
             Mesh m;
@@ -1085,7 +1153,8 @@ namespace app::api
           R"j({"kind":"effect","code":"param float gain = 0.5 [0, 2]\nout = in * gain"})j", Cost::Instant, Controls);
       add("field.probe", "Run a kernel and read its value at chosen places: seconds for signal and sound, [u,v] for a picture, [x,y,z] for a point",
           kWhat + "at:list {places; some are chosen if absent} time:number=0 frames:int[1,2000]=1 {frames to run first, for kernels with memory} "
-                  "hz:number[1,20000]=440 {note} input:sine|noise|impulse|silence=sine width:int[1,4096]=256 height:int[1,4096]=256",
+                  "hz:number[1,20000]=440 {note} input:sine|noise|impulse|silence=sine width:int[1,4096]=256 height:int[1,4096]=256 "
+                  "on:processor|graphics=processor {where the points of an element kernel are worked out}",
           "values, columns", R"j({"kind":"signal","code":"sin(t * 6.28318)","at":[0,0.25,0.5]})j", Cost::Cook, Probe);
       add("field.test", "Check a kernel's values against what they should be", 
           kWhat + "cases:list! {each has at, and is / above / below} tolerance:number=0.001 time:number=0 frames:int[1,2000]=1 hz:number[1,20000]=440 "

@@ -101,3 +101,35 @@ Intervals: 95 %, bootstrap over lines. Held-out lines are run once on the app be
 - One software graphics driver. Real cards round differently and treat "not a number" more loosely.
 - The written lines are mostly the owner's.
 - Known and not repaired: `x /= 0` keeps `x` for the points of a shape and gives 0 in a picture. No line here has the form.
+
+## 8. Second round: what a reviewer would ask
+
+Registered 2026-12-26, after the results above and before any line, driver or place of this round was run on a set. The bars above and their verdicts stay as they are.
+
+| Gap in the first round | What this round does |
+|---|---|
+| The written lines are mostly the owner's | **Others' lines:** right-hand sides from MilkDrop presets (music), the Kodi Shadertoy shaders (picture) and the Faust libraries (sound), three packages of Ubuntu 24.04. `scripts/others.py` puts them into Field's spelling. One file is one source. An eighth of the files, by hash, is for practice: 495 lines from 58 files. Held out: 2,106 lines from 257 files (1,549 music, 197 picture, 360 sound) |
+| Four of the five places | **Graphics points:** the points of a shape as Field Modifier works them out on the graphics card, read with `field.probe ... "on": "graphics"`, new for this |
+| One graphics driver | **softpipe**, Mesa's other software driver. It shares the front end with llvmpipe and nothing of the part that does the arithmetic |
+| Lines run at values they may never meet | **Home values:** each scalar line of the shipped kernels is run at 16 sets of values that its own kernel gives it, read by stopping the kernel at that line |
+| Lines counted as if they were independent | intervals by drawing sources, not lines |
+
+| ID | Hypothesis | Bar | Kill criterion |
+|---|---|---|---|
+| R1 | It is not only this owner's lines | on the app before, at least 5 % of the held-out others' lines do not agree in the four places | under 1 % |
+| R2 | The repair carries over to them | on the app after, at least 99 % agree in the four places | under 95 % |
+| R3 | It holds in the place nobody had looked at | on the app after, at least 99 % of the held-out written and others' lines agree in all five places | under 95 % |
+| R4 | It does not hang on one driver | the same with softpipe, all five places | under 95 % |
+| R5 | It matters at the values lines really meet | on the app before, at least 2 % of the scalar lines of the shipped kernels do not agree at their home values once moved to the other three places of the four | under 0.5 % |
+
+- "Agree", "same" and "delicate" are as in section 2. R5 uses the 16 sets of values in place of the grid.
+- Before: `fc2b0a21`. After: the commit that adds this section or a later one with the same `src/core/field`. If practice lines show a fault in the engine it is repaired before the held-out lines are run, and said here.
+- **Seen before registering:** the number of lines, about twenty practice lines by eye, and seven lines typed by hand that agreed in the fifth place. H5 above also counts as a hint against R5: no shipped kernel changed when the rules did, so in the place where it lives no kernel met a case without an answer.
+
+### 8.1 Settled on the practice lines
+
+Nothing yet.
+
+### 8.2 Results
+
+Not measured yet.
