@@ -125,29 +125,48 @@ public:
                   on.voiceId = NextVoiceId();
                   out[nOut++] = on;
 
-                  NoteEvent off;
-                  off.note = note;
-                  off.velocity = 0.0f;
-                  off.isNoteOn = false;
-                  double offBeat = nextStep + stepBeats * 0.8;
-                  off.frameOffset = std::clamp(f0 + (int)((offBeat - s0) / bps), std::min(on.frameOffset + 1, numFrames - 1), numFrames - 1);
-                  off.source = this;
-                  off.voiceId = on.voiceId;
-                  out[nOut++] = off;
+                  // The end waits for its own block. It used to be put into this one, so a note was as long as what was
+                  // left of the sound card's buffer.
+                  for (Pending& p : mPending)
+                     if (!p.active)
+                     {
+                        p.active = true;
+                        p.note = note;
+                        p.voiceId = on.voiceId;
+                        p.offBeat = nextStep + stepBeats * 0.8;
+                        break;
+                     }
 
                   mLastNote.store(note, std::memory_order_relaxed);
                   nextStep += stepBeats;
                }
+               for (Pending& p : mPending)
+                  if (p.active && p.offBeat < s1 && nOut < kMaxBlockEvents)
+                  {
+                     NoteEvent off;
+                     off.note = p.note;
+                     off.velocity = 0.0f;
+                     off.isNoteOn = false;
+                     off.frameOffset = std::clamp(f0 + (int)((p.offBeat - s0) / bps), f0, f1 - 1);
+                     off.source = this;
+                     off.voiceId = p.voiceId;
+                     out[nOut++] = off;
+                     p.active = false;
+                  }
             };
-            if (playing && !lap)
+            if (!playing)
+               FlushOffs(out, nOut);
+            else if (!lap)
                grid(beatsStart, end, 0, numFrames);
-            else if (playing)
+            else
             {
                if (wrapFrame > 0)
                   grid(beatsStart, lapEnd, 0, wrapFrame);
+               FlushOffs(out, nOut, std::min(wrapFrame, numFrames - 1));
                if (wrapFrame < numFrames)
                   grid(lapStart, end, wrapFrame, numFrames);
             }
+            InTimeOrder(out, nOut);
          }
       }
       else if (learning)
@@ -275,11 +294,7 @@ public:
                if (wrapFrame < numFrames)
                   gen(lapStart, end, wrapFrame, numFrames);
             }
-            std::stable_sort(out, out + nOut, [](const NoteEvent& a, const NoteEvent& b) {
-               if (a.frameOffset != b.frameOffset)
-                  return a.frameOffset < b.frameOffset;
-               return !a.isNoteOn && b.isNoteOn;
-            });
+            InTimeOrder(out, nOut);
          }
       }
 
@@ -374,6 +389,13 @@ private:
       Tables* tables;
       uint64_t stamp;
    };
+
+   // A note's end goes before another's start on the same sample, so a repeated pitch attacks cleanly.
+   static void InTimeOrder(NoteEvent* out, int nOut)
+   {
+      std::stable_sort(out, out + nOut, [](const NoteEvent& a, const NoteEvent& b)
+                       { return a.frameOffset != b.frameOffset ? a.frameOffset < b.frameOffset : !a.isNoteOn && b.isNoteOn; });
+   }
 
    void FlushOffs(NoteEvent* out, int& nOut, int frame = 0)
    {
