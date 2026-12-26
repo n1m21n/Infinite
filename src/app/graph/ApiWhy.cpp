@@ -24,6 +24,8 @@
 
 namespace app::api
 {
+   extern int gTakeFps;   // read where the frame loop paces itself (StagePresent.cpp)
+
    namespace
    {
       using Params = std::vector<std::pair<std::string, std::string>>;
@@ -686,7 +688,8 @@ namespace app::api
          to->SetTakeWindow(0, (int64_t)std::llround(p.value("seconds", 4.0) * AudioEngine::Instance().SampleRate()));
          t.SetPlaying(true);
          sTake = to;
-         out = { { "path", path }, { "rate", AudioEngine::Instance().SampleRate() } };
+         gTakeFps = p.value("fps", 0);
+         out = { { "path", path }, { "rate", AudioEngine::Instance().SampleRate() }, { "block", Platform::AudioDeviceBufferFrames(gAudioOutputDeviceId) } };
          return true;
       }
 
@@ -702,6 +705,7 @@ namespace app::api
          Transport::Instance().SetPlaying(sTakePlayed);
          out["peak_db"] = Db(to->TakePeak());
          sTake = nullptr;
+         gTakeFps = 0;
          return true;
       }
 
@@ -722,6 +726,8 @@ namespace app::api
          return true;
       }
    }
+
+   int gTakeFps = 0;
 
    std::vector<int> ChainTo(int index)
    {
@@ -749,7 +755,7 @@ namespace app::api
       add("measure.audio", "analysis", "Listen to any node without playing it: level, pitch, tone balance, width, level over time",
           "node:node! seconds:number[0.2,30]=1", "peak_db, rms_db, pitch_hz, balance, brightness_hz", R"j({"node":"o","seconds":1})j", Cost::Cook, MeasureAudio);
       add("take.start", "audio", "Play from a chosen second and record what goes to the sound device, as the Record button of an Audio Output does",
-          "node:node! path:text! {.wav, a new file} seconds:number[0.1,600]=4 from:number=0", "path, rate; then ask take.state until done",
+          "node:node! path:text! {.wav, a new file} seconds:number[0.1,600]=4 from:number=0 fps:int[0,120]=0 {draw no more frames a second than this meanwhile}", "path, rate, block; then ask take.state until done",
           R"j({"node":"out","path":"take.wav","seconds":4})j", Cost::Instant, TakeStart);
       add("take.state", "audio", "How far the take is; the call that finds it done closes the file", "", "seconds, done, lost_samples, peak_db", "{}", Cost::Instant, TakeState);
       add("measure.picture", "analysis", "Look at any node as numbers: colour, brightness, contrast, where the content sits, or a small grid of colours",

@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Records a piece as it plays live and exports it, and says how far the two are apart.
 
-    INFINITE_BIN=... xvfb-run -a python3 takes.py <patch> [seconds]
-
 Live: the app plays in real time into miniaudio's null device, which asks for blocks at the pace of a sound card and
 throws them away; what it was given is recorded at the Audio Output (take.start). Export: infinite --audio-summary --wav.
 """
-import json, os, pathlib, subprocess, sys, tempfile, time, wave
+import json, os, pathlib, shutil, subprocess, sys, tempfile, time, wave
 
 import numpy as np
 
@@ -26,27 +24,41 @@ def read(path):
     return (pad.copy().view("<i4").astype(float) / 2**31).reshape(-1, ch)
 
 
-def live(text, seconds, out, warm=1.0):
-    """One take in a fresh process. Also says how many frames a second the window managed meanwhile."""
-    app = Session({"INFINITE_AUDIO_BACKEND": "null"})
+def live(text, seconds, outs, fps=60, block=512):
+    """Opens the piece in a fresh app with its own settings and records it once for each file, from the start each time.
+    Says how many frames a second the window managed meanwhile."""
+    home = tempfile.mkdtemp()
+    was, os.environ["XDG_CONFIG_HOME"] = os.environ.get("XDG_CONFIG_HOME"), home      # Session looks for its token there
+    try: app = Session({"INFINITE_AUDIO_BACKEND": "null"})
+    finally:
+        os.environ.pop("XDG_CONFIG_HOME") if was is None else os.environ.update(XDG_CONFIG_HOME=was)
     try:
+        app.call("settings", key="bufferFrames", value=block)
+        app.call("settings", action="apply")
         app.call("load_patch_text", text=text)
         nodes = app.call("tree.get", path="/nodes", depth=3)["value"]
         to = [k for k, n in nodes.items() if n["type"] in ("Audio Out", "Audio Output")]
         if not to: raise Refused("no Audio Output")
-        time.sleep(warm)
-        app.call("take.start", node=to[0], path=str(out), seconds=seconds)
-        frames, began = 0, time.time()
-        while True:
-            s = app.call("take.state"); frames += 1     # one answer a frame
-            if s["done"]: return {**s, "frames_a_second": round(frames / (time.time() - began), 1), "node": to[0]}
-            if time.time() - began > 4 * seconds + 20: raise Refused("the take did not end")
-    finally: app.proc.kill()
+        def take(path, seconds):
+            got = app.call("take.start", node=to[0], path=str(path), seconds=seconds, fps=fps)
+            frames, began = 0, time.time()
+            while True:
+                s = app.call("take.state"); frames += 1     # one answer a frame
+                if s["done"]: return {**s, "frames_a_second": round(frames / (time.time() - began), 1), "node": to[0], "block": got["block"]}
+                if time.time() - began > 4 * seconds + 20: raise Refused("the take did not end")
+        got = []
+        for out in outs:
+            time.sleep(1.0)                                  # a person's pause: tails die away
+            got.append(take(out, seconds))
+        return got
+    finally:
+        app.proc.kill(); app.proc.wait()
+        shutil.rmtree(home, ignore_errors=True)
 
 
 def export(path, seconds, out):
     r = subprocess.run([os.environ["INFINITE_BIN"], "--audio-summary", str(path), str(out) + ".json", "--duration", str(seconds), "--wav", str(out)], capture_output=True, text=True, timeout=300)
-    if not pathlib.Path(out).exists(): raise Refused("no export: " + r.stdout[-200:] + r.stderr[-200:])
+    if not pathlib.Path(out).exists(): raise Refused("no export: " + r.stdout[:300] + r.stderr[-200:])
 
 
 def shift(a, b, most=RATE // 2):
@@ -73,15 +85,5 @@ def apart(a, b):
     floor = max(A.max(), B.max()) * 1e-5          # 50 dB under the loudest: quieter is not counted
     heard = np.maximum(A, B) > floor
     db = np.abs(10 * np.log10(np.maximum(A, floor) / np.maximum(B, floor)))[heard]
-    return {"late_ms": round(1000 * d / RATE, 3), "left_db": round(10 * np.log10(max(left / whole, 1e-15)), 1), "seconds": round(n / RATE, 2),
+    return {"late_ms": round(1000 * d / RATE, 3), "left_db": round(float(10 * np.log10(max(left / whole, 1e-15))), 1), "seconds": round(n / RATE, 2),
             "band_db_median": round(float(np.median(db)), 3) if db.size else None, "band_db_95": round(float(np.percentile(db, 95)), 3) if db.size else None}
-
-
-if __name__ == "__main__":
-    patch, seconds = pathlib.Path(sys.argv[1]), float(sys.argv[2]) if len(sys.argv) > 2 else 6.0
-    with tempfile.TemporaryDirectory() as t:
-        t = pathlib.Path(t); text = patch.read_text(errors="replace")
-        for k in (1, 2): print("live", k, live(text, seconds, t / f"live{k}.wav"))
-        for k in (1, 2): export(patch, seconds, t / f"export{k}.wav")
-        w = {k: read(t / f"{k}.wav") for k in ("live1", "live2", "export1", "export2")}
-        for a, b in (("live1", "live2"), ("export1", "export2"), ("export1", "live1"), ("export1", "live2")): print(a, b, apart(w[a], w[b]))

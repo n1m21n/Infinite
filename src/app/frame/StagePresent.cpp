@@ -6,6 +6,8 @@
 
 namespace app
 {
+   namespace api { extern int gTakeFps; }   // ApiWhy.cpp
+
 void DrawPresent(FrameCtx& fc)
 {
    auto& window = fc.window;
@@ -84,6 +86,11 @@ void DrawPresent(FrameCtx& fc)
          const int fps = gTargetFps > 0 ? std::min(gTargetFps, 60) : 60;
          const double deadline = gFrameStart + 1.0 / (double)fps;
          while (glfwGetTime() < deadline && !PluginEngine::ParkPending())
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));   // ui-audit-ok: timing (frame pacing)
+      }
+      else if (app::api::gTakeFps > 0)   // a take that asks how the piece sounds on a slower machine
+      {
+         while (glfwGetTime() < gFrameStart + 1.0 / app::api::gTakeFps)
             std::this_thread::sleep_for(std::chrono::milliseconds(1));   // ui-audit-ok: timing (frame pacing)
       }
       else if ((gLightMode || (gTargetFps > 0 && !gVsync)) && !FrameClockActive() && !HeadlessJobActive())
