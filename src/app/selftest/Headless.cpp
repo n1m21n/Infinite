@@ -1828,7 +1828,7 @@ void HeadlessTick(int& frameId, GLFWwindow* window)
       }
       if (++sTicks < 3)
          return;
-      if (!videoJob)
+      if (!videoJob && sTicks == 3)   // once: this phase can last while a session is already being asked to measure
          Transport::Instance().SetOfflineMode(false);
       // The parameter-index check below needs every node a mod/expr line
       // drives to have drawn (it registers its parameters by drawing). They
