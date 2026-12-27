@@ -64,6 +64,8 @@ static void ApplyIsolated(int& argc, char** argv)
 }
 
 
+namespace app { void KeepTestPluginTick(); } // selftest/KeepTests.cpp
+
 int main(int argc, char** argv)
 {
 #if defined(_WIN32)
@@ -130,6 +132,8 @@ int main(int argc, char** argv)
          }
       }
       PluginEngine::MainFrameTick();
+      if (Platform::PluginModeActive())
+         app::KeepTestPluginTick();
       DrawFramePump(fc);
       const INode* curFirst = gNodes.empty() ? nullptr : gNodes.front().node.get();
       const INode* curLast = gNodes.empty() ? nullptr : gNodes.back().node.get();

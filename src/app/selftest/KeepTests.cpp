@@ -1,9 +1,11 @@
-// INFINITE_KEEPTEST=types|docs|takes|cost: what survives undo, redo, delete then undo, and save then open.
+// INFINITE_KEEPTEST=types|docs|takes|panels|cost: what survives undo, redo, delete then undo, and save then open.
 //   types   every node type: an undo of something else keeps the very node, settings come back both ways
 //   docs    every patch in INFINITE_KEEPTEST_DIR: delete all of it node by node, undo it all, redo it all
 //   takes   recordings, paintings and running pictures, through the same four
+//   panels  timeline, piano roll, session, performance, mixer, 2D View, 3D View and Field pages
 //   cost    time and memory of 200 undo steps over a big painting and a long take
 #include "app/AppShared.h"
+#include "app/panels/FieldPatcherPanel.h"
 #include "audio/AudioEngine.h"
 
 namespace app
@@ -467,6 +469,295 @@ namespace app
          }
       }
 
+      // ---- panels ---------------------------------------------------------------------------------------------
+      // Work made in a panel through the same calls the app's own menus and agent commands run, then taken through
+      // undo of something else, undo and redo of its last edit, delete a node then undo, and save then open.
+      nlohmann::json Do(const std::string& method, const nlohmann::json& params, const char* panel)
+      {
+         nlohmann::json result;
+         std::string error;
+         HandleRpcCommand(method, params, result, error);
+         if (!error.empty())
+            Check(false, "panel command", std::string(panel) + ": " + method + " " + params.dump().substr(0, 120) + " -> " + error);
+         return result;
+      }
+
+      void Same(const char* panel, const char* when, const std::string& want)
+      {
+         const std::string now = DocText();
+         const bool ok = now == want;
+         printf("KEEPTEST panel  %-14s %-24s %s\n", panel, when, ok ? "kept" : "LOST");
+         Check(ok, when, std::string(panel) + " " + Diff(now, want));
+      }
+
+      // `edit` changes the panel once (one undo step); `victim` is a node the panel's work points at, 0 = none.
+      void Panel(const char* panel, const std::function<void()>& edit, int victim)
+      {
+         const std::string made = DocText();
+         Check(made.size() > 200, "the panel has something to lose", panel);
+         UnrelatedUndo();
+         Same(panel, "undo something else", made);
+         edit();
+         const std::string edited = DocText();
+         Check(edited != made, "the edit changed the patch", panel);
+         Undo();
+         Same(panel, "undo its last edit", made);
+         Redo();
+         Same(panel, "redo it", edited);
+         if (victim != 0 && FindNodeByIndex(victim) != nullptr)
+         {
+            RemoveNodeByIndex(victim);
+            Undo();
+            Same(panel, "delete node, then undo", edited);
+         }
+         SaveAndOpen();
+         Same(panel, "save, then open", edited);
+      }
+
+      int Make(const char* type, float x, float y)
+      {
+         GraphNode* gn = SpawnNode(type, NodeFactory::Instance().CategoryOf(type), x, y);
+         Check(gn != nullptr, "node type exists", type);
+         return gn != nullptr ? gn->index : 0;
+      }
+
+      // A MIDI and an audio track linked to a synth and an output, a clip with notes, a marker.
+      struct Arranged
+      {
+         int synth = 0;
+         std::string midi, audio, clip;
+      };
+      Arranged Arrangement()
+      {
+         NewPatch();
+         Arranged a;
+         a.synth = Make("Wavetable", 100, 100);
+         const std::string midi = std::to_string(Do("timeline", { { "noun", "track" }, { "action", "add" }, { "args", { "midi", "lead" } } }, "timeline").value("id", 0ull));
+         a.midi = midi;
+         a.audio = std::to_string(Do("timeline", { { "noun", "track" }, { "action", "add" }, { "args", { "audio", "drums" } } }, "timeline").value("id", 0ull));
+         Do("timeline", { { "noun", "track" }, { "action", "link" }, { "args", { a.midi, std::to_string(a.synth) } } }, "timeline");
+         a.clip = std::to_string(Do("timeline", { { "noun", "clip" }, { "action", "add" }, { "args", { a.midi, "0" } }, { "fields", { { "length", 8.0 } } } }, "timeline").value("id", 0ull));
+         Do("notes", { { "action", "add" }, { "args", { a.clip, "0:60:0.5:90", "1:63:0.25:110", "2.5:67:1", "4:72:2:40" } } }, "piano roll");
+         Do("timeline", { { "noun", "marker" }, { "action", "add" }, { "args", { "4", "drop" } } }, "timeline");
+         return a;
+      }
+
+      void Panels()
+      {
+         {
+            const Arranged a = Arrangement();
+            Panel("timeline", [&] { Do("timeline", { { "noun", "clip" }, { "action", "split" }, { "args", { a.clip, "4" } } }, "timeline"); }, a.synth);
+         }
+         {
+            const Arranged a = Arrangement();
+            Panel("piano roll", [&] { Do("notes", { { "action", "move" }, { "args", { a.clip } }, { "fields", { { "beats", 0.5 }, { "pitch", 2 } } } }, "piano roll"); }, a.synth);
+         }
+         {
+            const Arranged a = Arrangement();
+            Do("session", { { "noun", "add" }, { "args", { a.midi, "0" } } }, "session");
+            Do("session", { { "noun", "add" }, { "args", { a.midi, "1" } } }, "session");
+            Do("session", { { "noun", "sceneset" }, { "args", { "0" } }, { "fields", { { "name", "verse" }, { "tempo", 96.0 } } } }, "session");
+            Panel("session", [&] { Do("session", { { "noun", "quantize" }, { "args", { "4" } } }, "session"); }, a.synth);
+         }
+         {
+            NewPatch();
+            const int knob = Make("Macro", 100, 100);
+            Do("perf", { { "action", "add" }, { "args", { "knob", "cutoff" } } }, "performance");
+            Do("perf", { { "action", "add" }, { "args", { "fader", "level" } } }, "performance");
+            Do("perf", { { "action", "page" }, { "args", { "add" } } }, "performance");
+            Do("perf", { { "action", "add" }, { "args", { "toggle", "mute" } } }, "performance");
+            Panel("performance", [&] { Do("perf", { { "action", "page" }, { "args", { "rename", "1", "outro" } } }, "performance"); }, knob);
+            Check(gPerfElements.size() == 3 && gPerfLayout.pageCount == 2, "performance controls and pages", "count");
+         }
+         {
+            NewPatch();
+            const int tone = Make("Wavetable", 100, 100);
+            const int mixer = Make("Mixer", 500, 100);
+            std::string wired;
+            Check(ConnectNodes(tone, 0, mixer, 0, wired), "the mixer is wired", wired);
+            Do("mixer.strip", { { "node", mixer }, { "strip", 1 }, { "name", "kick" }, { "colour", 0xff8800 } }, "mixer");
+            Panel("mixer", [&] { Do("mixer.strip", { { "node", mixer }, { "strip", 2 }, { "name", "snare" } }, "mixer"); }, tone);
+         }
+         {
+            NewPatch();
+            const int scene = Make("Scene 2D", 100, 100);
+            Do("view2d.act", { { "action", "New Layer" } }, "2D View");
+            Panel("2D View", [&] { Do("view2d.act", { { "action", "New Layer" } }, "2D View"); }, scene);
+         }
+         {
+            NewPatch();
+            Do("scene.scenes", { { "do", "new" } }, "3D View");
+            Do("scene.add", { { "what", "Cube" }, { "pos", { 1.0, 0.0, 0.0 } } }, "3D View");
+            Do("scene.add", { { "what", "camera" } }, "3D View");
+            Panel("3D View", [&] { Do("scene.add", { { "what", "point light" }, { "pos", { 0.0, 2.0, 0.0 } } }, "3D View"); }, gNodes.empty() ? 0 : gNodes.back().index);
+         }
+         {
+            NewPatch();
+            const int knob = Make("Macro", 100, 100);
+            Do("field.pages", { { "do", "add" }, { "name", "wobble" }, { "code", "P.y += 0.1" } }, "Field pages");
+            const std::string pages = FieldPatcherSaveState();
+            UnrelatedUndo();
+            RemoveNodeByIndex(knob);
+            Undo();
+            Check(FieldPatcherSaveState() == pages, "Field pages through undo", "pages differ");
+            SaveAndOpen();
+            Check(FieldPatcherSaveState() == pages, "Field pages through save and open", "pages differ");
+         }
+      }
+
+      // ---- recorded pad paths, control takes and the looper -----------------------------------------------------
+      template <typename N>
+      void PathTake(const char* type)
+      {
+         static int sFrame = 6000000;
+         NewPatch();
+         Transport2s();
+         const int index = Make(type, 0, 0);
+         auto* n = static_cast<N*>(At(index));
+         n->CookIfNeeded(sFrame++);
+         n->StartRecording();
+         for (int i = 0; i < 90; i++)
+         {
+            Transport::Instance().AdvanceAudioClock(kBlock);
+            n->padX = 0.1f + 0.8f * (float)i / 90.0f;
+            n->padY = 0.5f + 0.3f * (float)std::sin(i * 0.1);
+            n->CookIfNeeded(sFrame++);
+         }
+         n->StopRecording();
+         n->PlayPath();
+         const size_t points = n->Path().size();
+         auto say = [&](const char* when)
+         {
+            auto* now = dynamic_cast<N*>(At(index));
+            const bool ok = now != nullptr && points >= 2 && now->Path().size() == points && now->IsPlayingPath();
+            Report(type, when, ok, std::to_string(now != nullptr ? now->Path().size() : 0) + " of " + std::to_string(points) + " points" +
+                                      (now != nullptr && now->IsPlayingPath() ? ", playing" : ", not playing"));
+         };
+         UnrelatedUndo();
+         say("undo something else");
+         RemoveNodeByIndex(index);
+         Undo();
+         say("delete, then undo");
+         SaveAndOpen();
+         say("save, then open");
+         Transport::Instance().SetPlaying(false);
+      }
+
+      void ControlTake()
+      {
+         NewPatch();
+         Transport2s();
+         const int index = Make("CV Recorder", 0, 0);
+         auto* n = static_cast<CVRecorderNode*>(At(index));
+         n->StartRecording();
+         for (int i = 0; i < 200; i++)
+         {
+            Transport::Instance().AdvanceAudioClock(kBlock);
+            n->constantIn = 0.5f + 0.4f * (float)std::sin(i * 0.07);
+            n->Value01();
+         }
+         n->StopRecording();
+         n->StartPlayback();
+         const std::vector<unsigned char> take = n->Samples();
+         auto say = [&](const char* when)
+         {
+            auto* now = dynamic_cast<CVRecorderNode*>(At(index));
+            const bool ok = now != nullptr && !take.empty() && now->Samples() == take && now->playing;
+            Report("CV Recorder", when, ok, std::to_string(now != nullptr ? now->SampleCount() : 0) + " of " + std::to_string(take.size()) + " samples");
+         };
+         UnrelatedUndo();
+         say("undo something else");
+         RemoveNodeByIndex(index);
+         Undo();
+         say("delete, then undo");
+         SaveAndOpen();
+         say("save, then open");
+         Transport::Instance().SetPlaying(false);
+      }
+
+      void LoopTake()
+      {
+         static int sFrame = 7000000;
+         NewPatch();
+         Transport2s();
+         const int index = Make("Looper", 0, 0);
+         std::vector<float> in(kBlock), l(kBlock), r(kBlock);
+         int t = 0;
+         auto run = [&](LooperNode* n, int blocks, bool tone)
+         {
+            double peak = 0.0;
+            AudioNode* audio = n->GetAudioNode();
+            for (int b = 0; b < blocks; b++)
+            {
+               for (int i = 0; i < kBlock; i++, t++)
+                  in[(size_t)i] = tone ? 0.5f * (float)std::sin(t * 440.0 * 6.283185307179586 / kRate) : 0.0f;
+               float* ic[2] = { in.data(), in.data() };
+               float* oc[2] = { l.data(), r.data() };
+               AudioBuffer ib, ob;
+               ib.channels = ic;
+               ob.channels = oc;
+               ib.numChannels = ob.numChannels = 2;
+               ib.numFrames = ob.numFrames = kBlock;
+               const AudioBuffer* inputs[1] = { &ib };
+               Transport::Instance().AdvanceAudioClock(kBlock);
+               n->CookIfNeeded(sFrame++);
+               audio->ProcessBlock(inputs, 1, ob);
+               for (int i = 0; i < kBlock; i++)
+                  peak = std::max(peak, (double)std::fabs(l[(size_t)i]));
+            }
+            return peak;
+         };
+         auto press = [&](LooperNode* n, int button)
+         {
+            n->SetButtonLevel(button, true);
+            run(n, 1, true);
+            n->SetButtonLevel(button, false);
+            run(n, 1, true);
+         };
+         auto* n = static_cast<LooperNode*>(At(index));
+         n->CookIfNeeded(sFrame++);
+         n->GetAudioNode()->PrepareToPlay(kRate, kBlock);
+         press(n, LooperNode::kRec);
+         run(n, 180, true);
+         press(n, LooperNode::kRec);
+         for (int i = 0; i < 100; i++)
+         {
+            run(n, 1, false);
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+         }
+         const float length = n->LengthSeconds();
+         auto say = [&](const char* when)
+         {
+            auto* now = dynamic_cast<LooperNode*>(At(index));
+            double peak = 0.0;
+            if (now != nullptr)
+            {
+               now->CookIfNeeded(sFrame++);
+               now->GetAudioNode()->PrepareToPlay(kRate, kBlock);
+               for (int i = 0; i < 40; i++)
+               {
+                  run(now, 1, false);
+                  std::this_thread::sleep_for(std::chrono::milliseconds(5));
+               }
+               if (now->CurrentState() == LooperNode::kStopped)
+                  press(now, LooperNode::kPlay);
+               peak = run(now, 100, false);
+            }
+            char detail[96];
+            snprintf(detail, sizeof(detail), "loop %.2f of %.2f s, peak %.2f", now != nullptr ? now->LengthSeconds() : 0.0f, length, peak);
+            Report("Looper", when, now != nullptr && length > 0.5f && std::fabs(now->LengthSeconds() - length) < 0.05f && peak > 0.3, detail);
+         };
+         say("as recorded");
+         UnrelatedUndo();
+         say("undo something else");
+         RemoveNodeByIndex(index);
+         Undo();
+         say("delete, then undo");
+         SaveAndOpen();
+         say("save, then open");
+         Transport::Instance().SetPlaying(false);
+      }
+
       void Takes()
       {
          NoteTake();
@@ -500,7 +791,12 @@ namespace app
          AudioTake<MolderNode>("Molder", false);
          AudioTake<GrainMolderNode>("Grain Molder", true);
          AudioTake<GrainMolderNode>("Grain Molder", false);
+         PathTake<MacroXYNode>("Macro XY");
+         PathTake<ResynthNode>("Resynthesize");
+         ControlTake();
+         LoopTake();
       }
+
 
       // ---- cost -----------------------------------------------------------------------------------------------
       void Cost()
@@ -572,6 +868,8 @@ void FrameTest_KEEPTEST(int frameId, GLFWwindow* window)
       Types();
    if (what == "takes" || what == "all")
       Takes();
+   if (what == "panels" || what == "all")
+      Panels();
    if (what == "docs")
       Docs();
    if (what == "cost" || what == "all")
@@ -579,5 +877,41 @@ void FrameTest_KEEPTEST(int frameId, GLFWwindow* window)
    printf("KEEPTEST %s: %d checks, %d failed  %s\n", which, sChecks, sFails, sFails == 0 ? "OK" : "FAIL");
    fflush(stdout);
    glfwSetWindowShouldClose(window, GLFW_TRUE);
+}
+
+// INFINITE_KEEPTEST_PLUGIN=<dir> (tools/plugin/keep_host.cpp, inside the plugin's engine): the file <dir>/record
+// presses record on every Note Capturer and paints a stroke on every Draw, <dir>/stop presses stop then play, as a
+// player would. Never set by a host.
+void KeepTestPluginTick()
+{
+   static const char* const dir = getenv("INFINITE_KEEPTEST_PLUGIN");
+   if (dir == nullptr)
+      return;
+   static int stage = 0;
+   auto there = [](const char* name) { std::error_code ec; return std::filesystem::exists(AppPaths::FsPath(std::string(dir) + "/" + name), ec); };
+   const bool press = stage == 0 && there("record"), stop = stage == 1 && there("stop");
+   if (!press && !stop)
+      return;
+   stage++;
+   for (GraphNode& gn : gNodes)
+   {
+      if (auto* take = dynamic_cast<NoteCapturerNode*>(gn.node.get()))
+      {
+         if (press)
+            take->StartRecording();
+         else
+         {
+            take->StopRecording();
+            take->StartPlayback();
+         }
+      }
+      if (auto* draw = dynamic_cast<DrawNode*>(gn.node.get()); draw != nullptr && press)
+      {
+         draw->BeginStroke(0.2f, 0.2f);
+         draw->ContinueStroke(0.8f, 0.7f);
+         draw->EndStroke();
+      }
+   }
+   gPatchDirty = true;
 }
 }
