@@ -1,8 +1,25 @@
 # Undo keeps everything: handoff
 
-Branch `claude/undo-keeps-everything-kwtqzu`, cut from main at fbf686f1. Work in progress. **Never linked, never run.**
-Paused on 27 Dec 2026 so the work can go on in a separate session. main has since moved by two commits (blog posts only,
-no shared files).
+Branch `claude/magical-gates-v3sndq` (it replaces `claude/undo-keeps-everything-kwtqzu`, whose last commit has the wrong
+author: never merge that one). Built and tested on Linux. Waiting for the Mac and Windows checks, the owner's test in
+Ableton, and the owner's yes to merge.
+
+## Where it stands (27 Dec 2026)
+
+| Check | Result (Linux, software graphics) |
+|---|---|
+| Undo of something else, delete then undo, save then open, every node type | 416 types, 0 failures |
+| Recordings (`INFINITE_KEEPTEST=takes`) | 40 checks, 0 failed |
+| Panels (`=panels`: timeline, piano roll, session, performance, mixer, 2D View, 3D View, Field pages) | 61 checks, 0 failed |
+| Delete then undo in a stand-in plugin host (`keep_host_check`, `tests/plugin/patches/K1-take.inf`) | all pass |
+| Full self-test suite (`run-infinite-hygiene`) | 165 pass; the rest compared with plain main |
+| 200 undo steps, 151 nodes with a drawing | 2.70 ms each (was 3.62), memory +0.5 MB (was +41.4) |
+| Undo | 3.99 ms (was 6.66) |
+| Writing the state with a large painting | first 314 ms, then 11 ms (the old build did not save the painting) |
+| Plugin state with a 2048 px painting | 254 KB, the host gets it in 20 to 33 ms |
+
+Not checked: the host's "project has unsaved work" flag (the stand-in host does not connect the controller), Ableton, any
+DAW on Mac or Windows.
 
 ## What was asked
 
@@ -79,41 +96,11 @@ The old build does not save the painting, so its state size has no painting in i
   recordings included."
 - `src/app/selftest/KeepTests.cpp`: `INFINITE_KEEPTEST=types|docs|takes|cost|all`.
 
-## What is checked
+## Remaining
 
-- The full build stopped at 372 of 672 files when the machine was paused, with no errors up to there. It never linked.
-- Never compiled: GrainMolder, Granular, Modulator, Molder, PaulStretch, Sampler and Slicer nodes, `Shell.cpp`, and
-  `KeepTests.cpp` on this branch (the same file did compile and run on the old build).
-- Compiled once, then edited: `AppState`, `main`, `LiveNodes`, `PatchLoad`, `PatchIO`, `GraphHosts`, `Disconnect`, `HostAudio`,
-  `StageFramePump`, `StageFrameTestsA`, `HelpWindows`, the four `bodies` files.
-- `tools/i18n/extract.py report`: 0 missing, 0 format mismatches. No new zh or ja characters.
-- No behaviour of the new code has been tested. Nothing has been tried in Ableton or any DAW.
-
-## Remaining steps
-
-1. Build. Linux: `tools/linux/deps-apt.sh`, submodule `external/vst3sdk` (pluginterfaces, public.sdk, base, cmake), then
-   `cmake -G Ninja -DCMAKE_BUILD_TYPE=Release` with clang and ccache. ONNX Runtime's NuGet host was blocked in the cloud:
-   the 1.20.1 GitHub release laid out as the package works through `-DFETCHCONTENT_SOURCE_DIR_ONNXRUNTIME_LINUX=<dir>`.
-   A cold build took about 1 h 40 min on 4 cores.
-2. Run `INFINITE_KEEPTEST=types`, `takes`, `cost` and `docs` (`INFINITE_KEEPTEST_DIR=website/assets/templates`,
-   `INFINITE_KEEPTEST_PART=k/n` to split) with `INFINITE_EXITAFTER=9000` under `xvfb-run -a`, `LP_NUM_THREADS=1`. Fix, and
-   fill the "after" column.
-3. Run the existing tests against the old build's results: UNDOTEST, UNDOPERFTEST, GESTUREUNDOTEST, MODDROPDOWNUNDOTEST,
-   FIELDGRAPHUNDOTEST, ROUNDTRIPTEST, PATCHTEST, ARRANGETEST, the looper and note fixtures, then
-   `.claude/skills/run-infinite-hygiene/driver.sh`.
-4. Add tests of their own for piano roll, timeline, session, performance mode, mixer, 2D View and 3D View, and for Macro XY,
-   Resynthesize, CV Recorder, Brain and Looper.
-5. Plugin round trip. `plugin_shell_check` is macOS only, so Linux needs a small host built on the SDK's hosting module:
-   record in a live engine, getState, terminate, new instance, setState, compare take and canvas and listen. Also: state
-   size, getState time with a large painting, `setDirty` arriving, and a state saved by the old version still loading.
-6. Decide from step 5 whether the state needs the cheaper path (send painting tiles once, cache their compression). The engine
-   writes the whole patch text every 2 s while it changes, tiles included.
-7. Say when a recording could not be written to disk; today that is silent.
-8. Regenerate `src/core/chat/NodeVocab.gen.h` (`scripts/node_vocab.py`), `docs/api` and `AgentDocs.h` for the new params (`take`,
-   `canvas`, `replay`, `playPath`) and the new help text; update the manual (`tools/manual/ui_chapter.py`).
-9. Correct old comments that say recordings do not survive: `SamplerNode.h`, `AudioNodes.h`, `FeedbackNodes.h`,
-   `GestureRecorder.h`, `AppShared.h` above `UndoEntry`.
-10. Check on macOS and Windows (the AU wrapper too), then ask the owner to check in Ableton and for the yes to merge.
-
-Ableton check for the owner, once a build exists: record a few notes in Note Capturer, delete the plugin, press undo, press
-Play in Note Capturer. The same notes should play.
+1. Mac and Windows CI for this branch.
+2. The owner: in Ableton, record a few notes in Note Capturer, delete the plugin, press undo, press Play. Also check that
+   Live asks to save after an edit inside Infinite.
+3. The owner's yes, then merge to main.
+4. Run `INFINITE_KEEPTEST=docs INFINITE_KEEPTEST_DIR=website/assets/templates` (reads the templates only).
+5. If saving a very large painting ever stutters: send painting tiles once and cache them.
