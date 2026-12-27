@@ -20,9 +20,16 @@ namespace
    }
 }
 
+void KeepDocSession(GraphNode& gn)
+{
+   if (auto* doc = dynamic_cast<Scene2DNode*>(gn.node.get()))
+      sKeptSessions[gn.uid] = doc->TakeSession();
+}
+
+void ForgetDocSessions() { sKeptSessions.clear(); }
+
 void KeepDocSessions()
 {
-   sKeptSessions.clear();
    for (GraphNode& gn : gNodes)
       if (auto* doc = dynamic_cast<Scene2DNode*>(gn.node.get()))
          sKeptSessions[gn.uid] = doc->TakeSession();
@@ -30,10 +37,14 @@ void KeepDocSessions()
 
 void RestoreDocSessions()
 {
-   for (auto& [uid, session] : sKeptSessions)
-      if (Scene2DNode* doc = DocByUid(uid))
-         doc->PutSession(session);
-   sKeptSessions.clear();
+   // A document that is not here now was deleted; its session waits for the undo that brings it back.
+   for (auto it = sKeptSessions.begin(); it != sKeptSessions.end();)
+   {
+      Scene2DNode* doc = DocByUid(it->first);
+      if (doc != nullptr)
+         doc->PutSession(it->second);
+      it = doc != nullptr ? sKeptSessions.erase(it) : std::next(it);
+   }
    if (gHistoryOptions.visibilityUndoable)
    {
       sUnrecordedVis.clear();

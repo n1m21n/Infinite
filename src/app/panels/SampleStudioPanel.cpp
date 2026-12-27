@@ -658,7 +658,7 @@ namespace
             inter[(size_t)i * 2 + 1] = a->r[(size_t)i];
          }
          const std::string path = AudioRecordings::GenerateFilePath("studio-rec");
-         const bool saved = AudioRecordings::WriteWav(path, inter.data(), n, sr, 2);
+         const bool saved = AudioRecordings::WriteFloatWav(path, inter.data(), n, sr, 2);
          if (s.src)
             PushUndo();
          s.status = saved ? std::string(T("Recorded")) + " " + path : std::string(T("Recorded (not saved to disk)"));

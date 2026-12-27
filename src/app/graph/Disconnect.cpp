@@ -79,8 +79,12 @@ namespace app
       auto* dyingGeometry = dynamic_cast<IGeometrySource*>(dying);
       auto* dyingXY = dynamic_cast<MacroXYNode*>(dying);
       IModulator* dyingY = dyingXY ? dyingXY->YOutput() : nullptr;
+      auto* dyingPalette = dynamic_cast<IPaletteSource*>(dying);
       for (GraphNode& other : gNodes)
       {
+         if (dyingPalette != nullptr)
+            if (auto* setColor = dynamic_cast<SetColorNode*>(other.node.get()); setColor != nullptr && setColor->paletteInput == dyingPalette)
+               setColor->paletteInput = nullptr;
          if (auto* render = dynamic_cast<Render3DNode*>(other.node.get()))
          {
             for (int slot = 0; slot < Render3DNode::kSlots; slot++)

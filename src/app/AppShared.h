@@ -275,6 +275,8 @@ std::string NodeTitleWithInstance(const GraphNode& gn);
 extern std::map<GroupNode*, std::set<int>> gGroupMembers;
 
 extern int gNextIndex;
+// Counts every time a node leaves the graph: a cached pointer into a node is good while this and the node count stand.
+extern unsigned long long gNodesGone;
 
 extern ed::EditorContext* gEditor;
 
@@ -5904,7 +5906,7 @@ extern bool gSuppressUndoCheckpoints;
    extern int gAgentEditDepth;
    struct UndoEntry
    {
-      Patch::Data patch;
+      SharedPatch patch; // what this step has in common with the others is held once
       GestureRecorder::PlaybackMap gestures;
       // Set only for timeline-only gestures (move a clip, trim, split, add a
       // marker). Undoing one of these swaps the arrangement back and touches
@@ -6090,6 +6092,8 @@ bool HistoryStatePatch(int undos, int redos, Patch::Data& out);
 // node, and the layer eyes History Options left out of the steps; defined with the 2D panel.
 void KeepDocSessions();
 void RestoreDocSessions();
+void KeepDocSession(GraphNode& gn);
+void ForgetDocSessions();
 // A new step discarded the states from `fromDepth` on: a History source that was one of them goes.
 void HistoryDiscardedStates(unsigned long long fromDepth);
 void SnapshotDocsOnSave();
@@ -6317,6 +6321,15 @@ void PushArrangeUndoSnapshot(const Arrange::Model& before);
 void PushArrangeUndo();
 
 void Undo();
+
+// Undo and redo keep the nodes a step does not change (LiveNodes.cpp).
+void SetLiveNodesAside(const Patch::Data& live, const Patch::Data& target);
+GraphNode* AdoptLiveNode(const Patch::NodeRecord& rec);
+void ReleaseKeptNodes();
+bool KeepRemovedNode(GraphNode& gn);
+void TickRemovedNodes();
+void DropRemovedNodes();
+size_t RemovedNodeCount();
 
 void Redo();
 

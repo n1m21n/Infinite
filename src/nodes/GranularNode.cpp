@@ -728,7 +728,7 @@ void GranularNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("granular");
-   AudioRecordings::WriteWav(wavPath, data, frames, sr, 1);
+   AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    auto* decoded = new Platform::SampleBuffer();
    decoded->channels = 1;

@@ -7,6 +7,7 @@
 
 #include "INode.h"
 #include "Modulation.h"
+#include "TakeText.h"
 
 // A hand-driven knob exposed as a modulator. One macro can feed any number of
 // parameters at once - each destination maps the macro's 0..1 into its own
@@ -86,12 +87,21 @@ public:
       v.Float("padX", padX); v.Float("padY", padY);
       v.Bool("loopPath", loopPath); v.Float("speed", speed);
       v.Int("hostSlot", hostSlot); v.Int("hostSlotY", hostSlotY);
-      // Encoded the same way as ResynthNode's pad path - see there for why the
-      // decode-on-save is a harmless no-op.
-      std::string encoded = EncodePath(mPath);
+      const bool wasPlaying = mPlaying;
+      v.Bool("playPath", mPlaying);
+      const std::string running = EncodePath(mPath);
+      std::string encoded = running;
       v.Text("path", encoded);
-      mPath = DecodePath(encoded);
+      if (encoded != running && !TakeText::RunningTakeHolds(mRecording, running, encoded))
+      {
+         mPath = DecodePath(encoded);
+         mRecording = false;
+      }
+      mPlaying = mPlaying && !mRecording && mPath.size() >= 2;
+      if (mPlaying && !wasPlaying)
+         RestartPath();
    }
+   bool LoadsTextInPlace() const override { return true; }
 
 private:
    static std::string EncodePath(const std::vector<PadPoint>& path);
@@ -105,6 +115,7 @@ private:
    };
 
    void UpdatePath();
+   void RestartPath(); // the lap starts on the beat it is on now
 
    YAxis mYOutput;
    std::vector<PadPoint> mPath;

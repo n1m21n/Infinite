@@ -40,6 +40,7 @@ void FrameTest_ARRANGEKEYSTEST(int frameId, GLFWwindow* window);
 void FrameTest_ARRANGEWAVETEST(int frameId, GLFWwindow* window);
 void FrameTest_CLIPMODBYPASSTEST(int frameId, GLFWwindow* window);
 void FrameTest_CLIPFIELDTEST(int frameId, GLFWwindow* window);
+void FrameTest_KEEPTEST(int frameId, GLFWwindow* window); // selftest/KeepTests.cpp
 void FrameTest_UNDOPERFTEST(int frameId, GLFWwindow* window);
 void FrameTest_COMMENTTEST_4(int frameId, GLFWwindow* window);
 void FrameTest_GROUPTEST(int frameId, GLFWwindow* window);

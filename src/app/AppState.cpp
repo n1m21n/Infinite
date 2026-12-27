@@ -66,6 +66,7 @@ namespace app
    // the first node spawned in a patch could not be hovered, selected or
    // dragged the way every other node could.
    int gNextIndex = 1;
+   unsigned long long gNodesGone = 0;
 
    ed::EditorContext* gEditor = nullptr;
 

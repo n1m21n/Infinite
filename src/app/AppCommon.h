@@ -157,6 +157,7 @@ inline std::string TmpPath(const std::string& name)
 #include "core/AISkillContent.h"
 #include "core/Palette.h"
 #include "core/Patch.h"
+#include "core/SharedPatch.h"
 #include "core/PatchLayout.h"
 #include "arrange/ArrangeModel.h"
 #include "arrange/ArrangeMediaImport.h"

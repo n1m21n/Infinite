@@ -64,6 +64,7 @@ namespace PluginEngine
       // 6..10 are PluginFrames' (view) messages; one id space per direction.
       kMsgStateAuto = 11,  // unasked, every 2 s while the patch text changed; payload: the patch as .inf text
       kMsgLicense = 12,    // the weekly refund list names this key (License.h); payload: uint32 License::Status. The shell stops the engine
+      kMsgEdited = 13,     // the user changed the patch: the host's project has unsaved work
       kMsgGetState = 101,  // payload: none
       kMsgSetState = 102,  // payload: the patch as .inf text; kMsgReady follows once it settles
    };
@@ -86,6 +87,9 @@ namespace PluginEngine
    // fine). The shell is told on the third main-loop frame (MainFrameTick), when the first frames
    // have settled the topology, so an offline render that starts right away hears the full patch.
    void SetStarted(const std::string& error);
+   // Main thread: the user made, undid or redid an edit. The shell marks the host's project as changed,
+   // so closing it asks to save, as it does for the host's own edits. Sent at most twice a second.
+   void NoteEdited();
    // Main thread, once per main-loop frame: answers state requests, sends kMsgReady.
    void MainFrameTick();
 

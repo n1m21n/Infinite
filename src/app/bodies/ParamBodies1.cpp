@@ -1958,7 +1958,10 @@ namespace app
       else
       {
          if (ActionButton::Draw("Rec path", ImVec2(kPreviewSize * tok::param_resynth_params_ratio, 0)))
+         {
+            PushUndoCheckpoint("Record path");
             n->StartRecording();
+         }
       }
       Ui::SameRow();
       if (n->IsPlayingPath())
@@ -1977,8 +1980,11 @@ namespace app
          Ui::DrawParam(n, ResynthParamsRow::Toggle<&ResynthNode::loopPath>("loop path"));
          Ui::SameRow();
       }
-      if (ActionButton::Draw("clear"))
+      if (ActionButton::Draw("clear") && !n->Path().empty())
+      {
+         PushUndoCheckpoint("Clear path");
          n->ClearPath();
+      }
 
       NodeSeparator();
       Ui::DrawParams(n, kResynthParamsRows);
@@ -2524,6 +2530,7 @@ namespace app
       }
       else if (ActionButton::Draw("Rec path", ImVec2(kPreviewSize * tok::param_macro_xy_params_ratio, 0)))
       {
+         PushUndoCheckpoint("Record path");
          n->StartRecording();
       }
       Ui::SameRow();
@@ -2537,8 +2544,11 @@ namespace app
          n->PlayPath();
       }
       Ui::SameRow();
-      if (ActionButton::Draw("Clear", ImVec2(kPreviewSize * tok::param_macro_xy_params_ratio, 0)))
+      if (ActionButton::Draw("Clear", ImVec2(kPreviewSize * tok::param_macro_xy_params_ratio, 0)) && !n->Path().empty())
+      {
+         PushUndoCheckpoint("Clear path");
          n->ClearPath();
+      }
       Ui::DrawParams(n, kMacroXYParamsRows);
       if (Platform::PluginModeActive())
       {

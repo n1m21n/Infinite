@@ -132,6 +132,7 @@ namespace InfinitePlugin
    constexpr uint32_t kMsgSlotNames = 5; // payload: 32 '\0'-terminated UTF-8 names
    constexpr uint32_t kMsgStateAuto = 11; // payload: the patch, pushed every 2 s while it changes
    constexpr uint32_t kMsgLicense = 12;   // payload: uint32 License::Status; the refund list names this key
+   constexpr uint32_t kMsgEdited = 13;    // the user edited the patch: the host project has unsaved work
    // An engine whose audio thread stops beating this long is hung: killed, and the view offers Restart.
    constexpr uint64_t kHangNs = 3000000000ull;
    constexpr uint32_t kMsgGetState = 101;
@@ -692,7 +693,7 @@ namespace InfinitePlugin
                      PostEngine(InfinitePlugin::EngineStatus::NoGraphics);
                   }
                   else if ((m.type == kMsgSlotEdit || m.type == kMsgSlotNames || m.type == PluginFrames::kMsgFrames ||
-                            m.type == PluginFrames::kMsgViewCursor || m.type == PluginFrames::kMsgPoppedOut) && relay_)
+                            m.type == PluginFrames::kMsgViewCursor || m.type == PluginFrames::kMsgPoppedOut || m.type == kMsgEdited) && relay_)
                      relay_->Post(UiRelay::Item { m.type, m.data });
                   else if (m.type == kMsgState)
                   {
@@ -1481,6 +1482,8 @@ namespace InfinitePlugin
             msg->getAttributes()->setBinary("name", f.name, uint32(std::strlen(f.name) + 1));
             msg->getAttributes()->setInt("bytes", int64(f.bytes));
          }
+         else if (it.type == kMsgEdited)
+            msg->setMessageID("edited");
          else if (it.type == PluginFrames::kMsgViewCursor && it.data.size() >= 4)
          {
             uint32_t c = 0;
@@ -1735,6 +1738,12 @@ namespace InfinitePlugin
                if (componentHandler)
                   componentHandler->restartComponent(kParamValuesChanged);
             }
+            return kResultOk;
+         }
+         // An edit inside Infinite: the project has unsaved work. A host without this call says so and nothing happens.
+         if (std::strcmp(message->getMessageID(), "edited") == 0)
+         {
+            setDirty(true);
             return kResultOk;
          }
          // Linux delivers these on the reader thread (UiRelay) while the host opens and closes the

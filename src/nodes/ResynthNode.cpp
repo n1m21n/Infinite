@@ -247,6 +247,11 @@ void ResynthNode::PlayPath()
       return;
    mPlayingPath = true;
    mRecordingPath = false;
+   RestartPath();
+}
+
+void ResynthNode::RestartPath()
+{
    mPathStartBeat = Transport::Instance().Beats();
 }
 

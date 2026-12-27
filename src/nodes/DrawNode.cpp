@@ -6,6 +6,8 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include "GlContext.h"
+#include "TileStore.h"
 #include "Transport.h"
 
 namespace
@@ -75,14 +77,20 @@ DrawNode::Stamp DrawNode::MakeStamp(float x, float y, float seed) const
 // stamp inheriting that state. Keeping brush state out of most stamps is
 // what keeps a real drawing (tens of thousands of stamps) from producing a
 // multi-megabyte patch line - see the comment on VisitParams.
-std::string DrawNode::EncodeRecording(const std::vector<RecordedStamp>& recorded)
+const std::string& DrawNode::RecordingText()
 {
-   std::string out = "v1";
-   Stamp running;
-   bool haveState = false;
-   char buf[160];
-   for (const RecordedStamp& r : recorded)
+   if (mTextStamps > mRecorded.size())
    {
+      mRecordingText = "v1";
+      mTextStamps = 0;
+   }
+   std::string& out = mRecordingText;
+   Stamp& running = mTextBrush;
+   bool haveState = mTextStamps > 0;
+   char buf[160];
+   for (; mTextStamps < mRecorded.size(); mTextStamps++)
+   {
+      const RecordedStamp& r = mRecorded[mTextStamps];
       const Stamp& s = r.stamp;
       const bool changed = !haveState ||
          s.brush != running.brush || s.size != running.size || s.opacity != running.opacity ||
@@ -101,6 +109,15 @@ std::string DrawNode::EncodeRecording(const std::vector<RecordedStamp>& recorded
       out += buf;
    }
    return out;
+}
+
+void DrawNode::SetRecording(std::vector<RecordedStamp> recorded)
+{
+   mRecorded = std::move(recorded);
+   mRecordingText = "v1";
+   mTextStamps = 0;
+   mRecording = false;
+   mPlayIndex = 0;
 }
 
 std::vector<DrawNode::RecordedStamp> DrawNode::DecodeRecording(const std::string& str)
@@ -175,9 +192,9 @@ std::vector<DrawNode::RecordedStamp> DrawNode::DecodeRecording(const std::string
 
 void DrawNode::StartRecording()
 {
-   mRecorded.clear();
+   StopPlayback();
+   SetRecording({});
    mRecording = true;
-   mPlaying = false;
    mRecordStartBeat = Transport::Instance().Beats();
 }
 
@@ -192,23 +209,115 @@ void DrawNode::PlayRecording()
       return;
    mPlaying = true;
    mRecording = false;
+   ClearCanvas(); // replay draws onto a fresh canvas
+   RestartReplay();
+}
+
+void DrawNode::RestartReplay()
+{
    mPlayStartBeat = Transport::Instance().Beats();
    mPlayIndex = 0;
    mPlayhead = 0.0;
-   mNeedsClear = true; // replay draws onto a fresh canvas
 }
 
 void DrawNode::StopPlayback()
 {
+   if (mPlaying)
+      mCanvasPainted = true; // what the replay left behind stays on the canvas
    mPlaying = false;
 }
 
 void DrawNode::ClearRecording()
 {
-   mRecorded.clear();
-   mRecording = false;
-   mPlaying = false;
-   mPlayIndex = 0;
+   StopPlayback();
+   SetRecording({});
+}
+
+void DrawNode::ClearCanvas()
+{
+   mNeedsClear = true;
+   mCanvasText.clear();
+   mCanvasPainted = false;
+   mCanvasToUpload = false;
+}
+
+const std::string& DrawNode::CanvasText()
+{
+   if (!mCanvasPainted || mPlaying || mCanvas.fbo == 0 || CurrentGlWindow() == nullptr)
+      return mCanvasText;
+   FlushStamps();
+   mCanvasPainted = false;
+
+   constexpr int kT = TileStore::kTile;
+   const int w = mCanvas.w, h = mCanvas.h;
+   std::vector<uint8_t> all((size_t)w * h * 4), tile;
+   GLint was = 0;
+   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &was);
+   glBindFramebuffer(GL_READ_FRAMEBUFFER, mCanvas.fbo);
+   glPixelStorei(GL_PACK_ALIGNMENT, 1);
+   glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, all.data());
+   glBindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)was);
+
+   std::string text = std::to_string(w) + "x" + std::to_string(h);
+   bool any = false;
+   char sep = ' ';
+   for (int y0 = 0; y0 < h; y0 += kT)
+      for (int x0 = 0; x0 < w; x0 += kT)
+      {
+         const int tw = std::min(kT, w - x0), th = std::min(kT, h - y0);
+         tile.resize((size_t)tw * th * 4);
+         for (int y = 0; y < th; y++)
+            std::copy_n(&all[((size_t)(y0 + y) * w + x0) * 4], (size_t)tw * 4, &tile[(size_t)y * tw * 4]);
+         const std::string key = TileStore::Put(tile.data(), tw, th);
+         any = any || key != "-";
+         text += sep;
+         text += key;
+         sep = ',';
+      }
+   mCanvasText = any ? text : std::string();
+   mCanvasToUpload = false;
+   return mCanvasText;
+}
+
+void DrawNode::SetCanvas(const std::string& text)
+{
+   ClearCanvas();
+   mPending.clear();
+   mStrokeActive = false;
+   mCanvasText = text;
+   mCanvasToUpload = !text.empty();
+}
+
+bool DrawNode::CanvasTextFits(int w, int h) const
+{
+   int tw = 0, th = 0;
+   return sscanf(mCanvasText.c_str(), "%dx%d", &tw, &th) == 2 && tw == w && th == h;
+}
+
+void DrawNode::UploadCanvas()
+{
+   constexpr int kT = TileStore::kTile;
+   const int w = mCanvas.w, h = mCanvas.h;
+   size_t at = mCanvasText.find(' ');
+   std::vector<uint8_t> px;
+   GLint was = 0;
+   glGetIntegerv(GL_TEXTURE_BINDING_2D, &was);
+   glBindTexture(GL_TEXTURE_2D, mCanvas.tex);
+   glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+   for (int y0 = 0; y0 < h && at != std::string::npos; y0 += kT)
+      for (int x0 = 0; x0 < w && at != std::string::npos; x0 += kT)
+      {
+         const size_t next = mCanvasText.find(',', at + 1);
+         const std::string key = mCanvasText.substr(at + 1, next == std::string::npos ? next : next - at - 1);
+         at = next;
+         const int tw = std::min(kT, w - x0), th = std::min(kT, h - y0);
+         int gw = 0, gh = 0;
+         if (key != "-" && TileStore::Get(key, px, gw, gh) && gw == tw && gh == th)
+            glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, tw, th, GL_RGBA, GL_UNSIGNED_BYTE, px.data());
+      }
+   glBindTexture(GL_TEXTURE_2D, (GLuint)was);
+   mCanvasToUpload = false;
+   mStrokeCount = 1;
 }
 
 void DrawNode::BeginStroke(float x, float y)
@@ -289,6 +398,8 @@ void DrawNode::FlushStamps()
 {
    if (mPending.empty())
       return;
+   if (!mPlaying)
+      mCanvasPainted = true;
 
    // Stamps that share brush settings go down as one engine stroke; a change
    // of brush, colour or eraser starts the next one.
@@ -340,7 +451,13 @@ void DrawNode::CookIfNeeded(int frameId)
    }
 
    if (mCanvas.w != w || mCanvas.h != h)
+   {
+      // A new size starts empty. What was painted is kept, and is back when the old size is (an input that comes
+      // and goes, an undone size change).
+      CanvasText();
+      mCanvasToUpload = !mCanvasText.empty();
       mNeedsClear = true;
+   }
 
    if (!GLUtil::EnsureFbo(mCanvas, w, h))
       return;
@@ -366,6 +483,8 @@ void DrawNode::CookIfNeeded(int frameId)
       mStrokeCount = 0;
       mPending.clear();
    }
+   if (mCanvasToUpload && CanvasTextFits(w, h))
+      UploadCanvas();
 
    if (mPlaying && !mRecorded.empty())
    {
@@ -386,7 +505,7 @@ void DrawNode::CookIfNeeded(int frameId)
          }
          else
          {
-            mPlaying = false;
+            StopPlayback();
          }
       }
       // emit every stamp whose timestamp the playhead has now passed
