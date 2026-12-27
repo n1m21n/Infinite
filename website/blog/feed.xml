@@ -5,8 +5,56 @@
   <link>https://infinitedevices.org/blog/</link>
   <description>Notes on building and using Infinite, the free open-source DAW for visuals, music and code.</description>
   <language>en-gb</language>
-  <lastBuildDate>Wed, 23 Dec 2026 09:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 09:00:00 +0000</lastBuildDate>
   <atom:link href="https://infinitedevices.org/blog/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Make an amapiano log drum bassline in Infinite</title>
+    <link>https://infinitedevices.org/blog/make-an-amapiano-log-drum-bassline-in-infinite.html</link>
+    <guid isPermaLink="true">https://infinitedevices.org/blog/make-an-amapiano-log-drum-bassline-in-infinite.html</guid>
+    <pubDate>Sat, 26 Dec 2026 09:00:00 +0000</pubDate>
+    <dc:creator>Naman Soni</dc:creator>
+    <category>creative</category>
+    <description>Download a free amapiano log drum patch and learn how to shape a warm, rolling log drum bassline in Infinite with drive, warmth and bass boost, no code needed.</description>
+    <content:encoded><![CDATA[<p><img src="https://infinitedevices.org/assets/library/previews/amapiano-log-drum-warm-saturator-fx.jpg" alt="Warm amapiano log drum bassline patch preview in Infinite" /></p>
+<p>The amapiano log drum is the sound that carries the whole track. It is part bassline, part drum, and part melody, rolling under soft chords and shakers with a round, woody knock that you feel as much as hear. As Afro-fusion and amapiano keep spreading into pop, house and DJ sets far beyond South Africa, that one sound has become the fastest way to give a track its groove.</p>
+<p>You do not need a sample pack or any code to make one in <a href="https://infinitedevices.org/">Infinite</a>. We have put together a free starter patch called <strong>Amapiano Log Drum Warm Saturator FX</strong> that plays a rolling 16-step log drum pattern the moment you press play, with the warmth and low-end weight already dialled in.</p>
+<figure><img src="https://infinitedevices.org/assets/library/previews/amapiano-log-drum-warm-saturator-fx.jpg" alt="Warm amapiano log drum bassline patch preview in Infinite" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Warm amapiano log drum bassline patch preview in Infinite</figcaption></figure>
+<h2 id="1-download-and-open-the-free-log-drum-patch">1. Download and open the free log drum patch</h2>
+<p>Download the free <a href="https://infinitedevices.org/library/amapiano-log-drum-warm-saturator-fx.html">Amapiano Log Drum Warm Saturator FX</a> patch from the <a href="https://infinitedevices.org/library.html">Infinite patch library</a>, or grab the <a href="https://infinitedevices.org/assets/templates/amapiano-log-drum-warm-saturator-fx.inf">direct .inf file</a>.</p>
+<p>Open Infinite and choose <strong>File &gt; Open</strong> to load the <code>.inf</code> file. Press the spacebar to start playback. Right away you will hear a bouncy low pattern hopping between a deep root note and higher answering notes, with a small shape on screen pulsing in time with each hit.</p>
+<h2 id="2-how-the-patch-is-wired">2. How the patch is wired</h2>
+<p>The patch stays small and readable, so you can see exactly where the sound comes from:</p>
+<ol><li><strong>Note Sequencer</strong> steps through 16 notes at quarter-beat spacing. The pattern sits low, then jumps up for the answering notes that give a log drum line its talking, melodic feel.</li></ol>
+<ol><li><strong>Analog</strong> makes the raw tone. Its filter cutoff sits at 3200 Hz with a little resonance, and a short 0.26 second decay gives each note the knock and fall of a struck log.</li></ol>
+<ol><li><strong>Field Effect</strong> adds the warmth. This is where the drive, bass boost and soft top-end roll-off live, turning a plain synth note into something round and heavy.</li></ol>
+<ol><li><strong>Audio Out</strong> sends the finished sound to your headphones or speakers.</li></ol>
+<ol><li><strong>Audio Analyze</strong>, <strong>Shape</strong> and <strong>Output</strong> draw the on-screen shape and make it swell with every bass hit, so the groove is visible as well as audible.</li></ol>
+<p>You can see every other sound, effect and visual module available in the app on the <a href="https://infinitedevices.org/nodes/">nodes reference page</a>.</p>
+<h2 id="3-shape-the-weight-with-five-simple-knobs">3. Shape the weight with five simple knobs</h2>
+<p>Click <strong>Field Effect</strong> to see the five controls that shape the character of the bass. Leave the pattern playing while you turn each one slowly:</p>
+<ul><li><strong>drive</strong> pushes the sound into gentle saturation. Keep it near the starting value of 0.42 for a clean, round knock, or lift it when the bass needs to growl a little on small speakers.</li></ul>
+<ul><li><strong>warmth</strong> adds harmonic thickness below the note. A little makes the log drum feel woody and full. Too much turns the low end muddy, so move it in small steps.</li></ul>
+<ul><li><strong>bassBoost</strong> lifts the deepest part of the sound. Raise it for a heavier, club-ready weight, or pull it back when the bass is fighting your kick drum.</li></ul>
+<ul><li><strong>damping</strong> controls how bright the top of each knock is. Lower values sound softer and more muffled, like a log heard through a wall. Higher values let more of the strike through.</li></ul>
+<ul><li><strong>mix</strong> blends the warmed sound with the clean tone. At the starting value of 0.65 you hear mostly warmth with the original knock still clear on top.</li></ul>
+<p>For a classic rolling feel, try lifting <strong>bassBoost</strong> a notch, keeping <strong>drive</strong> moderate, and pulling <strong>damping</strong> down until the notes feel soft but still bounce.</p>
+<h2 id="4-write-your-own-rolling-pattern">4. Write your own rolling pattern</h2>
+<p>Click <strong>Note Sequencer</strong> when you want the line to follow your own chords. A good log drum pattern is simple and repetitive, so small changes go a long way:</p>
+<ul><li>Keep most steps on the root note of your chord, then place two or three higher notes as answers at the end of the bar.</li></ul>
+<ul><li>Switch a few steps off to leave breathing room. The gaps are where shakers and chords shine, and the next bass hit lands harder.</li></ul>
+<ul><li>Move the whole pattern down a few notes for a deeper, heavier feel, or up for a lighter, more playful bounce.</li></ul>
+<ul><li>Slow the project tempo towards the relaxed pace amapiano is known for, and let the decay of each note ring into the next step.</li></ul>
+<p>If you prefer playing by hand, replace <strong>Note Sequencer</strong> with a MIDI keyboard and tap the pattern in yourself. The warmth controls work exactly the same either way.</p>
+<h2 id="5-sit-the-log-drum-under-chords-and-shakers">5. Sit the log drum under chords and shakers</h2>
+<p>Once the bass feels right, two quick additions turn this starter into the backbone of a track.</p>
+<p>First, add a soft chord pad on a separate path and keep it quiet. Our guide on <a href="https://infinitedevices.org/blog/patch-a-lush-synth-pad-with-analog-and-reverb.html">patching a lush synth pad with Analog and Reverb</a> is a good match, because the pad stays out of the way while the log drum does the talking.</p>
+<p>Second, if your kick and log drum start to blur together, read our guide on <a href="https://infinitedevices.org/blog/sidechain-bass-to-kick-drum-in-infinite.html">how to sidechain bass to a kick drum in Infinite</a>. A gentle dip on each kick keeps both sounds clear without losing the roll.</p>
+<p>This patch runs entirely on Infinite's built-in desktop audio engine and saves as a small <code>.inf</code> text file across macOS, Windows and Linux, with no third-party plugins needed. Infinite is still a young, open-source project and does not currently offer an AAX plugin version, though you can load VST3 and AU plugins directly alongside it.</p>
+<h2 id="try-the-patch-now">Try the patch now</h2>
+<p>Download the free <a href="https://infinitedevices.org/library/amapiano-log-drum-warm-saturator-fx.html">Amapiano Log Drum Warm Saturator FX</a> patch, open it in Infinite, and spend two minutes slowly adjusting <strong>drive</strong>, <strong>warmth</strong> and <strong>bassBoost</strong> while the pattern rolls. When you land on a weight you like, change a few sequencer notes to fit your chords, save a copy of the <code>.inf</code> file, or record a loop straight to audio.</p>
+<hr />
+<p><em>Originally published at <a href="https://infinitedevices.org/blog/make-an-amapiano-log-drum-bassline-in-infinite.html">https://infinitedevices.org/blog/make-an-amapiano-log-drum-bassline-in-infinite.html</a>. Infinite is a free, open-source DAW for visuals, music and code: <a href="https://infinitedevices.org">infinitedevices.org</a>.</em></p>]]></content:encoded>
+  </item>
   <item>
     <title>Make dreamy vaporwave Rhodes pads in Infinite</title>
     <link>https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html</link>
