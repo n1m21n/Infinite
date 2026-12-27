@@ -437,6 +437,20 @@ POST_SPECS: dict[str, dict] = {
         "spec": "6 allpass · 120° triad · free .inf",
         "visual": "barberpole_phaser",
     },
+    "make-an-amapiano-log-drum-bassline-in-infinite": {
+        "kicker": "CREATIVE · SOUND DESIGN",
+        "headline": "Amapiano log drum",
+        "hand": None,
+        "spec": "16 steps · warm saturator · bass boost",
+        "visual": "log_drum",
+    },
+    "make-a-uk-garage-2-step-bassline-in-infinite": {
+        "kicker": "CREATIVE · SOUND DESIGN",
+        "headline": "UK garage bassline",
+        "hand": None,
+        "spec": "16 steps · sub drive · 2-step shuffle",
+        "visual": "uk_garage",
+    },
 }
 
 
@@ -904,6 +918,67 @@ function renderVisual(vis, spec) {
     ctx.font = '600 18px "Geist Mono", monospace';
     ctx.fillStyle = C.moon;
     ctx.fillText('E(5, 16)', cx - 44, cy + 6);
+  }
+
+  else if (vis === 'log_drum') {
+    graticule(ctx, W, H, 48);
+    // 16-step log drum pattern: low roots, higher answer notes, one Ember answer hit
+    const notes = [0,-1,0,-1, 3,-1,0,-1, 0,-1,5,-1, 3,-1,7,-1];
+    pill(ctx, 28, 54, W - 56, 250, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('LOG DRUM · 16 STEPS', 48, 84);
+    const x0 = 48, bw = (W - 96) / 16;
+    notes.forEach((n, i) => {
+      const x = x0 + i * bw;
+      ctx.beginPath(); ctx.arc(x + bw / 2, 272, 3, 0, Math.PI * 2);
+      ctx.fillStyle = C.s3; ctx.fill();
+      if (n < 0) return;
+      const h = 54 + n * 17, y = 252 - h;
+      pill(ctx, x + 3, y, bw - 6, h, 7, i === 14 ? C.ember : C.signal);
+    });
+    // Round decay knock waveform
+    pill(ctx, 28, 336, W - 56, 140, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('KNOCK · WARM SATURATOR', 48, 366);
+    ctx.beginPath();
+    for (let x = 0; x <= W - 96; x++) {
+      const t = x / (W - 96);
+      const y = 424 + Math.exp(-t * 5.5) * Math.sin(t * Math.PI * 22) * 38;
+      x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+
+  else if (vis === 'uk_garage') {
+    graticule(ctx, W, H, 48);
+    // 16-step 2-step bassline: low roots, octave answers, one Ember answer hit
+    const notes = [0,0,12,7, 0,12,5,7, 0,0,12,7, 0,12,5,10];
+    pill(ctx, 28, 54, W - 56, 250, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('2-STEP BASSLINE · 16 STEPS', 48, 84);
+    const x0 = 48, bw = (W - 96) / 16;
+    notes.forEach((n, i) => {
+      const x = x0 + i * bw;
+      ctx.beginPath(); ctx.arc(x + bw / 2, 272, 3, 0, Math.PI * 2);
+      ctx.fillStyle = C.s3; ctx.fill();
+      const h = 44 + n * 9, y = 252 - h;
+      pill(ctx, x + 3, y, bw - 6, h, 7, i === 14 ? C.ember : C.signal);
+    });
+    // Sub drive waveform: clean sub under a saturated top
+    pill(ctx, 28, 336, W - 56, 140, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('SUB · DRIVE SATURATOR', 48, 366);
+    ctx.beginPath();
+    for (let x = 0; x <= W - 96; x++) {
+      const t = x / (W - 96);
+      const y = 424 + Math.sin(t * Math.PI * 10) * 34 + Math.sin(t * Math.PI * 30) * 9;
+      x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
   }
 
   else if (vis === 'note_lattice') {
@@ -1635,6 +1710,7 @@ def render_png(html_str: str, out_png: str) -> None:
         cmd = [
             CHROME,
             "--headless=new",
+            "--no-sandbox",
             "--disable-gpu",
             "--hide-scrollbars",
             f"--window-size={W},{H}",
