@@ -80,6 +80,7 @@ namespace
    {
       int module = -1, source = -1, notes = -1, out = -1;
       int frame = 100000;
+      double clock = 0.0;
       StressTake take;
 
       void Render(double seconds)
@@ -95,6 +96,9 @@ namespace
          for (long long b = 0; b < blocks; b++)
          {
             frame++;
+            // A render moves the clock with its frames; a node that follows it (Brain Source) is silent on a still one.
+            clock += (double)kBlock / sr;
+            Transport::Instance().SetOfflineVideoTime(clock);
             for (GraphNode& gn : gNodes)
                if (gn.node && !gn.node->blockOff && !gn.node->bypassed) // as the frame loop cooks
                   gn.node->CookIfNeeded(frame);

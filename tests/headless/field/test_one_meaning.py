@@ -8,7 +8,7 @@ A function that is new to Field belongs in LINES. The rules are in src/core/fiel
 import math, pathlib, re, sys, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "session"))
-from session import Session  # noqa: E402
+from session import Refused, Session  # noqa: E402
 
 LINES = ["a / b", "a % b", "mod(a, b)", "fmod(a, 0.7)", "sqrt(a)", "log(b)", "a ^ b", "pow(a, 2.0)", "pow(a - a, b)", "exp(a * 40.0)", "clamp(a, 1.0, b)",
          "atan2(a, b)", "atan2(-a, b)", "round(a)", "sign(a)", "step(a, b)", "smoothstep(a, b, c)", "if(b > 0.0, a / b, a)", "(a / b) * (b / a)",
@@ -20,6 +20,7 @@ STEPS = list(range(256))                       # a and b each run from -4 to 3.5
 A = [(i % 16) * 0.5 - 4.0 for i in STEPS]
 B = [(i // 16) * 0.5 - 4.0 for i in STEPS]
 C, TOP, NAN = 0.37, 60000.0, 99999.0
+REFUSED = "refused"
 
 
 def first(values):
@@ -29,7 +30,17 @@ def first(values):
 def number(app, line):
     put = {"a": "((t - 16.0 * floor(t / 16.0)) * 0.5 - 4.0)", "b": "(floor(t / 16.0) * 0.5 - 4.0)", "c": f"({C})"}
     code = re.sub(r"\b([abc])\b", lambda m: put[m[1]], line)
-    return first(app.call("field.probe", kind="signal", code=code, at=STEPS)["values"])
+    try:
+        return first(app.call("field.probe", kind="signal", code=code, at=STEPS)["values"])
+    except Refused:
+        # A control's expression says so instead of answering (FieldRules.h): ask place by place and leave those out.
+        out = []
+        for i in STEPS:
+            try:
+                out.append(first(app.call("field.probe", kind="signal", code=code, at=[i])["values"])[0])
+            except Refused:
+                out.append(REFUSED)
+        return out
 
 
 def sound(app, line):
@@ -46,6 +57,8 @@ def point(app, line):
 
 
 def tidy(x):
+    if x == REFUSED:
+        return x
     return None if x is None or math.isnan(x) else max(-TOP, min(TOP, x))
 
 
@@ -58,7 +71,7 @@ class OneMeaning(unittest.TestCase):
                     for name, got in places.items():
                         self.assertNotIn(None, got, f"{name}: not a number")
                     for i in STEPS:
-                        x = [places[name][i] for name in places]
+                        x = [places[name][i] for name in places if name != "apart" and places[name][i] != REFUSED]
                         # single precision: a last-digit step at a jump may fall either way, so a few places may differ
                         if max(x) - min(x) > 1e-3 * max(1.0, abs(x[0])):
                             places.setdefault("apart", []).append((i, A[i], B[i], x))
