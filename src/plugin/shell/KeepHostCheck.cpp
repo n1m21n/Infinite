@@ -304,7 +304,19 @@ namespace
       if (!duringRecording)
       {
          Touch(dir + "/stop");
-         a.Play(1.0);
+         // The engine acts on it at its next tick, which is slow on a first start with the editor closed.
+         double waited = 0.0;
+         for (; waited < 20.0; waited += 0.5)
+         {
+            a.Play(0.5);
+            const std::string take = Lines(PatchIn(a.State()), "s take ");
+            char id[16];
+            int plays = 0;
+            double beats = 0.0;
+            if (std::sscanf(take.c_str(), "s take v1 %15s %lf %d", id, &beats, &plays) == 3 && plays == 1)
+               break;
+         }
+         std::printf("      playing after %.1f s\n", waited + 0.5);
       }
       const std::string blob = a.State();
       const std::string before = PatchIn(blob);
@@ -312,7 +324,7 @@ namespace
 
       const std::string take = Lines(before, "s take "), canvas = Lines(before, "s canvas ");
       Check(Notes(take) >= 8, "the state holds the recorded notes", std::string(tag) + ": " + std::to_string(Notes(take)) + " note events");
-      Check(canvas.size() > 40, "the state holds the painting", std::string(tag) + ": " + std::to_string(canvas.size()) + " bytes, state " + std::to_string(blob.size()) + " bytes");
+      Check(canvas.size() > 20 && canvas.find("x256 ") != std::string::npos, "the state holds the painting", std::string(tag) + ": " + std::to_string(canvas.size()) + " bytes, state " + std::to_string(blob.size()) + " bytes");
 
       // Undo of the delete: a new instance from the state alone.
       unsetenv("INFINITE_PLUGIN_PATCH");
@@ -325,6 +337,11 @@ namespace
       }
       b.Play(6.0);
       const std::string after = PatchIn(b.State());
+      if (const char* dump = std::getenv("KEEPHOST_DUMP"))
+      {
+         std::ofstream(std::string(dump) + (duringRecording ? "/2" : "/1") + "before.inf") << before;
+         std::ofstream(std::string(dump) + (duringRecording ? "/2" : "/1") + "after.inf") << after;
+      }
       Check(Lines(after, "s take ") == take, "delete, undo: the same take", std::string(tag) + ": " + std::to_string(Notes(Lines(after, "s take "))) + " of " + std::to_string(Notes(take)));
       Check(Lines(after, "s canvas ") == canvas, "delete, undo: the same painting", tag);
       if (!duringRecording)

@@ -243,9 +243,13 @@ void DrawNode::ClearCanvas()
 
 const std::string& DrawNode::CanvasText()
 {
-   if (!mCanvasPainted || mPlaying || mCanvas.fbo == 0 || CurrentGlWindow() == nullptr)
+   if (mPlaying || mCanvas.fbo == 0 || CurrentGlWindow() == nullptr)
       return mCanvasText;
-   FlushStamps();
+   // Stamps painted since the last frame are part of the picture too. Not while a clear is due: the cook drops them.
+   if (!mNeedsClear)
+      FlushStamps();
+   if (!mCanvasPainted)
+      return mCanvasText;
    mCanvasPainted = false;
 
    constexpr int kT = TileStore::kTile;
