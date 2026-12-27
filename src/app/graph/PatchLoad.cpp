@@ -1,6 +1,7 @@
 // Patch load, auto layout, field graph regenerate, undo/redo, copy/paste (moved verbatim from main.cpp).
 #include "app/graph/ApiRegistry.h"
 #include "app/AppShared.h"
+#include "app/graph/PendingNames.h"
 #include "core/UndoDescribe.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/MediaCollect.h"
@@ -522,7 +523,12 @@ namespace app
 
    void StashPendingKeyed(PendingKeyed& p)
    {
+<<<<<<< ours
       p.active = (!p.mods.empty() || !p.exprs.empty()) && !HeadlessJobActive();
+=======
+      // A render has probed every type before it loads; a session answering calls has not, so it waits like the window.
+      p.active = (!p.mods.empty() || !p.exprs.empty() || !PendingNames().empty()) && (!HeadlessJobActive() || gHeadlessJob.serve);
+>>>>>>> theirs
       gHeadlessProbeAll = p.active; // draw every body each frame until the keys are joined
       gPendingKeyed = std::move(p);
    }
@@ -689,10 +695,12 @@ namespace app
 
       std::string openNote;
       PendingKeyed pending;
+      PendingNames().clear();
       if (data.hasKeyRefs)
       {
          // Keys and option names need a drawn node of each type (a headless run has probed
          // them). The window app has not: mod/expr lines wait until the nodes have drawn
+<<<<<<< ours
          // (PollPendingKeyed); dropdown option names cannot be resolved and are skipped.
          // They wait even when this type's controls are known from an earlier patch: that list was read off
          // another node, and one in another state (a Logic Gate with a cable in A hides that knob) numbers its
@@ -708,6 +716,9 @@ namespace app
             hold(data.modulation, pending.mods);
             hold(data.expressions, pending.exprs);
          }
+=======
+         // (PollPendingKeyed), and so do menu choices given by name.
+>>>>>>> theirs
          std::vector<Headless::Issue> keyErrors;
          PatchSchema::ResolveKeys(data, MakeSchemaEnv(false), keyErrors);
          if (!keyErrors.empty() || data.hasKeyRefs)
@@ -726,13 +737,21 @@ namespace app
                                    data.expressions.end());
             for (Patch::NodeRecord& n : data.nodes)
                n.params.erase(std::remove_if(n.params.begin(), n.params.end(),
-                                             [](const std::pair<std::string, std::string>& p)
+                                             [&n](const std::pair<std::string, std::string>& p)
                                              {
                                                 char* end = nullptr;
                                                 std::strtod(p.second.c_str(), &end);
-                                                return p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                const bool word = p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                if (word)
+                                                   PendingNames().push_back({ n.index, p.first, p.second });
+                                                return word;
                                              }),
                               n.params.end());
+<<<<<<< ours
+=======
+            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size() + PendingNames().size()) +
+                       " binding(s) and choices by name will attach once the nodes have drawn";
+>>>>>>> theirs
          }
          if (!pending.mods.empty() || !pending.exprs.empty())
             openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size()) + " binding(s) by control name will attach once the nodes have drawn";

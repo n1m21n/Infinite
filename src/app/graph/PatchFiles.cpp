@@ -7,6 +7,7 @@
 #include <memory>
 #include <thread>
 #include "app/AppShared.h"
+#include "app/graph/PendingNames.h"
 #include "core/GlContext.h"
 #include "core/GestureRecorder.h"
 #include "core/MediaCollect.h"
@@ -737,6 +738,12 @@ namespace app
       return ResetParamKeyToDefault(*gn, key, pushUndo);
    }
 
+   std::vector<PendingName>& PendingNames()
+   {
+      static std::vector<PendingName> names;
+      return names;
+   }
+
    // Resolves the keyed bindings a load had to postpone (see PendingKeyed). Runs once a frame; waits for
    // every destination node to have registered its controls (a node only does that by drawing).
    void PollPendingKeyed()
@@ -766,6 +773,8 @@ namespace app
          ready = ready && drawn(m.dstIndex);
       for (const Patch::ExprRecord& e : pk.exprs)
          ready = ready && drawn(e.dstIndex);
+      for (const PendingName& n : PendingNames())
+         ready = ready && drawn(n.node);
       if (!ready && ++pk.waited < 60)
          return;
       PendingKeyed work = std::move(pk);
@@ -783,6 +792,39 @@ namespace app
       {
          return ParamIndexOfKeyOnNode(gn, key);
       };
+      for (const PendingName& n : PendingNames())
+      {
+         GraphNode* gn = liveOf(n.node);
+         if (gn == nullptr)
+            continue;
+         const auto place = [&n](const std::vector<std::string>& options)
+         {
+            const auto same = [](unsigned char x, unsigned char y) { return std::tolower(x) == std::tolower(y); };
+            for (size_t i = 0; i < options.size(); i++)
+               if (options[i].size() == n.word.size() && std::equal(n.word.begin(), n.word.end(), options[i].begin(), same))
+                  return (int)i;
+            return -1;
+         };
+         // Which menu belongs to the key is not always known on a live node. Then every menu of the node that has the
+         // word must have it at the same place.
+         int at = place(gParamJoin[gn->typeName].optionsOfKey[n.key.substr(2)]);
+         bool clear = true;
+         if (at < 0)
+            for (const ParamRef& r : Modulation::Instance().FrameParams())
+            {
+               const ParamRef* known = r.nodeIndex == gn->index ? Modulation::Instance().KnownParam(gn->index, r.paramIndex) : nullptr;
+               if (const int i = known != nullptr ? place(known->enumOptions) : -1; i >= 0)
+                  clear = clear && (at < 0 || at == i), at = i;
+            }
+         if (at < 0 || !clear)
+         {
+            missed += (missed.empty() ? "" : ", ") + gn->typeName + "." + n.key.substr(2) + " " + n.word;
+            continue;
+         }
+         Patch::LoadParams(gn->node.get(), { { n.key, std::to_string(at) } });
+         applied++;
+      }
+      PendingNames().clear();
       for (const Patch::ModRecord& m : work.mods)
       {
          GraphNode* dst = liveOf(m.dstIndex);
@@ -825,7 +867,7 @@ namespace app
             Modulation::Instance().SetExpressionCurve(dst->index, p, e.curve);
          applied++;
       }
-      gPatchStatus = std::to_string(applied) + " binding(s) by control name attached" +
+      gPatchStatus = std::to_string(applied) + " binding(s) and choices by name attached" +
                      (missed.empty() ? std::string() : "; not found: " + missed);
    }
 
