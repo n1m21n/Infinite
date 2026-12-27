@@ -1,19 +1,12 @@
 # Release 2.5.0 handoff, 27 Dec 2026
 
-## Branches
-
-| Branch | State |
-|---|---|
-| `main` | has the 1,024 part limit and the modulation link fix (merged 27 Dec) |
-| `claude/magical-gates-v3sndq` | undo keeps everything. Built and tested on Linux. See `docs/plans/undo-keeps-everything/HANDOFF.md` |
-| `bugfix/research-repairs` | bug repairs from the research. Tested on Linux. See `docs/project/REPAIRS_HANDOFF.md` |
-| `bugfix/release-2.5.0-prep` | version 2.5.0 and `docs/release/release-notes-2.5.0.md` |
+Everything for 2.5.0 is in `main`. Nothing is published.
 
 ## Order to finish
 
 1. Done: Build green on all three branches (Mac, Windows, Linux), 27 Dec. The three merge with no conflicts, and the
    combined tree adds no self-test failures to the noise listed below.
-2. The owner's yes, then merge undo, repairs and this branch into main. Check the release notes against what was merged.
+2. Done: undo, repairs and release prep merged into main (27 Dec, with the owner's yes).
 3. Watch main's own Build go green.
 4. On the Mac:
    - run the macOS installers workflow, then publish the v2.5.0 release with the notes (a cloud session gets a 403);

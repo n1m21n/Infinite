@@ -1,6 +1,6 @@
 # Research repairs, 27 Dec 2026
 
-Branch `bugfix/research-repairs`, from main. Repairs only, no studies. Waiting for the owner's yes to merge.
+Branch `bugfix/research-repairs`, from main. Repairs only, no studies. Merged into main on 27 Dec with the owner's yes.
 
 | Repair | Checked (Linux) |
 |---|---|

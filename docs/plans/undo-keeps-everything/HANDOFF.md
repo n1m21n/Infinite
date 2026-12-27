@@ -1,8 +1,8 @@
 # Undo keeps everything: handoff
 
 Branch `claude/magical-gates-v3sndq` (it replaces `claude/undo-keeps-everything-kwtqzu`, whose last commit has the wrong
-author: never merge that one). Built and tested on Linux. Waiting for the Mac and Windows checks, the owner's test in
-Ableton, and the owner's yes to merge.
+author: never merge that one). Built and tested on Linux. Mac and Windows builds passed. Merged into main on 27 Dec with
+the owner's yes. Still waiting for the owner's test in Ableton.
 
 ## Where it stands (27 Dec 2026)
 
@@ -102,8 +102,6 @@ The old build does not save the painting, so its state size has no painting in i
 
 ## Remaining
 
-1. Mac and Windows CI for this branch.
-2. The owner: in Ableton, record a few notes in Note Capturer, delete the plugin, press undo, press Play. Also check that
+1. The owner: in Ableton, record a few notes in Note Capturer, delete the plugin, press undo, press Play. Also check that
    Live asks to save after an edit inside Infinite.
-3. The owner's yes, then merge to main.
-4. If saving a very large painting ever stutters: send painting tiles once and cache them.
+2. If saving a very large painting ever stutters: send painting tiles once and cache them.
