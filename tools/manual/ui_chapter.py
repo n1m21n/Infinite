@@ -87,7 +87,7 @@ def gap_sections():
 
     b.append(page("<h2>Settings: the three tabs without a page</h2>",
                   table(["Tab", "What it holds"], [
-                      ("Infinite as VST3/AU", "Plugin mode. The DAW sync section says who owns play and stop when Infinite runs inside a DAW. The plugin install section shows the status of the VST3 or AU plugin, with Install, Reinstall, Reveal and Uninstall."),
+                      ("Infinite as VST3/AU", "Plugin mode. The DAW sync section says who owns play and stop when Infinite runs inside a DAW. The plugin install section shows the status of the VST3 or AU plugin, with Install, Reinstall, Reveal and Uninstall. Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included."),
                       ("3D View", "Viewport defaults for the 3D View: the mini axes (Off, Simple axes, Navigation) and the navigation settings, saved as your default for every new scene."),
                       ("Keys", "The keyboard shortcut table. Find a command, see its key, and change it. Same list as Help, All shortcuts."),
                   ]),

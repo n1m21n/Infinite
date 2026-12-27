@@ -5,6 +5,7 @@
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/MediaCollect.h"
 #include "core/Notices.h"
+#include "nodes/Scene2DNode.h"
 #include "plugin/ipc/PluginIpc.h"
 #include <algorithm>
 #include <iterator>
@@ -1768,6 +1769,16 @@ namespace app
    }
 
 
+   // The 2D View writes a layer edit into its node's saved text at the end of the frame. Undo and Redo keep running
+   // nodes whose settings did not change, so that text has to be current before they compare.
+   static void FlushNodeEdits()
+   {
+      for (GraphNode& gn : gNodes)
+         if (auto* doc = dynamic_cast<::Scene2DNode*>(gn.node.get()))
+            doc->Commit();
+   }
+
+
    void Undo()
    {
       if (ShowLockBlocks())
@@ -1799,6 +1810,7 @@ namespace app
          return;
       }
       MovementLog::NoteMark(MovementLog::Mark::Undo);
+      FlushNodeEdits();
       gRedoStack.push_back({ BuildPatchData(), GestureRecorder::Instance().Playbacks() });
       gRedoStack.back().label = what;
       UndoEntry prev = std::move(gUndoStack.back());
@@ -1840,6 +1852,7 @@ namespace app
          return;
       }
       MovementLog::NoteMark(MovementLog::Mark::Redo);
+      FlushNodeEdits();
       gUndoStack.push_back({ BuildPatchData(), GestureRecorder::Instance().Playbacks() });
       gUndoStack.back().label = what;
       UndoEntry next = std::move(gRedoStack.back());

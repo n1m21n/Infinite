@@ -2335,6 +2335,9 @@ namespace app
          if (used + 1 < cap)
             snprintf(out + used, cap - used, " (paused off 1.00x)");
       }
+      // A loop file that would not write or read: say so instead of the state line.
+      if (!n->LoopStatus().empty())
+         snprintf(out, cap, "%s", n->LoopStatus().c_str());
    }
 
 

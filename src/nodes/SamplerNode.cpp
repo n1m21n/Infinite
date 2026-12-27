@@ -788,7 +788,7 @@ void SamplerNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("sampler");
-   AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
+   const bool onDisk = AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    auto* decoded = new Platform::SampleBuffer();
    decoded->channels = 1;
@@ -796,7 +796,7 @@ void SamplerNode::StopRecording()
    decoded->sampleRate = sr;
    decoded->channelData.assign(data, data + frames);
 
-   FinishBuffer(decoded, "recorded audio", wavPath, "recorded");
+   FinishBuffer(decoded, onDisk ? "recorded audio" : "recording NOT SAVED to disk", wavPath, "recorded");
 }
 
 bool SamplerNode::LoadFile(const std::string& path)

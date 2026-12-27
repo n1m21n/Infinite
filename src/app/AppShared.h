@@ -5891,15 +5891,13 @@ extern bool gSuppressUndoCheckpoints;
    // heap-allocated strings per param per node) - expensive to shift at a
    // 200-deep cap on a large patch. pop_front() is O(1) on a deque.
    // One point in history. `patch` is the graph; `gestures` is the Shift-drag
-   // recordings looping at that moment (see GestureRecorder). Recordings are
-   // session state rather than patch content - they are not in Patch::Data
-   // and never reach a saved file - but undo still has to make one appear and
-   // disappear at the right point in history, exactly the way a typed
-   // expression (which IS in Patch::Data) already does. Snapshotting them
-   // alongside the graph is what gives that: the checkpoint pushed when the
-   // user grabbed the knob predates the recording, so undoing to it removes
-   // the recording, and redo brings it back. Carried across ApplyPatchData's
-   // respawn through the same old-index -> new-index remap as RemapGestures.
+   // recordings looping at that moment (see GestureRecorder). A saved patch
+   // holds them too (Patch::Data::gestures); undo keeps this copy alongside
+   // the graph so a recording appears and disappears at the right point in
+   // history: the checkpoint pushed when the user grabbed the knob predates
+   // the recording, so undoing to it removes it, and redo brings it back.
+   // Carried across ApplyPatchData's respawn through the same
+   // old-index -> new-index remap as RemapGestures.
    struct ClearedHistory;
    // Above 0 while an agent call (RPC, MCP, chat, Terminal `infinite`) is running: undo steps made then are the
    // agent's, and an agent's `undo` takes back only those (ai-engine C2).

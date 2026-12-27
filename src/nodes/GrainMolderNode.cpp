@@ -572,6 +572,8 @@ void GrainMolderNode::StopRecording()
             mFilePath = wavPath;
             mFileName = "recording";
          }
+         else
+            mFileName = "recording NOT SAVED to disk";
          LaunchJob(Job::NewSource, std::move(rec), sr);
       }
       else

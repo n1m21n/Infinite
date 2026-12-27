@@ -728,7 +728,7 @@ void GranularNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("granular");
-   AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
+   const bool onDisk = AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    auto* decoded = new Platform::SampleBuffer();
    decoded->channels = 1;
@@ -740,7 +740,7 @@ void GranularNode::StopRecording()
    const double durationSec = (double)frames / sr;
    snprintf(stat, sizeof(stat), "1 ch · %s · %s (rec)", UiFmt::Hz(sr).c, UiFmt::Sec(durationSec).c);
 
-   FinishBuffer(decoded, "recording", wavPath, stat);
+   FinishBuffer(decoded, onDisk ? "recording" : "recording NOT SAVED to disk", wavPath, stat);
 }
 
 bool GranularNode::LoadFile(const std::string& path)

@@ -997,6 +997,7 @@ void LooperNode::WriteLoop(const std::string& path, std::shared_ptr<const LoopSn
    mAppliedFile = path;
    mFileNamed = false;
    mLoopStatus.clear();
+   mWriteFailed->store(false);
    if (!testLoopDir.empty())
    {
       if (!AudioRecordings::WriteFloatWav(path, snap->interleaved.data(), snap->frames, snap->sampleRate, 2))
@@ -1007,9 +1008,10 @@ void LooperNode::WriteLoop(const std::string& path, std::shared_ptr<const LoopSn
       std::lock_guard<std::mutex> lock(gLoopWritesMutex);
       gLoopWrites.insert(path);
    }
-   std::thread([path, snap = std::move(snap)]() {
+   std::thread([path, snap = std::move(snap), failed = mWriteFailed]() {
       Platform::BackgroundJobThread();
-      AudioRecordings::WriteFloatWav(path, snap->interleaved.data(), snap->frames, snap->sampleRate, 2);
+      if (!AudioRecordings::WriteFloatWav(path, snap->interleaved.data(), snap->frames, snap->sampleRate, 2))
+         failed->store(true);
       std::lock_guard<std::mutex> lock(gLoopWritesMutex);
       gLoopWrites.erase(path);
    }).detach();

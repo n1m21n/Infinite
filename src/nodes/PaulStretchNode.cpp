@@ -764,7 +764,7 @@ void PaulStretchNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("paulstretch");
-   AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
+   const bool onDisk = AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    auto* decoded = new Platform::SampleBuffer();
    decoded->channels = 1;
@@ -772,7 +772,7 @@ void PaulStretchNode::StopRecording()
    decoded->sampleRate = sr;
    decoded->channelData.assign(data, data + frames);
 
-   FinishBuffer(decoded, "recording", wavPath, "recorded buffer");
+   FinishBuffer(decoded, onDisk ? "recording" : "recording NOT SAVED to disk", wavPath, "recorded buffer");
 }
 
 bool PaulStretchNode::LoadFile(const std::string& path)

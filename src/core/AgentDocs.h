@@ -2022,6 +2022,190 @@ Chain: Cube -> Sphere -> Intersect -> Render 3D
 3D · IN/OUT. Boolean difference: subtracts every input after the first from the first, like a cookie cutter. It opens on the Difference mode of the same boolean node. Needs closed, manifold input. Material From picks the material. Everyday use: cut a hole or a shape out of a solid, such as drilling through a block. Also called a boolean subtract or a cut.
 Try: subtract a sphere from a cube for a scooped block.
 Chain: Cube -> Sphere -> Difference -> Render 3D
+
+## Land, Weather & the New Filter Shelf
+Everything added up to v2.4.0: ground that rivers carve, trees that grow on it, wind, smoke, water and sand, a second shelf of picture filters and blurs, and three small helpers for control and sound.
+
+### Terrain
+3D. Mountains, hills or an island carved by its own rivers. Every slope drains to the edge, so valleys branch the way real ones do. Shape picks the kind of land and Seed gives another one. Detail (default 512) is the number of points a side, Size (default 10) the width and Height (default 2) the tallest peak. Scale, Roughness and Warp set the land before the rain; Erosion, Steepest, Settle and Gullies set how the water works on it. Paint colours it by grass, rock, soil and snow, with the slope where rock starts and the height where snow starts. Mask passes one of its maps on for scattering. The extra outputs are pictures of height, slope, rivers and soil. Everyday use: a landscape under a camera, with trees scattered on the soil. Also called landscape, heightfield or mountains.
+Try: set Shape to Island and feed the Rivers output into a colour to see where the water runs.
+Chain: Terrain -> Render 3D
+
+### Walker
+3D. A figure that walks by itself. Muscles pull on bones, reflexes keep it upright, and every step comes from the physics: no recording and no keyframes. Slope tilts the ground, Stairs puts steps in front of it, and Push shoves it every few seconds so you can watch it catch itself. It walks in a straight line, seen from the side; the muscles light up as they work. Same settings, same steps, every time.
+Try: raise Stairs a little and set Push to 80 to watch it climb, get shoved and keep going.
+Chain: Walker -> Render 3D
+
+### Tree
+3D. One tree, grown toward the light. Species picks oak, pine or birch, and Seed grows a different one. Height, Spread and Bare trunk set its build, Density how many twigs and leaves it has, and Gnarl how crooked its branches are. Leaves are real leaf shapes, so light passes through them; Light through sets how much. Leaves at 0 gives a winter tree. Everyday use: a hero tree in a landscape. Also called a plant or foliage generator.
+Try: set Leaves to 0 and Gnarl to 0.8 for a bare winter oak.
+Chain: Tree -> Render 3D
+
+### Forest
+3D. A forest that plants itself on a Terrain. Trees stand where they could live: on ground that holds, out of the rivers, below the tree line and out of each other's shade, with oaks low, pines high and birches where it is damp. Trees sets how many to aim for, Age thins them into fewer and bigger ones, and Clearings opens gaps. Shapes is how many different trees of each kind are grown; every copy is turned, sized and tinted on its own. With no Terrain it fills flat ground of size Area. Also called scatter or foliage painting.
+Try: wire a Terrain into it, then patch both into Render 3D.
+Chain: Terrain -> Forest -> Render 3D
+
+### Wind Field
+3D. Wind for the simulations. Patch it into the wind pin of Cloth, Particle System, Smoke, Liquid or Sand. Strength and direction push steadily, gusts rise and fall, turbulence adds swirls, and vortex spins the air around an axis. Chain several to add them up.
+Try: send the bass into Gusts so a flag snaps on the beat.
+Chain: Wind Field -> Cloth -> Render 3D
+
+### Smoke
+)AGENTDOC"
+R"AGENTDOC(3D. Simulated smoke and fire, drawn over the picture on its image pin. Smoke and heat leave a ball, or any mesh on the emitter pin, then rise, swirl and fade. Raise Fuel and it burns. With a Render 3D on the image pin, the smoke sits inside that scene, behind and in front of its objects.
+Try: put a Text mesh on the emitter pin and set your own name on fire.
+Chain: Render 3D -> Smoke -> Output
+
+### Liquid
+3D. Simulated water, honey and everything between. A ball or a mesh of your own starts as liquid and falls; turn Pour on to keep it coming and raise Pool so it has something to land in. It flows around a collider mesh and wind can push it. Thickness makes it runny or slow.
+Try: pour it over a Model 3D wired into the collider pin.
+Chain: Liquid -> Material -> Render 3D
+
+### Sand
+3D. Simulated sand and snow. Grains fall, slide and come to rest at the Sand Angle, and damp sand holds its shape. Switch Matter to Snow and it packs hard where it is pressed and crumbles where it is pulled.
+Try: start from a sculpted mesh and let it collapse into a pile.
+Chain: Sand -> Material -> Render 3D
+
+### crystallize
+IMAGE EFFECT. Breaks a picture into crystal cells. Each cell takes the one colour found at its seed, so a photo turns into stained glass. Cell Size sets how big the pieces are.
+Try: wire an Envelope into Cell Size so the glass shatters bigger on every kick.
+Chain: Image Source -> Crystallize -> Bloom -> Output
+
+### facet
+IMAGE EFFECT. Groups neighbouring pixels that look alike into flat patches of one colour, so a photo reads like it was blocked in with a brush. It has no settings: drop it in and it works.
+Try: run it before Halftone for a screen-printed look with cleaner shapes.
+Chain: Image Source -> Facet -> Halftone -> Output
+
+### fragment
+IMAGE EFFECT. Lays four copies of the picture over each other, nudged up, down, left and right by Distance. The result is a shaky double exposure.
+Try: put an LFO on Distance so the picture shakes apart and settles in time.
+Chain: Video -> Fragment -> Output
+
+### mezzotint
+IMAGE EFFECT. Turns each colour channel into pixels that are fully on or fully off, scattered against a random screen. Type picks dots, lines or strokes, like an old engraving plate.
+Try: feed it a soft gradient and watch the tone turn into grain.
+Chain: Ramp -> Mezzotint -> Output
+
+### pointillize
+IMAGE EFFECT. Repaints the picture as loose round dots of its own colours over a background colour. Cell Size sets how far apart the dots sit.
+Try: pick a paper-white background and small dots for a painted poster.
+Chain: Image Source -> Pointillize -> Output
+
+### diffuse
+IMAGE EFFECT. Swaps every pixel with a random neighbour inside Radius, so edges go grainy and soft without going out of focus. Darken Only and Lighten Only keep just the swaps that darken or lighten.
+Try: keep Radius low on type for a rough, dry-ink edge.
+Chain: Text -> Diffuse -> Output
+
+### extrude
+IMAGE EFFECT. Cuts the picture into Blocks or Pyramids lit from the top left, so a flat image looks pushed out of the wall. Size sets the width of each block and Depth its side bevel. The 3D node with the same name works on meshes; this one works on pictures.
+Try: drive Depth from the bass so the whole wall jumps.
+Chain: Video -> Extrude -> Bloom -> Output
+
+### oil paint
+IMAGE EFFECT. Flattens a picture into brush-sized patches, then lights the ridges of the strokes. Stylization sets the size of the patches, Shine how glossy the paint looks and Angle where the light comes from.
+Try: turn Angle slowly with an LFO so the paint catches a moving light.
+Chain: Image Source -> Oil Paint -> Output
+
+### tiles
+IMAGE EFFECT. Cuts the picture into a grid and nudges every tile by a random Offset. Fill decides what shows in the gaps: a colour, the inverse, the original picture or nothing at all.
+Try: set Fill to nothing and put another picture behind it with Blend.
+Chain: Image Source -> Tiles -> Blend -> Output
+
+### trace contour
+IMAGE EFFECT. Draws thin coloured lines wherever the brightness crosses Level, one set per colour channel, like the height lines on a map. Edge picks which side of the crossing gets the line.
+Try: sweep Level with an LFO and the lines crawl over the picture.
+Chain: Image Source -> Trace Contour -> Output
+
+### wind streaks
+IMAGE EFFECT. Drags the bright edges of a picture sideways as if wind had caught them. Wind is short, Blast is long and Stagger changes from row to row. Direction sets the side the wind comes from.
+Try: use Blast on bold white type for instant speed.
+Chain: Text -> Wind Streaks -> Output
+
+### tilt shift
+IMAGE EFFECT. Keeps one band of the picture sharp and softens everything outside it, the way a tilt-shift lens makes a street look like a model. Center Y and Angle place the band; Focus and Transition set its width and how gently it fades.
+Try: point it at a 3D city from above and the city turns into a toy.
+Chain: Render 3D -> Tilt Shift -> Output
+
+### iris blur
+IMAGE EFFECT. Keeps an ellipse sharp and softens the rest, so the eye goes where you want it. Center and Radius place the ellipse and Feather sets how gently the blur begins.
+Try: wire Hand Track into the centre and carry the focus with your hand.
+Chain: Video -> Iris Blur -> Output
+
+### spin blur
+IMAGE EFFECT. Blurs in circles around a centre point, like a wheel caught mid-turn. Angle sets how far it spins; Radius and Feather keep it inside an ellipse.
+Try: drive Angle from the kick so the record spins up on every hit.
+Chain: Image Source -> Spin Blur -> Output
+
+### field blur
+IMAGE EFFECT. Two pins, A and B, each with its own amount of blur. The picture fades smoothly from one amount to the other, which is a quick way to fake depth in a flat image.
+Try: leave A at zero on the subject and raise B on the background.
+Chain: Image Source -> Field Blur -> Output
+
+### path blur
+IMAGE EFFECT. Motion blur that can follow a curve. Length and Angle set the stroke and Bend bows it, so a still picture looks like it is swinging past the camera.
+Try: put an LFO on Bend for a slow, seasick sway.
+Chain: Image Source -> Path Blur -> Output
+
+### smart blur
+IMAGE EFFECT. Smooths only the pixels whose brightness is close to their neighbours, so skin and skies soften while edges stay crisp. Edge Only shows the edges it found in white on black; Edge Overlay draws them over the picture.
+Try: switch to Edge Only for a clean line drawing out of a photo.
+Chain: Image Source -> Smart Blur -> Output
+
+### shape blur
+IMAGE EFFECT. A blur with a shape. Bright points open up into circles, hexagons, stars, hearts or squares, like the bokeh of a lens. Radius sets how large they grow.
+Try: feed it small bright dots on black and choose the star.
+Chain: Noise -> Threshold -> Shape Blur -> Output
+
+### zigzag
+IMAGE EFFECT. Ripples the picture out from a centre point. Style turns the pixels around it, pushes them outwards or does both, like rings on a pond. Ridges sets how many rings there are.
+Try: send an Envelope into Amount so every note drops a stone in the water.
+Chain: Image Source -> Zigzag -> Output
+
+### reduce noise
+IMAGE EFFECT. Cleans up a grainy picture. It smooths brightness noise only between similar pixels, averages colour noise away and then sharpens lightly. Preserve Details decides how much edge it protects.
+Try: put it straight after a webcam in a dark room.
+Chain: Video In -> Reduce Noise -> Output
+
+### hsb hsl
+IMAGE EFFECT. Rewrites the red, green and blue channels as hue, saturation and brightness (or lightness), or turns such channels back into a normal picture. It lets any other node work on hue alone.
+Try: convert, shift one channel with Color Adjustments, then convert back.
+Chain: Image Source -> HSB HSL -> Color Adjustments -> Output
+
+### fibers
+IMAGE EFFECT. Weaves a cloth of fibres between a Foreground and a Background colour. Variance sets how much the threads differ, Strength how long they run and Seed deals a new pattern.
+Try: use it as a displacement map to give flat type a woven surface.
+Chain: Fibers -> Displace -> Output
+
+### lens flare
+IMAGE EFFECT. Adds a camera flare at a point you place: a hot core, rays, a halo and ghosts that line up through the middle of the frame. Lens picks the style and Brightness how strong it is.
+Try: use Screen Point to pin the flare to a light in your 3D scene.
+Chain: Render 3D -> Lens Flare -> Output
+
+### lighting effects
+IMAGE EFFECT. Lights a flat picture with a Point, Spot or Infinite light and reads its brightness as bumps, so a scan or a painting gets real relief. Gloss adds a shine and Ambience sets the light that is always there.
+Try: move Light X and Light Y with a Macro XY pad.
+Chain: Image Source -> Lighting Effects -> Output
+
+### relight
+IMAGE EFFECT. Moves the lamp in a photo after it was taken. It reads the shading already in the picture and swaps it for a light you place with Angle and Elevation. Warmth tints the lamp and Softness sets how broad the shading is.
+Try: turn Angle through a full circle and watch the light walk around the face.
+Chain: Image Source -> Relight -> Output
+
+### Logic Gate
+MODULATOR. Makes yes-or-no decisions from two moving values. Use it as a clean trigger, a toggle, a latch or as AND, OR, XOR, NAND and NOR. Quantize makes it wait for the beat, up to a whole bar, and the hold, pulse and refractory times stop it from chattering.
+Try: AND a clap detector with an LFO so a cut happens only when both agree.
+Chain: Audio Analyze -> Logic Gate -> Kaleidoscope
+
+### Screen Point
+MODULATOR. Tells you where a point on a 3D object lands in the finished picture. It gives x and y for Text's position and a visible value for its opacity, so a label stays stuck to a moving part and fades when something covers it.
+Try: pin a caption to a spinning model.
+Chain: Geometry -> Screen Point -> Text
+
+### Audio Feedback
+UTILITY. Lets sound loop back into its own patch safely. Gain sets how much returns, Damping takes the edge off each pass and Safety Limit keeps a runaway loop from getting loud.
+Try: feed a Reverb back into itself and ride the gain just under the point where it takes off.
+Chain: Reverb -> Audio Feedback -> Mixer
 )AGENTDOC";
 
    inline const char* kUiGuide =
@@ -2358,7 +2542,7 @@ h1,h2,h3{break-after:avoid}figure{break-inside:avoid}
 
 ## Settings: the three tabs without a page
 
-- **Infinite as VST3/AU**: Plugin mode. The DAW sync section says who owns play and stop when Infinite runs inside a DAW. The plugin install section shows the status of the VST3 or AU plugin, with Install, Reinstall, Reveal and Uninstall.
+- **Infinite as VST3/AU**: Plugin mode. The DAW sync section says who owns play and stop when Infinite runs inside a DAW. The plugin install section shows the status of the VST3 or AU plugin, with Install, Reinstall, Reveal and Uninstall. Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.
 - **3D View**: Viewport defaults for the 3D View: the mini axes (Off, Simple axes, Navigation) and the navigation settings, saved as your default for every new scene.
 - **Keys**: The keyboard shortcut table. Find a command, see its key, and change it. Same list as Help, All shortcuts.
 h1,h2,h3{break-after:avoid}figure{break-inside:avoid}
@@ -2384,9 +2568,9 @@ Each card is one group of settings on a Settings page. The card names are the he
 - **General & Performance**: Diagnosticsdiagnostics options, including Collect diagnostics.
 - **General & Performance**: Application & Updatesthe version and update options.
 - **Field Language**: Topic dropdown and sectionsPick a topic (Core Principles, Domains & Reserved Names, Declarations, Types & Vectors, Operators & Math Functions), or All to see every topic. The search box filters across them.
-- **Expression Globals**: GlobalsNamed values every formula can read. Each one shows its formula.
 )AGENTDOC"
-R"AGENTDOC(- **Extensions**: Infinite / ExtensionsInstall extension packs from the catalogue or from a file. Each shows its installed and available versions.
+R"AGENTDOC(- **Expression Globals**: GlobalsNamed values every formula can read. Each one shows its formula.
+- **Extensions**: Infinite / ExtensionsInstall extension packs from the catalogue or from a file. Each shows its installed and available versions.
 - **Plugins**: Plugins and Scanned pluginsThe scanned plugins list, with each plugin's status.
 - **Agents & Terminal**: ReferenceHow the chat works, the Terminal panel, and the infinite command line.
 - **3D View**: ViewportThe mini axes setting: Off, Simple axes or Navigation.
@@ -2832,24 +3016,6 @@ if (tick(1/8) > 0.5) {
 
 Presets added since v1 include Gray-Scott reaction-diffusion and a flow and advection pair (Pixel), Verlet Rope and Buckling Ribbon (Element), and the pixel illusion, nature and Field Effect and Synth libraries.
 
-### 13.8 Alias-free DSP intrinsics (sample and synth domains)
-
-Compiled C++ musical DSP intrinsics available in Field Effect (`FieldSample`) and Field Synth (`FieldSynth`). Each stateful intrinsic allocates fixed per-channel (stereo) or per-voice state automatically at compile time (zero allocation on the audio thread; reset cleanly on note-on and hot reload):
-
-| Intrinsic | Description |
-|---|---|
-| `blep_saw(phase, dt)` | PolyBLEP anti-aliased sawtooth in `[-1, 1]` (`phase` wrapped to `[0, 1)`, `dt = freq / sr`) |
-| `blep_pulse(phase, dt, pw)` | PolyBLEP anti-aliased pulse/square in `[-1, 1]` (`pw` clamped to `[0.02, 0.98]`) |
-| `svf_lp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable low-pass filter (`cutoff` in `[20, 0.48*sr]`, `q` in `[0.1, 20]`; stable under audio-rate modulation) |
-| `svf_hp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable high-pass filter |
-| `svf_bp(x, cutoff, q)` | Zero-delay-feedback TPT state-variable band-pass filter |
-| `onepole(x, cutoff)` | 1-pole low-pass filter (`cutoff` clamped to `[1, 0.48*sr]`) |
-| `dcblock(x)` | Sample-rate-scaled 1-pole DC blocker (`8 Hz` corner, matching `DspMath::DcBlocker`) |
-| `adaa_tanh(x)` | 1st-order Anti-Derivative Anti-Aliased `tanh` waveshaper (DAFx-16, ill-conditioning fallback when `|dx| < 1e-4`) |
-| `allpass(x, delaySamples, g)` | Schroeder allpass filter with linear-interpolated fractional delay (`g` clamped to `[-0.95, 0.95]`); literal delays allocate exact capacity, dynamic expressions allocate 4096 samples |
-
-Sample-domain capacity limits: up to `2048` instructions, `128` scalar `state` cells, and `32` stateful DSP intrinsic slots per voice/channel. These intrinsics are unavailable in spectral kernels.
-
 ## 14. Patching Field
 
 The Field Patcher shows a Field program as boxes and wires. The code stays the program: every box you add, wire you
@@ -3065,12 +3231,14 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--validate patch.inf [--for-render] [--lenient] [--json file]` | Check the file loads; report every problem |
 | `--explain patch.inf [--json] [--all] [--lenient]` | Print the built graph: nodes, non-default controls, wires, modulation ranges, world bounding boxes of geometry. `--all` lists every control |
 | `--frame patch.inf T[,T...] out.png or dir/` | Still images at the given times in seconds. Several times need a folder |
-| `--frame patch.inf T out/ --batch list.txt` | More frame renders in one process: one `patch<TAB>out/` line per job (absolute paths); each job also writes `<out>.json` |
+| `--frame patch.inf frames:A-B out/ --fps N` | The frames A to B of a shot, both ends included, as stills. `preview` in place of the times gives the start, middle and end |
+| `--frame patch.inf T out/ --batch list.txt` | A whole film in one process: one `patch<TAB>out/` line per job (absolute paths), each with its own times and size if you like (see "A job list" below); each job also writes `<out>.json` |
 | `--frame ... --batch queue.txt --serve` | A warm session: keeps reading lines appended to the queue and renders each in the same process; a `quit` line ends it, 10 idle minutes too. `tools/warm.py` drives it |
 | `--frames-dir patch.inf out_dir --duration S` | A numbered PNG sequence. Options: `--start S`, `--fps N`, `--alpha`, `--depth 8 or 16` |
+| `--frames-dir patch.inf out_dir --range A-B` | Frames A to B of the film, both included. The files keep the film's frame numbers, so two machines can each take a range |
+| `--pack patch.inf folder/` | Copy the patch and every file it reads into a folder, with relative paths, to render on another machine |
 | `--render patch.inf out.mp4 or out.mov` | A video with audio |
 | `--audio-summary patch.inf out.json` | The sound as numbers: loudness, peaks, clipping, silence, spectrum, tempo guess |
-| `--audio-daemon` | Persistent headless NDJSON audio daemon on stdin/stdout (`ping`, `render_summary`, `optimize`, `quit`) with zero cold-start overhead and closed-loop MR-STFT / mix-target optimization |
 | `--canonicalize in.inf out.inf [--keep-ids]` | Rewrite a patch in the numeric form the app saves |
 | `--edit patch.inf calls.json out.inf [--lenient]` | Run agent edit calls on the patch with no window and write the result. `calls.json` is a JSON array of `{method, params}`, the same calls as section 4.6 (`add`, `set`, `connect`, `mod`, `place`, `camera`, `light` ...). They run as one batch: if one fails, nothing is written and the exit is 3 with `E_EDIT`. The result adds `results` (one per call) and `check` |
 | `--version` | Print the version |
@@ -3079,6 +3247,7 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 
 | Option | Applies to | Meaning |
 |---|---|---|
+| `--finish-script program` | frames-dir | When all pictures are written, runs `program out_dir`. It can change the pictures in place (your own colour grade, for example); the job fails if it fails |
 | `--start S` | render, frames-dir, audio-summary | First second to render (default 0) |
 | `--duration S` | render, frames-dir, audio-summary | Length in seconds. Default: the Output node's own length, else 10 |
 | `--fps N` | render, frames-dir | Frames per second, 1 to 240 |
@@ -3097,7 +3266,8 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--timeline` | render, audio-summary | Render or measure the Timeline arrangement instead of the canvas graph alone |
 | `--plugin-params` | render, audio-summary | List every loaded plugin's parameters (address, name, real range, default) in the `plugins` block of the result |
 | `--plugin-state` | render, audio-summary | Include plugin state blobs in the result |
-| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated `patch<TAB>out[<TAB>out.wav]` line each |
+| `--render-size WxH` | frame, frames-dir | The 3D nodes of that shape render at this size (`--size` only rescales the finished picture) |
+| `--batch list.txt` | frame, audio-summary | More jobs in one process, one tab-separated line each: `patch<TAB>out<TAB>key=value...` for frames, `patch<TAB>out<TAB>out.wav` for audio-summary |
 | `--serve` | frame with --batch | Keep the process up and render lines appended to the list; `--timeout` applies to each job |
 | `--repeat 1-8` | frame | Repeat the frame render N times (determinism / warmup check) |
 | `--contact-sheet sheet.png` | frame | One image holding every requested frame |
@@ -3105,6 +3275,26 @@ A patch can validate and still be the wrong patch, which is why step 4 exists.
 | `--lenient` | all | Treat unknown keys and removed nodes as warnings, not errors |
 | `--json file` | describe, validate, canonicalize, edit | Write the result as JSON to a file |
 | `--timeout S` | all | Stop with exit code 6 after this many seconds |
+
+### A job list
+
+`--frame first.inf preview first/ --batch film.txt` renders the first shot and then every line of `film.txt` on one warm 3D engine. Models, pictures and shaders that did not change are used again, whatever file they came from; what a shot does not use is freed before its frames start. The pictures are the ones a separate run of each shot gives.
+
+A line is `patch<TAB>out folder/` and then any of these, each in its own tab-separated column:
+
+| Column | Meaning |
+|---|---|
+| `times=0.5,1` | Seconds |
+| `frames=24-71` | Frame numbers, both ends included, counted at `fps` |
+| `preview` | The start, middle and end of the shot |
+| `fps=24` `start=S` `duration=S` | The clock for `frames` and the range for `preview` |
+| `render-size=540x960` | What the 3D nodes render at |
+| `size=540x960` | What the finished picture is rescaled to |
+| `set=<node>.<param>=<value>` | As `--set`; may repeat |
+| `clean` | Start without the command line's own `--set` list |
+| `node=` `output=` | As `--node` and `--output` |
+
+What a line leaves out comes from the command line. `--timeout` counts for each job. A line that fails writes its errors to its own `<out>.json` and the list goes on; the final status carries `batch_jobs` and `batch_failed`.
 
 ### 4.3 Reading the result
 
@@ -3116,7 +3306,8 @@ The **last line printed** is always one JSON object with these fields: `ok`, `mo
 |---|---|
 | 0 | Success |
 | 2 | Bad command line |
-| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
+)AGENTDOC"
+R"AGENTDOC(| 3 | The patch does not load or validate, or an `--edit` call failed. Read `errors[0]` |
 | 4 | Refused: the patch needs a camera, microphone or MIDI device |
 | 5 | Rendering failed |
 | 6 | Timeout. Raise `--timeout` |
@@ -3139,8 +3330,7 @@ prints the open patch, the selection and any code errors in one answer.
 | Performance Matrix | `perf get`, `add <kind> [label]`, `remove`, `assign`, `clear`, `unmidi`, `set`, `edit`, `page add|go|rename|delete|duplicate` |
 | Make | `studio generate <part> [bars=n]`, `studio status|export|node <type>|get|set` |
 | Nodes and files | `node <node> rename|params|viewport|panel|window|timeline|session|preset|drum|mixer`, `library list|add|remove|refresh` (`drum open|close|dock|lanes|fill|grooves|groove|folder`) |
-)AGENTDOC"
-R"AGENTDOC(| See and hear | `shot`, `frame`, `render`, `audio` |
+| See and hear | `shot`, `frame`, `render`, `audio` |
 | Code | `code kinds`, `new`, `check`, `push`, `pull`, `watch`, `errors`, `docs`, `examples` |
 | Generate | `patch recipes`, `new`, `check`, `layout`, `apply` |
 | App | `panel [name|settings/<place>] [open|close] [bottom|right|left|top|fill]`, `settings [key [value]]`, `settings devices\|midi\|apply\|updates\|reset\|logs\|gpu [n]\|global [name [expr]]\|extension <file>`, `show list\|next\|prev\|go <n>\|lock\|panic\|check\|add\|remove <n>\|clear\|open\|save\|fade <ms>\|quantize <n>\|launch <n>`, `view fit\|params on\|off\|clearcards\|metronome [on\|off]`, `quit` |
@@ -3284,7 +3474,8 @@ Three ways, from simplest to most flexible.
 - Primitives (Sphere, Cone, Cylinder, Torus, ...) have position, scale and rotation, but those are fixed, not modulatable. To animate a shape, send it through a **Transform** node and modulate that.
 - A Transform applies scale and rotation about the shape's own centre, then moves it by its offset. Create the primitive at the origin at size 1, and put its size, rotation and position on the Transform. If a primitive is already scaled or moved, the Transform's offset will not land where you expect.
 - Join shapes with **Join Geometry**, give them a **Material**, and send the result to **Render 3D** together with a **Camera** and one or more **Lights**.
-- `Infinite --explain patch.inf --all` prints each piece's world bounding box. Use it to check where things really are before blaming the lights.
+)AGENTDOC"
+R"AGENTDOC(- `Infinite --explain patch.inf --all` prints each piece's world bounding box. Use it to check where things really are before blaming the lights.
 - If the picture is black or faint, check the camera distance, the light intensities, and the Render 3D ambient colour before changing anything else.
 
 ### 7.1 The 3D editing nodes
@@ -3301,8 +3492,7 @@ Three ways, from simplest to most flexible.
 | Render 3D | `i engine` Raster, Path trace, Live or Live + settle (Live: macOS) | `ptSamples`, `ptBounces` for the path tracer; `renderPass` and cavity, AO, depth of field controls for passes |
 | Light, HDRI, Camera | `geo r3 5 light`, `geo r3 4 camera`, `cable r3 8 hdri` | An HDRI is an environment: it uses a `cable` line, not `geo`. Light `useTemperature`, `useCutoff`; Camera `shiftX`, `sensorFit` |
 
-)AGENTDOC"
-R"AGENTDOC(Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
+Write each control with its real tag; `--describe "<type>"` shows it, and `--validate` warns `W_TYPE_MISMATCH` when you guess wrong.
 
 Rotations come in two units: primitives (Plane, Cube, ...) take radians (`f rotX -1.5708`), Transform and Camera take degrees (`f rotX -90`). `--validate` says which when a value is out of range, and warns `W_ROTATION_UNITS` for a radian-looking value on a degrees control.
 
@@ -3420,7 +3610,7 @@ by rule 8 before rules 9-12 are reached.
 
 | Rule | Where | Why |
 |---|---|---|
-| no audio cycles | `WouldCreateAudioCycle` | audio cycles must pass through an `Audio Feedback` node (1-block delay back-edge with damping, DC blocker, and soft limiter) |
+| no audio cycles | `WouldCreateAudioCycle` | the audio graph has no delay stage, so a cycle makes the topological sort loop forever |
 | no note cycles | `WouldCreateNoteCycle` | same walk, same reason |
 | a node cannot connect to itself | `ConnectNodes`, and the `differentNodes` check in the drag handler | — |
 
