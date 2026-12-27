@@ -13,6 +13,7 @@
 #include "core/Expression.h"
 #include "core/ExprGlobals.h"
 #include "core/CurveEdit.h"
+#include "core/TakeText.h"
 #include "audio/AudioNode.h"
 #include "audio/MusicTime.h"
 #include "platform/Platform.h"
@@ -537,8 +538,9 @@ void CVRecorderNode::VisitParams(ParamVisitor& v)
    }
    const std::string before = enc;
    v.Text("data", enc);
-   if (enc != before && !mRecording) // a load / undo restore replaced the take
+   if (enc != before && !TakeText::RunningTakeHolds(mRecording, before, enc)) // a load / undo restore replaced the take
    {
+      mRecording = false;
       mData.clear();
       for (size_t i = 0; i + 1 < enc.size() && (int)mData.size() < kMaxSamples; i += 2)
       {

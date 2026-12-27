@@ -165,6 +165,8 @@ private:
    std::string mAppliedFile;  // the loopFile the audio half currently holds
    std::string mLoopStatus;
    int mSavedVersion = 0;     // audio loop version last written (or loaded)
+   bool mFileNamed = false;   // something may hold loopFile's path: don't rewrite that file
+   int mLayerSerial = 0;
    int mFileTake = -1;        // take serial loopFile was written for; -1 = not written here
 
    // Undo history (main thread): every settled loop, oldest first; back() is

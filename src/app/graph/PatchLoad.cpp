@@ -97,6 +97,19 @@ namespace app
                if (kv.first == "i mode" && kv.second == "1") // saved keys carry their type letter
                   typeName = "Shadertoy";
          }
+         // Undo and redo: a node the step does not change, or changes only in
+         // its settings, is the live one (SetLiveNodesAside), not a new one.
+         if (GraphNode* kept = keepIndices ? AdoptLiveNode(rec) : nullptr)
+         {
+            remap[rec.index] = kept->index;
+            topIndex = std::max(topIndex, kept->index);
+            kept->patchId = rec.id;
+            kept->showParams = rec.showParams;
+            kept->node->bypassed = rec.bypassed;
+            kept->showMiniViewport = rec.showMiniViewport;
+            kept->showAdvancedParams = rec.showAdvancedParams;
+            continue;
+         }
          GraphNode* spawned = SpawnNode(typeName, rec.category, rec.x, rec.y);
          if (spawned == nullptr)
          {
@@ -155,6 +168,7 @@ namespace app
       }
       if (keepIndices)
          gNextIndex = topIndex + 1;
+      ReleaseKeptNodes();
 
       // `remap` is fully populated now (every node in `data.nodes` has been
       // spawned) - VisitParams/LoadParams above already parsed each
@@ -1717,6 +1731,43 @@ namespace app
    }
 
 
+   // Makes the graph what `step` recorded. `now` is the entry just pushed on the
+   // opposite stack: the graph as it was a moment ago. Shared by Undo and Redo.
+   static void ApplyHistoryStep(UndoEntry& step, const UndoEntry& now)
+   {
+      std::map<int, int> remap;
+      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange); // see ApplyArrangeOnlyEntry
+      // The file this document lives in and the Performance page on screen are
+      // not edits. NewPatch, the first thing ApplyPatchData does, clears both,
+      // which used to turn the next Save into Save As.
+      const std::string keepPath = gPatchPath;
+      const int keepPage = gPerfActivePage;
+      KeepDocSessions();
+      SetLiveNodesAside(now.patch, step.patch);
+      // Indices kept (see ApplyPatchData): a node is the same node before and
+      // after an undo, so anything holding its index (an RPC client, an agent,
+      // the Terminal, a redo entry) still names it. The counter never steps
+      // back, so a stale index can't alias a node made later.
+      const int nextIndexBefore = gNextIndex;
+      ApplyPatchData(step.patch, &remap, true);
+      gNextIndex = std::max(gNextIndex, nextIndexBefore);
+      RestoreDocSessions();
+      gPatchPath = keepPath;
+      gPerfActivePage = std::clamp(keepPage, 0, std::max(0, gPerfLayout.pageCount - 1));
+      ArrangeRestoreViewSettings(gArrange, keepView);
+      gArrangeGestureOpen = false;
+      gArrangeDrag = ArrangeDragState();
+      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
+      // After ApplyPatchData, never before: NewPatch (its first step) clears
+      // the recorder, so restoring earlier would just be wiped. A loop the step
+      // did not touch goes on from where it is; one it brings back starts over.
+      GestureRecorder& recorder = GestureRecorder::Instance();
+      const double nowSec = GestureClockNow();
+      recorder.Restore(RemapGestures(step.gestures, remap), nowSec);
+      recorder.KeepPhase(now.gestures);
+   }
+
+
    void Undo()
    {
       if (ShowLockBlocks())
@@ -1752,24 +1803,7 @@ namespace app
       gRedoStack.back().label = what;
       UndoEntry prev = std::move(gUndoStack.back());
       gUndoStack.pop_back();
-      std::map<int, int> remap;
-      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange); // see ApplyArrangeOnlyEntry
-      KeepDocSessions();
-      // Indices kept (see ApplyPatchData): a node is the same node before and
-      // after an undo, so anything holding its index (an RPC client, an agent,
-      // the Terminal, a redo entry) still names it. The counter never steps
-      // back, so a stale index can't alias a node made later.
-      const int nextIndexBefore = gNextIndex;
-      ApplyPatchData(prev.patch, &remap, true);
-      gNextIndex = std::max(gNextIndex, nextIndexBefore);
-      RestoreDocSessions();
-      ArrangeRestoreViewSettings(gArrange, keepView);
-      gArrangeGestureOpen = false;
-      gArrangeDrag = ArrangeDragState();
-      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
-      // After ApplyPatchData, never before: NewPatch (its first step) clears
-      // the recorder, so restoring earlier would just be wiped.
-      GestureRecorder::Instance().Restore(RemapGestures(prev.gestures, remap), GestureClockNow());
+      ApplyHistoryStep(prev, gRedoStack.back());
       gPatchDirty = true;
       gPatchStatus = "Undo " + what;
    }
@@ -1810,22 +1844,7 @@ namespace app
       gUndoStack.back().label = what;
       UndoEntry next = std::move(gRedoStack.back());
       gRedoStack.pop_back();
-      std::map<int, int> remap;
-      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange);
-      KeepDocSessions();
-      // Indices kept (see ApplyPatchData): a node is the same node before and
-      // after an undo, so anything holding its index (an RPC client, an agent,
-      // the Terminal, a redo entry) still names it. The counter never steps
-      // back, so a stale index can't alias a node made later.
-      const int nextIndexBefore = gNextIndex;
-      ApplyPatchData(next.patch, &remap, true);
-      gNextIndex = std::max(gNextIndex, nextIndexBefore);
-      RestoreDocSessions();
-      ArrangeRestoreViewSettings(gArrange, keepView);
-      gArrangeGestureOpen = false;
-      gArrangeDrag = ArrangeDragState();
-      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
-      GestureRecorder::Instance().Restore(RemapGestures(next.gestures, remap), GestureClockNow());
+      ApplyHistoryStep(next, gUndoStack.back());
       gPatchDirty = true;
       gPatchStatus = "Redo " + what;
    }

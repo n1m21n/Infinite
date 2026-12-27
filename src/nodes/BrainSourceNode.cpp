@@ -1,5 +1,6 @@
 #include "BrainSourceNode.h"
 
+#include "core/TakeText.h"
 #include "core/Transport.h"
 #include "core/bci/BciDspEngine.h"
 #include "core/bci/BciRuntime.h"
@@ -645,8 +646,9 @@ void BrainSourceNode::VisitParams(ParamVisitor& v)
    }
    const std::string before = hex;
    v.Text("takeData", hex);
-   if (hex != before && !mRecordingTake)
+   if (hex != before && !TakeText::RunningTakeHolds(mRecordingTake, before, hex))
    {
+      mRecordingTake = false;
       mTakeFrames.clear();
       const size_t maxBytes = (size_t)kTakeMaxSteps * (size_t)kOutputCount;
       for (size_t i = 0; i + 1 < hex.size() && mTakeFrames.size() < maxBytes; i += 2)

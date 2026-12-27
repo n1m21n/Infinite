@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "audio/AudioBuffer.h"
+#include "audio/AudioFileWriter.h"
 #include "audio/AudioNode.h"
 #include "audio/AudioVoice.h"
 #include "audio/MeterRing.h"
@@ -565,6 +566,12 @@ void GrainMolderNode::StopRecording()
       if (count > 0 && data)
       {
          std::vector<float> rec(data, data + count);
+         const std::string wavPath = AudioRecordings::GenerateFilePath("grainmolder");
+         if (AudioRecordings::WriteFloatWav(wavPath, rec.data(), count, sr, 1))
+         {
+            mFilePath = wavPath;
+            mFileName = "recording";
+         }
          LaunchJob(Job::NewSource, std::move(rec), sr);
       }
       else

@@ -448,6 +448,7 @@ public:
    static constexpr int kMaxSamples = 1024; // 64 beats
 
    void VisitParams(ParamVisitor& v) override;
+   bool LoadsTextInPlace() const override { return true; }
 
    // Main-thread controls (the UI buttons).
    void StartRecording();

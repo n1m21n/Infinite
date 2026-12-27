@@ -110,17 +110,32 @@ int main(int argc, char** argv)
    size_t lastRegisteredNodes = (size_t)-1;
    const INode* lastRegisteredFirst = nullptr;
    const INode* lastRegisteredLast = nullptr;
+   unsigned long long lastRegisteredGone = 0; // an undo can replace a node in the middle and keep the ends
    while (!glfwWindowShouldClose(window))
    {
       if (PluginEngine::QuitRequested())
          glfwSetWindowShouldClose(window, GLFW_TRUE);
+      if (Platform::PluginModeActive())
+      {
+         // Any new, undone or redone step means the DAW's project has unsaved work. Empty stacks are a load, not an edit.
+         static size_t sUndoSeen = 0, sRedoSeen = 0;
+         static unsigned long long sDepthSeen = 0;
+         if (gUndoStack.size() != sUndoSeen || gRedoStack.size() != sRedoSeen || HistoryCurrentDepth() != sDepthSeen)
+         {
+            sUndoSeen = gUndoStack.size();
+            sRedoSeen = gRedoStack.size();
+            sDepthSeen = HistoryCurrentDepth();
+            if (sUndoSeen + sRedoSeen > 0)
+               PluginEngine::NoteEdited();
+         }
+      }
       PluginEngine::MainFrameTick();
       DrawFramePump(fc);
       const INode* curFirst = gNodes.empty() ? nullptr : gNodes.front().node.get();
       const INode* curLast = gNodes.empty() ? nullptr : gNodes.back().node.get();
       const bool graphUnchanged = (gNodes.size() == lastRegisteredNodes &&
                                    curFirst == lastRegisteredFirst &&
-                                   curLast == lastRegisteredLast);
+                                   curLast == lastRegisteredLast && gNodesGone == lastRegisteredGone);
       const bool pluginClosedFast = Platform::PluginModeActive() && !PluginView::Open() && !PluginView::Popped() &&
                                     fc.frameId >= 3 && graphUnchanged;
       if (pluginClosedFast)
@@ -158,6 +173,7 @@ int main(int argc, char** argv)
       lastRegisteredNodes = gNodes.size();
       lastRegisteredFirst = curFirst;
       lastRegisteredLast = curLast;
+      lastRegisteredGone = gNodesGone;
       DrawMenuBar(fc);
       DrawLayout(fc);
       DrawDropHandling(fc);

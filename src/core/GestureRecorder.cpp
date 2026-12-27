@@ -267,6 +267,20 @@ void GestureRecorder::Restore(PlaybackMap playbacks, double nowSec)
    mArmedParams.clear();
 }
 
+void GestureRecorder::KeepPhase(const PlaybackMap& running)
+{
+   for (auto& [key, playback] : mPlayback)
+   {
+      auto it = running.find(key);
+      if (it == running.end() || it->second.speed != playback.speed || it->second.samples.size() != playback.samples.size())
+         continue;
+      const bool same = std::equal(playback.samples.begin(), playback.samples.end(), it->second.samples.begin(),
+                                   [](const Sample& a, const Sample& b) { return a.value == b.value && a.timeSec == b.timeSec; });
+      if (same)
+         playback.startTime = it->second.startTime;
+   }
+}
+
 void GestureRecorder::RestartLoops(double nowSec)
 {
    for (auto& entry : mPlayback)

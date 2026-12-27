@@ -71,6 +71,11 @@ void MacroXYNode::PlayPath()
       return;
    mPlaying = true;
    mRecording = false;
+   RestartPath();
+}
+
+void MacroXYNode::RestartPath()
+{
    mStartBeat = Transport::Instance().Beats();
 }
 

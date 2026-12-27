@@ -1085,14 +1085,35 @@ private:
 // BPM changes), then plays it back layered on top of the live input, which
 // always passes through unchanged. Follows DrawNode's own record/play
 // transport exactly (StartRecording/StopRecording/PlayRecording/
-// StopPlayback, none of it persisted across save/load - a recording is
-// session state, not patch state, the same call DrawNode's stroke recorder
-// already made) - the only real difference is this one's record/playback
+// StopPlayback) - the only real difference is this one's record/playback
 // loop runs on the audio thread, since its data is notes, not pixels.
+//
+// The take is part of the patch (the `take` param), so undo, a copy, a saved
+// patch and a DAW project all carry it. The audio thread owns the live take;
+// this side mirrors it when asked (SyncTake) and hands a loaded one over as a
+// whole. Every take has an id: a snapshot made during a take never cuts the
+// take short when an undo of something else puts that snapshot back.
 class NoteCapturerNode : public INode, public INoteSource
 {
 public:
-   static constexpr int kMaxEvents = 512;
+   static constexpr int kMaxEvents = 16384; // note-ons and note-offs; the body says when a take is full
+
+   struct Event
+   {
+      int note = 0;
+      float velocity = 0.0f;
+      bool isNoteOn = false;
+      double beat = 0.0;
+      int voiceId = 0;
+   };
+   struct Take
+   {
+      uint32_t id = 0; // 0 = nothing recorded
+      double lengthBeats = 1.0;
+      bool playing = false;
+      double playPhase = 0.0; // the beat, within one length, that a playing lap starts on
+      std::vector<Event> events;
+   };
 
    static INode* Create() { return new NoteCapturerNode(); }
    NoteCapturerNode();
@@ -1103,6 +1124,7 @@ public:
    int GetOutputHeight() const override { return 0; }
    void CookIfNeeded(int frameId) override;
    void VisitParams(ParamVisitor& v) override;
+   bool LoadsTextInPlace() const override { return true; }
 
    NoteCable* NoteInputSlot(int slot) override { return slot == 0 ? &noteInput : nullptr; }
    const char* InputLabel(int slot) const override { return slot == 0 ? "notes" : nullptr; }
@@ -1123,18 +1145,27 @@ public:
    bool IsPlaying() const;
    double RecordedLengthBeats() const;
    int RecordedCount() const;
+   bool TakeFull() const { return RecordedCount() >= kMaxEvents; }
    double Playhead01() const; // 0..1 position within the loop, for the visualizer
-   // Most-recent-first-irrelevant snapshot for drawing: up to kMaxEvents
-   // (note, velocity, beat) triples, note-on events only.
-   int RecordedNoteOns(int outNote[kMaxEvents], float outBeat[kMaxEvents]) const;
+   // The take as it stands, up to the last block the audio thread ran.
+   const Take& CurrentTake();
+   // Puts `take` in place of the held one (and stops a recording in progress).
+   void SetTake(Take take);
+   static std::string EncodeTake(const Take& take);
+   static bool DecodeTake(const std::string& text, Take& out);
 
    // Main-thread readout for the keyboard visualizer: notes currently
    // sounding, whether from the live passthrough or the playback layer.
    void HeldKeys(bool out[128]) const;
 
 private:
+   void SyncTake();
    std::unique_ptr<AudioNoteCapturerNode> mAudioNode;
    int mLastCookFrame = -1;
+   Take mTake;               // mirror of the audio thread's take
+   uint32_t mTakeSeen = 0;   // its revision when mirrored
+   std::string mTakeText;    // mTake encoded, for the patch
+   bool mTakeTextStale = true;
 };
 
 // Balls bouncing inside a shape, emitting a note whenever one hits the wall.

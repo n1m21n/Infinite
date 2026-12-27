@@ -5,6 +5,7 @@
 
 #include "INode.h"
 #include "ImageCable.h"
+#include "TakeText.h"
 #include "GLUtil.h"
 
 // Iterative image resynthesizer, the visual counterpart of a sampler's
@@ -100,15 +101,27 @@ public:
          v.Int(kEffectKeys[i], cornerEffect[i]);
          v.Float(kAmountKeys[i], cornerAmount[i]);
       }
-      std::string encoded = EncodePath(mPath);
+      const bool wasPlaying = mPlayingPath;
+      v.Bool("playPath", mPlayingPath);
+      const std::string running = EncodePath(mPath);
+      std::string encoded = running;
       v.Text("path", encoded);
-      mPath = DecodePath(encoded);
+      if (encoded != running && !TakeText::RunningTakeHolds(mRecordingPath, running, encoded))
+      {
+         mPath = DecodePath(encoded);
+         mRecordingPath = false;
+      }
+      mPlayingPath = mPlayingPath && !mRecordingPath && !mPath.empty();
+      if (mPlayingPath && !wasPlaying)
+         RestartPath();
    }
+   bool LoadsTextInPlace() const override { return true; }
 
 private:
    bool EnsureShader();
    void RunGeneration(unsigned int srcTex, int w, int h);
    void UpdatePathPlayback();
+   void RestartPath(); // the lap starts on the beat it is on now
    static std::string EncodePath(const std::vector<PadPoint>& path);
    static std::vector<PadPoint> DecodePath(const std::string& s);
 

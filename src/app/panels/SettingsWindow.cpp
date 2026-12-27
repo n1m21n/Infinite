@@ -2016,6 +2016,9 @@ namespace app
                   tr.SetHostSync(tempo == 1, head == 1, loop == 1);
                   SaveWorkspaceSettings();
                }
+               ImGui::Spacing();
+               FormParts::Section(T("Undo"));
+               ImGui::TextWrapped("%s", T("Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included."));
             }
             if (!Platform::PluginModeActive())
             {

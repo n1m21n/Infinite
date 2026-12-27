@@ -1332,6 +1332,7 @@ namespace app
       while (!gNodeViewports.empty())
          gRetiredViewports.push_back(gNodeViewports.extract(gNodeViewports.begin()));
       gNodes.clear();
+      gNodesGone++;
       InvalidateNodeByUid();
       gLinks.clear();
       gModHistory.clear();
@@ -1384,6 +1385,8 @@ namespace app
          gHistoryStartLabel = "New";
          gHistoryRollback = HistoryRollback();
          ClearPatchWatch();
+         DropRemovedNodes();
+         ForgetDocSessions();
          // A genuine "start a fresh document" also resets the global
          // transport - a loaded patch restores its own bpm/time signature/
          // key/scale right after this call (see ApplyPatchData), so this

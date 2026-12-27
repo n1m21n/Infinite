@@ -7,6 +7,10 @@
 #include <climits>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <random>
+#include <unordered_map>
 
 #include "audio/AudioBuffer.h"
 #include "audio/AudioNode.h"
@@ -16,6 +20,7 @@
 #include "audio/MusicTime.h"
 #include "audio/NoteTheory.h"
 #include "audio/NoteEventQueue.h"
+#include "audio/SampleSlot.h"
 #include "core/Transport.h"
 #include "platform/Platform.h"
 
@@ -4677,16 +4682,15 @@ int NoteStrumNode::LastStrumCount() const
 class AudioNoteCapturerNode : public AudioNode
 {
 public:
+   using RecEvt = NoteCapturerNode::Event;
+   using Take = NoteCapturerNode::Take;
    enum Command { kNone, kStartRecord, kStopRecord, kStartPlay, kStopPlay, kClear };
 
    void PrepareToPlay(double /*sampleRate*/, int /*maxBlockSize*/) override
    {
-      // Deliberately does NOT touch mRecordedCount/mRecorded - a topology
-      // rebuild (any cable connect/disconnect anywhere in the patch, not
-      // just this node's own input) must not erase a take. Only the
-      // transient transport/voice-safety state resets here.
-      mRecording = false;
-      mPlaying = false;
+      // Touches neither the take nor whether it records or plays: both run on
+      // the beat clock, and a new sample rate must not end a take. What was
+      // sounding is forgotten - every consumer restarts here too.
       mSounding.Clear();
       mHeldBits[0].store(0, std::memory_order_relaxed);
       mHeldBits[1].store(0, std::memory_order_relaxed);
@@ -4697,38 +4701,16 @@ public:
       const bool loop = mLoop.load(std::memory_order_relaxed);
       const double beats = Transport::Instance().Beats();
 
-      switch (mCommand.exchange(kNone, std::memory_order_relaxed))
+      if (mIncoming.SwapIn())
+         AdoptTake(*mIncoming.Active(), beats);
+
+      int head = mCommandHead.load(std::memory_order_relaxed);
+      while (head != mCommandTail.load(std::memory_order_acquire))
       {
-      case kStartRecord:
-         mRecordedCount = 0;
-         mRecording = true;
-         mPlaying = false;
-         mRecordStartBeat = beats;
-         break;
-      case kStopRecord:
-         mRecording = false;
-         mRecordedLengthBeats = std::max(0.03125, beats - mRecordStartBeat);
-         break;
-      case kStartPlay:
-         if (mRecordedCount > 0)
-         {
-            mPlaying = true;
-            mPlayStartBeat = beats;
-            mPlayIndex = 0;
-         }
-         break;
-      case kStopPlay:
-         mPlaying = false;
-         ForceOffAllSounding();
-         break;
-      case kClear:
-         mRecordedCount = 0;
-         mRecording = false;
-         mPlaying = false;
-         ForceOffAllSounding();
-         break;
-      default:
-         break;
+         const PostedCommand c = mCommands[head];
+         head = (head + 1) % kCommandSlots;
+         mCommandHead.store(head, std::memory_order_release);
+         RunCommand(c, beats);
       }
 
       NoteEvent evts[64];
@@ -4743,14 +4725,27 @@ public:
          if (e.note >= 0 && e.note <= 127)
             SetKeyBit(mHeldBits, e.note, e.isNoteOn);
 
-         if (mRecording && e.note >= 0 && e.note <= 127 && mRecordedCount < NoteCapturerNode::kMaxEvents)
-            mRecorded[mRecordedCount++] = { e.note, e.velocity, e.isNoteOn, beats - mRecordStartBeat, e.voiceId };
+         const int count = mRecordedCount.load(std::memory_order_relaxed);
+         if (mRecording && e.note >= 0 && e.note <= 127 && count < NoteCapturerNode::kMaxEvents)
+         {
+            mRecorded[count] = { e.note, e.velocity, e.isNoteOn, beats - mRecordStartBeat, e.voiceId };
+            mRecordedCount.store(count + 1, std::memory_order_release);
+            TakeChanged();
+         }
       }
 
       if (mPlaying)
       {
-         double playhead = beats - mPlayStartBeat;
+         const int count = mRecordedCount.load(std::memory_order_relaxed);
          const double loopLen = std::max(0.03125, mRecordedLengthBeats);
+         double playhead = beats - mPlayStartBeat;
+         if (loop && (playhead < 0.0 || playhead >= 2.0 * loopLen))
+         {
+            // The song position jumped (a DAW's loop, a seek): carry on in phase from here.
+            ForceOffAllSounding();
+            StartPlayingAt(beats, mPlayStartBeat);
+            playhead = beats - mPlayStartBeat;
+         }
          if (playhead >= loopLen)
          {
             if (loop)
@@ -4762,7 +4757,7 @@ public:
             }
             else
             {
-               mPlaying = false;
+               SetPlaying(false);
                ForceOffAllSounding();
             }
          }
@@ -4770,7 +4765,7 @@ public:
          if (mPlaying)
          {
             const bool useGlobalScale = mUseGlobalScale.load(std::memory_order_relaxed);
-            while (mPlayIndex < mRecordedCount && mRecorded[mPlayIndex].beat <= playhead)
+            while (mPlayIndex < count && mRecorded[mPlayIndex].beat <= playhead)
             {
                const RecEvt& r = mRecorded[mPlayIndex];
                NoteEvent out;
@@ -4811,12 +4806,11 @@ public:
                mPlayIndex++;
             }
          }
-         mPlayheadReadout.store(playhead / loopLen, std::memory_order_relaxed);
+         mPlayheadReadout.store((float)(playhead / loopLen), std::memory_order_relaxed);
       }
 
       mRecordingReadout.store(mRecording, std::memory_order_relaxed);
       mPlayingReadout.store(mPlaying, std::memory_order_relaxed);
-      mRecordedCountReadout.store(mRecordedCount, std::memory_order_relaxed);
       mRecordedLengthReadout.store((float)(mRecording ? (beats - mRecordStartBeat) : mRecordedLengthBeats),
                                    std::memory_order_relaxed);
    }
@@ -4829,41 +4823,169 @@ public:
    {
       mLoop.store(n.loop, std::memory_order_relaxed);
       mUseGlobalScale.store(n.useGlobalScale, std::memory_order_relaxed);
+      mIncoming.DrainRetired();
    }
-   void SendCommand(Command c) { mCommand.store(c, std::memory_order_relaxed); }
+   void SendCommand(Command c, uint32_t takeId = 0)
+   {
+      const int tail = mCommandTail.load(std::memory_order_relaxed);
+      const int next = (tail + 1) % kCommandSlots;
+      if (next == mCommandHead.load(std::memory_order_acquire))
+         return; // no audio thread has run for a whole ring of presses
+      mCommands[tail] = { c, takeId };
+      mCommandTail.store(next, std::memory_order_release);
+   }
+   void PushTake(const Take& take)
+   {
+      mPushedTakes++;
+      auto* t = new IncomingTake();
+      t->take = take;
+      t->serial = mPushedTakes;
+      mIncoming.Push(t);
+   }
+   // The last pushed take has reached the audio thread, so its own state is the newer one.
+   bool TakeArrived() const { return mArrivedTake.load(std::memory_order_acquire) == mPushedTakes; }
+   uint32_t TakeRevision() const { return mTakeRevision.load(std::memory_order_acquire); }
+   // Copies the live take. The events below the count never change within a
+   // take, so only a take that started over meanwhile makes it try again.
+   uint32_t CopyTake(Take& out) const
+   {
+      uint32_t rev = 0;
+      for (int attempt = 0; attempt < 8; attempt++)
+      {
+         rev = mTakeRevision.load(std::memory_order_acquire);
+         const uint32_t id = mTakeId.load(std::memory_order_acquire);
+         const int count = std::min(mRecordedCount.load(std::memory_order_acquire), NoteCapturerNode::kMaxEvents);
+         out.events.assign(mRecorded.begin(), mRecorded.begin() + count);
+         out.lengthBeats = mRecordingReadout.load(std::memory_order_relaxed)
+                              ? std::max((double)mRecordedLengthReadout.load(std::memory_order_relaxed), count > 0 ? out.events.back().beat : 0.0)
+                              : mLengthShared.load(std::memory_order_relaxed);
+         out.playPhase = mPhaseShared.load(std::memory_order_relaxed);
+         out.playing = mPlayingShared.load(std::memory_order_relaxed);
+         out.id = id;
+         if (mTakeId.load(std::memory_order_acquire) == id)
+            break;
+      }
+      return rev;
+   }
 
    bool IsRecording() const { return mRecordingReadout.load(std::memory_order_relaxed); }
    bool IsPlaying() const { return mPlayingReadout.load(std::memory_order_relaxed); }
    double RecordedLengthBeats() const { return (double)mRecordedLengthReadout.load(std::memory_order_relaxed); }
-   int RecordedCount() const { return mRecordedCountReadout.load(std::memory_order_relaxed); }
+   int RecordedCount() const { return mRecordedCount.load(std::memory_order_acquire); }
    double Playhead01() const { return (double)mPlayheadReadout.load(std::memory_order_relaxed); }
 
-   // Main thread only - reads the same fixed array the audio thread wrote,
-   // tolerating the rare torn read the same way the held-key bitmap does.
-   int RecordedNoteOns(int outNote[NoteCapturerNode::kMaxEvents], float outBeat[NoteCapturerNode::kMaxEvents]) const
+private:
+   struct PostedCommand
    {
-      const int count = std::min(mRecordedCount, NoteCapturerNode::kMaxEvents);
-      int n = 0;
-      for (int i = 0; i < count; i++)
-      {
-         if (!mRecorded[i].isNoteOn)
-            continue;
-         outNote[n] = mRecorded[i].note;
-         outBeat[n] = (float)mRecorded[i].beat;
-         n++;
-      }
-      return n;
+      Command command = kNone;
+      uint32_t takeId = 0;
+   };
+   struct IncomingTake
+   {
+      Take take;
+      uint32_t serial = 0;
+   };
+   static constexpr int kCommandSlots = 16;
+
+   void TakeChanged() { mTakeRevision.fetch_add(1, std::memory_order_acq_rel); }
+   void SetPlaying(bool on)
+   {
+      mPlaying = on;
+      mPlayingShared.store(on, std::memory_order_relaxed);
+      TakeChanged();
+   }
+   // Plays the loop whose laps start at `anchor` (any lap), from where it is at `beats`. What already started in
+   // this lap stays silent rather than sounding all at once.
+   void StartPlayingAt(double beats, double anchor)
+   {
+      const double loopLen = std::max(0.03125, mRecordedLengthBeats);
+      mPlayStartBeat = anchor + std::floor((beats - anchor) / loopLen) * loopLen;
+      const double playhead = beats - mPlayStartBeat;
+      const int count = mRecordedCount.load(std::memory_order_relaxed);
+      mPlayIndex = 0;
+      while (mPlayIndex < count && mRecorded[mPlayIndex].beat < playhead)
+         mPlayIndex++;
+   }
+   // The id goes through 0 so that a copy being made on the main thread sees it move and starts over.
+   void SwitchTake(uint32_t id, int count, const RecEvt* events = nullptr)
+   {
+      mTakeId.store(0, std::memory_order_release);
+      mRecordedCount.store(0, std::memory_order_release);
+      std::copy(events, events + count, mRecorded.begin());
+      mRecordedCount.store(count, std::memory_order_release);
+      mTakeId.store(id, std::memory_order_release);
+   }
+   void SetLength(double beats)
+   {
+      mRecordedLengthBeats = std::max(0.03125, beats);
+      mLengthShared.store(mRecordedLengthBeats, std::memory_order_relaxed);
    }
 
-private:
-   struct RecEvt
+   void RunCommand(const PostedCommand& c, double beats)
    {
-      int note = 0;
-      float velocity = 0.0f;
-      bool isNoteOn = false;
-      double beat = 0.0;
-      int voiceId = 0;
-   };
+      switch (c.command)
+      {
+      case kStartRecord:
+         ForceOffAllSounding();
+         SwitchTake(c.takeId, 0);
+         mRecording = true;
+         mRecordStartBeat = beats;
+         SetPlaying(false);
+         break;
+      case kStopRecord:
+         if (!mRecording)
+            break;
+         mRecording = false;
+         SetLength(beats - mRecordStartBeat);
+         TakeChanged();
+         break;
+      case kStartPlay:
+         if (mRecordedCount.load(std::memory_order_relaxed) > 0)
+         {
+            if (mRecording)
+            {
+               mRecording = false;
+               SetLength(beats - mRecordStartBeat);
+            }
+            mPlayStartBeat = beats;
+            mPlayIndex = 0;
+            const double loopLen = std::max(0.03125, mRecordedLengthBeats);
+            mPhaseShared.store(beats - std::floor(beats / loopLen) * loopLen, std::memory_order_relaxed);
+            SetPlaying(true);
+         }
+         break;
+      case kStopPlay:
+         SetPlaying(false);
+         ForceOffAllSounding();
+         break;
+      case kClear:
+         SwitchTake(0, 0);
+         mRecording = false;
+         SetLength(1.0);
+         SetPlaying(false);
+         ForceOffAllSounding();
+         break;
+      default:
+         break;
+      }
+   }
+
+   void AdoptTake(const IncomingTake& in, double beats)
+   {
+      ForceOffAllSounding();
+      const int count = std::min((int)in.take.events.size(), NoteCapturerNode::kMaxEvents);
+      SwitchTake(in.take.id, count, in.take.events.data());
+      mRecording = false;
+      SetLength(in.take.lengthBeats);
+      mPhaseShared.store(in.take.playPhase, std::memory_order_relaxed);
+      if (in.take.playing && count > 0)
+         StartPlayingAt(beats, in.take.playPhase);
+      SetPlaying(in.take.playing && count > 0);
+      mRecordingReadout.store(false, std::memory_order_relaxed);
+      mPlayingReadout.store(mPlaying, std::memory_order_relaxed);
+      mRecordedLengthReadout.store((float)mRecordedLengthBeats, std::memory_order_relaxed);
+      mArrivedTake.store(in.serial, std::memory_order_release);
+   }
 
    void ForceOffAllSounding()
    {
@@ -4886,8 +5008,11 @@ private:
    NoteEventQueue* mInbox = nullptr;
    int mNoteCursor = -1;
 
-   RecEvt mRecorded[NoteCapturerNode::kMaxEvents];
-   int mRecordedCount = 0;
+   // Sized once here, so recording never allocates on the audio thread.
+   std::vector<RecEvt> mRecorded = std::vector<RecEvt>((size_t)NoteCapturerNode::kMaxEvents);
+   std::atomic<int> mRecordedCount { 0 };
+   std::atomic<uint32_t> mTakeId { 0 };
+   std::atomic<uint32_t> mTakeRevision { 0 };
    bool mRecording = false;
    bool mPlaying = false;
    double mRecordStartBeat = 0.0;
@@ -4897,12 +5022,19 @@ private:
    VoiceIdMap<int, 128> mSounding; // voiceId -> note, for ones currently sounding during playback
    std::atomic<uint64_t> mHeldBits[2] { { 0 }, { 0 } };
 
-   std::atomic<int> mCommand { kNone };
+   SampleSlotT<IncomingTake> mIncoming; // a take loaded or undone back, main thread to audio thread
+   uint32_t mPushedTakes = 0;           // main thread only
+   std::atomic<uint32_t> mArrivedTake { 0 };
+
+   PostedCommand mCommands[kCommandSlots];
+   std::atomic<int> mCommandHead { 0 }, mCommandTail { 0 };
    std::atomic<bool> mLoop { true };
    std::atomic<bool> mUseGlobalScale { false };
    std::atomic<bool> mRecordingReadout { false };
    std::atomic<bool> mPlayingReadout { false };
-   std::atomic<int> mRecordedCountReadout { 0 };
+   std::atomic<bool> mPlayingShared { false };
+   std::atomic<double> mLengthShared { 1.0 };
+   std::atomic<double> mPhaseShared { 0.0 };
    std::atomic<float> mRecordedLengthReadout { 1.0f };
    std::atomic<float> mPlayheadReadout { 0.0f };
 
@@ -4918,8 +5050,7 @@ void NoteCapturerNode::CookIfNeeded(int frameId)
    if (frameId == mLastCookFrame)
       return;
    mLastCookFrame = frameId;
-   if (!mAudioNode)
-      mAudioNode = std::make_unique<AudioNoteCapturerNode>();
+   GetAudioNode();
    mAudioNode->PushParams(*this);
 }
 
@@ -4927,6 +5058,127 @@ void NoteCapturerNode::VisitParams(ParamVisitor& v)
 {
    v.Bool("loop", loop);
    v.Bool("useGlobalScale", useGlobalScale);
+
+   SyncTake();
+   if (mTakeTextStale)
+   {
+      mTakeText = EncodeTake(mTake);
+      mTakeTextStale = false;
+   }
+   std::string text = mTakeText;
+   v.Text("take", text);
+   if (text == mTakeText)
+      return;
+   Take saved;
+   if (!DecodeTake(text, saved))
+      return;
+   // A snapshot taken during this same take holds a part of it; the take here has all of it.
+   if (saved.id != 0 && saved.id == mTake.id && saved.events.size() <= mTake.events.size())
+      return;
+   SetTake(std::move(saved));
+}
+
+// "v1 <id> <length> <plays> <phase>;note,velocity,on,beat,voice;..." with voices numbered from 0 in order of
+// appearance, so the same take always reads the same. Empty: no take.
+std::string NoteCapturerNode::EncodeTake(const Take& take)
+{
+   if (take.id == 0 && take.events.empty())
+      return std::string();
+   char buf[160];
+   snprintf(buf, sizeof(buf), "v1 %08x %.12g %d %.12g", take.id, take.lengthBeats, take.playing ? 1 : 0, take.playPhase);
+   std::string out = buf;
+   out.reserve(out.size() + take.events.size() * 32);
+   std::unordered_map<int, int> voices;
+   for (const Event& e : take.events)
+   {
+      const int voice = voices.emplace(e.voiceId, (int)voices.size()).first->second;
+      snprintf(buf, sizeof(buf), ";%d,%.9g,%d,%.12g,%d", e.note, (double)e.velocity, e.isNoteOn ? 1 : 0, e.beat, voice);
+      out += buf;
+   }
+   return out;
+}
+
+bool NoteCapturerNode::DecodeTake(const std::string& text, Take& out)
+{
+   out = Take();
+   if (text.empty())
+      return true;
+   unsigned int id = 0;
+   int playing = 0;
+   if (sscanf(text.c_str(), "v1 %x %lf %d %lf", &id, &out.lengthBeats, &playing, &out.playPhase) != 4)
+      return false;
+   if (!std::isfinite(out.lengthBeats) || !std::isfinite(out.playPhase))
+      return false;
+   out.lengthBeats = std::max(0.03125, out.lengthBeats);
+   out.id = id;
+   out.playing = playing != 0;
+   double lastBeat = 0.0;
+   // Read number by number: sscanf measures the whole rest of the text on every call, which a long take makes slow.
+   const char* at = std::strchr(text.c_str(), ';');
+   while (at != nullptr && *at == ';' && (int)out.events.size() < kMaxEvents)
+   {
+      double field[5] = {};
+      int read = 0;
+      at++;
+      for (; read < 5; read++)
+      {
+         char* end = nullptr;
+         field[read] = std::strtod(at, &end);
+         if (end == at || !std::isfinite(field[read]))
+            break;
+         at = end;
+         if (*at == ',')
+            at++;
+      }
+      if (read < 5)
+      {
+         at = std::strchr(at, ';'); // a damaged event is left out, the rest is kept
+         continue;
+      }
+      if (*at != ';')
+         at = std::strchr(at, ';');
+      if (field[0] < 0.0 || field[0] > 127.0 || std::fabs(field[4]) > 1e9)
+         continue;
+      Event e;
+      e.note = (int)field[0];
+      e.velocity = (float)field[1];
+      e.isNoteOn = field[2] != 0.0;
+      e.beat = lastBeat = std::max(lastBeat, field[3]); // the player walks them in order
+      e.voiceId = (int)field[4];
+      out.events.push_back(e);
+   }
+   return true;
+}
+
+void NoteCapturerNode::SyncTake()
+{
+   if (!mAudioNode || !mAudioNode->TakeArrived() || (mAudioNode->TakeRevision() == mTakeSeen && !mAudioNode->IsRecording()))
+      return;
+   mTakeSeen = mAudioNode->CopyTake(mTake);
+   mTakeTextStale = true;
+}
+
+const NoteCapturerNode::Take& NoteCapturerNode::CurrentTake()
+{
+   SyncTake();
+   return mTake;
+}
+
+void NoteCapturerNode::SetTake(Take take)
+{
+   // The ids must not meet those of notes sounding now, or a note-off here would end a note played elsewhere.
+   std::unordered_map<int, int> fresh;
+   for (Event& e : take.events)
+   {
+      auto it = fresh.find(e.voiceId);
+      if (it == fresh.end())
+         it = fresh.emplace(e.voiceId, NextVoiceId()).first;
+      e.voiceId = it->second;
+   }
+   mTake = std::move(take);
+   mTakeTextStale = true;
+   GetAudioNode();
+   mAudioNode->PushTake(mTake);
 }
 
 AudioNode* NoteCapturerNode::GetAudioNode()
@@ -4939,7 +5191,11 @@ AudioNode* NoteCapturerNode::GetAudioNode()
 void NoteCapturerNode::StartRecording()
 {
    GetAudioNode();
-   mAudioNode->SendCommand(AudioNoteCapturerNode::kStartRecord);
+   static std::random_device sSeed;
+   uint32_t id = 0;
+   while (id == 0)
+      id = (uint32_t)sSeed();
+   mAudioNode->SendCommand(AudioNoteCapturerNode::kStartRecord, id);
 }
 
 void NoteCapturerNode::StopRecording()
@@ -4968,32 +5224,27 @@ void NoteCapturerNode::ClearRecording()
 
 bool NoteCapturerNode::IsRecording() const
 {
-   return mAudioNode ? mAudioNode->IsRecording() : false;
+   return mAudioNode && mAudioNode->TakeArrived() && mAudioNode->IsRecording();
 }
 
 bool NoteCapturerNode::IsPlaying() const
 {
-   return mAudioNode ? mAudioNode->IsPlaying() : false;
+   return mAudioNode && mAudioNode->TakeArrived() ? mAudioNode->IsPlaying() : mTake.playing;
 }
 
 double NoteCapturerNode::RecordedLengthBeats() const
 {
-   return mAudioNode ? mAudioNode->RecordedLengthBeats() : 0.0;
+   return mAudioNode && mAudioNode->TakeArrived() ? mAudioNode->RecordedLengthBeats() : mTake.lengthBeats;
 }
 
 int NoteCapturerNode::RecordedCount() const
 {
-   return mAudioNode ? mAudioNode->RecordedCount() : 0;
+   return mAudioNode && mAudioNode->TakeArrived() ? mAudioNode->RecordedCount() : (int)mTake.events.size();
 }
 
 double NoteCapturerNode::Playhead01() const
 {
    return mAudioNode ? mAudioNode->Playhead01() : 0.0;
-}
-
-int NoteCapturerNode::RecordedNoteOns(int outNote[kMaxEvents], float outBeat[kMaxEvents]) const
-{
-   return mAudioNode ? mAudioNode->RecordedNoteOns(outNote, outBeat) : 0;
 }
 
 void NoteCapturerNode::HeldKeys(bool out[128]) const
