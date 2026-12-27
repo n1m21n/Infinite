@@ -35,6 +35,12 @@ bool FeedbackNode::EnsureShader()
    return mProgram != 0;
 }
 
+void FeedbackNode::Clear()
+{
+   GLUtil::DestroyFbo(mBuffers[0]);
+   GLUtil::DestroyFbo(mBuffers[1]);
+}
+
 void FeedbackNode::CookIfNeeded(int frameId)
 {
    if (mLastCookFrame == frameId)
@@ -304,7 +310,9 @@ void ReactionDiffusionNode::Seed(int w, int h)
 {
    GLUtil::EnsureFbo(mState[0], w, h, GL_RGBA16F);
    GLUtil::EnsureFbo(mState[1], w, h, GL_RGBA16F);
-   const float seedValue = (float)SpawnSeed::Next(SpawnSeed::ReactionDiffusion) * 7.13f;
+   if (mSeedValue < 0.0f)
+      mSeedValue = (float)SpawnSeed::Next(SpawnSeed::ReactionDiffusion) * 7.13f;
+   const float seedValue = mSeedValue;
    GLUtil::RunShaderPass(mState[mFront], mSeedProgram, [this, seedValue]()
    {
       glUniform1f(GLUtil::UniformLoc(mSeedProgram, "uSeed"), seedValue);
