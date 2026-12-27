@@ -11,9 +11,9 @@ For the agent that carries this on in a fresh session. Branch `claude/amazing-ha
 - Limits: one session, no subagents, test once at the end of each topic, push to a branch only. No release, tag, website change or pull request. No AI attribution in commits, no em dashes. Take routine decisions alone.
 - Read first: `AGENTS.md`, `docs/project/DECISIONS.md`, skills `infinite-lifecycle` and `research-standard`.
 
-## On hold since 27 December, at the owner's word
+## Under way again since 27 December, at the owner's word
 
-The owner put the research on hold so that bug fixes and the next release come first. Start nothing here until they ask. No run is under way.
+The hold of 27 December was lifted the same day. Order: proof of done (final run on unseen pieces), same twice (cut-off final run again, whole), heard and exported (cut-off practice run again, lock, final run), then down `AGENDA.md`. Each study is brought to paper standard before a new topic is started. Nothing is submitted or published. Another session does the bug fixes and the next release on `bugfix/research-repairs`, `bugfix/release-2.5.0-prep` and `claude/magical-gates-v3sndq`: leave those branches alone.
 
 ## Where it stands
 
