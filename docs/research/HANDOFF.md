@@ -11,22 +11,41 @@ For the agent that carries this on in a fresh session. Branch `claude/amazing-ha
 - Limits: one session, no subagents, test once at the end of each topic, push to a branch only. No release, tag, website change or pull request. No AI attribution in commits, no em dashes. Take routine decisions alone.
 - Read first: `AGENTS.md`, `docs/project/DECISIONS.md`, skills `infinite-lifecycle` and `research-standard`.
 
-## Where it stands now (26 December, evening)
+## On hold since 27 December, at the owner's word
 
-| Topic | State | Next |
+The owner put the research on hold so that bug fixes and the next release come first. Start nothing here until they ask. No run is under way.
+
+## Where it stands
+
+| Topic | State | Next step |
 |---|---|---|
 | Cheap looking | Closed, written up. Same bits on all 38 steady pieces; main aim (30 s) killed | nothing |
-| One meaning | Closed, two rounds, full paper draft `one-meaning/paper/paper.pdf` | only gaps from outside: a real graphics card, Metal, a second reader, the owner's name and note on AI use |
-| Proof of done, relative goals | Practice done (0 of 193 good edits refused, 98 % of wrong ones caught), **method locked** | held-out: `ask.py T --jobs 1..3`, then `ask.py U --jobs 3`, app of `05ae0d5b`; then `score.py`, write up |
-| Same twice | **Method locked.** Practice pieces play on the repaired app (`05ae0d5b`), all the same so far | `play.py held_out --tag before` (app of `fc2b0a21` plus `everywhere`), `--tag after` (app of `05ae0d5b`), `calibration --tag before`; score; causes; write up; correct the promise in `docs/headless/GUIDE.md` (lines 3 and 412, then `tools/gen-agent-docs.py`) |
-| Heard and exported (agenda 1, second half) | Registered, 38 practice pieces running on the unrepaired app (`0e62b989`). Repair written: play from the start starts over (`src/app/graph/StartOver.h`, `AudioTopology.cpp`) | `run.py practice after`, settle 3.1, lock, `run.py held_out before` and `after`, `score.py held_out after before` |
-| End-of-topic tests | All pass on `05ae0d5b`: five Python files, 271 smoke checks. The 40-node check needs up to 15 minutes a run without a graphics card, so run it alone: `tools/determinism-check.py tests/headless/patch_video.inf --times 0,1 --audio-seconds 1 --timeout 2400` | again at the end, after the start-over repair |
+| One meaning | Closed, two rounds, second graphics driver included, full paper draft `one-meaning/paper/paper.pdf` | only gaps from outside: a real graphics card, Metal, a second reader, the owner's name and note on AI use |
+| Proof of done, relative goals | Practice done (0 of 193 good edits refused, 98 % of 347 wrong ones caught), **method locked**. No held-out row exists | app of `05ae0d5b`: `ask.py T`, then `ask.py U --jobs 3` (up to 45 minutes a piece), `score.py`, write up |
+| Same twice | **Method locked.** Repaired app (`05ae0d5b`) on 36 practice pieces: 33 could be judged, all 33 the same in a second run and after another piece, all 30 measured on a busy machine too | `held_out_before.jsonl` holds 2 rows of a run that was cut off: run it again whole. `play.py held_out --tag before` (app of `fc2b0a21` plus the `everywhere` option), `--tag after` (`05ae0d5b`), `calibration --tag before`; score; write up; then correct the promise in `docs/headless/GUIDE.md` (lines 3 and 412, then `tools/gen-agent-docs.py`) |
+| Heard and exported | Registered. `practice_before.jsonl` was cut off at 19 of 38 pieces (app of `0e62b989`): run it again whole. On the first 14 judged, 13 exports were not what was last heard. **Practice only, no evidence yet.** Repairs below | `run.py practice after`, leave out the two pieces with Brain Source (a stand-in for a live input), settle 3.1, lock, `run.py held_out before` and `after`, `score.py held_out after before` |
+| Picture and sound in step | Prior art only (`docs/prior-art/2026-12-26-in-step.md`) | register a study |
 
-After these, the order of `AGENDA.md`: picture and sound in step, old pieces after an update, edits that cannot hurt a running show, flash check.
+After these, the order of `AGENDA.md`: old pieces after an update, edits that cannot hurt a running show, flash check. What each study lacks as a paper: `PAPER_READINESS.md`.
 
 **Waits for the owner's word:** running older published releases of Infinite here, to check whether old pieces still sound the same. Without it, build the old tags from source.
 
-**Rules while a study runs:** its app does not change; "quiet" in same twice means no more runs at once than cores, so nothing heavy beside it.
+**Rules while a study runs:** its app does not change; "quiet" in same twice means no more runs at once than cores.
+
+## Repairs on this branch that a release may want
+
+None of these is on `main`. Each was found by a study.
+
+| What a user met | Commit | Checked |
+|---|---|---|
+| A menu choice written as a word (`i a.table Vocal`, `i scale natural minor`) was dropped when the app opened the file: another key, another sound, no warning. The command line export read it right. 7 of 922 pieces in the repo have such words | `0e679c3e` | `tests/headless/session/test_heard.py`, fails without it |
+| Playing from the start a second time gave another take than the first and than the export: random notes went on where they were, voices and oscillators stood anywhere | `0938da69` | same test, fails without it. The timeline's sound-only export in this commit was read, not measured. Not tried on a Mac, in a DAW or with a real sound card |
+| Predictive Notes, "movement" source: every note was as long as what was left of the sound card's buffer | `a402ef8b` | one piece, at 128 and 512 samples and exported. No test yet |
+| Whole numbers, menus and switches moved by a cable or a gesture stood still in measurements of a session | `0a01335a` | one piece, by hand |
+| Field: the same line meant other things for sound, picture and shape | `8d71c56e` | `tests/headless/field/test_one_meaning.py` and the study |
+| Trails, feedback, Field Pixel, Brain Source, recorded movements carried something over from an earlier run | `8d71c56e`, `dcd20760`, `525352b4` | `tests/headless/session/test_same_twice.py` |
+
+**Tests, exactly:** the five older Python files under `tests/headless` passed during 26 December, the last time on `05ae0d5b` for `test_same_twice`, `test_proof` and `test_session`. `test_heard` passed on `0e679c3e`. The whole smoke check ran before the last three repairs: 270 passed, one ran out of time and passed alone with more time (`tools/determinism-check.py tests/headless/patch_video.inf --times 0,1 --audio-seconds 1 --timeout 2400`). **The branch head has not been through the whole set.** Run all of it before taking anything over.
 
 ## Build
 
@@ -52,4 +71,4 @@ If the ONNX Runtime package cannot be downloaded (it could not here), take the v
 
 ## Prompt to continue
 
-> Work on the repo n1m21n/Infinite, branch `claude/amazing-hamilton-kxkruw`. Read `docs/research/HANDOFF.md` first, then the files it names, and carry on the research from the table "Where it stands now". Keep to the limits written there. Push to that branch if this session may, otherwise to a new branch made from it, and tell me which.
+> Work on the repo n1m21n/Infinite, branch `claude/amazing-hamilton-kxkruw`. Read `docs/research/HANDOFF.md` first, then the files it names, and carry on the research from the table "Where it stands". Keep to the limits written there. Push to that branch if this session may, otherwise to a new branch made from it, and tell me which.
