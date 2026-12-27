@@ -1,0 +1,44 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[hyphens]{url}
+\usepackage{lmodern,microtype,booktabs,amsmath}
+\usepackage[margin=19mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{tables/numbers}
+\title{Same Twice: Does One Piece Give the Same Sound,\\Picture and Shape Every Time?}
+\author{\textit{Author line to be set before submission}}
+\date{Draft}
+\begin{document}
+\maketitle
+\input{abstract}
+
+\section{Introduction}
+A regression test, a render farm, a receipt and a program comparing two edits all assume one thing: when the output differs, the piece differed. The usual way to check the assumption is to render a piece twice and compare. Both renders are then made under the same conditions, on a machine with nothing else to do, by a process that has done nothing else.
+
+We ask whether a piece of sound, pictures and 3D shapes gives the same output when it is played again from its start, also in a process that has already played something else and on a machine that is busy, and whether rendering twice notices when it does not. We study this in Infinite, an open-source audiovisual workstation in which all three kinds of output come from one graph of nodes.
+
+\section{Related work}
+Sums of floating-point numbers taken in parallel depend on the order of the threads and differ between runs~\cite{fpna}. Recent work on language models and neural networks either makes the bits equal across hardware or accepts results within a measured tolerance~\cite{tao}; the same GPU program can also differ between vendors~\cite{gpunum}. For audio plugins, one tool renders twice in fresh processes and seals the output hashes in a manifest; its author says this does not show portability~\cite{vstbench}. Tests that pass and fail without a change to the code are a known problem of software testing, with asynchronous waits, concurrency and order between tests among their main causes~\cite{flaky}. The conditions below ask for the same causes in the output of a creative tool. Musicians report exports of one project that do not cancel against each other~\cite{sos}. A short search did not find the same measurement over a set of pieces with sound, picture and shape together, with the render-twice test scored against it; absence in a short search is not proof of absence.
+
+\section{Method}
+\textbf{Measurement.} A session without a window opens the text of a piece and plays two seconds of it on the piece's own clock. Of each output it keeps sound samples, the picture at five moments and 3D points at five moments, each reduced to a hash and to a few numbers.
+
+\textbf{Conditions.} \emph{Reference}: a fresh process on a quiet machine. \emph{Again}: a second such process; this is the usual test. \emph{Used}: a process that first opened and played another piece. \emph{Busy}: a fresh process while eight other processes keep every core working. \emph{Other path}: Mesa's software renderer with 128-bit vectors, a stand-in for another graphics device. A machine is quiet when no more runs than it has cores run at once.
+
+\textbf{Verdicts.} A run is \emph{the same} when every hash equals the reference, \emph{close} when the numbers stay within the tolerance the engine allows between two machines (0.5\,dB for levels), and \emph{different} otherwise. A run over five minutes is stopped and counted as not measured; a piece whose reference is stopped is left out.
+
+\textbf{Pieces.} Causes are looked for only in \scalibration{} calibration pieces (templates and community pieces). The \sheld{} held-out pieces (community pieces, larger works and unused templates) were fixed by seed before any run, and are played by the engine as it was before the repairs and by the engine after them.
+
+\textbf{Registration.} Before any run we wrote: (H1) the usual test finds at least 95\,\% the same; (H2) at least 10\,\% of the pieces that pass it are not the same when used or busy; (H3) at most five causes cover 80\,\% of the calibration pieces that differ; (H4) after repairs at least 95\,\% are the same in all of again, used and busy; (H5) the other path gives the same or close for at least 90\,\%. Each has a lower bar at which we drop it. Intervals are 95\,\%, by bootstrap over pieces.
+
+\input{results}
+
+\section{Threats to validity}
+One machine and software graphics; the other path is probably kinder than a second graphics card. Two seconds per piece, so slow drift is missed. Only outputs are compared. No camera, microphone or other live input. The calibration templates are Infinite's own, and ten community pieces had been seen to differ in an earlier study, though not why. The repairs and the measurement were made by the same author.
+
+\section{Availability}
+Engine, scripts, rows and registration are in the Infinite repository under \path{docs/research/same-twice}, with the commit of every run.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

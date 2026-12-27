@@ -1,0 +1,39 @@
+\begin{thebibliography}{1}
+
+\bibitem{vstbench}
+Youssef Hemimy.
+\newblock vst-bench-ml: Auditable dataset generation for audio plugins, 2026.
+\newblock arXiv:2610.20465.
+
+\bibitem{flaky}
+Qingzhou Luo, Farah Hariri, Lamyaa Eloussi, and Darko Marinov.
+\newblock An empirical analysis of flaky tests.
+\newblock In {\em Proc. FSE}, pages 643--653, 2014.
+
+\bibitem{fpna}
+Sanjif Shanmugavelu, Mathieu Taillefumier, Christopher Culver, Oscar Hernandez,
+  Mark Coletti, and Ada Sedova.
+\newblock Impacts of floating-point non-associativity on reproducibility for
+  {HPC} and deep learning applications, 2024.
+\newblock arXiv:2408.05148.
+
+\bibitem{sos}
+{Sound On Sound}.
+\newblock Why aren't my rendered and live plug-in sounds nulling?
+\newblock
+  \url{https://www.soundonsound.com/sound-advice/q-why-arent-my-rendered-and-live-plugin-sounds-nulling}.
+
+\bibitem{tao}
+Jianzhu Yao, Hongxu Su, Taobo Liao, Zerui Cheng, Huan Zhang, Xuechao Wang, and
+  Pramod Viswanath.
+\newblock {TAO}: Tolerance-aware optimistic verification for floating-point
+  neural networks, 2025.
+\newblock arXiv:2510.16028.
+
+\bibitem{gpunum}
+Anwar~Hossain Zahid, Ignacio Laguna, and Wei Le.
+\newblock Testing {GPU} numerics: Finding numerical differences between
+  {NVIDIA} and {AMD} {GPUs}, 2024.
+\newblock arXiv:2410.09172.
+
+\end{thebibliography}
