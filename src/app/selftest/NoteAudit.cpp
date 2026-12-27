@@ -27,6 +27,7 @@
 //           (consumer's inbox cleared) while notes sound: pair integrity at the
 //           consumer, and how many voices it holds open afterwards
 //   LOAD    out-of-range ints from a patch file stay inside the node's tables
+//   LENGTH  Predictive Notes (movement): note length against its rule at 128/512/2048
 //   CPU     ns per 512-frame block while active
 //
 // Only hard invariants fail the run (a note-on without its off at the end of
@@ -39,6 +40,7 @@
 #include "core/Transport.h"
 #include "nodes/NoteNodes.h"
 #include "nodes/PianoRollNode.h"
+#include "nodes/PredictiveNotesNode.h"
 #include "arrange/NoteSchedule.h"
 #include "audio/NoteTheory.h"
 #include "core/Patch.h"
@@ -1084,6 +1086,45 @@ namespace
          printf("NOTEAUDIT CPU   %-18s %8.0f ns per 512-frame block\n", c.name, ns);
       }
    }
+   // ---- LENGTH -----------------------------------------------------------
+   // A generator's note is as long as its own rule says, whatever the sound card's buffer is.
+   void AuditLength(Flags& flags, bool& ok)
+   {
+      constexpr double kBpm = 120.0;
+      constexpr double kWant = 0.4 * kRate * 60.0 / kBpm;   // Predictive Notes, movement: 0.8 of an eighth
+      for (const int block : { 128, 512, 2048 })
+      {
+         auto* n = static_cast<PredictiveNotesNode*>(PredictiveNotesNode::Create());
+         n->sourceMode = 1;
+         Rig rig;
+         if (!rig.Init(n, block))
+         {
+            ok = false;
+            printf("NOTEAUDIT LENGTH Predictive Notes could not be wired FAIL\n");
+            return;
+         }
+         StartTransport(kBpm);
+         rig.Run(4.0);
+         StopTransport();
+         std::map<int, long long> open;
+         int notes = 0;
+         double worst = 0.0;
+         for (const Evt& g : rig.got)
+            if (g.e.isNoteOn)
+               open[g.e.voiceId] = g.sample;
+            else if (open.count(g.e.voiceId) != 0)
+            {
+               worst = std::max(worst, std::abs((double)(g.sample - open[g.e.voiceId]) - kWant));
+               notes++;
+            }
+         printf("NOTEAUDIT LENGTH Predictive Notes   block %4d: %d notes, worst %.1f samples from %.0f\n", block, notes, worst, kWant);
+         if (notes < 8 || worst > 2.0)
+         {
+            flags.Flag("LENGTH", "Predictive Notes", "note length follows the buffer, samples off", worst);
+            ok = false;
+         }
+      }
+   }
 } // namespace
 
 bool RunNoteAudit()
@@ -1117,6 +1158,8 @@ bool RunNoteAudit()
       AuditLoadClamp(ok);
    if (want("RESTART"))
       AuditRestart(flags, ok);
+   if (want("LENGTH"))
+      AuditLength(flags, ok);
    if (want("CPU"))
       AuditCpu();
 
