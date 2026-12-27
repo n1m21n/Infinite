@@ -1,0 +1,51 @@
+{
+ "set": "practice",
+ "policies": {
+  "believe the agent": {
+   "good refused": [
+    0,
+    193
+   ],
+   "wrong caught": [
+    0,
+    347
+   ]
+  },
+  "the line passes after the edit (today's verify)": {
+   "good refused": [
+    7,
+    193
+   ],
+   "wrong caught": [
+    156,
+    347
+   ]
+  },
+  "line": {
+   "good refused": [
+    22,
+    193
+   ],
+   "wrong caught": [
+    342,
+    347
+   ]
+  },
+  "relative": {
+   "good refused": [
+    0,
+    193
+   ],
+   "wrong caught": [
+    340,
+    347
+   ]
+  }
+ },
+ "pieces where the line refuses more good edits, fewer, the same": [
+  8,
+  0,
+  34
+ ],
+ "sign test p": 0.00781
+}

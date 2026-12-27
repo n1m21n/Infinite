@@ -63,6 +63,14 @@ Known before starting: results of two pieces in U (`spectrum-slide`, `pad-wash`)
 - **What a transparent picture looks like is not settled in the app.** The proof counts transparent as black, as the output window does; `picture.strip` and exported movies show the colour underneath. A change of a background's opacity can therefore be plain in one and invisible in the other. Left as it is and counted as it falls.
 - **Method locked 2026-12-26** after 50 practice pieces (42 judged): no change to the rule, the planter or the bars from here on. T and U run on the app of the commit that adds this line. The practice app was three repairs older; none touches the rule. T runs one piece at a time beside another study, U three at a time. That moves only how much fits into 45 minutes.
 
+### 3.2 Added before T and U were run (2026-12-27)
+
+No row of T or U existed. The rule, the planter, the sets and the bars are unchanged.
+
+- **Reported beside H1 to H5 and deciding nothing** (`scripts/baselines.py`, from the same rows): "believe the agent"; "the line passes after the edit", which is what `verify` does today; and an exact two-sided sign test over pieces of whether the line refuses more good edits than the relative wording. On the practice rows: the line after the edit catches 191 of 347 wrong edits and refuses 7 of 193 good ones; 8 pieces favour the relative wording, none the line, p = 0.008.
+- **Machine:** the cloud container of this date (4 threads, 15 GB, no graphics card). T runs one piece at a time beside at most one other study, U three at a time with nothing else heavy.
+- **Once.** A set is run once. A run cut off by the machine is thrown away whole, said here, and run again; rows are never mixed.
+
 ## 4. Results
 
 Practice only, so no evidence yet: of 193 good edits the line refuses 11.4 % (4.7 to 18.5) and the relative request none. Of 347 wrong ones the line catches 98.6 %, the relative request 98.0 %. The 7 it accepts are 4 of W4, all of them the transparent backgrounds of 3.1, and 3 of W2.
