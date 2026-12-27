@@ -7,6 +7,7 @@
 #include "app/AppShared.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "audio/AudioEngine.h"
+#include <regex>
 
 namespace app
 {
@@ -27,7 +28,14 @@ namespace app
       std::string DocText()
       {
          std::string text;
-         Patch::WriteText(BuildPatchData(), text);
+         Patch::Data data = BuildPatchData();
+         data.arrangeSettings.nextId = 1; // ids are never reused, so the counter does not step back with an undo
+         Patch::WriteText(data, text);
+         if (const char* dump = getenv("INFINITE_KEEPTEST_DUMP"))
+         {
+            static int sDump = 0;
+            std::ofstream(AppPaths::FsPath(std::string(dump) + "/" + std::to_string(sDump++) + ".inf")) << text;
+         }
          return text;
       }
 
@@ -124,6 +132,8 @@ namespace app
                   value = std::to_string(std::atof(value.c_str()) * 0.5 + 0.125);
                else if (key == "i op" && type == "Select")
                   continue; // its last operations are old ones, rewritten when a node is made
+               else if (key == "i mode" && type == "Formula")
+                  continue; // Shadertoy is its own node now; a saved mode 1 opens as that node
                else if (key[0] == 'i')
                   value = std::to_string(std::atoi(value.c_str()) + 1);
                else if (key[0] == 'b')
@@ -510,8 +520,12 @@ namespace app
             Undo();
             Same(panel, "delete node, then undo", edited);
          }
+         // Opening numbers the nodes 1..n again, so a gap an undone spawn left closes; uids and settings stay.
+         auto unnumbered = [](const std::string& text) { return std::regex_replace(text, std::regex("(^|\n)node [0-9]+ "), "$1node "); };
          SaveAndOpen();
-         Same(panel, "save, then open", edited);
+         const bool same = unnumbered(DocText()) == unnumbered(edited);
+         printf("KEEPTEST panel  %-14s %-24s %s\n", panel, "save, then open", same ? "kept" : "LOST");
+         Check(same, "save, then open", std::string(panel) + " " + Diff(unnumbered(DocText()), unnumbered(edited)));
       }
 
       int Make(const char* type, float x, float y)
@@ -557,16 +571,16 @@ namespace app
             Do("session", { { "noun", "add" }, { "args", { a.midi, "0" } } }, "session");
             Do("session", { { "noun", "add" }, { "args", { a.midi, "1" } } }, "session");
             Do("session", { { "noun", "sceneset" }, { "args", { "0" } }, { "fields", { { "name", "verse" }, { "tempo", 96.0 } } } }, "session");
-            Panel("session", [&] { Do("session", { { "noun", "quantize" }, { "args", { "4" } } }, "session"); }, a.synth);
+            Panel("session", [&] { Do("session", { { "noun", "quantize" }, { "args", { "1" } } }, "session"); }, a.synth);
          }
          {
             NewPatch();
-            const int knob = Make("Macro", 100, 100);
+            const int knob = Make("Macro Knob", 100, 100);
             Do("perf", { { "action", "add" }, { "args", { "knob", "cutoff" } } }, "performance");
             Do("perf", { { "action", "add" }, { "args", { "fader", "level" } } }, "performance");
             Do("perf", { { "action", "page" }, { "args", { "add" } } }, "performance");
             Do("perf", { { "action", "add" }, { "args", { "toggle", "mute" } } }, "performance");
-            Panel("performance", [&] { Do("perf", { { "action", "page" }, { "args", { "rename", "1", "outro" } } }, "performance"); }, knob);
+            Panel("performance", [&] { Do("perf", { { "action", "page" }, { "args", { "rename", "0", "outro" } } }, "performance"); }, knob);
             Check(gPerfElements.size() == 3 && gPerfLayout.pageCount == 2, "performance controls and pages", "count");
          }
          {
@@ -581,8 +595,8 @@ namespace app
          {
             NewPatch();
             const int scene = Make("Scene 2D", 100, 100);
-            Do("view2d.act", { { "action", "New Layer" } }, "2D View");
-            Panel("2D View", [&] { Do("view2d.act", { { "action", "New Layer" } }, "2D View"); }, scene);
+            Do("view2d.act", { { "action", "New Shape Layer" } }, "2D View");
+            Panel("2D View", [&] { Do("view2d.act", { { "action", "New Type Layer" } }, "2D View"); }, scene);
          }
          {
             NewPatch();
@@ -593,7 +607,7 @@ namespace app
          }
          {
             NewPatch();
-            const int knob = Make("Macro", 100, 100);
+            const int knob = Make("Macro Knob", 100, 100);
             Do("field.pages", { { "do", "add" }, { "name", "wobble" }, { "code", "P.y += 0.1" } }, "Field pages");
             const std::string pages = FieldPatcherSaveState();
             UnrelatedUndo();
@@ -614,6 +628,11 @@ namespace app
          Transport2s();
          const int index = Make(type, 0, 0);
          auto* n = static_cast<N*>(At(index));
+         if (std::string(type) == "Resynthesize") // it runs, and records its pad, only on a picture
+         {
+            std::string wired;
+            Check(ConnectNodes(Make("Shape", -400, 0), 0, index, 0, wired), "a picture is wired", wired);
+         }
          n->CookIfNeeded(sFrame++);
          n->StartRecording();
          for (int i = 0; i < 90; i++)
