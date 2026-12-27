@@ -58,6 +58,14 @@ No run of this study had been made when these were changed.
 
 Known before starting: on the calibration patches of proof-of-done `bci_alpha_bell` (sound) and `compositing` (picture) differed between two measurements in one process, and Shape Resonator did before its wait was added. So H1 may well fail.
 
+### 3.2 Before the whole held-out run (2026-12-27)
+
+The held-out run of 26 December was cut off after 2 rows. Those rows are thrown away (`data/held_out_before.jsonl` is written again from the start). No bar, set or condition changes.
+
+- **Before** is the app of `fc2b0a21` as it stands, without the `everywhere` option named in 3.1: the patch that added only that option was never committed. `play.py` never asks for it, and 3.1 says it changes nothing when not asked for, so no measured number can differ.
+- **Order:** calibration before, held-out before, held-out after, each once and whole. In the quiet conditions 3 runs at a time, beside at most one single-piece run of another study, so no more runs than the 4 cores.
+- **Bars are read on:** H1 and H2 on held-out before, H4 and H5 on held-out after against before, H3 on calibration before.
+
 ## 4. Results
 
 Not measured yet.
