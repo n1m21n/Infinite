@@ -11,7 +11,8 @@
 
 ## Order to finish
 
-1. Build green on all three branches (Mac, Windows, Linux).
+1. Done: Build green on all three branches (Mac, Windows, Linux), 27 Dec. The three merge with no conflicts, and the
+   combined tree adds no self-test failures to the noise listed below.
 2. The owner's yes, then merge undo, repairs and this branch into main. Check the release notes against what was merged.
 3. Watch main's own Build go green.
 4. On the Mac:
