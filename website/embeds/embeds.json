@@ -1290,6 +1290,31 @@
       "slug": "schlieren-thermal-plume",
       "title": "Schlieren Thermal Plume",
       "description": "Audio-reactive optical Schlieren thermal plume refraction shader. Free to embed, made in Infinite by Naman Soni."
+    },
+    {
+      "slug": "compass-needle-rose",
+      "title": "Brass Compass Rose",
+      "description": "Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette."
+    },
+    {
+      "slug": "spinning-record-spiral",
+      "title": "Spinning Record Spiral",
+      "description": "Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette."
+    },
+    {
+      "slug": "dusk-lantern-ripple",
+      "title": "Dusk Lantern Ripple",
+      "description": "Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette."
+    },
+    {
+      "slug": "petal-clock-wheel",
+      "title": "Petal Clock Wheel",
+      "description": "Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette."
+    },
+    {
+      "slug": "ember-ribbon-flame",
+      "title": "Ember Ribbon Flame",
+      "description": "Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette."
     }
   ]
 }

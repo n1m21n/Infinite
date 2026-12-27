@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Dusk Lantern Ripple",
+    "author": "Infinite",
+    "description": "Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette.",
+    "domain": "pixel",
+    "palette": "teri-dusk",
+    "reference_loop": "teri-aankhon-mein-melt-sun"
+  },
+  "device": {
+    "code": "// Dusk Lantern Ripple (Creative Studio palette: teri-dusk)\nparam float waveSpeed = 2.8 [0.4, 6.0];\nparam float sunGlow = 0.40 [0.0, 1.0];\nparam float rippleAmt = 0.90 [0.1, 1.2];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 cCream  = vec3(0.929, 0.910, 0.859);\nvec3 cViolet = vec3(0.361, 0.255, 0.753);\nvec3 cPlum   = vec3(0.251, 0.157, 0.298);\nvec3 cCoral  = vec3(0.906, 0.271, 0.384);\nvec3 cDark   = vec3(0.086, 0.047, 0.094);\n\nfloat horizon = -0.04;\nfloat skyT = clamp((p.y - horizon) / 0.56, 0.0, 1.0);\nvec3 sky = mix(cCoral * 0.45 + cCream * 0.55, cViolet, smoothstep(0.0, 0.72, skyT));\nfloat sd = length(vec2(p.x, p.y - 0.14));\nsky += cCoral * exp(-sd * 5.2) * sunGlow;\nsky = mix(sky, cCream, smoothstep(0.145 + 0.01 * bass, 0.132 + 0.01 * bass, sd));\n\nfloat depth = clamp((horizon - p.y) / 0.48, 0.0, 1.0);\nvec3 water = mix(cPlum, cDark, smoothstep(0.0, 0.9, depth));\nfloat sway = 0.045 * sin(depth * 26.0 - time * 2.2) * (0.4 + depth);\nfloat ripple = smoothstep(0.28, 0.78, sin(depth * (44.0 + depth * 32.0) - time * waveSpeed));\nfloat inRefl = smoothstep(0.16 + depth * 0.16 + 0.03 * bass, 0.015, abs(p.x - sway));\nwater = mix(water, mix(cCream, cCoral, depth), ripple * inRefl * rippleAmt);\n\nvec3 col = mix(water, sky, smoothstep(horizon - 0.005, horizon + 0.005, p.y));\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "waveSpeed": 2.8,
+      "sunGlow": 0.4,
+      "rippleAmt": 0.9
+    }
+  }
+}

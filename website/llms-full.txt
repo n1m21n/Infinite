@@ -921,6 +921,11 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Brick Arch Sun](https://infinitedevices.org/library/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette. (file: https://infinitedevices.org/assets/library/pixel/brick-arch-sun.field)
 - [Sky Stripe Weave](https://infinitedevices.org/library/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette. (file: https://infinitedevices.org/assets/library/pixel/sky-stripe-weave.field)
 - [Schlieren Thermal Plume](https://infinitedevices.org/library/schlieren-thermal-plume.html): Optical Schlieren knife-edge shadowgraphy visualizing rising convective thermal plumes and refractive shockwaves. (file: https://infinitedevices.org/assets/library/pixel/schlieren-thermal-plume.field)
+- [Brass Compass Rose](https://infinitedevices.org/library/compass-needle-rose.html): Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette. (file: https://infinitedevices.org/assets/library/pixel/compass-needle-rose.field)
+- [Spinning Record Spiral](https://infinitedevices.org/library/spinning-record-spiral.html): Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette. (file: https://infinitedevices.org/assets/library/pixel/spinning-record-spiral.field)
+- [Dusk Lantern Ripple](https://infinitedevices.org/library/dusk-lantern-ripple.html): Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette. (file: https://infinitedevices.org/assets/library/pixel/dusk-lantern-ripple.field)
+- [Petal Clock Wheel](https://infinitedevices.org/library/petal-clock-wheel.html): Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette. (file: https://infinitedevices.org/assets/library/pixel/petal-clock-wheel.field)
+- [Ember Ribbon Flame](https://infinitedevices.org/library/ember-ribbon-flame.html): Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette. (file: https://infinitedevices.org/assets/library/pixel/ember-ribbon-flame.field)
 
 ## Library: Sketch
 
@@ -1535,7 +1540,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Warm Folding Synth](https://infinitedevices.org/library/buchla-easel-wavefold-synth.html): West-Coast complex oscillator with linear through-zero FM modulation, 5-stage Buchla wavefolder, and vactrol lowpass gate decay. (file: https://infinitedevices.org/assets/templates/buchla-easel-wavefold-synth.inf)
 - [Bright Glass Synth](https://infinitedevices.org/library/casio-cz-phase-dist-synth.html): Phase-distortion resonant synthesizer using a piecewise-kinked phase transfer function and decaying harmonic resonance envelope. (file: https://infinitedevices.org/assets/templates/casio-cz-phase-dist-synth.inf)
 - [Gamelan Slendro FM Synth](https://infinitedevices.org/library/gamelan-slendro-fm-synth.html): Cast-bronze Balinese gamelan metallophone using paired ombak detuned FM operators, inharmonic partials, and mallet damping. (file: https://infinitedevices.org/assets/templates/gamelan-slendro-fm-synth.inf)
-- [Karplus Bowed Cello Synth](https://infinitedevices.org/library/karplus-bowed-cello-synth.html): Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance. (file: https://infinitedevices.org/assets/templates/karplus-bowed-cello-synth.inf)
+- [Plucked Bowed Cello Synth](https://infinitedevices.org/library/karplus-bowed-cello-synth.html): Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance. (file: https://infinitedevices.org/assets/templates/karplus-bowed-cello-synth.inf)
 
 ## Library: Audio Effects
 
@@ -1737,8 +1742,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Wide Tape Chorus](https://infinitedevices.org/library/boss-ce1-ensemble-fx.html): Boss CE-1 MN3002 BBD analog chorus ensemble with pre-emphasis shelving, dual-rate triangle modulation, and warm JFET preamp saturation. (file: https://infinitedevices.org/assets/templates/boss-ce1-ensemble-fx.inf)
 - [Endless Rising Swirl](https://infinitedevices.org/library/barberpole-dispersion-fx.html): Six-stage allpass dispersion phaser with continuous upward sweep, warm feedback saturation, and resonant harmonic notches. (file: https://infinitedevices.org/assets/templates/barberpole-dispersion-fx.inf)
 - [Clicking Flip-Clock Echo](https://infinitedevices.org/library/solari-relay-clockwork-fx.html): Mechanical split-flap relay-switched rhythmic tapped delay with clockwork flutter, soft-clipped feedback, and bandpass coloration. (file: https://infinitedevices.org/assets/templates/solari-relay-clockwork-fx.inf)
-- [Spectral Comb Resonator FX](https://infinitedevices.org/library/spectral-comb-resonator-fx.html): Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer. (file: https://infinitedevices.org/assets/templates/spectral-comb-resonator-fx.inf)
-- [Analog BBD Ensemble FX](https://infinitedevices.org/library/analog-bbd-ensemble-fx.html): Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread. (file: https://infinitedevices.org/assets/templates/analog-bbd-ensemble-fx.inf)
+- [Shimmer Comb Ring Effect](https://infinitedevices.org/library/spectral-comb-resonator-fx.html): Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer. (file: https://infinitedevices.org/assets/templates/spectral-comb-resonator-fx.inf)
+- [Analog BBD Ensemble Effect](https://infinitedevices.org/library/analog-bbd-ensemble-fx.html): Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread. (file: https://infinitedevices.org/assets/templates/analog-bbd-ensemble-fx.inf)
 
 ## Library: 3D
 
@@ -2165,7 +2170,7 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 
 ## Embeds
 
-- [Embed gallery](https://infinitedevices.org/embeds/): 258 live audio-reactive WebGL visuals, each with a copy-paste iframe
+- [Embed gallery](https://infinitedevices.org/embeds/): 263 live audio-reactive WebGL visuals, each with a copy-paste iframe
 - [Cyber Tunnel](https://infinitedevices.org/embeds/cyber-tunnel.html): Neon cyan rings in perspective around a magenta core. Bass warps the tunnel, mids lift the glow.
 - [Pearl Glow Orb](https://infinitedevices.org/embeds/iridescent-orb.html): A floating pearlescent sphere with a rim and a gloss. Bass pulses it, mids make it wobble.
 - [Hyperspace Tunnel](https://infinitedevices.org/embeds/hyperspace-tunnel.html): Radial stars and light streaks. The warp speeds up on the beat.
@@ -2424,3 +2429,8 @@ Infinite is made by Naman (n1m21n, Naman Soni), an electronic musician and visua
 - [Brick Arch Sun](https://infinitedevices.org/embeds/brick-arch-sun.html): Layered olive, brick, and plum doorway arches framing a warm cream sun over gentle horizontal water stripes, using the Creative Studio khatam-olive-brick palette.
 - [Sky Stripe Weave](https://infinitedevices.org/embeds/sky-stripe-weave.html): Diagonal woven ribbons in purple, red, sky blue, and warm sand sliding smoothly over dark ink to the rhythm, coloured with the Creative Studio crosswalk palette.
 - [Schlieren Thermal Plume](https://infinitedevices.org/embeds/schlieren-thermal-plume.html): Audio-reactive optical Schlieren thermal plume refraction shader. Free to embed, made in Infinite by Naman Soni.
+- [Brass Compass Rose](https://infinitedevices.org/embeds/compass-needle-rose.html): Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette.
+- [Spinning Record Spiral](https://infinitedevices.org/embeds/spinning-record-spiral.html): Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette.
+- [Dusk Lantern Ripple](https://infinitedevices.org/embeds/dusk-lantern-ripple.html): Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette.
+- [Petal Clock Wheel](https://infinitedevices.org/embeds/petal-clock-wheel.html): Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette.
+- [Ember Ribbon Flame](https://infinitedevices.org/embeds/ember-ribbon-flame.html): Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette.

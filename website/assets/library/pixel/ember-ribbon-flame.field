@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Ember Ribbon Flame",
+    "author": "Infinite",
+    "description": "Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette.",
+    "domain": "pixel",
+    "palette": "psych-heat",
+    "reference_loop": "snap-2026-12-19-alpha-ember-flame-n"
+  },
+  "device": {
+    "code": "// Ember Ribbon Flame (Creative Studio palette: psych-heat)\nparam float flowSpeed = 2.1 [0.4, 5.0];\nparam float swayAmp = 0.10 [0.02, 0.25];\nparam float glowAmt = 0.35 [0.0, 1.0];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 cEspresso = vec3(0.149, 0.094, 0.067);\nvec3 cPink     = vec3(0.965, 0.114, 0.467);\nvec3 cOrange   = vec3(0.949, 0.404, 0.137);\nvec3 cGold     = vec3(0.890, 0.839, 0.463);\n\nfloat yNorm = clamp(p.y + 0.5, 0.0, 1.0);\nvec3 col = mix(cEspresso, cEspresso * 1.45 + cPink * 0.14, clamp(0.55 - p.y * 0.7, 0.0, 1.0));\nfloat cx1 = swayAmp * sin(p.y * 4.8 - time * flowSpeed) * (0.25 + 0.75 * yNorm);\nfloat w1 = 0.24 * (1.0 - 0.68 * yNorm) * (0.9 + 0.18 * bass);\nfloat d1 = abs(p.x - cx1);\ncol += cPink * exp(-d1 * 10.0) * (1.0 - yNorm * 0.5) * glowAmt;\ncol = mix(col, cPink, smoothstep(w1 + 0.014, w1 - 0.010, d1) * smoothstep(0.49, 0.30, p.y) * 0.92);\nfloat cx2 = -0.08 + swayAmp * 0.8 * sin(p.y * 5.4 - time * flowSpeed + 1.4) * (0.25 + 0.75 * yNorm);\nfloat w2 = 0.19 * (1.0 - 0.68 * yNorm);\ncol = mix(col, cOrange, smoothstep(w2 + 0.014, w2 - 0.010, abs(p.x - cx2)) * smoothstep(0.49, 0.30, p.y) * 0.92);\nfloat cx3 = 0.06 + swayAmp * 0.6 * sin(p.y * 6.2 - time * flowSpeed + 2.7) * (0.25 + 0.75 * yNorm);\nfloat w3 = 0.13 * (1.0 - 0.68 * yNorm);\ncol = mix(col, cGold, smoothstep(w3 + 0.014, w3 - 0.010, abs(p.x - cx3)) * smoothstep(0.49, 0.30, p.y) * 0.92);\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "flowSpeed": 2.1,
+      "swayAmp": 0.1,
+      "glowAmt": 0.35
+    }
+  }
+}
