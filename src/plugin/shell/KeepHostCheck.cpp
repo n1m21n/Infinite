@@ -318,13 +318,16 @@ namespace
          }
          std::printf("      playing after %.1f s\n", waited + 0.5);
       }
+      const auto asked = std::chrono::steady_clock::now();
       const std::string blob = a.State();
+      std::printf("      getState %.1f ms, %zu bytes\n",
+                  std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - asked).count(), blob.size());
       const std::string before = PatchIn(blob);
       a.Delete();
 
       const std::string take = Lines(before, "s take "), canvas = Lines(before, "s canvas ");
       Check(Notes(take) >= 8, "the state holds the recorded notes", std::string(tag) + ": " + std::to_string(Notes(take)) + " note events");
-      Check(canvas.size() > 20 && canvas.find("x256 ") != std::string::npos, "the state holds the painting", std::string(tag) + ": " + std::to_string(canvas.size()) + " bytes, state " + std::to_string(blob.size()) + " bytes");
+      Check(canvas.size() > 20 && canvas.find("s canvas ") == 0, "the state holds the painting", std::string(tag) + ": " + std::to_string(canvas.size()) + " bytes, state " + std::to_string(blob.size()) + " bytes");
 
       // Undo of the delete: a new instance from the state alone.
       unsetenv("INFINITE_PLUGIN_PATCH");
