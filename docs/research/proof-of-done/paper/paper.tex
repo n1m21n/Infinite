@@ -1,0 +1,56 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,amsmath,url}
+\usepackage[margin=19mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{tables/numbers}
+\title{Proof of Done: Checking an Agent's Edit to a Piece\\of Sound, Picture and Shape}
+\author{\textit{Author line to be set before submission}}
+\date{Draft}
+\begin{document}
+\maketitle
+\input{abstract}
+
+\section{Introduction}
+A person asks a programming agent to make a picture darker. The agent changes a value and reports success. Nothing in that report says whether the picture got darker, whether the sound that drives it still plays, or whether something else moved. In a tool where sound, pictures and 3D shapes are one graph of nodes, a change in one place can reach all three.
+
+We ask whether the engine that already runs such a piece can decide, without a model and without trusting the agent, that an edit did what was asked and left the rest alone, and write that down so that another process can repeat it. We study this in Infinite, an open-source audiovisual workstation.
+
+\textbf{Contributions.} (1)~A deterministic check of an edit over sound, picture and shape, with the area an edit may reach worked out from the piece's own graph. (2)~A registered measurement with planted good and wrong edits, including the hypotheses that failed. (3)~The finding that a request turned into a fixed number fails on pieces that move, and a registered test of asking for more or less than before instead.
+
+\section{Related work}
+Checking what an agent did instead of believing it is an active subject. A study of computer-aided design found that agents often report success wrongly and that measuring before claiming reduces this~\cite{cad}. A benchmark for image editing scores preservation and localisation of edits against known answers~\cite{veriedit}. Editors for game engines and music software read values or capture sound before and after an edit~\cite{strayspark,livepilot}. Comparing two runs of a program instead of one run against a known answer is metamorphic testing~\cite{metamorphic}; moving an assertion's threshold is the most common repair of flaky tests in machine-learning code~\cite{flash}. We did not find one tool that measures sound, picture and shape of the same piece, derives from the piece which parts an edit may affect, and gives a receipt another process can repeat. The search was short; absence in it is not proof of absence.
+
+\section{The check}
+\textbf{Contract.} The person who asks fixes, apart from the agent: the nodes the request is about, a goal, the kinds of output (picture, sound, shape) that may change, and how long to listen and look.
+
+\textbf{Allowed area.} The nodes downstream of the targets in the graph before the edit, through cables and modulation links, and nodes that did not exist before.
+
+\textbf{Findings.} Both versions are loaded fresh and played from their start. An edit is done when the goal failed before and passes after, no node outside the allowed area gives different samples, pixels or points, no output changed in a kind that was not allowed, and no output became silent, black, clipping, frozen or not a number. A node that differs from itself is compared against its own noise. For nodes that only give notes or numbers, a changed setting is the evidence.
+
+\textbf{Goals.} A goal is a number read from a picture or a sound: brightness, contrast, level and the like. It was first stated with a fixed line (``brightness under 0.17''). The second study states it relative to the piece before the edit: over five moments of the same clock, the mean of after minus before must exceed a least step in the asked direction (1\,dB for a level, else 2\,\% of the number), more moments must move that way than not, and three times the difference between two plays of the untouched piece must be exceeded.
+
+\textbf{Receipt.} The receipt holds both versions of the piece, the contract and the findings. It carries no signature: it is checked by running it again.
+
+\section{Method}
+Both studies plant edits with known labels in pieces: three kinds of good edit (the reference edit, another value, the edit with harmless housekeeping) and eight kinds of wrong one (nothing changed, the wrong node, the wrong direction, a second change outside the request, a removed cable, a changed global value, a broken output, a new wiring that reaches another kind of output). A wrong edit that changes nothing anyone could see or hear is dropped and counted. Questions, hypotheses, pass marks and the pieces (fixed by hash) were written before measuring. Intervals are 95\,\%, by bootstrap over pieces. All runs were on one machine without a graphics card, pictures by Mesa's software renderer.
+
+\section{Study 1: a fixed line}
+On \firstPatches{} pieces with \firstGood{} good and \firstWrong{} wrong edits (Table~\ref{tab:first}), the proof caught \firstCatch\,\% of the wrong edits, against \firstLineCatch\,\% for the check of the goal alone. It refused \firstRefuse\,\% of the good ones, over the 10\,\% at which we had said the hypothesis fails. It also did not beat the simple rule that only the asked-for node may differ in the text of the piece, although the way edits were planted favours that rule: every planted damage beside the request is on a second node, and no good edit needs one.
+
+\begin{table*}[t]\centering\input{tables/first}
+\caption{Study 1, first held-out set (Infinite's own templates). Percent. ``Refuses good'' is the share of good edits not accepted.}\label{tab:first}\end{table*}
+
+All refused good edits were pictures driven by the piece's own sound: the line had been read with nothing playing, and the check reads it while the piece plays. A second set, pieces made by other users, was inconclusive: only two could be judged, and the median check took over 30\,s on this machine. Of 111 receipts re-run in a new process all agreed; one altered receipt was accepted, because findings were not counted. That fault was repaired and is not a held-out result.
+
+\input{study2}
+
+\section{Threats to validity}
+The wrong edits are planted by the author of the check, not made by agents at work, and damage beside the request is always on another node. The planter and the check measure with related code, so ``went the asked way'' and the relative goal can agree by construction, although they use other moments and numbers of frames. Requests are made up from controls and directions, not collected from people. Most judged pieces are templates with one layout, so intervals that treat pieces as independent are too narrow. One machine, software graphics: no graphics card, no Mac, no Windows. Pieces that take too long on this machine are left out, and they are the complex ones. No person has repeated any run.
+
+\section{Availability}
+Engine, scripts, per-edit rows and the registrations are in the Infinite repository under \path{docs/research/proof-of-done} and \path{docs/research/relative-goals}, with the commit of every run.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+\end{document}

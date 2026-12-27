@@ -1,0 +1,36 @@
+\begin{thebibliography}{1}
+
+\bibitem{metamorphic}
+Tsong~Yueh Chen, Fei-Ching Kuo, Huai Liu, Pak-Lok Poon, Dave Towey, T.~H. Tse,
+  and Zhi~Quan Zhou.
+\newblock Metamorphic testing: A review of challenges and opportunities.
+\newblock {\em ACM Computing Surveys}, 51(1), 2018.
+
+\bibitem{flash}
+Saikat Dutta, August Shi, Rutvik Choudhary, Zhekun Zhang, Aryaman Jain, and
+  Sasa Misailovic.
+\newblock Detecting flaky tests in probabilistic and machine learning
+  applications.
+\newblock In {\em Proc. ISSTA}, 2020.
+
+\bibitem{livepilot}
+{LivePilot}.
+\newblock \url{https://github.com/dreamrec/livepilot}, version 1.31.1.
+
+\bibitem{cad}
+Carson Rodrigues, Clive Rodrigues, and Aravind Reddy~G.
+\newblock Done is not correct: Measuring silent failures and self-verification
+  calibration when {LLM} agents take {CAD} actions, 2026.
+\newblock arXiv:2611.10063.
+
+\bibitem{strayspark}
+{StraySpark}.
+\newblock Verify {AI} changes in the {Unity} editor, 2026.
+\newblock Product article, 21 October 2026.
+
+\bibitem{veriedit}
+Beyond plausibility: Verifiable fine-grained image editing on structured assets
+  ({VeriEdit-Bench}), 2026.
+\newblock arXiv:2610.04381.
+
+\end{thebibliography}
