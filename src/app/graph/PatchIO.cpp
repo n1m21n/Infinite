@@ -1245,9 +1245,16 @@ namespace app
    // Render Now, --frame, arrange WAV and the self-test fixtures all toggle
    // offline mode, and a missed site would leave loops on the wrong axis.
    // Called once per ApplyModulationAndPalette, before playback is read.
+   static bool sWasOffline = false;
+   void GestureStartLoops(double seconds)
+   {
+      sWasOffline = Transport::Instance().IsOfflineMode();
+      GestureRecorder::Instance().RestartLoops(seconds);
+   }
+
+
    void GestureSyncClockAxis()
    {
-      static bool sWasOffline = false;
       const bool offline = Transport::Instance().IsOfflineMode();
       if (offline == sWasOffline)
          return;

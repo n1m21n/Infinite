@@ -734,6 +734,104 @@ namespace app
    }
 
 
+   namespace
+   {
+      std::map<std::pair<int, int>, std::function<void(int)>> sMenus;
+
+      // Where a node keeps its whole numbers and switches: only these are safe to write to later. Some controls edit a copy
+      // that is gone once they are drawn.
+      struct Members : ParamVisitor
+      {
+         std::set<const void*> whole, flag;
+         void Float(const char*, float&) override {}
+         void Int(const char*, int& v) override { whole.insert(&v); }
+         void Bool(const char*, bool& v) override { flag.insert(&v); }
+         void Text(const char*, std::string&) override {}
+         void Color(const char*, float*) override {}
+      };
+   }
+
+   void RememberMenu(const DiscreteParamHandle& h, const std::function<void(int)>& onSelect)
+   {
+      const std::pair<int, int> key(h.nodeIndex, h.paramIndex);
+      if (h.registered && onSelect && (h.driven || sMenus.find(key) == sMenus.end()))
+         sMenus[key] = onSelect;
+   }
+
+   void ForgetMenus(int nodeIndex)
+   {
+      for (auto it = sMenus.begin(); it != sMenus.end();)
+         it = nodeIndex < 0 || it->first.first == nodeIndex ? sMenus.erase(it) : std::next(it);
+   }
+
+   WholeControls::WholeControls()
+   {
+      std::map<int, Members> of;
+      for (const ParamRef& r : Modulation::Instance().FrameParams())
+      {
+         const std::pair<int, int> key(r.nodeIndex, r.paramIndex);
+         const auto i = gIntParamStore.find(key);
+         const auto d = gDiscreteParamStore.find(key);
+         One o;
+         o.isInt = i != gIntParamStore.end() && &i->second == r.value;
+         if (!o.isInt && (d == gDiscreteParamStore.end() || &d->second != r.value))
+            continue;
+         auto m = of.find(r.nodeIndex);
+         if (m == of.end())
+         {
+            m = of.emplace(r.nodeIndex, Members()).first;
+            if (GraphNode* gn = FindNodeByIndex(r.nodeIndex); gn != nullptr && gn->node != nullptr)
+               gn->node->VisitParams(m->second);
+         }
+         o.key = key;
+         o.slot = r.value;
+         o.lo = r.minValue, o.hi = r.maxValue;
+         const auto menu = sMenus.find(key);
+         if (!o.isInt && !r.isBool && menu != sMenus.end())
+            o.menu = menu->second;
+         else if (r.srcAddr != nullptr && m->second.whole.count(r.srcAddr) != 0)
+            o.whole = static_cast<int*>(const_cast<void*>(r.srcAddr));
+         else if (r.srcAddr != nullptr && m->second.flag.count(r.srcAddr) != 0)
+            o.flag = static_cast<bool*>(const_cast<void*>(r.srcAddr));
+         else
+         {
+            mUnreached += Modulation::Instance().IsModulated(key.first, key.second) ? 1 : 0;
+            continue;
+         }
+         const auto was = gDiscreteParamLastWritten.find(key);
+         o.last = o.whole != nullptr ? *o.whole : o.flag != nullptr ? (int)*o.flag
+                : (int)std::lround(was != gDiscreteParamLastWritten.end() ? was->second : *r.value);
+         mAll.push_back(std::move(o));
+      }
+   }
+
+   void WholeControls::Take()
+   {
+      for (One& o : mAll)
+      {
+         const int v = (int)std::lround(std::clamp(*o.slot, o.lo, o.hi));
+         if (v == o.last)
+            continue;
+         o.last = v;
+         if (o.whole != nullptr)
+            *o.whole = v;
+         else if (o.flag != nullptr)
+            *o.flag = v != 0;
+         else
+         {
+            const bool was = gSuppressUndoCheckpoints;   // as when it is drawn: a cable makes no undo step
+            gSuppressUndoCheckpoints = true;
+            o.menu(v);
+            gSuppressUndoCheckpoints = was;
+         }
+         if (o.isInt)
+            gIntParamLastWritten[o.key] = v;
+         else
+            gDiscreteParamLastWritten[o.key] = *o.slot;
+      }
+   }
+
+
    // Same pin id scheme, colours and gParamPinScreenList entry as ModSlider's
    // pin - that list is what the performance matrix's "Assign Parameter" picker
    // hit-tests, so registering here is what makes a mode or a checkbox
@@ -808,6 +906,7 @@ namespace app
 
       const DiscreteParamHandle h =
          RegisterDiscreteParam(label, (float)safeCurrent, (float)lastIndex, /*isBool=*/false, &options);
+      RememberMenu(h, onSelect);
       if (h.registered)
       {
          // A cable wins over the button, exactly as it does on a slider. The
