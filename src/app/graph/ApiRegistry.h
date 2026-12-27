@@ -3,11 +3,14 @@
 // what it gives back and what it costs, once, here; help, search, checking of arguments and the JSON list are all
 // read from this table. A command with a `run` is handled here; one without is declared here and still handled by its
 // older handler (Rpc*.cpp), so nothing that worked by name before stops working.
+#include <memory>
 #include <functional>
 #include <string>
 #include <vector>
 #include "json.hpp"
 
+
+namespace app { class WholeControls; }
 
 namespace app::api
 {
@@ -84,9 +87,13 @@ namespace app::api
       double Seconds() const { return mFrom + mSteps / 60.0; }
 
    private:
+      void Settle();
+      int NextFrame();
+      int mRun = 0, mFrame = -1;
       double mFrom, mWas;
       bool mPlaying;
       long mSteps = -1;
+      std::unique_ptr<WholeControls> mWhole;
    };
 
    // ---- shared by the measuring commands ----

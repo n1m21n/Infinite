@@ -1,5 +1,7 @@
 // Audio chain collection, topology rebuild, engine start and recovery (moved verbatim from main.cpp).
 #include "app/AppShared.h"
+#include "app/graph/ApiRegistry.h"
+#include "app/graph/StartOver.h"
 #include "arrange/NoteSchedule.h"
 
 #include <unordered_set>
@@ -386,6 +388,54 @@ namespace app
       RebuildAudioTopology();
    }
 
+   // Play from the start. Nodes keep running between two plays: random notes go on where they were, voices ring, free
+   // oscillators and LFOs stand anywhere. So the second time a piece was played it was another take than the first, and
+   // than an export, which begins with every node at its beginning. Here a play from the start begins like an export
+   // (docs/research/heard-and-exported). What rings is faded out, and the nodes are only touched once the audio thread
+   // has let go of them, which takes a block or two.
+   static bool sStartingOver = false;
+   static uint64_t sStartOverAfter = 0;
+   static double sStartOverFrom = 0.0;
+
+   void PlayStartingOver(double from)
+   {
+      sStartOverFrom = from;
+      if (sStartingOver)
+         return;
+      Transport::Instance().SetPlaying(false);
+      sStartingOver = true;
+      AudioEngine& engine = AudioEngine::Instance();
+      if (engine.SampleRate() <= 0.0 || gAudioPanicked)
+         return;
+      engine.ArmTail(-1.0, (int)std::lround(0.005 * engine.SampleRate()));
+      engine.SetTopology(AudioTopology{});
+      sStartOverAfter = engine.CurrentGeneration();
+   }
+
+   void CancelStartingOver()
+   {
+      if (!sStartingOver)
+         return;
+      sStartingOver = false;
+      RebuildAudioTopology();
+   }
+
+   bool StartingOver() { return sStartingOver; }
+
+   void StartOverPoll()
+   {
+      AudioEngine& engine = AudioEngine::Instance();
+      if (!sStartingOver || Transport::Instance().IsOfflineMode() ||
+          (engine.SampleRate() > 0.0 && !gAudioPanicked && (engine.TailActive() || engine.CompletedGeneration() < sStartOverAfter)))
+         return;
+      Transport::Instance().Seek(sStartOverFrom);
+      { api::OfflineRun beginning(sStartOverFrom); }   // every node shows, and has sent to its audio half, the first moment
+      sStartingOver = false;
+      ForceAudioRepare();
+      RebuildAudioTopology();
+      Transport::Instance().SetPlaying(true);
+   }
+
    // Hands every Piano Roll node the flattened notes of the MIDI lane linked
    // to it (docs/plans/piano-roll/README.md §7). A node is rebuilt only when
    // its lane, the arrangement revision or the Session launch state moved, so
@@ -449,7 +499,7 @@ namespace app
 
    void RebuildAudioTopology()
    {
-      if (gDeferAudioRebuild || gAudioPanicked)
+      if (gDeferAudioRebuild || gAudioPanicked || sStartingOver)
          return;
       ArrangeNoteSchedulesPublish();
       ScopedPerfTimer perfTimer("RebuildAudioTopology");
