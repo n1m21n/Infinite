@@ -7,6 +7,7 @@
 #include "ImageCable.h"
 #include "GLUtil.h"
 #include "BrushEngine.h"
+#include "TakeText.h"
 
 // A paintable canvas. Strokes accumulate into a persistent FBO, so painting is
 // destructive-to-the-buffer but the node itself stays a normal graph citizen -
@@ -36,9 +37,9 @@ public:
    void BeginStroke(float x, float y);
    void ContinueStroke(float x, float y);
    void EndStroke();
-   void ClearCanvas() { mNeedsClear = true; }
+   void ClearCanvas();
 
-   bool HasStrokes() const { return mStrokeCount > 0; }
+   bool HasStrokes() const { return mStrokeCount > 0 || mCanvasPainted || !mCanvasText.empty(); }
 
    // --- stroke recording -------------------------------------------------
    // Every stamp is logged with the brush settings in force at the time and a
@@ -70,15 +71,13 @@ public:
    float canvasWidth = 1024.0f;
    float canvasHeight = 1024.0f;
 
-   // The painted canvas is runtime state, not a setting - like a video frame,
-   // it is not reasonable to round-trip through a text patch file. The stroke
-   // recording, however, is just a list of small structs (the same shape of
-   // data MacroXYNode's XY-pad path already persists), so it is encoded into a
-   // Text param. Brush state is delta-encoded - emitted only when it changes
-   // from the previous stamp - because a real drawing can produce tens of
-   // thousands of stamps, and PushUndoCheckpoint saves every node's params on
-   // every graph edit, so a naive per-stamp encoding would bloat both the
-   // patch file and the (200-deep) undo stack.
+   // The painted canvas is saved as the keys of its tiles (core/TileStore.h),
+   // the way the 2D View keeps a paint layer: the text stays short, a patch
+   // file carries the pixels once as `blob` lines, and an undo step that did
+   // not touch the canvas costs nothing. The stroke recording is a list of
+   // small structs, encoded into a Text param. Brush state is delta-encoded -
+   // emitted only when it changes from the previous stamp - because a real
+   // drawing can produce tens of thousands of stamps.
    void VisitParams(ParamVisitor& v) override
    {
       v.Bool("loopPlayback", loopPlayback); v.Float("playSpeed", playSpeed);
@@ -87,10 +86,21 @@ public:
       v.Float("spacing", spacing); v.Float("jitter", jitter);
       v.Bool("eraser", eraser); v.Color("color", color);
       v.Float("canvasWidth", canvasWidth); v.Float("canvasHeight", canvasHeight);
-      std::string encoded = EncodeRecording(mRecorded);
+      const bool wasPlaying = mPlaying;
+      v.Bool("replay", mPlaying);
+      std::string encoded = RecordingText();
       v.Text("recording", encoded);
-      mRecorded = DecodeRecording(encoded);
+      if (encoded != mRecordingText && !TakeText::RunningTakeHolds(mRecording, mRecordingText, encoded))
+         SetRecording(DecodeRecording(encoded));
+      mPlaying = mPlaying && !mRecording && !mRecorded.empty();
+      std::string canvas = CanvasText();
+      v.Text("canvas", canvas);
+      if (canvas != mCanvasText)
+         SetCanvas(canvas);
+      if (mPlaying && !wasPlaying)
+         RestartReplay();
    }
+   bool LoadsTextInPlace() const override { return true; }
 
 private:
    struct Stamp
@@ -120,8 +130,18 @@ private:
    BrushEngine::Brush EngineBrush(const Stamp& s) const;
    void FlushStamps();
 
-   static std::string EncodeRecording(const std::vector<RecordedStamp>& recorded);
+   // mRecorded as text; only the stamps added since the last call are encoded.
+   const std::string& RecordingText();
    static std::vector<RecordedStamp> DecodeRecording(const std::string& s);
+   void SetRecording(std::vector<RecordedStamp> recorded);
+   void RestartReplay();
+
+   // The canvas as "<w>x<h> <key>,<key>,...", empty when nothing is painted. Reads the pixels back only after a
+   // hand painted on them. A replay repaints the canvas every lap, so its frames are not saved, only the strokes.
+   const std::string& CanvasText();
+   void SetCanvas(const std::string& text);
+   bool CanvasTextFits(int w, int h) const;
+   void UploadCanvas();
 
    static constexpr size_t kMaxRecordedStamps = 200000;
 
@@ -141,7 +161,14 @@ private:
    int mStrokeCount = 0;
    float mSeedCounter = 0.0f;
 
+   std::string mCanvasText;       // what the canvas held when last read back or loaded
+   bool mCanvasPainted = false;   // painted since then
+   bool mCanvasToUpload = false;  // mCanvasText waits for a canvas of its size
+
    std::vector<RecordedStamp> mRecorded;
+   std::string mRecordingText = "v1";
+   size_t mTextStamps = 0;        // stamps of mRecorded in mRecordingText
+   Stamp mTextBrush;              // the brush state at its end
    bool mRecording = false;
    bool mPlaying = false;
    double mRecordStartBeat = 0.0;

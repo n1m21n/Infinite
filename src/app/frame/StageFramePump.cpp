@@ -465,6 +465,7 @@ void DrawFramePump(FrameCtx& fc)
             gRetiredNodes.end());
       }
       gRetiredViewports.clear();
+      TickRemovedNodes();
 
       // One memory line in log.txt every five minutes. A process that dies after half an hour of use from memory
       // growth leaves a log with a climb in it; one that does not leaves a flat line, and either answers the report.

@@ -454,6 +454,8 @@ namespace PluginEngine
       std::string gSlotNames[kSlotCount];
       std::string gLastAuto;        // patch text last pushed as kMsgStateAuto
       uint64_t gLastAutoNs = 0;
+      bool gEdited = false;         // told to the shell on a coming frame (kMsgEdited)
+      uint64_t gLastEditedNs = 0;
       // Refund check (step 2.6): once per engine, when the cached list is a week old. The worker only
       // downloads and writes the cache; the main thread reads it back.
       bool gRefundStarted = false;
@@ -642,6 +644,8 @@ namespace PluginEngine
    uint64_t HostXruns() { return gActive.load() ? gSide.Xruns() : 0; }
    uint64_t SlotParkTimeouts() { return gParkTimeouts.load(); }
 
+   void NoteEdited() { gEdited = true; }
+
    void MainFrameTick()
    {
       if (!gActive.load())
@@ -668,6 +672,15 @@ namespace PluginEngine
             if (!text.empty() && text != gLastAuto &&
                 gSide.Messages().Send(kMsgStateAuto, 0, text.data(), text.size(), 200))
                gLastAuto = std::move(text);
+         }
+      }
+      if (gEdited && gStarted && gFramesSinceStart > 3)
+      {
+         const uint64_t now = Ipc::MonotonicNs();
+         if (now - gLastEditedNs >= 500000000ull && gSide.Messages().Send(kMsgEdited, 0, nullptr, 0, 5))
+         {
+            gLastEditedNs = now;
+            gEdited = false;
          }
       }
       if (gStarted && gFramesSinceStart > 3)

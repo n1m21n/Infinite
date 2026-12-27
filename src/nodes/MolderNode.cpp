@@ -677,10 +677,10 @@ void MolderNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("molder");
-   AudioRecordings::WriteWav(wavPath, data, frames, sr, 1);
+   const bool onDisk = AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    std::vector<float> mono(data, data + frames);
-   mFileName = "recording";
+   mFileName = onDisk ? "recording" : "recording NOT SAVED to disk";
    mFilePath = wavPath;
    mStatus = "analyzing...";
    mOriginalMono = mono;

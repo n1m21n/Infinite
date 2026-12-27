@@ -1614,8 +1614,13 @@ namespace app
       const char* recLabel = n->IsRecordingTake() ? "Stop Take##bciRec" : (n->HasTake() ? "Re-Record##bciRec" : "Rec Take##bciRec");
       if (ActionButton::Draw(recLabel, ImVec2(btnW, 0)))
       {
-         if (n->IsRecordingTake()) n->StopRecordingTake();
-         else n->StartRecordingTake();
+         if (n->IsRecordingTake())
+            n->StopRecordingTake();
+         else
+         {
+            PushUndoCheckpoint("Record take");
+            n->StartRecordingTake();
+         }
       }
 
       if (snap.calibrating)

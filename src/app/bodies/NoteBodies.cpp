@@ -2860,7 +2860,7 @@ namespace app
       const bool playing = n->IsPlaying();
       char stat[64];
       if (recording)
-         snprintf(stat, sizeof(stat), "REC  %s", UiFmt::Beats(n->RecordedLengthBeats()).c);
+         snprintf(stat, sizeof(stat), n->TakeFull() ? "take full  %s" : "REC  %s", UiFmt::Beats(n->RecordedLengthBeats()).c);
       else if (playing)
          snprintf(stat, sizeof(stat), "playing, %s notes", UiFmt::Count((long long)(n->RecordedCount())).c);
       else
@@ -2873,8 +2873,13 @@ namespace app
       const float btnW = (AudioFullWidth() - ImGui::GetStyle().ItemSpacing.x * tok::note_capturer_body_ratio) / tok::note_btn_w_ratio;
       if (ActionButton::Draw("Record", ImVec2(btnW, 0), (recording) ? ActionButton::Kind::Record : ActionButton::Kind::Plain))
       {
-         if (recording) n->StopRecording();
-         else n->StartRecording();
+         if (recording)
+            n->StopRecording();
+         else
+         {
+            PushUndoCheckpoint("Record notes");
+            n->StartRecording();
+         }
       }
       Ui::SameRow();
 
@@ -2894,8 +2899,11 @@ namespace app
       }
       Ui::SameRow();
 
-      if (ActionButton::Draw("Clear", ImVec2(btnW, 0)))
+      if (ActionButton::Draw("Clear", ImVec2(btnW, 0)) && n->RecordedCount() > 0)
+      {
+         PushUndoCheckpoint("Clear notes");
          n->ClearRecording();
+      }
 
       Ui::Spacer(Ui::Space::S0_5);
       {

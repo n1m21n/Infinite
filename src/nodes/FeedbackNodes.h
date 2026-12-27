@@ -128,9 +128,8 @@ public:
    float lowColor[3] = { 0.02f, 0.02f, 0.06f };
    float highColor[3] = { 0.95f, 0.85f, 0.6f };
 
-   // The simulated chemical field itself is not persisted - like DrawNode's
-   // canvas, it is runtime state that reseeds from these params rather than a
-   // value to round-trip.
+   // The simulated chemical field itself is not saved: after open it reseeds
+   // from these params. Undo keeps the live node, so the field carries on.
    void VisitParams(ParamVisitor& v) override
    {
       v.Int("preset", preset); v.Float("width", width); v.Float("height", height);

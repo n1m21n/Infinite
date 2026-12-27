@@ -36,6 +36,7 @@ namespace app
       ForgetDiscreteSlots(index);
       gModHistory.erase(index);
       DisconnectAllTo(victim->node.get());
+      KeepDocSession(*victim); // a 2D document's snapshots come back with it
       // A deleted Group's membership set must go with it - otherwise its
       // GroupNode* stays around as a dangling map key that a future
       // allocation could reuse, silently handing a stranger's members to a
@@ -61,11 +62,15 @@ namespace app
          gRetiredViewports.push_back(std::move(vp));
       // Read before RebuildAudioTopology() below republishes: this is "the
       // last topology generation that can still reach victim's AudioNode".
-      gRetiredNodes.push_back({ std::move(victim->node), AudioEngine::Instance().CurrentGeneration() });
+      // A node whose picture, motion or half-made take is not a setting waits a
+      // while in case the removal is undone (LiveNodes.cpp).
+      if (!KeepRemovedNode(*victim))
+         gRetiredNodes.push_back({ std::move(victim->node), AudioEngine::Instance().CurrentGeneration() });
 
       gNodes.erase(std::remove_if(gNodes.begin(), gNodes.end(),
-                                  [index](const GraphNode& g) { return g.index == index; }),
+                                  [index](const GraphNode& g) { return g.index == index || g.node == nullptr; }),
                    gNodes.end());
+      gNodesGone++;
       InvalidateNodeByUid(); // every node after the victim moved down a slot
 
       // After, not before: victim is still in gNodes up to the erase() just

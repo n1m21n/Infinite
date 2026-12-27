@@ -201,3 +201,11 @@ if(APPLE)
     target_sources(plugin_shell_check PRIVATE ${VST3_SDK_DIR}/public.sdk/source/common/memorystream.cpp)
     target_compile_definitions(plugin_shell_check PRIVATE INFINITE_SOURCE_ROOT="${INFINITE_ROOT}")
 endif()
+
+# Delete then undo in a stand-in DAW (docs/plans/undo-keeps-everything).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(keep_host_check KeepHostCheck.cpp ${VST3_SDK_DIR}/public.sdk/source/vst/hosting/module_linux.cpp
+        ${VST3_SDK_DIR}/public.sdk/source/common/memorystream.cpp)
+    target_link_libraries(keep_host_check PRIVATE sdk_hosting infinite_shell_ipc ${CMAKE_DL_LIBS})
+    set_target_properties(keep_host_check PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/Release)
+endif()

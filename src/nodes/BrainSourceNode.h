@@ -164,6 +164,7 @@ public:
    std::string csvPath;
 
    void VisitParams(ParamVisitor& v) override;
+   bool LoadsTextInPlace() const override { return true; }
 
 private:
    struct Tap : public IModulator

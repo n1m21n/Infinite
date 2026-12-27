@@ -44,7 +44,10 @@ namespace app
          const float u = (m.x - tl.x) / std::max(1.0f, dw);
          const float v = 1.0f - (m.y - tl.y) / std::max(1.0f, dh); // texture space is bottom-up
          if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+         {
+            PushUndoCheckpoint("Draw stroke");
             node->BeginStroke(u, v);
+         }
          else
             node->ContinueStroke(u, v);
       }
@@ -592,8 +595,11 @@ namespace app
       gParamWidthLive = std::max(gParamWidthLive, kPreviewSize);   // sliders as wide as the canvas and the buttons
       const float halfW = (kPreviewSize - tok::space_1) * 0.5f;
       Ui::DrawParams(n, kDrawParamsRows1);
-      if (ActionButton::Draw("Clear canvas", ImVec2(kPreviewSize, 0)))
+      if (ActionButton::Draw("Clear canvas", ImVec2(kPreviewSize, 0)) && n->HasStrokes())
+      {
+         PushUndoCheckpoint("Clear canvas");
          n->ClearCanvas();
+      }
 
       NodeSeparator("animation");
       if (n->IsRecordingStrokes())
@@ -603,6 +609,7 @@ namespace app
       }
       else if (ActionButton::Draw("Rec strokes", ImVec2(halfW, 0)))
       {
+         PushUndoCheckpoint("Record strokes");
          n->StartRecording();
       }
       Ui::SameRow(Ui::Space::S1);
@@ -613,6 +620,7 @@ namespace app
       }
       else if (ActionButton::Draw("Replay", ImVec2(halfW, 0)))
       {
+         PushUndoCheckpoint("Replay strokes"); // the replay starts on an empty canvas
          n->PlayRecording();
       }
 
@@ -629,8 +637,11 @@ namespace app
          }
       }
       Ui::DrawParams(n, kDrawParamsRows2);
-      if (ActionButton::Draw("clear recording", ImVec2(kPreviewSize, 0)))
+      if (ActionButton::Draw("clear recording", ImVec2(kPreviewSize, 0)) && n->RecordedStamps() > 0)
+      {
+         PushUndoCheckpoint("Clear strokes");
          n->ClearRecording();
+      }
       Ui::DrawParams(n, kDrawParamsRows3);
    }
 

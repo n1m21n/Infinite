@@ -525,6 +525,7 @@ set(COMMON_SOURCES
     src/app/graph/LearningLog.cpp
     src/app/graph/GenerateSamplesNode.cpp
     src/app/graph/PatchLoad.cpp
+    src/app/graph/LiveNodes.cpp
     src/app/graph/NodeClipboard.cpp
     src/app/graph/Projector.cpp
     src/app/graph/Rpc.cpp
@@ -633,6 +634,7 @@ set(COMMON_SOURCES
     src/app/selftest/NoteAudit.cpp
     src/app/selftest/SeqTimingTests.cpp
     src/app/selftest/NoteGenTest.cpp
+    src/app/selftest/KeepTests.cpp
     src/app/selftest/IoAudit.cpp
     src/app/selftest/GeoAudit.cpp
     src/app/selftest/SimSpeed.cpp
@@ -884,6 +886,7 @@ set(COMMON_SOURCES
     src/nodes/PredictiveRhythmNode.cpp
     src/nodes/PredictiveModulatorNode.cpp
     src/audio/NoteModel.cpp
+    src/audio/FloatWav.cpp
     src/nodes/OscNodes.cpp
     src/nodes/NoiseNode.cpp
     src/nodes/SketchNode.cpp

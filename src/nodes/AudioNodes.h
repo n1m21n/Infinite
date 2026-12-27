@@ -477,10 +477,9 @@ public:
    // align among themselves as before. Plugin delay compensation inside the chain is unchanged.
    bool live = false;
 
-   // Where "Choose..." last pointed, or empty for the ~/Desktop default -
-   // not persisted as an in-progress recording (nothing about a recording
-   // survives save/load, same as every other recorder in this app - see the
-   // Note Capturer help text), just the destination folder for next time.
+   // Where "Choose..." last pointed, or empty for the ~/Desktop default. The
+   // destination folder for next time; an output recording in progress is not
+   // part of the patch.
    std::string recordDirectory;
 
 private:
