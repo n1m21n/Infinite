@@ -1414,6 +1414,7 @@ namespace app
       Transport::Instance().Seek(startSec);
       Transport::Instance().SetOfflineMode(true, rate);
       Transport::Instance().SetPlaying(true);
+      ForceAudioRepare();     // from every node's beginning, as the takes with a picture
       RebuildAudioTopology(); // picks up timelineAudio through ArrangeTimelineRoutingActive
 
       job.status = kArrangeJobRendering;
