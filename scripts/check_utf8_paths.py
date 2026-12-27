@@ -19,7 +19,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKIP_DIRS = ("src/platform/linux/", "src/platform/mac/", "src/app/selftest/",
              # plugin check tools: developer binaries run on the build machine, like tests
-             "src/plugin/shell/ShellCheck.cpp", "src/plugin/shell/TestLicense.cpp", "src/plugin/engine/PluginEngineCheck.cpp")
+             "src/plugin/shell/ShellCheck.cpp", "src/plugin/shell/TestLicense.cpp", "src/plugin/engine/PluginEngineCheck.cpp", "src/plugin/shell/KeepHostCheck.cpp")
 SAFE_ARG = re.compile(r"^(AppPaths::)?FsPath\(|u8path\(|Utf8ToWide\(|WPATH\(")
 OPEN = re.compile(r"std::(i|o)?fstream(\s+\w+)?\s*\(|(?<![\w_])(std::)?fopen\s*\(|\.open\s*\(")
 
@@ -33,6 +33,8 @@ ALLOW = {
     ("src/app/graph/LearningLog.cpp", "std::ifstream f(p);"),
     ("src/app/graph/LearningLog.cpp", "std::ifstream f(file);"),
     ("src/nodes/LooperNode.cpp", "std::ofstream f(tmp, std::ios::binary | std::ios::trunc);"),
+    # tmp is a std::filesystem::path made by AppPaths::FsPath.
+    ("src/audio/FloatWav.cpp", "std::ofstream f(tmp, std::ios::binary | std::ios::trunc);"),
     ("src/platform/common/SingleInstance.h", "std::ofstream f(tmp, std::ios::binary | std::ios::trunc);"),
     ("src/platform/common/SingleInstance.h", "std::ifstream f(req, std::ios::binary);"),
     ("src/platform/common/PathOpen.h", "return std::fopen(pathUtf8.c_str(), mode);"),

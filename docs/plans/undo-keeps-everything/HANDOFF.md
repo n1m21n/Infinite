@@ -11,12 +11,16 @@ Ableton, and the owner's yes to merge.
 | Undo of something else, delete then undo, save then open, every node type | 416 types, 0 failures |
 | Recordings (`INFINITE_KEEPTEST=takes`) | 40 checks, 0 failed |
 | Panels (`=panels`: timeline, piano roll, session, performance, mixer, 2D View, 3D View, Field pages) | 61 checks, 0 failed |
+| Saved templates (`=docs`, 422 patches, 2926 nodes) | 2110 checks, 0 failed; 0.48 ms per undo, slowest 2.9 |
 | Delete then undo in a stand-in plugin host (`keep_host_check`, `tests/plugin/patches/K1-take.inf`) | all pass |
 | Full self-test suite (`run-infinite-hygiene`) | 165 pass; the rest compared with plain main |
 | 200 undo steps, 151 nodes with a drawing | 2.70 ms each (was 3.62), memory +0.5 MB (was +41.4) |
 | Undo | 3.99 ms (was 6.66) |
 | Writing the state with a large painting | first 314 ms, then 11 ms (the old build did not save the painting) |
 | Plugin state with a 2048 px painting | 254 KB, the host gets it in 20 to 33 ms |
+
+Found by the tests and fixed: undo of a 2D View layer move did nothing (the move was not written to the node before
+the step was saved), and a stroke painted just before a save could be left out.
 
 Not checked: the host's "project has unsaved work" flag (the stand-in host does not connect the controller), Ableton, any
 DAW on Mac or Windows.
@@ -42,7 +46,7 @@ credit in commits. The owner allowed installing the build libraries on the cloud
 
 "Measured" was run on the old build (main at fbf686f1 plus `KeepTests.cpp`). "Read" is from the code only.
 
-| Place | Lost before | Evidence | Now in the branch (written, not run) |
+| Place | Lost before | Evidence | Now in the branch |
 |---|---|---|---|
 | All 416 node types | Undo of something else restarts every one | Measured: 0 of 416 kept | Same node object kept (LiveNodes.cpp) |
 | Note Capturer | Take gone on any undo, delete and undo, save and open; silent cap at 512 events | Measured: 0 of 11 notes | `take` param, cap 16384 with a "take full" status |
@@ -58,7 +62,7 @@ credit in commits. The owner allowed installing the build libraries on the cloud
 | Performance mode | Page on screen jumps to page 1 | Read | Page kept |
 | Gesture loops | Restart from the beginning | Read | Phase kept when unchanged |
 | The document | Loses its file after one undo | Measured: 54 of 54 patches | Path kept |
-| Piano roll, timeline, session clips, mixer, Field pages, scenes | Nothing found missing | Read; text identical after undo in 54 patches | Unchanged; no test of their own yet |
+| Piano roll, timeline, session clips, mixer, Field pages, scenes | Nothing found missing | Read; text identical after undo in 54 patches | Unchanged; tested by `=panels` |
 | DAW project | Not told that the patch changed | Read | `kMsgEdited` to `setDirty(true)` |
 
 Not covered by design so far: Infinite's own undo history after the plugin is deleted and undone; simulation pictures and
@@ -77,7 +81,7 @@ needs those files. A gesture or audio recording in progress when a DAW deletes t
 | `types` | 416 node types, 0 kept; 2 failures, both the Select node's old `op` values, now skipped by the test |
 | `takes` | 21 checks, 21 failed |
 
-The old build does not save the painting, so its state size has no painting in it. There are no "after" numbers.
+The old build does not save the painting, so its state size has no painting in it. The "after" numbers are in the table at the top.
 
 ## What is written
 
@@ -102,5 +106,4 @@ The old build does not save the painting, so its state size has no painting in i
 2. The owner: in Ableton, record a few notes in Note Capturer, delete the plugin, press undo, press Play. Also check that
    Live asks to save after an edit inside Infinite.
 3. The owner's yes, then merge to main.
-4. Run `INFINITE_KEEPTEST=docs INFINITE_KEEPTEST_DIR=website/assets/templates` (reads the templates only).
-5. If saving a very large painting ever stutters: send painting tiles once and cache them.
+4. If saving a very large painting ever stutters: send painting tiles once and cache them.

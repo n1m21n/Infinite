@@ -1774,7 +1774,7 @@ namespace app
    static void FlushNodeEdits()
    {
       for (GraphNode& gn : gNodes)
-         if (auto* doc = dynamic_cast<::Scene2DNode*>(gn.node.get()))
+         if (auto* doc = dynamic_cast<::Scene2DNode*>(gn.node.get()); doc != nullptr && !doc->DocText().empty())
             doc->Commit();
    }
 
