@@ -10,7 +10,7 @@
 - Render 3D takes up to 1024 parts (was 256), with more textures, specular maps, anisotropic reflections and coloured glass absorption.
 - Faster scattering of many objects on grids.
 - Menu choices written by name in a patch file are no longer dropped when it opens.
-- Playing from the start now gives the same take as an export.
+- Playing again from the start now starts your patch fresh, as an export does, so repeat takes match much more closely.
 - Predictive Notes note lengths no longer depend on the audio buffer size.
 - Field: the same line now gives the same number as a control, a sound, a point and a picture, including division by zero and roots of negative numbers. A few older Field patches can look or sound different.
 - A saved modulation link now lands on the right knob.
