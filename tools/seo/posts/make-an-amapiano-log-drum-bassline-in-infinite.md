@@ -6,8 +6,8 @@ date: 2026-12-26
 category: creative
 tags: [amapiano, bass, sound-design, beginners, afro-house]
 keywords: amapiano log drum, log drum bassline, free amapiano patch, afro house bass tutorial, beginner bass sound design
-image: https://infinitedevices.org/assets/library/previews/amapiano-log-drum-warm-saturator-fx.jpg
-image_alt: Warm amapiano log drum bassline patch preview in Infinite
+image: assets/blog_make-an-amapiano-log-drum-bassline-in-infinite.png
+image_alt: Amapiano log drum thumbnail with a 16-step pattern and knock waveform in Infinite
 status: published
 ---
 

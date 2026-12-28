@@ -8,7 +8,7 @@ tags: [uk-garage, bass, sound-design, beginners, 2-step]
 keywords: uk garage bassline, 2-step bassline, free uk garage patch, speed garage bass tutorial, beginner bass sound design
 image: assets/blog_make-a-uk-garage-2-step-bassline-in-infinite.png
 image_alt: UK garage bassline thumbnail with a 16-step 2-step pattern and sub waveform in Infinite
-status: draft
+status: published
 ---
 
 The UK garage bassline is what makes a 2-step track move. The drums skip and shuffle, the chords stay short, and underneath it all a round, heavy sub line hops between low root notes and higher answers. UK garage and speed garage have surged back into DJ sets and pop production over the past year, and that hopping bass is the part most new producers ask about first.
