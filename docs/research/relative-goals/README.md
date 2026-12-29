@@ -77,6 +77,10 @@ The first run of U, started 27 December 09:46 UTC, stopped when the machine was 
 
 The next start, 29 December, was stopped after a minute: the app died on most pieces with an illegal instruction. The software renderer's shader cache, made before the restart, held code the restarted machine could not run. With the cache cleared the same pieces open. Those rows are thrown away too; no piece had been judged in them.
 
+### 3.4 On hold (2026-12-29)
+
+The owner asked for other research areas, and the study is on hold. The run of U started on 29 December after 3.3 was stopped part way; its rows are not used and no verdict in them was looked at. No result for T or U exists.
+
 ## 4. Results
 
 Practice only, so no evidence yet: of 193 good edits the line refuses 11.4 % (4.7 to 18.5) and the relative request none. Of 347 wrong ones the line catches 98.6 %, the relative request 98.0 %. The 7 it accepts are 4 of W4, all of them the transparent backgrounds of 3.1, and 3 of W2.

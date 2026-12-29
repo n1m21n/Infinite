@@ -11,13 +11,17 @@ For the agent that carries this on in a fresh session. Branch `claude/amazing-ha
 - Limits: one session, no subagents, test once at the end of each topic, push to a branch only. No release, tag, website change or pull request. No AI attribution in commits, no em dashes. Take routine decisions alone.
 - Read first: `AGENTS.md`, `docs/project/DECISIONS.md`, skills `infinite-lifecycle` and `research-standard`.
 
+## New direction, 29 December (replaces the order below)
+
+Passed on from the owner by another session. The three studies (proof of done, same twice, heard and exported) and the order of `AGENDA.md` are **on hold**: what is written stays, nothing of them runs. Instead, in this order:
+
+1. Get the One meaning paper ready to read: close the gaps the cloud can close, check every number and citation against its source, make it clear to someone outside the project, and write steps to repeat the pixel measurement on a Mac graphics card with the released 2.5.0 app, without building. **Do not submit or publish:** the owner sees the final text first; the author line and the note on AI use are the owner's.
+2. Find new research areas as deep fundamentals, not checks on our own app: 3D (shading, reflection, materials, shaders, BSDFs, meshes), the audio engine, and the 2D view and tools. For each: the open problem in one plain sentence, closest work with links, what would be new, how to prove it, what could kill it. Rank by: a scientific or mathematical advance, relevant to industry today or felt by users, provable with our means. Drop what is solved.
+3. Push the ranked list and show the owner the best two or three of each in everyday words. **Start no new study before the owner picks.**
+
 ## Under way again since 27 December, at the owner's word
 
 The hold of 27 December was lifted the same day. Order: proof of done (final run on unseen pieces), same twice (cut-off final run again, whole), heard and exported (cut-off practice run again, lock, final run), then down `AGENDA.md`. Each study is brought to paper standard before a new topic is started. Nothing is submitted or published. Another session does the bug fixes and the next release on `bugfix/research-repairs`, `bugfix/release-2.5.0-prep` and `claude/magical-gates-v3sndq`: leave those branches alone.
-
-**Running now (29 December, cloud session):** the final run of set U of relative goals, app of `05ae0d5b`. The run of 27 December was cut off at 22 of 27 pieces and thrown away (README 3.3). Rows are committed only when the whole run is done.
-
-**Ranking AGENDA.md** (passed on by another session, 29 December): the owner counts as research a scientific or mathematical advance that matters to current industry practice or to users, and that Infinite can prove with the means at hand. He does not count "old pieces after an update" as research: skip it.
 
 ## Where it stands
 
