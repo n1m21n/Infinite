@@ -18,8 +18,10 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 |---|---|---|
 | 14 | `feature/wave14-view2dtest-memory` | Done. `VIEW2DTEST` ran out of memory because retired nodes are only freed at a frame boundary and the suite runs in one frame. Test-only fix: peak over 14 GB to 5.3 GB; 1244 pass, 4 expected timing fails, 3 macOS gaps. |
 | 15 | `feature/wave15-terrain-build` | Done. Terrain water filling uses a radix heap. 25 to 35% faster (default 820 to 575 ms), output bit-identical over 400 random settings. |
+| 16 | `feature/wave16-surface-splat` | Done (Windows/Linux path). Particle surface splat uses plain adds, one thread per slab: Liquid cook 83 to 50 ms, meshes bit-identical. Metal unchanged. |
+| dropped | Forest | Trees already grow on all cores (15 to 27 ms each); no single hot spot. |
 
 ## Next step
 
-Processor-bound nodes from the cook sweep: Forest (tree growing, 164 ms), Liquid surface splat (85 ms a frame,
-Windows and Linux path), Displacement readback (57 ms). Merge into `main` from the `feature/` branches, not from this one.
+The Liquid and Sand solvers share the atomic-add pattern. Then Displacement readback (57 ms).
+Merge into `main` from the `feature/` branches, not from this one.
