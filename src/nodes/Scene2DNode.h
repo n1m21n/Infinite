@@ -537,13 +537,13 @@ public:
    // The model. Edits go through these so the saved text follows.
    std::vector<Layer>& Layers()
    {
-      if (mText != mParsedText)
+      if (mTextRev != mParsedRev)
          Parse();
       return mLayers;
    }
    Document& Doc()
    {
-      if (mText != mParsedText)
+      if (mTextRev != mParsedRev)
          Parse();
       return mDoc;
    }
@@ -820,7 +820,14 @@ public:
 
    // The whole document as saved, for duplicating and copying it.
    const std::string& DocText() const { return mText; }
-   void SetDocText(const std::string& text) { mText = text; }
+   void SetDocText(const std::string& text)
+   {
+      if (mText != text)
+      {
+         mText = text;
+         mTextRev++;
+      }
+   }
 
    // ---- paint (Block B) ------------------------------------------------
    // A new empty paint layer at the document's size, above `above`.
@@ -1656,6 +1663,8 @@ public:
    void VisitParams(ParamVisitor& v) override
    {
       v.Text("doc", mText);
+      if (mText != mParsedText || mTextRev != mParsedRev)
+         mTextRev++;
       static const char* kKeys[kDrives] = { "driveA", "driveB", "driveC", "driveD" };
       for (int i = 0; i < kDrives; i++)
          v.Float(kKeys[i], drive[i]);
@@ -2004,6 +2013,8 @@ private:
    int mNextId = 1;
    std::string mText;
    std::string mParsedText;
+   unsigned long long mTextRev = 1;
+   unsigned long long mParsedRev = 1;
 
    std::deque<Pair> mPool;   // deque: a deeper level never moves the ones in use
    // Depth buffers per pool level (attachment 1 of both FBOs), and the level a 3D run is on.
@@ -2074,9 +2085,9 @@ private:
    void RefreshLineHashes();
    unsigned long long LayerOwnHash(const Layer& l, const std::unordered_map<int, unsigned long long>& lines, bool withEffects,
                                    const CompCam& cam);
-   // TopHashes' parse of mText (per-layer line hashes + the document hash), reused until mText
+   // TopHashes' parse of mText (per-layer line hashes + the document hash), reused until mTextRev
    // or the layer count changes: the text is re-scanned only on an edit, not every composite frame.
-   std::string mTopHashText;
+   unsigned long long mTopHashRev = 0;
    size_t mTopHashLayerCount = (size_t)-1;
    std::unordered_map<int, unsigned long long> mTopHashLines;
    std::unordered_map<int, unsigned long long> mTopHashLinesNoFx;    // the same without effect-stack lines
