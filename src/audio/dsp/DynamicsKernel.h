@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -103,6 +104,10 @@ public:
          mScHpf[ch].SetSampleRate(sampleRate);
          mScHpf[ch].SetCutoff(kScHpfHz, 0.707f);
       }
+      mLastMakeupDb = std::numeric_limits<float>::quiet_NaN();
+      mLastAttackMs = std::numeric_limits<float>::quiet_NaN();
+      mLastReleaseMs = std::numeric_limits<float>::quiet_NaN();
+      mLastWarmFc = std::numeric_limits<float>::quiet_NaN();
       Reset();
    }
 
@@ -144,9 +149,25 @@ public:
          const float ratio = std::max(1.0f, mMailbox.SmoothedValue(kRatio));
          const float attackMs = std::max(0.05f, mMailbox.SmoothedValue(kAttackMs));
          const float releaseMs = std::max(1.0f, mMailbox.SmoothedValue(kReleaseMs));
-         const float makeupLin = DspMath::DbToLinear(mMailbox.SmoothedValue(kMakeupDb));
-         float attackCoeff = expf(-1.0f / (attackMs * 0.001f * sr));
-         const float releaseCoeff = expf(-1.0f / (releaseMs * 0.001f * sr));
+         const float makeupDb = mMailbox.SmoothedValue(kMakeupDb);
+         if (!(makeupDb == mLastMakeupDb))
+         {
+            mLastMakeupDb = makeupDb;
+            mLastMakeupLin = DspMath::DbToLinear(makeupDb);
+         }
+         const float makeupLin = mLastMakeupLin;
+         if (!(attackMs == mLastAttackMs))
+         {
+            mLastAttackMs = attackMs;
+            mLastAttackCoeff = expf(-1.0f / (attackMs * 0.001f * sr));
+         }
+         float attackCoeff = mLastAttackCoeff;
+         if (!(releaseMs == mLastReleaseMs))
+         {
+            mLastReleaseMs = releaseMs;
+            mLastReleaseCoeff = expf(-1.0f / (releaseMs * 0.001f * sr));
+         }
+         const float releaseCoeff = mLastReleaseCoeff;
 
          float linkedLevel = 0.0f;
          for (int ch = 0; ch < numChannels; ch++)
@@ -231,7 +252,12 @@ public:
             // Warm: transformers either side and a top end that closes as
             // the gain comes down.
             const float warmFc = std::clamp(20000.0f - std::max(0.0f, mSmoothedReductionDb - 6.0f) * 800.0f, 8000.0f, 20000.0f);
-            const float warmCoeff = AnalogDsp::OnePoleLP::CalcCoeff(warmFc, mSampleRate);
+            if (!(warmFc == mLastWarmFc))
+            {
+               mLastWarmFc = warmFc;
+               mLastWarmCoeff = AnalogDsp::OnePoleLP::CalcCoeff(warmFc, mSampleRate);
+            }
+            const float warmCoeff = mLastWarmCoeff;
             for (int ch = 0; ch < numChannels; ch++)
             {
                float s = in.channels[ch][i];
@@ -272,6 +298,14 @@ private:
    float mLastGain = 1.0f;    // FET style's feedback
    float mLastInputDb = -100.0f;
    float mOptoMemoryDb = 0.0f;
+   float mLastMakeupDb = std::numeric_limits<float>::quiet_NaN();
+   float mLastMakeupLin = 1.0f;
+   float mLastAttackMs = std::numeric_limits<float>::quiet_NaN();
+   float mLastAttackCoeff = 0.0f;
+   float mLastReleaseMs = std::numeric_limits<float>::quiet_NaN();
+   float mLastReleaseCoeff = 0.0f;
+   float mLastWarmFc = std::numeric_limits<float>::quiet_NaN();
+   float mLastWarmCoeff = 1.0f;
 
    AnalogDsp::OnePoleLP mWarmLp[kMaxChannels];
    DspMath::TptSvf mScHpf[kMaxChannels]; // detector-only high-pass (kScHpfHz)

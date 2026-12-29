@@ -307,6 +307,18 @@ public:
       float driftCutoffOffset = 0.0f;
       float lastOut = 0.0f;
 
+      // Audio-thread bit-identical memo caches (invalidated on PrepareToPlay)
+      float cachedPitchArg = std::numeric_limits<float>::quiet_NaN();
+      float cachedBaseHz = 0.0f;
+      float cachedTotalCents = std::numeric_limits<float>::quiet_NaN();
+      float cachedTotalRatio = 1.0f;
+      float cachedCutOct = std::numeric_limits<float>::quiet_NaN();
+      float cachedCutRatio = 1.0f;
+      int cachedFilterType = -1;
+      float cachedFilterCut = std::numeric_limits<float>::quiet_NaN();
+      float cachedFilterRes = std::numeric_limits<float>::quiet_NaN();
+      int cachedFilterReady = 0;
+
       void Reset(double sampleRate)
       {
          for (int u = 0; u < AnalogSynthCore::kMaxUnison; ++u)
@@ -338,6 +350,13 @@ public:
          os.Reset();
          ampEnv.SetSampleRate(sampleRate);
          lastOut = 0.0f;
+         cachedPitchArg = std::numeric_limits<float>::quiet_NaN();
+         cachedTotalCents = std::numeric_limits<float>::quiet_NaN();
+         cachedCutOct = std::numeric_limits<float>::quiet_NaN();
+         cachedFilterType = -1;
+         cachedFilterCut = std::numeric_limits<float>::quiet_NaN();
+         cachedFilterRes = std::numeric_limits<float>::quiet_NaN();
+         cachedFilterReady = 0;
       }
    };
 
@@ -402,6 +421,18 @@ public:
       }
       mFreeOsc2.Reset(0.0);
       mFreeSub.Reset(0.0);
+      mCachedUnison = -1;
+      mCachedOscMix = std::numeric_limits<float>::quiet_NaN();
+      mCachedDetuneHalf = std::numeric_limits<float>::quiet_NaN();
+      mCachedStereoAmt = std::numeric_limits<float>::quiet_NaN();
+      mCachedOsc1Cents = std::numeric_limits<float>::quiet_NaN();
+      mCachedOsc2Cents = std::numeric_limits<float>::quiet_NaN();
+      mCachedFreeCents = std::numeric_limits<float>::quiet_NaN();
+      mCachedFreeFilterType = -1;
+      mCachedFreeFilterCut = std::numeric_limits<float>::quiet_NaN();
+      mCachedFreeFilterRes = std::numeric_limits<float>::quiet_NaN();
+      for (auto& fc : mVoiceFilterCache)
+         fc = FilterCoeffs {};
    }
 
    void SetNoteInbox(NoteEventQueue* inbox, int cursor) override
@@ -529,19 +560,33 @@ public:
       double innerRate, int wave1Dsp, int wave2Dsp, float pw1, bool sync,
       float osc1BaseHz, float osc2Hz, float fm,
       int unisonCount, const float* unisonDetuneMul, float detuneHalf, float stereoAmt, float osc1Norm,
+      const float* cachedDetuneRatio, const float* cachedPanL, const float* cachedPanR,
       float osc1Gain, float osc1Vol, float osc2Gain, float osc2Vol, float subVol, float noiseVol,
       float driveGain, bool analog, bool wantStereo, const FilterCoeffs& fc,
       float& outL, float& outR)
    {
-      float detuneRatio[AnalogSynthCore::kMaxUnison];
-      float panL[AnalogSynthCore::kMaxUnison], panR[AnalogSynthCore::kMaxUnison];
-      for (int u = 0; u < unisonCount; ++u)
+      float localDetuneRatio[AnalogSynthCore::kMaxUnison];
+      const float* detuneRatio = cachedDetuneRatio;
+      if (detuneRatio == nullptr)
       {
-         detuneRatio[u] = powf(2.0f, unisonDetuneMul[u] * detuneHalf / 1200.0f);
-         if (wantStereo)
-            AnalogSynthCore::TolerancePan(unisonDetuneMul[u] * stereoAmt, panL[u], panR[u]);
-         else
-            panL[u] = panR[u] = 1.0f;
+         for (int u = 0; u < unisonCount; ++u)
+            localDetuneRatio[u] = powf(2.0f, unisonDetuneMul[u] * detuneHalf / 1200.0f);
+         detuneRatio = localDetuneRatio;
+      }
+      float localPanL[AnalogSynthCore::kMaxUnison], localPanR[AnalogSynthCore::kMaxUnison];
+      const float* panL = cachedPanL;
+      const float* panR = cachedPanR;
+      if (panL == nullptr || panR == nullptr)
+      {
+         for (int u = 0; u < unisonCount; ++u)
+         {
+            if (wantStereo)
+               AnalogSynthCore::TolerancePan(unisonDetuneMul[u] * stereoAmt, localPanL[u], localPanR[u]);
+            else
+               localPanL[u] = localPanR[u] = 1.0f;
+         }
+         panL = localPanL;
+         panR = localPanR;
       }
 
       const int factor = os.Factor();
@@ -748,30 +793,75 @@ public:
          const float clipPitch = mMailbox.SmoothedValue(kClipPitchParam);
 
          const int unisonCount = std::clamp((int)lroundf(voicesParam), 1, kMaxUnison);
-         const float osc1Norm = 1.0f / sqrtf((float)unisonCount);
+         const float stereoAmt = std::clamp(spread, 0.0f, 1.0f);
+         const bool wantStereo = (unisonCount > 1 && stereoAmt > 0.0001f);
+         const float detuneHalf = detune * 0.5f;
 
-         if (unisonCount != mCachedUnison)
+         const bool unisonChanged = (unisonCount != mCachedUnison);
+         if (unisonChanged)
          {
             NormalizeUnisonDetune(unisonCount, mUnisonDetuneMul);
             mCachedUnison = unisonCount;
+            mCachedOsc1Norm = 1.0f / sqrtf((float)unisonCount);
+            mCachedDetuneHalf = std::numeric_limits<float>::quiet_NaN();
+            mCachedStereoAmt = std::numeric_limits<float>::quiet_NaN();
+         }
+         const float osc1Norm = mCachedOsc1Norm;
+
+         if (!(detuneHalf == mCachedDetuneHalf))
+         {
+            mCachedDetuneHalf = detuneHalf;
+            for (int u = 0; u < unisonCount; ++u)
+               mUnisonDetuneRatio[u] = (detuneHalf == 0.0f || mUnisonDetuneMul[u] == 0.0f)
+                  ? 1.0f
+                  : powf(2.0f, mUnisonDetuneMul[u] * detuneHalf / 1200.0f);
          }
 
-         // `spread` is a stereo width, not a second detune depth: it no longer
-         // scales `detune`, so the detune knob's cents readout is now the true
-         // total width of the stack. One oscillator has no stack to split, so
-         // the dual signal path only engages from two upwards.
-         const float stereoAmt = std::clamp(spread, 0.0f, 1.0f);
-         const bool wantStereo = (unisonCount > 1 && stereoAmt > 0.0001f);
-         // Half the knob's cents either side, so "12 c" is a 12 c wide stack.
-         const float detuneHalf = detune * 0.5f;
+         if (!(stereoAmt == mCachedStereoAmt))
+         {
+            mCachedStereoAmt = stereoAmt;
+            for (int u = 0; u < unisonCount; ++u)
+            {
+               if (wantStereo)
+                  TolerancePan(mUnisonDetuneMul[u] * stereoAmt, mUnisonPanL[u], mUnisonPanR[u]);
+               else
+                  mUnisonPanL[u] = mUnisonPanR[u] = 1.0f;
+            }
+            for (int vi = 0; vi < AnalogSynthCore::kMaxVoices; ++vi)
+            {
+               if (stereoAmt > 0.0001f)
+                  TolerancePan(AnalogSynthCore::kVoicePanSeed[vi] * stereoAmt, mVoicePanL[vi], mVoicePanR[vi]);
+               else
+                  mVoicePanL[vi] = mVoicePanR[vi] = 1.0f;
+            }
+         }
 
          // Equal-power crossfade weights for osc1 and osc2
-         const float mixAngle = oscMix * (float)M_PI * 0.5f;
-         const float osc1Gain = cosf(mixAngle);
-         const float osc2Gain = sinf(mixAngle);
+         if (!(oscMix == mCachedOscMix))
+         {
+            mCachedOscMix = oscMix;
+            const float mixAngle = oscMix * (float)M_PI * 0.5f;
+            mCachedOsc1Gain = cosf(mixAngle);
+            mCachedOsc2Gain = sinf(mixAngle);
+         }
+         const float osc1Gain = mCachedOsc1Gain;
+         const float osc2Gain = mCachedOsc2Gain;
 
          // Pre-filter drive stage gain
          const float driveGain = 1.0f + drive * 4.0f;
+
+         const float sharedOsc2Cents = oct2 * 1200.0f + semi2 * 100.0f + fine2;
+         if (!(sharedOsc2Cents == mCachedOsc2Cents))
+         {
+            mCachedOsc2Cents = sharedOsc2Cents;
+            mCachedOsc2Ratio = (sharedOsc2Cents == 0.0f) ? 1.0f : powf(2.0f, sharedOsc2Cents / 1200.0f);
+         }
+         const float sharedOsc1Cents = oct1 * 1200.0f + semi1 * 100.0f + fine1;
+         if (!(sharedOsc1Cents == mCachedOsc1Cents))
+         {
+            mCachedOsc1Cents = sharedOsc1Cents;
+            mCachedOsc1Ratio = (sharedOsc1Cents == 0.0f) ? 1.0f : powf(2.0f, sharedOsc1Cents / 1200.0f);
+         }
 
          float outL = 0.0f;
          float outR = 0.0f;
@@ -782,16 +872,19 @@ public:
             mFreeGlide.SetTimeConstant(glideTime, mSampleRate);
             const float currentFreq = mFreeGlide.Process(freeFreq);
             const float totalCents = pitchBend * 100.0f + clipPitch * 100.0f;
-            const float baseHz = std::clamp(currentFreq * powf(2.0f, totalCents / 1200.0f),
+            if (!(totalCents == mCachedFreeCents))
+            {
+               mCachedFreeCents = totalCents;
+               mCachedFreeRatio = (totalCents == 0.0f) ? 1.0f : powf(2.0f, totalCents / 1200.0f);
+            }
+            const float baseHz = std::clamp(currentFreq * mCachedFreeRatio,
                                             10.0f, (float)mSampleRate * 0.45f);
 
             // Osc 2
-            const float osc2Cents = oct2 * 1200.0f + semi2 * 100.0f + fine2;
-            const float osc2Hz = std::clamp(baseHz * powf(2.0f, osc2Cents / 1200.0f),
+            const float osc2Hz = std::clamp(baseHz * mCachedOsc2Ratio,
                                             10.0f, (float)mSampleRate * 0.45f);
             // Osc 1 base pitch
-            const float osc1Cents = oct1 * 1200.0f + semi1 * 100.0f + fine1;
-            const float osc1BaseHz = std::clamp(baseHz * powf(2.0f, osc1Cents / 1200.0f),
+            const float osc1BaseHz = std::clamp(baseHz * mCachedOsc1Ratio,
                                                 10.0f, (float)mSampleRate * 0.45f);
 
             // The right-hand chain starts from silence rather than from
@@ -810,8 +903,14 @@ public:
             }
             mFreeStereoPath = wantStereo;
 
-            const FilterCoeffs fc =
-               MakeFilterCoeffs(filterType, cutoff, resonance, mSampleRate * AnalogSynthCore::kFilterOversample);
+            if (filterType != mCachedFreeFilterType || !(cutoff == mCachedFreeFilterCut) || !(resonance == mCachedFreeFilterRes))
+            {
+               mCachedFreeFilterType = filterType;
+               mCachedFreeFilterCut = cutoff;
+               mCachedFreeFilterRes = resonance;
+               mCachedFreeFc = MakeFilterCoeffs(filterType, cutoff, resonance, mSampleRate * AnalogSynthCore::kFilterOversample);
+            }
+            const FilterCoeffs fc = mCachedFreeFc;
             float filteredL = 0.0f, filteredR = 0.0f;
             if (fm > 0.0f)
             {
@@ -821,6 +920,7 @@ public:
                                mSampleRate * AnalogSynthCore::kFilterOversample,
                                wave1Dsp, wave2Dsp, pw1, sync, osc1BaseHz, osc2Hz, fm,
                                unisonCount, mUnisonDetuneMul, detuneHalf, stereoAmt, osc1Norm,
+                               mUnisonDetuneRatio, mUnisonPanL, mUnisonPanR,
                                osc1Gain, osc1Vol, osc2Gain, osc2Vol, subVol, noiseVol,
                                driveGain, analog, wantStereo, fc, filteredL, filteredR);
             }
@@ -840,18 +940,14 @@ public:
                double syncAt = -1.0;
                for (int u = 0; u < unisonCount; ++u)
                {
-                  const float uDetuneCents = mUnisonDetuneMul[u] * detuneHalf;
-                  const float uHz = std::clamp(osc1ModHz * powf(2.0f, uDetuneCents / 1200.0f),
+                  const float uHz = std::clamp(osc1ModHz * mUnisonDetuneRatio[u],
                                                10.0f, (float)mSampleRate * 0.45f);
                   mFreeOsc1[u].SetFrequency(uHz, mSampleRate);
                   if (u == 0)
                      osc1Wrapped = mFreeOsc1[0].WillWrap(syncAt);
                   const float uSample = mFreeOsc1[u].Step(wave1Dsp, pw1);
-                  float ugL = 1.0f, ugR = 1.0f;
-                  if (wantStereo)
-                     TolerancePan(mUnisonDetuneMul[u] * stereoAmt, ugL, ugR);
-                  osc1SumL += uSample * ugL;
-                  osc1SumR += uSample * ugR;
+                  osc1SumL += uSample * mUnisonPanL[u];
+                  osc1SumR += uSample * mUnisonPanR[u];
                }
                osc1SumL *= osc1Norm;
                osc1SumR *= osc1Norm;
@@ -915,25 +1011,51 @@ public:
                const float velGain = v.velocity * v.velocity;
                v.glide.SetTimeConstant(glideTime, mSampleRate);
                const float currentPitch = v.glide.Process((float)v.note);
-               const float baseHz = NoteToHz(currentPitch + (analog ? v.driftPitchOffset : 0.0f));
+               const float pitchArg = currentPitch + (analog ? v.driftPitchOffset : 0.0f);
+               if (!(pitchArg == v.cachedPitchArg))
+               {
+                  v.cachedPitchArg = pitchArg;
+                  v.cachedBaseHz = NoteToHz(pitchArg);
+               }
+               const float baseHz = v.cachedBaseHz;
 
                const float totalCents = pitchBend * 100.0f + v.bend * 100.0f + clipPitch * 100.0f;
-               const float voiceBaseHz = std::clamp(baseHz * powf(2.0f, totalCents / 1200.0f),
+               if (!(totalCents == v.cachedTotalCents))
+               {
+                  v.cachedTotalCents = totalCents;
+                  v.cachedTotalRatio = (totalCents == 0.0f) ? 1.0f : powf(2.0f, totalCents / 1200.0f);
+               }
+               const float voiceBaseHz = std::clamp(baseHz * v.cachedTotalRatio,
                                                     10.0f, (float)mSampleRate * 0.45f);
 
+               float osc2Ratio = mCachedOsc2Ratio;
+               float osc1Ratio = mCachedOsc1Ratio;
+               if (perVoice)
+               {
+                  const float osc2Cents = vk.oct2 * 1200.0f + vk.semi2 * 100.0f + vk.fine2;
+                  osc2Ratio = (osc2Cents == sharedOsc2Cents) ? mCachedOsc2Ratio
+                     : (osc2Cents == 0.0f ? 1.0f : powf(2.0f, osc2Cents / 1200.0f));
+                  const float osc1Cents = vk.oct1 * 1200.0f + vk.semi1 * 100.0f + vk.fine1;
+                  osc1Ratio = (osc1Cents == sharedOsc1Cents) ? mCachedOsc1Ratio
+                     : (osc1Cents == 0.0f ? 1.0f : powf(2.0f, osc1Cents / 1200.0f));
+               }
                // Osc 2
-               const float osc2Cents = vk.oct2 * 1200.0f + vk.semi2 * 100.0f + vk.fine2;
-               const float osc2Hz = std::clamp(voiceBaseHz * powf(2.0f, osc2Cents / 1200.0f),
+               const float osc2Hz = std::clamp(voiceBaseHz * osc2Ratio,
                                                10.0f, (float)mSampleRate * 0.45f);
                // Osc 1 base pitch
-               const float osc1Cents = vk.oct1 * 1200.0f + vk.semi1 * 100.0f + vk.fine1;
-               const float osc1BaseHz = std::clamp(voiceBaseHz * powf(2.0f, osc1Cents / 1200.0f),
+               const float osc1BaseHz = std::clamp(voiceBaseHz * osc1Ratio,
                                                    10.0f, (float)mSampleRate * 0.45f);
 
                // Filter with KeyTracking
                const float keyTrackOctaves = ((currentPitch - 60.0f) / 12.0f) * vk.keyTrack;
                const float driftOctaves = analog ? v.driftCutoffOffset : 0.0f;
-               const float effectiveCutoff = std::clamp(vk.cutoff * powf(2.0f, keyTrackOctaves + driftOctaves),
+               const float cutOct = keyTrackOctaves + driftOctaves;
+               if (!(cutOct == v.cachedCutOct))
+               {
+                  v.cachedCutOct = cutOct;
+                  v.cachedCutRatio = (cutOct == 0.0f) ? 1.0f : powf(2.0f, cutOct);
+               }
+               const float effectiveCutoff = std::clamp(vk.cutoff * v.cachedCutRatio,
                                                         20.0f, (float)mSampleRate * 0.45f);
                if (wantStereo && !v.stereoPath)
                {
@@ -949,11 +1071,19 @@ public:
                }
                v.stereoPath = wantStereo;
 
-               const FilterCoeffs fc = MakeFilterCoeffs(filterType, effectiveCutoff, vk.resonance,
-                                                        mSampleRate * AnalogSynthCore::kFilterOversample);
-               float vgL = 1.0f, vgR = 1.0f;
-               if (stereoAmt > 0.0001f)
-                  TolerancePan(AnalogSynthCore::kVoicePanSeed[vi] * stereoAmt, vgL, vgR);
+               if (!v.cachedFilterReady || filterType != v.cachedFilterType ||
+                   !(effectiveCutoff == v.cachedFilterCut) || !(vk.resonance == v.cachedFilterRes))
+               {
+                  v.cachedFilterReady = 1;
+                  v.cachedFilterType = filterType;
+                  v.cachedFilterCut = effectiveCutoff;
+                  v.cachedFilterRes = vk.resonance;
+                  mVoiceFilterCache[vi] = MakeFilterCoeffs(filterType, effectiveCutoff, vk.resonance,
+                                                           mSampleRate * AnalogSynthCore::kFilterOversample);
+               }
+               const FilterCoeffs fc = mVoiceFilterCache[vi];
+               const float vgL = mVoicePanL[vi];
+               const float vgR = mVoicePanR[vi];
                const float envGain = ampEnvVal * velGain * fc.makeup;
 
                if (vk.fm > 0.0f)
@@ -965,6 +1095,8 @@ public:
                                   mSampleRate * AnalogSynthCore::kFilterOversample,
                                   wave1Dsp, wave2Dsp, vk.pw1, sync, osc1BaseHz, osc2Hz, vk.fm,
                                   unisonCount, mUnisonDetuneMul, vk.detuneHalf, stereoAmt, osc1Norm,
+                                  (vk.detuneHalf == detuneHalf) ? mUnisonDetuneRatio : nullptr,
+                                  mUnisonPanL, mUnisonPanR,
                                   vk.osc1Gain, vk.osc1Vol, vk.osc2Gain, vk.osc2Vol, vk.subVol, vk.noiseVol,
                                   vk.driveGain, analog, wantStereo, fc, filteredL, filteredR);
                   const float voiceOutL = filteredL * envGain * vgL;
@@ -987,20 +1119,20 @@ public:
                float osc1SumR = 0.0f;
                bool osc1Wrapped = false;
                double syncAt = -1.0;
+               const bool useCachedUnison = (vk.detuneHalf == detuneHalf);
                for (int u = 0; u < unisonCount; ++u)
                {
-                  const float uDetuneCents = mUnisonDetuneMul[u] * vk.detuneHalf;
-                  const float uHz = std::clamp(osc1ModHz * powf(2.0f, uDetuneCents / 1200.0f),
+                  const float uRatio = useCachedUnison
+                     ? mUnisonDetuneRatio[u]
+                     : powf(2.0f, mUnisonDetuneMul[u] * vk.detuneHalf / 1200.0f);
+                  const float uHz = std::clamp(osc1ModHz * uRatio,
                                                10.0f, (float)mSampleRate * 0.45f);
                   v.osc1[u].SetFrequency(uHz, mSampleRate);
                   if (u == 0)
                      osc1Wrapped = v.osc1[0].WillWrap(syncAt);
                   const float uSample = v.osc1[u].Step(wave1Dsp, vk.pw1);
-                  float ugL = 1.0f, ugR = 1.0f;
-                  if (wantStereo)
-                     TolerancePan(mUnisonDetuneMul[u] * stereoAmt, ugL, ugR);
-                  osc1SumL += uSample * ugL;
-                  osc1SumR += uSample * ugR;
+                  osc1SumL += uSample * mUnisonPanL[u];
+                  osc1SumR += uSample * mUnisonPanR[u];
                }
                osc1SumL *= osc1Norm;
                osc1SumR *= osc1Norm;
@@ -1054,7 +1186,11 @@ public:
                RunVoiceLanes(wantStereo, voiceSumL, voiceSumR);
 
             activeCount = active;
-            const float normTarget = active > 1 ? 1.0f / sqrtf((float)active) : 1.0f;
+            static constexpr float kInvSqrtVoices[AnalogSynthCore::kMaxVoices + 1] = {
+               1.0f, 1.0f, 0.70710678f, 0.57735027f, 0.5f,
+               0.44721360f, 0.40824829f, 0.37796447f, 0.35355339f
+            };
+            const float normTarget = kInvSqrtVoices[std::min(active, AnalogSynthCore::kMaxVoices)];
             const float norm = mPolyNormSmooth.Process(normTarget);
             outL = voiceSumL * norm;
             outR = voiceSumR * norm;
@@ -1297,6 +1433,29 @@ private:
    // work.
    int mCachedUnison = -1;
    float mUnisonDetuneMul[AnalogSynthCore::kMaxUnison] = {};
+   float mCachedOsc1Norm = 1.0f;
+   float mCachedDetuneHalf = std::numeric_limits<float>::quiet_NaN();
+   float mUnisonDetuneRatio[AnalogSynthCore::kMaxUnison] = {};
+   float mCachedStereoAmt = std::numeric_limits<float>::quiet_NaN();
+   float mUnisonPanL[AnalogSynthCore::kMaxUnison] = {};
+   float mUnisonPanR[AnalogSynthCore::kMaxUnison] = {};
+   float mVoicePanL[AnalogSynthCore::kMaxVoices] = {};
+   float mVoicePanR[AnalogSynthCore::kMaxVoices] = {};
+   float mCachedOscMix = std::numeric_limits<float>::quiet_NaN();
+   float mCachedOsc1Gain = 1.0f;
+   float mCachedOsc2Gain = 0.0f;
+   float mCachedOsc1Cents = std::numeric_limits<float>::quiet_NaN();
+   float mCachedOsc1Ratio = 1.0f;
+   float mCachedOsc2Cents = std::numeric_limits<float>::quiet_NaN();
+   float mCachedOsc2Ratio = 1.0f;
+   float mCachedFreeCents = std::numeric_limits<float>::quiet_NaN();
+   float mCachedFreeRatio = 1.0f;
+   int mCachedFreeFilterType = -1;
+   float mCachedFreeFilterCut = std::numeric_limits<float>::quiet_NaN();
+   float mCachedFreeFilterRes = std::numeric_limits<float>::quiet_NaN();
+   FilterCoeffs mCachedFreeFc;
+   FilterCoeffs mVoiceFilterCache[AnalogSynthCore::kMaxVoices];
+   static_assert(AnalogSynthCore::kMaxVoices == 8, "kInvSqrtVoices table assumes kMaxVoices == 8");
    DspMath::TptSvf mFreeSvf[SynthModes::kMaxFilterStages];
    DspMath::TptSvf mFreeSvfR[SynthModes::kMaxFilterStages];
 

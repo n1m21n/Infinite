@@ -98,10 +98,40 @@ namespace VoiceSimd
             const Oversampler::HalfbandStage& p = proto.Stage(s);
             st.gd = p.GroupDelay();
             st.centre = p.Centre();
-            st.odd = p.OddTaps();
-            st.oddIndex = p.OddIndex();
-            st.upTaps = p.UpTaps();
+            const std::vector<float>& odd = p.OddTaps();
+            const std::vector<int>& oddIdx = p.OddIndex();
+            const std::vector<float>& up = p.UpTaps();
             st.parity = p.OddParity();
+            st.symDown = (odd.size() % 2 == 0) && !odd.empty();
+            for (size_t k = 0; st.symDown && k < odd.size() / 2; k++)
+               if (odd[k] != odd[odd.size() - 1 - k] || oddIdx[k] != st.parity + 2 * (int)k)
+                  st.symDown = false;
+            st.symUp = (up.size() % 2 == 0) && !up.empty();
+            for (size_t k = 0; st.symUp && k < up.size() / 2; k++)
+               if (up[k] != up[up.size() - 1 - k])
+                  st.symUp = false;
+            if (st.symDown)
+            {
+               st.halfOdd.assign(odd.begin(), odd.begin() + odd.size() / 2);
+               std::vector<float>().swap(st.odd);
+               std::vector<int>().swap(st.oddIndex);
+            }
+            else
+            {
+               std::vector<float>().swap(st.halfOdd);
+               st.odd = odd;
+               st.oddIndex = oddIdx;
+            }
+            if (st.symUp)
+            {
+               st.halfUp.assign(up.begin(), up.begin() + up.size() / 2);
+               std::vector<float>().swap(st.upTaps);
+            }
+            else
+            {
+               std::vector<float>().swap(st.halfUp);
+               st.upTaps = up;
+            }
             st.upSize = p.UpSize();
             st.downSize = p.DownSize();
             st.upHist.assign((size_t)st.upSize * 2 * 4, 0.0f);
@@ -158,9 +188,10 @@ namespace VoiceSimd
       {
          int gd = 0;
          float centre = 0.5f;
-         std::vector<float> odd, upTaps;
+         std::vector<float> odd, upTaps, halfOdd, halfUp;
          std::vector<int> oddIndex;
          int parity = 1;
+         bool symDown = false, symUp = false;
          std::vector<float> upHist, downHist;
          int upSize = 0, downSize = 0, upPos = 0, downPos = 0;
 
@@ -170,9 +201,19 @@ namespace VoiceSimd
             x.Store(&upHist[(size_t)(upPos + upSize) * 4]);
             const float* w = &upHist[(size_t)(upPos + upSize) * 4];
             F4 acc(0.0f);
-            const int span = (int)upTaps.size();
-            for (int j = 0; j < span; j++)
-               acc += F4(upTaps[(size_t)j]) * F4::Load(w - 4 * j);
+            if (symUp)
+            {
+               const int half = (int)halfUp.size();
+               const int last = half * 2 - 1;
+               for (int j = 0; j < half; j++)
+                  acc += F4(halfUp[(size_t)j]) * (F4::Load(w - 4 * j) + F4::Load(w - 4 * (last - j)));
+            }
+            else
+            {
+               const int span = (int)upTaps.size();
+               for (int j = 0; j < span; j++)
+                  acc += F4(upTaps[(size_t)j]) * F4::Load(w - 4 * j);
+            }
             const F4 delayed = F4(2.0f * centre) * F4::Load(w - 4 * (gd / 2));
             out[parity] = acc;
             out[parity ^ 1] = delayed;
@@ -186,8 +227,21 @@ namespace VoiceSimd
             Push(in[1]);
             const float* v0 = &downHist[(size_t)(downPos + downSize - 2) * 4];
             F4 acc = F4(centre) * F4::Load(v0 - 4 * gd);
-            for (size_t k = 0; k < odd.size(); k++)
-               acc += F4(odd[k]) * F4::Load(v0 - 4 * oddIndex[k]);
+            if (symDown)
+            {
+               const int half = (int)halfOdd.size();
+               for (int k = 0; k < half; k++)
+               {
+                  const int i0 = parity + 2 * k;
+                  const int i1 = 2 * gd - i0;
+                  acc += F4(halfOdd[(size_t)k]) * (F4::Load(v0 - 4 * i0) + F4::Load(v0 - 4 * i1));
+               }
+            }
+            else
+            {
+               for (size_t k = 0; k < odd.size(); k++)
+                  acc += F4(odd[k]) * F4::Load(v0 - 4 * oddIndex[k]);
+            }
             return acc;
          }
 

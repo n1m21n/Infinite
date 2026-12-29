@@ -165,11 +165,17 @@ namespace
          MipStamp& st = gMipStamps[tex];
          // GL reuses a deleted texture's handle, and owners' stamps are small counters, so a stamp match alone can
          // name a new texture that has no chain yet; level 1 at half the level-0 width says the chain is there.
-         GLint w0 = 0, w1 = 0;
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
-         const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
-         const bool fresh = hasChain && (st.pass == gMipPass || (rev != 0 && st.rev == rev));
+         // Within the same draw pass (gMipPass), owners have already cooked and no handles are freed mid-pass, so
+         // repeat binds of the same texture skip the two synchronous glGetTexLevelParameteriv queries.
+         bool fresh = (st.pass == gMipPass);
+         if (!fresh)
+         {
+            GLint w0 = 0, w1 = 0;
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
+            const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
+            fresh = hasChain && (rev != 0 && st.rev == rev);
+         }
          if (!fresh)
             glGenerateMipmap(GL_TEXTURE_2D);
          if (!fresh || rev != 0)
@@ -1121,15 +1127,16 @@ namespace
       "}\n"
       "\n"
       "void main() {\n"
-      "   if (uShadowsOn == 1) {\n"
+      "   if (uShadowsOn == 1 && uVelocity == 0 && (uRenderPass == 0 || uRenderPass == 8)) {\n"
       "      vec3 sp = vLightSpacePos.xyz / max(vLightSpacePos.w, 1e-6) * 0.5;\n"
       "      vec3 sx = dFdx(sp), sy = dFdy(sp);\n"
       "      float det = sx.x * sy.y - sx.y * sy.x;\n"
       "      if (abs(det) > 1e-12)\n"
-      "         gShadowDzDuv = vec2(sy.y * sx.z - sx.y * sy.z, sx.x * sy.z - sy.x * sx.z) / det;\n"
+      "         gShadowDzDuv = vec2(sy.y * sx.z - sx.y * sy.z, sx.x * sy.z - sx.x * sx.z) / det;\n"
       "   }\n"
+      "   vec3 nNorm = normalize(vNormal);\n"
       "   if (uIsSprite == 1) {\n"
-      "      vec2 uv0 = computeMapUv(normalize(vNormal));\n"
+      "      vec2 uv0 = computeMapUv(nNorm);\n"
       "      gSpriteDx = dFdx(uv0);\n"
       "      gSpriteDy = dFdy(uv0);\n"
       "   }\n"
@@ -1138,8 +1145,8 @@ namespace
       "      if (dot(d, d) > 1.0) KILL_FRAGMENT;\n"
       "   }\n"
       "   float alpha = uOpacity;\n"
-      "   if (uTextureAlpha == 1 && uHasTexture == 1) alpha *= sampleMap(uTexture, normalize(vNormal), computeMapUv(normalize(vNormal))).a;\n"
-      "   if (uHasOpacityMap == 1) alpha *= sampleMap(uOpacityMap, normalize(vNormal), computeMapUv(normalize(vNormal))).r;\n"
+      "   if (uTextureAlpha == 1 && uHasTexture == 1) alpha *= sampleMap(uTexture, nNorm, computeMapUv(nNorm)).a;\n"
+      "   if (uHasOpacityMap == 1) alpha *= sampleMap(uOpacityMap, nNorm, computeMapUv(nNorm)).r;\n"
       "   if (uAlphaCutoff > 0.0 && alpha < uAlphaCutoff) KILL_FRAGMENT;\n"
       // How far this pixel moved since the last frame, 0.5 = still; alpha 1 marks the scene.
       "   if (uVelocity == 1) {\n"
@@ -1150,7 +1157,7 @@ namespace
       "      fragColor = vec4(d + 0.5, 0.0, 1.0);\n"
       "      return;\n"
       "   }\n"
-      "   vec3 n = normalize(vNormal);\n"
+      "   vec3 n = nNorm;\n"
       "   if (uTwoSided == 1 && !gl_FrontFacing) n = -n;\n"
       // Data passes leave out what is more see-through than the threshold, the way a
       // depth or index pass cannot hold half a value.
@@ -2968,6 +2975,12 @@ unsigned int Render3DNode::GetOutputTexture(int index)
 
 // Row 7.3: the pass outputs, each drawn by the raster data pass of that name into the shared target, then copied
 // out, before the image (any engine) is drawn. Redrawn only when the scene changed, or on every export frame.
+namespace
+{
+   bool gInCookPasses = false;
+   const void* gCookPassesSig = nullptr;
+}
+
 void Render3DNode::CookPasses(int frameId)
 {
    const SceneSignature sig = BuildSceneSignature();
@@ -2979,6 +2992,10 @@ void Render3DNode::CookPasses(int frameId)
    mPassKeepFloat = floatOutput || HdrActive();
    const int w = GLUtil::TargetSide(width, 16), h = GLUtil::TargetSide(height, 16);
    mPassValid = true;
+   const bool prevIn = gInCookPasses;
+   const void* prevSig = gCookPassesSig;
+   gInCookPasses = true;
+   gCookPassesSig = &sig;
    for (int k = 0; k < 5; k++)
    {
       renderPass = kPass[k];
@@ -2991,6 +3008,8 @@ void Render3DNode::CookPasses(int frameId)
       glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
       glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
    }
+   gInCookPasses = prevIn;
+   gCookPassesSig = prevSig;
    renderPass = 0;
    samples = keepSamples;
    mPassKeepFloat = false;
@@ -3144,14 +3163,21 @@ void Render3DNode::CookOnce(int frameId)
    // albedo-only animated texture BuildSceneSignature doesn't track), which
    // would silently recapture the prior frame's pixels under a new
    // timestamp - so a take always redraws, matching NodeViewport's fix.
-   SceneSignature sceneSig = BuildSceneSignature();
-   if (mFaceOverride < 0 && mHasSceneBuilt && sceneSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+   SceneSignature localSig;
+   if (!gInCookPasses)
    {
-      mLastUploads = 0;
-      return;
+      localSig = BuildSceneSignature();
+      if (mFaceOverride < 0 && mHasSceneBuilt && localSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+      {
+         mLastUploads = 0;
+         return;
+      }
+      mSceneBuilt = localSig;
+      mHasSceneBuilt = true;
    }
-   mSceneBuilt = sceneSig;
-   mHasSceneBuilt = true;
+   const SceneSignature& sceneSig = (gInCookPasses && gCookPassesSig != nullptr)
+      ? *static_cast<const SceneSignature*>(gCookPassesSig)
+      : localSig;
    NodeWorkCounter()++;
    Bench::GpuTimerRing* benchPassRing = Bench::Render3DPassSplit() ? Bench::NodeGpuRing() : nullptr;
    Bench::ConditionalGpuStageTimer benchGpu(benchPassRing ? nullptr : Bench::NodeGpuRing(), "render3d", frameId);
@@ -3961,7 +3987,11 @@ void Render3DNode::CookOnce(int frameId)
             const float wy = model.m[1]*p.px + model.m[5]*p.py + model.m[9]*p.pz + model.m[13];
             const float wz = model.m[2]*p.px + model.m[6]*p.py + model.m[10]*p.pz + model.m[14];
             const float s = p.scale * baseSize * scaleX * clampScale;
-            xforms.push_back(Mat4::Multiply(Mat4::Translation(wx, wy, wz), Mat4::Scale(s, s, s)));
+            Mat4 xm;
+            xm.m[0] = s; xm.m[5] = s; xm.m[10] = s;
+            xm.m[12] = wx; xm.m[13] = wy; xm.m[14] = wz;
+            xm.m[15] = 1.0f;
+            xforms.push_back(xm);
             colors.push_back(p.r); colors.push_back(p.g); colors.push_back(p.b);
          }
 
@@ -3969,6 +3999,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
          glBufferData(GL_ARRAY_BUFFER, xforms.size() * sizeof(Mat4), xforms.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceVboBytes = xforms.size() * sizeof(Mat4);
          Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xforms.size() * sizeof(Mat4), "CloudInstanceVbo");
          for (int col = 0; col < 4; col++)
          {
@@ -3982,6 +4013,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceColorVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
          glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceColorVboBytes = colors.size() * sizeof(float);
          Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "CloudInstanceColor");
          glEnableVertexAttribArray(7);
          glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -4424,10 +4456,15 @@ void Render3DNode::CookOnce(int frameId)
                   sorted.push_back(in[o.second]);
                if (colorsPerInstance)
                {
-                  sortedColors.reserve(srcColors.size());
-                  for (const auto& o : order)
-                     sortedColors.insert(sortedColors.end(), srcColors.begin() + o.second * 3,
-                                         srcColors.begin() + o.second * 3 + 3);
+                  sortedColors.resize(srcColors.size());
+                  for (size_t k = 0; k < order.size(); k++)
+                  {
+                     const size_t srcBase = (size_t)order[k].second * 3;
+                     const size_t dstBase = k * 3;
+                     sortedColors[dstBase + 0] = srcColors[srcBase + 0];
+                     sortedColors[dstBase + 1] = srcColors[srcBase + 1];
+                     sortedColors[dstBase + 2] = srcColors[srcBase + 2];
+                  }
                }
                uploadXforms = &sorted;
             }
@@ -4437,17 +4474,27 @@ void Render3DNode::CookOnce(int frameId)
             gpu.instanceSortEye[1] = eye[1];
             gpu.instanceSortEye[2] = eye[2];
             glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
-            glBufferData(GL_ARRAY_BUFFER, uploadXforms->size() * sizeof(Mat4), uploadXforms->data(),
-                         GL_STATIC_DRAW);
-            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, uploadXforms->size() * sizeof(Mat4), "Render3D_InstanceVbo");
-            // a mat4 attribute is four consecutive vec4 slots
-            for (int col = 0; col < 4; col++)
+            const size_t xformBytes = uploadXforms->size() * sizeof(Mat4);
+            const bool rebindXformAttribs = !gpu.instanceAttribsOn || gpu.instanceVboBytes != xformBytes;
+            if (xformBytes == gpu.instanceVboBytes && xformBytes > 0)
+               glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)xformBytes, uploadXforms->data());
+            else
             {
-               const unsigned int loc = 3 + col;
-               glEnableVertexAttribArray(loc);
-               glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
-                                     (void*)(size_t)(col * 4 * sizeof(float)));
-               glVertexAttribDivisor(loc, 1);
+               glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)xformBytes, uploadXforms->data(), GL_DYNAMIC_DRAW);
+               gpu.instanceVboBytes = xformBytes;
+            }
+            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xformBytes, "Render3D_InstanceVbo");
+            if (rebindXformAttribs)
+            {
+               // a mat4 attribute is four consecutive vec4 slots
+               for (int col = 0; col < 4; col++)
+               {
+                  const unsigned int loc = 3 + col;
+                  glEnableVertexAttribArray(loc);
+                  glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
+                                        (void*)(size_t)(col * 4 * sizeof(float)));
+                  glVertexAttribDivisor(loc, 1);
+               }
             }
             // Per-instance colours travel in their own buffer rather than being
             // packed into the transform, so the common case - instances sharing
@@ -4463,12 +4510,22 @@ void Render3DNode::CookOnce(int frameId)
                   if (gpu.instanceColorVbo == 0)
                      glGenBuffers(1, &gpu.instanceColorVbo);
                   glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
-                  glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(),
-                               GL_STATIC_DRAW);
-                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "Render3D_InstanceColor");
-                  glEnableVertexAttribArray(7);
-                  glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-                  glVertexAttribDivisor(7, 1);
+                  const size_t colorBytes = colors.size() * sizeof(float);
+                  const bool rebindColorAttribs = !gpu.instanceAttribsOn || gpu.instanceColorVboBytes != colorBytes;
+                  if (colorBytes == gpu.instanceColorVboBytes && colorBytes > 0)
+                     glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)colorBytes, colors.data());
+                  else
+                  {
+                     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)colorBytes, colors.data(), GL_DYNAMIC_DRAW);
+                     gpu.instanceColorVboBytes = colorBytes;
+                  }
+                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colorBytes, "Render3D_InstanceColor");
+                  if (rebindColorAttribs)
+                  {
+                     glEnableVertexAttribArray(7);
+                     glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+                     glVertexAttribDivisor(7, 1);
+                  }
                   gpu.instanceColorRevision = colorRevision;
                }
             }

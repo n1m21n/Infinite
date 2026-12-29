@@ -53,6 +53,7 @@ public:
          mPreFilterL[i].Reset();
          mPreFilterR[i].Reset();
       }
+      mLastBits = -1.0f;
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -88,6 +89,10 @@ private:
    double mPhase = 0.0;
    float mHoldL = 0.0f, mHoldR = 0.0f;
    float mPrevL = 0.0f, mPrevR = 0.0f; // last input sample, for the fractional hold instant
+
+   float mLastBits = -1.0f;
+   float mLastStep = 0.0f;
+   float mLastSteps = 0.0f;
 
    // Analog mode: 11kHz reconstruction pre-filter stages
    DspMath::TptSvf mPreFilterL[2];

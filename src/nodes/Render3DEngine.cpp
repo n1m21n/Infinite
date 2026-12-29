@@ -57,6 +57,7 @@ struct Render3DNode::EngineState
    std::vector<float> farSpan;
    std::vector<unsigned char> farNow;
    std::vector<size_t> meshTris;
+   std::vector<size_t> depthOrder;
    unsigned frame = 0;
    unsigned int readFbo = 0;
    unsigned int depthProg = 0, depthVao = 0, depthVbo = 0, depthEbo = 0;
@@ -416,19 +417,42 @@ namespace
             for (int j = 0; j < 3; j++) acc[d.traceIndices[t + k] * 3 + j] += c[j];
       }
       const float q = 1.0f / std::max(depth * 1e-3f, 1e-7f);
-      std::unordered_map<unsigned long long, size_t> weld;
+      struct WeldKey
+      {
+         long long k[6];
+         bool operator==(const WeldKey& o) const
+         {
+            for (int i = 0; i < 6; i++)
+               if (k[i] != o.k[i])
+                  return false;
+            return true;
+         }
+      };
+      struct WeldHash
+      {
+         size_t operator()(const WeldKey& key) const noexcept
+         {
+            unsigned long long h = 0;
+            for (int i = 0; i < 6; i++)
+            {
+               unsigned long long x = (unsigned long long)key.k[i] + 0x9E3779B97F4A7C15ull;
+               x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+               x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+               h ^= (x ^ (x >> 31)) + 0x9E3779B97F4A7C15ull + (h << 6) + (h >> 2);
+            }
+            return (size_t)h;
+         }
+      };
+      std::unordered_map<WeldKey, size_t, WeldHash> weld;
       weld.reserve(tv);
       std::vector<size_t> rep(tv);
       for (size_t v = 0; v < tv; v++)
       {
          const float* a = &d.tracePosNormal[v * 6];
-         auto mix = [](unsigned long long x) { // splitmix64: small integer keys fold together under xor-multiply
-            x += 0x9E3779B97F4A7C15ull; x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull; x = (x ^ (x >> 27)) * 0x94D049BB133111EBull; return x ^ (x >> 31);
-         };
-         unsigned long long h = 0;
-         for (int c = 0; c < 3; c++) h = mix(h ^ mix((unsigned long long)(long long)std::llround(a[c] * q)));
-         for (int c = 3; c < 6; c++) h = mix(h ^ mix((unsigned long long)(long long)std::llround(a[c] * 64.0f)));
-         auto it = weld.emplace(h, v).first;
+         WeldKey key;
+         for (int c = 0; c < 3; c++) key.k[c] = (long long)std::llround(a[c] * q);
+         for (int c = 3; c < 6; c++) key.k[c] = (long long)std::llround(a[c] * 64.0f);
+         auto it = weld.emplace(key, v).first;
          rep[v] = it->second;
          if (it->second != v)
             for (int j = 0; j < 3; j++) acc[it->second * 3 + j] += acc[v * 3 + j];
@@ -1115,6 +1139,15 @@ bool Render3DNode::CookEngine(int frameId)
    auto mix = [&](const void* d, size_t n)
    {
       const unsigned char* b = (const unsigned char*)d;
+      while (n >= 8)
+      {
+         unsigned long long w = 0;
+         std::memcpy(&w, b, 8);
+         hsh ^= w;
+         hsh *= 1099511628211ull;
+         b += 8;
+         n -= 8;
+      }
       for (size_t i = 0; i < n; i++) { hsh ^= b[i]; hsh *= 1099511628211ull; }
    };
    mix(fr.viewProj, 64); mix(&fr.lensRadius, 8); mix(fr.bokeh, 12); mix(&fr.lensCatEye, 12); mix(&fr.bloom, 12); mix(&fr.exposure, 4); mix(fr.ambientSrgb, 12); mix(fr.clearSrgb, 12); mix(&fr.envIntensity, 4);
@@ -1466,11 +1499,29 @@ bool Render3DNode::CookEngine(int frameId)
 
          Mat4 vp;
          std::memcpy(vp.m, fr.viewProj, 64);
-         int lastMesh = -1;
-         for (const engine::Instance& in : fr.instances)
+         auto& depthOrder = E.depthOrder;
+         depthOrder.clear();
+         depthOrder.reserve(fr.instances.size());
+         bool needSort = false;
+         int prevMesh = -1;
+         for (size_t idx = 0; idx < fr.instances.size(); idx++)
          {
+            const engine::Instance& in = fr.instances[idx];
             if (in.opacity < 0.5f || in.mesh < 0 || in.mesh >= (int)mDraw.size() || balls[(size_t)in.mesh])
                continue;
+            if (in.mesh < prevMesh)
+               needSort = true;
+            prevMesh = in.mesh;
+            depthOrder.push_back(idx);
+         }
+         if (needSort)
+            std::sort(depthOrder.begin(), depthOrder.end(), [&](size_t a, size_t b) {
+               return fr.instances[a].mesh < fr.instances[b].mesh;
+            });
+         int lastMesh = -1;
+         for (size_t idx : depthOrder)
+         {
+            const engine::Instance& in = fr.instances[idx];
             const Mesh& mesh = mDraw[(size_t)in.mesh]->GetMesh();
             if (mesh.vertices.empty() || mesh.indices.empty())
                continue;

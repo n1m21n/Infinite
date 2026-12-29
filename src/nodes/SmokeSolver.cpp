@@ -241,10 +241,12 @@ SIM_SHARED(kSmokePush,
       v.x += burnt * c.keep.w;
       v.x *= c.keep.x;
       v.y *= c.keep.y;
+      const float invDt = 1.0f / c.dt;
+      const float burntRate = burnt * invDt;
       /* Flame shows while fuel burns and dies within a few frames after. */
-      v.w = max(v.w * exp(-7.0f * c.dt), min(4.0f, burnt / c.dt));
+      v.w = max(v.w * exp(-7.0f * c.dt), min(4.0f, burntRate));
       s[id] = v;
-      grow[id] = c.expansion * burnt / c.dt * c.lo.w;
+      grow[id] = c.expansion * burntRate * c.lo.w;
    }
    kernel void smokeCurl(const device float4* centre [[buffer(0)]], device float4* curl [[buffer(1)]],
                          constant SmokeP& c [[buffer(2)]], uint id [[thread_position_in_grid]])

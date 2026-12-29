@@ -292,6 +292,7 @@ public:
       const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
       float lastLfoOut = 0.0f;
       const float envCoef = expf(-1.0f / (float)(mSampleRate * 0.02));
+      const float slewCoef = expf(-1.0f / (float)(mSampleRate * 0.005));
       const float maxFreqHz = (float)mSampleRate * 0.48f;
 
       const float* freqModBuf = mod.Active() ? mod.BufferFor(mFreqParam.load(std::memory_order_relaxed)) : nullptr;
@@ -346,7 +347,7 @@ public:
          mLfoPhase += (double)rateHz / mSampleRate;
          if (mLfoPhase >= 1.0)
             mLfoPhase -= floor(mLfoPhase);
-         const float lfoOut = sinf(2.0f * (float)M_PI * (float)mLfoPhase);
+         const float lfoOut = DspMath::FastSinCycles((float)mLfoPhase);
          lastLfoOut = lfoOut;
 
          const float outGainDb = outGainModBuf != nullptr ? outGainModBuf[i] : mMailbox.SmoothedValue(kOutputGainSlot);
@@ -458,7 +459,6 @@ public:
                }
                else
                {
-                  const float slewCoef = expf(-1.0f / (float)(mSampleRate * 0.005));
                   mBiquadFreqSlew = freqMod + slewCoef * (mBiquadFreqSlew - freqMod);
                   bqFreq = std::clamp(mBiquadFreqSlew, 20.0f, maxFreqHz);
                }

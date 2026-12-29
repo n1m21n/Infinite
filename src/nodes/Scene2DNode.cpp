@@ -672,6 +672,7 @@ namespace
             "uniform int uMode;\n"
             "uniform int uClip;\n"
             "uniform int uNearest;\n"
+            "uniform int uArea;\n"
             "uniform int uLinear;\n"
             "uniform int uSrgb;\n"
             "uniform int uHasMask;\n"
@@ -707,7 +708,6 @@ namespace
            "float grain(vec2 px) { uvec2 q = uvec2(max(px, vec2(0.0)));\n"
            "   uint n = q.x * 374761393u + q.y * 668265263u; n = (n ^ (n >> 13u)) * 1274126177u;\n"
            "   return float((n ^ (n >> 16u)) & 65535u) / 65535.0; }\n"
-           "vec2 gDu = vec2(0.0), gDv = vec2(0.0);\n"
            "// Downscale prefilter: an area average over the output pixel's footprint in the texture (du, dv = the uv step\n"
            "// per document pixel), so a layer shrunk far comes out its average, not point-sampled moire (PhotoCraft).\n"
            "vec4 areaTex(sampler2D t, vec2 uv, vec2 du, vec2 dv, vec2 ts) {\n"
@@ -750,7 +750,7 @@ namespace
            "   vec2 d = vec2(cos(a), sin(a)), e = vec2(-d.y, d.x), p = (uvb - 0.5 - off) / sc;\n"
            "   return gradAt((abs(dot(p, d)) + abs(dot(p, e))) * 2.0, uColA, uColB);\n"
            "}\n"
-           "vec4 layerAt(vec2 uvb, vec2 uv) {\n"
+           "vec4 layerAt(vec2 uvb, vec2 uv, vec2 p) {\n"
            "   if (uvb.x < uCrop.x || uvb.x > uCrop.z || uvb.y < uCrop.y || uvb.y > uCrop.w) return vec4(0.0);\n"
            "   if (uKind >= 1 && uKind != 4) {\n"
            "      vec4 c = fillAt(uvb);\n"
@@ -761,7 +761,8 @@ namespace
            "      ivec2 px = ivec2(clamp(floor(uv * uTexSize), vec2(0.0), uTexSize - 1.0));\n"
            "      return texelFetch(uTex, px, 0);\n"
            "   }\n"
-           "   return areaTex(uTex, uv, gDu, gDv, uTexSize);\n"
+           "   if (uArea == 0) return texture(uTex, uv);\n"
+           "   return areaTex(uTex, uv, uvAt(p + vec2(1.0, 0.0)) - uv, uvAt(p + vec2(0.0, 1.0)) - uv, uTexSize);\n"
            "}\n"
            "void main() {\n"
            "   vec4 acc = uDirect == 1 ? vec4(0.0, 0.0, 0.0, 1.0) : texture(uAcc, vUv);\n"
@@ -773,15 +774,13 @@ namespace
            "   vec2 b = q.xy / max(q.z, 1e-12);\n"
            "   vec2 uvb = b / uBox;\n"
            "   vec2 uv = vec2(uvb.x, 1.0 - uvb.y);\n"
-           "   gDu = uvAt(p + vec2(1.0, 0.0)) - uv;\n"
-           "   gDv = uvAt(p + vec2(0.0, 1.0)) - uv;\n"
            "   vec4 layer;\n"
            "   vec2 gUv = (vUv - uGeoUv.xy) / max(uGeoUv.zw - uGeoUv.xy, vec2(1e-6));\n"
            "   if (uKind == 4) {\n"
            "      bool inBox = all(greaterThanEqual(gUv, vec2(0.0))) && all(lessThanEqual(gUv, vec2(1.0)));\n"
            "      layer = inBox ? texture(uTex, gUv) : vec4(0.0);\n"
            "      if (layer.a > 1e-5) layer.rgb /= layer.a;\n"
-           "   } else layer = layerAt(uvb, uv);\n"
+           "   } else layer = layerAt(uvb, uv, p);\n"
            "   if (uLinear == 1 && uSrgb == 1) layer.rgb = SrgbDecode(layer.rgb);\n"
            "   if (uHasMask == 1) {\n"
            "      vec4 m = texture(uMask, uv);\n"
@@ -4263,6 +4262,25 @@ void Scene2DNode::Clear(Pair& p, const float rgba[4])
    glBindFramebuffer(GL_FRAMEBUFFER, prev);
 }
 
+namespace
+{
+   inline bool LayerNeedsArea(const float inv[9], float boxW, float boxH, float texW, float texH)
+   {
+      // For affine transforms the texel footprint is constant across the screen: skip areaTex + 2 extra uvAt calls
+      // per pixel whenever nx * ny < 2 (all 1:1 and upscaled layers).
+      if (std::abs(inv[6]) > 1e-7f || std::abs(inv[7]) > 1e-7f)
+         return true;
+      const float iw = 1.0f / std::max(1e-12f, inv[8]);
+      const float dux = (inv[0] * iw / boxW) * texW;
+      const float duy = (inv[3] * iw / boxH) * texH;
+      const float dvx = (inv[1] * iw / boxW) * texW;
+      const float dvy = (inv[4] * iw / boxH) * texH;
+      const float nx = std::clamp(std::ceil(std::hypot(dux, duy) - 0.25f), 1.0f, 8.0f);
+      const float ny = std::clamp(std::ceil(std::hypot(dvx, dvy) - 0.25f), 1.0f, 8.0f);
+      return (nx * ny) >= 2.0f;
+   }
+}
+
 void Scene2DNode::Pass(int depth, const PassArgs& a)
 {
    if (Batchable(depth, a))
@@ -4291,6 +4309,11 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
    // second buffer, no copy back).
    const bool direct = gScene2DBounds && depth == 0 && depthMode == 0 && mAccOpaque && a.blend == 0 && !a.clipMode && a.bif == nullptr &&
                        a.gamma == 1.0f;
+   const float boxW = std::max(1e-3f, a.box[0]);
+   const float boxH = std::max(1e-3f, a.box[1]);
+   const float texW = (float)std::max(1, a.texW);
+   const float texH = (float)std::max(1, a.texH);
+   const bool needsArea = (a.kind == 0 && !a.nearest) && LayerNeedsArea(a.inv, boxW, boxH, texW, texH);
    const auto setup = [&]()
    {
       glUniform1i(GLUtil::UniformLoc(prog, "uDirect"), direct ? 1 : 0);
@@ -4341,13 +4364,14 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
          glUniform4fv(GLUtil::UniformLoc(prog, "uBifT"), 1, a.bif->bifT);
          glUniform4fv(GLUtil::UniformLoc(prog, "uBifU"), 1, a.bif->bifU);
       }
-      glUniform2f(GLUtil::UniformLoc(prog, "uBox"), std::max(1e-3f, a.box[0]), std::max(1e-3f, a.box[1]));
+      glUniform2f(GLUtil::UniformLoc(prog, "uBox"), boxW, boxH);
       glUniform4f(GLUtil::UniformLoc(prog, "uCrop"), a.crop[0], a.crop[1], a.crop[2], a.crop[3]);
-      glUniform2f(GLUtil::UniformLoc(prog, "uTexSize"), (float)std::max(1, a.texW), (float)std::max(1, a.texH));
+      glUniform2f(GLUtil::UniformLoc(prog, "uTexSize"), texW, texH);
       glUniform1i(GLUtil::UniformLoc(prog, "uKind"), a.kind);
       glUniform1i(GLUtil::UniformLoc(prog, "uMode"), a.blend);
       glUniform1i(GLUtil::UniformLoc(prog, "uClip"), a.clipMode ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(prog, "uNearest"), a.nearest ? 1 : 0);
+      glUniform1i(GLUtil::UniformLoc(prog, "uArea"), needsArea ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(prog, "uLinear"), mDoc.linear ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(prog, "uSrgb"), a.srgb ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(prog, "uHasMask"), a.mask != 0 ? 1 : 0);
@@ -4369,7 +4393,10 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
          glUniform1f(GLUtil::UniformLoc(prog, "uFillScale"), sc);
          glUniform2f(GLUtil::UniformLoc(prog, "uFillOff"), ox, oy);
       }
-      StopUniforms(prog, a.fill != nullptr ? a.fill->stops : std::vector<GradStop>());
+      if (a.fill != nullptr)
+         StopUniforms(prog, a.fill->stops);
+      else
+         glUniform1i(GLUtil::UniformLoc(prog, "uStopN"), 0);
    };
    if (direct)
    {
@@ -4564,22 +4591,7 @@ void Scene2DNode::FlushQueue()
       mode[k] = a.blend;
       nearest[k] = a.nearest ? 1 : 0;
       srgb[k] = a.srgb ? 1 : 0;
-      // For affine transforms the texel footprint is constant across the screen: skip areaTex + 2 extra uvAtK calls
-      // per pixel whenever nx * ny < 2 (all 1:1 and upscaled layers).
-      const bool persp = std::abs(a.inv[6]) > 1e-7f || std::abs(a.inv[7]) > 1e-7f;
-      if (persp)
-         area[k] = 1;
-      else
-      {
-         const float iw = 1.0f / std::max(1e-12f, a.inv[8]);
-         const float dux = (a.inv[0] * iw / box[k * 2]) * ts[k * 2];
-         const float duy = (a.inv[3] * iw / box[k * 2 + 1]) * ts[k * 2 + 1];
-         const float dvx = (a.inv[1] * iw / box[k * 2]) * ts[k * 2];
-         const float dvy = (a.inv[4] * iw / box[k * 2 + 1]) * ts[k * 2 + 1];
-         const float nx = std::clamp(std::ceil(std::hypot(dux, duy) - 0.25f), 1.0f, 8.0f);
-         const float ny = std::clamp(std::ceil(std::hypot(dvx, dvy) - 0.25f), 1.0f, 8.0f);
-         area[k] = (nx * ny >= 2.0f) ? 1 : 0;
-      }
+      area[k] = LayerNeedsArea(a.inv, box[k * 2], box[k * 2 + 1], ts[k * 2], ts[k * 2 + 1]) ? 1 : 0;
    }
    const auto setup = [&]()
    {
@@ -5344,47 +5356,81 @@ void Scene2DNode::RefreshLineHashes()
 {
    if (mTopHashLayerCount == mLayers.size() && mTopHashText == mText)
       return;
+   const char* const base = mText.data();
+   const size_t totalLen = mText.size();
+   auto eqKey = [](const char* p, size_t len, const char* lit) {
+      size_t i = 0;
+      for (; i < len && lit[i] != '\0'; i++)
+         if (p[i] != lit[i])
+            return false;
+      return i == len && lit[i] == '\0';
+   };
+   auto parseInt = [](const char*& p, const char* end, int& out) {
+      while (p < end && (*p == ' ' || *p == '\t'))
+         p++;
+      if (p >= end)
+         return false;
+      bool neg = false;
+      if (*p == '-') { neg = true; p++; }
+      else if (*p == '+') p++;
+      if (p >= end || *p < '0' || *p > '9')
+         return false;
+      unsigned int v = 0;
+      while (p < end && *p >= '0' && *p <= '9')
+         v = v * 10u + (unsigned int)(*p++ - '0');
+      out = neg ? -(int)v : (int)v;
+      return true;
+   };
    std::unordered_map<int, unsigned long long>& lines = mTopHashLines;
    lines.clear();
    mTopHashLinesNoFx.clear();
    mEffLineHash.clear();
    unsigned long long global = 1469598103934665603ull;
    size_t pos = 0;
-   while (pos < mText.size())
+   while (pos < totalLen)
    {
       size_t eol = mText.find('\n', pos);
       if (eol == std::string::npos)
-         eol = mText.size();
+         eol = totalLen;
       const size_t sp = mText.find(' ', pos);
-      const std::string key = mText.substr(pos, (sp == std::string::npos || sp > eol ? eol : sp) - pos);
-      int id = 0;
-      const bool perLayer = key != "doc" && key != "next" && key != "panel" && key != "cam" && key != "sym" && key != "brushsrc" && key != "brushlive" && sp != std::string::npos
-                            && sp < eol && std::sscanf(mText.c_str() + sp + 1, "%d", &id) == 1 && FindConst(id) != nullptr;
-      if (key != "next" && key != "guidesx" && key != "guidesy")
+      const size_t keyEnd = (sp == std::string::npos || sp > eol) ? eol : sp;
+      const char* keyPtr = base + pos;
+      const size_t keyLen = keyEnd - pos;
+      if (eqKey(keyPtr, keyLen, "next") || eqKey(keyPtr, keyLen, "guidesx") || eqKey(keyPtr, keyLen, "guidesy"))
       {
-         unsigned long long& h = perLayer ? lines[id] : global;
-         unsigned long long line = 1469598103934665603ull;
-         for (size_t k = pos; k < eol; k++)
+         pos = eol + 1;
+         continue;
+      }
+      int id = 0;
+      const char* argPtr = (sp != std::string::npos && sp < eol) ? (base + sp + 1) : (base + eol);
+      const char* lineEnd = base + eol;
+      const bool perLayer = !eqKey(keyPtr, keyLen, "doc") && !eqKey(keyPtr, keyLen, "panel") && !eqKey(keyPtr, keyLen, "cam") &&
+                            !eqKey(keyPtr, keyLen, "sym") && !eqKey(keyPtr, keyLen, "brushsrc") && !eqKey(keyPtr, keyLen, "brushlive") &&
+                            sp != std::string::npos && sp < eol && parseInt(argPtr, lineEnd, id) && FindConst(id) != nullptr;
+      unsigned long long& h = perLayer ? lines[id] : global;
+      unsigned long long line = 1469598103934665603ull;
+      for (size_t k = pos; k < eol; k++)
+      {
+         const unsigned char ch = (unsigned char)base[k];
+         h = Mix(h, ch);
+         line = Mix(line, ch);
+      }
+      h = Mix(h, '\n');
+      if (perLayer)
+      {
+         int idx = -1;
+         const bool fxKey = eqKey(keyPtr, keyLen, "eff") || eqKey(keyPtr, keyLen, "effentry") ||
+                            eqKey(keyPtr, keyLen, "efffile") || eqKey(keyPtr, keyLen, "effstops");
+         const bool fxLine = fxKey && parseInt(argPtr, lineEnd, idx) && idx >= 0;
+         if (fxLine)
          {
-            h = Mix(h, (unsigned char)mText[k]);
-            line = Mix(line, (unsigned char)mText[k]);
+            unsigned long long& e = mEffLineHash[((unsigned long long)(unsigned)id << 8) | (unsigned long long)(idx & 255)];
+            e = Mix(e == 0 ? 1469598103934665603ull : e, line);
          }
-         h = Mix(h, '\n');
-         if (perLayer)
+         else
          {
-            int idx = -1;
-            const bool fxLine = (key == "eff" || key == "effentry" || key == "efffile" || key == "effstops") &&
-                                std::sscanf(mText.c_str() + sp + 1, "%*d %d", &idx) == 1 && idx >= 0;
-            if (fxLine)
-            {
-               unsigned long long& e = mEffLineHash[((unsigned long long)(unsigned)id << 8) | (unsigned long long)(idx & 255)];
-               e = Mix(e == 0 ? 1469598103934665603ull : e, line);
-            }
-            else
-            {
-               auto it = mTopHashLinesNoFx.try_emplace(id, 1469598103934665603ull).first;
-               it->second = Mix(Mix(it->second, line), '\n');
-            }
+            auto it = mTopHashLinesNoFx.try_emplace(id, 1469598103934665603ull).first;
+            it->second = Mix(Mix(it->second, line), '\n');
          }
       }
       pos = eol + 1;
@@ -5441,18 +5487,28 @@ void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<u
    global = mTopHashDoc;
    global = Mix(global, (unsigned long long)soloLayer);
    const CompCam cam = Camera();
-   out.assign(kids.size(), 0);
+   out.assign(kids.size(), 1469598103934665603ull);
+   std::unordered_map<int, size_t> topIndex;
+   topIndex.reserve(kids.size());
    for (size_t i = 0; i < kids.size(); i++)
+      topIndex.emplace(kids[i]->id, i);
+   for (const Layer& l : mLayers)
    {
-      unsigned long long h = 1469598103934665603ull;
-      for (const Layer& l : mLayers)
+      int cur = l.id;
+      size_t idx = kids.size();
+      for (int hops = 0; cur != 0 && hops < 64; hops++)
       {
-         if (!IsInside(l.id, kids[i]->id))
-            continue;
-         // Same fold as before the split: the layer's id and line, then the rest of its own hash.
-         h = Mix(h, LayerOwnHash(l, mTopHashLines, true, cam));
+         auto it = topIndex.find(cur);
+         if (it != topIndex.end())
+         {
+            idx = it->second;
+            break;
+         }
+         const Layer* p = FindConst(cur);
+         cur = p != nullptr ? p->parent : 0;
       }
-      out[i] = h;
+      if (idx < kids.size())
+         out[idx] = Mix(out[idx], LayerOwnHash(l, mTopHashLines, true, cam));
    }
 }
 
@@ -5480,7 +5536,7 @@ void Scene2DNode::DrawList(int parent, int depth, int frameId, float opacityMul)
    const bool top = parent == 0 && depth == 0 && sBelowCache && mDepthLevel < 0 && !mIsolating && !sExport;
    std::vector<unsigned long long> hashes;
    unsigned long long global = 0;
-   size_t start = 0, changed = 0;
+   size_t start = 0, changed = 0, saveAt = kids.size();
    if (top)
    {
       TopHashes(kids, hashes, global);
@@ -5515,12 +5571,35 @@ void Scene2DNode::DrawList(int parent, int depth, int frameId, float opacityMul)
          mBelowAt = 0;
       mGlobalHash = global;
       mKidHash = hashes;
+      // Save mBelow once, at the exact DrawList step that contains `changed`.
+      // Saving at every earlier i <= changed broke sBatch batching and issued
+      // O(changed) full-screen blits per frame.
+      if (sized && changed > mBelowAt && changed < kids.size())
+      {
+         for (size_t k = start; k < kids.size(); )
+         {
+            size_t stepEnd = k + 1;
+            while (stepEnd < kids.size() && kids[stepEnd]->clip)
+               stepEnd++;
+            if (card(*kids[k]) && stepEnd == k + 1)
+            {
+               size_t j = k;
+               while (j < kids.size() && card(*kids[j]) && !(j + 1 < kids.size() && kids[j + 1]->clip))
+                  j++;
+               stepEnd = j;
+            }
+            if (k > mBelowAt && stepEnd > changed)
+            {
+               saveAt = k;
+               break;
+            }
+            k = stepEnd;
+         }
+      }
    }
    for (size_t i = start; i < kids.size(); i++)
    {
-      // Save the picture so far at each step start up to the edited entry; the last one saved is where the next
-      // frame resumes.
-      if (top && i > mBelowAt && i <= changed)
+      if (top && i == saveAt)
       {
          Pair& root = PairAt(0);
          Blit(root.f[root.cur].fbo, mBelow.fbo, mDoc.w, mDoc.h);

@@ -166,6 +166,17 @@ public:
          mUpHist.assign((size_t)mUpSize * 2, 0.0f);
          mDownSize = len + 2;
          mDownHist.assign((size_t)mDownSize * 2, 0.0f);
+
+         mSymDown = (mOdd.size() % 2 == 0) && !mOdd.empty();
+         for (size_t k = 0; mSymDown && k < mOdd.size() / 2; k++)
+            if (mOdd[k] != mOdd[mOdd.size() - 1 - k] || mOddIndex[k] != mOddParity + 2 * (int)k)
+               mSymDown = false;
+         mSymUp = (mUpOdd.size() % 2 == 0) && !mUpOdd.empty();
+         for (size_t k = 0; mSymUp && k < mUpOdd.size() / 2; k++)
+            if (mUpOdd[k] != mUpOdd[mUpOdd.size() - 1 - k])
+               mSymUp = false;
+         mHalfOdd.assign(mOdd.begin(), mOdd.begin() + mOdd.size() / 2);
+         mHalfUp.assign(mUpOdd.begin(), mUpOdd.begin() + mUpOdd.size() / 2);
          Reset();
       }
 
@@ -186,8 +197,18 @@ public:
          // newest at w[0], older at w[-1], w[-2], ...
          const float* w = &mUpHist[(size_t)(mUpPos + mUpSize)];
          float acc = 0.0f;
-         for (int j = 0; j < mUpSpan; j++)
-            acc += mUpOdd[(size_t)j] * w[-j];
+         if (mSymUp)
+         {
+            const int half = (int)mHalfUp.size();
+            const int last = half * 2 - 1;
+            for (int j = 0; j < half; j++)
+               acc += mHalfUp[(size_t)j] * (w[-j] + w[-(last - j)]);
+         }
+         else
+         {
+            for (int j = 0; j < mUpSpan; j++)
+               acc += mUpOdd[(size_t)j] * w[-j];
+         }
          const float delayed = 2.0f * mCentre * w[-(mGd / 2)];
          out[mOddParity] = acc;
          out[mOddParity ^ 1] = delayed;
@@ -204,8 +225,21 @@ public:
          Push(in[1]);
          const float* v0 = &mDownHist[(size_t)(mDownPos + mDownSize - 2)]; // v[2n]
          float acc = mCentre * v0[-mGd];
-         for (size_t k = 0; k < mOddIndex.size(); k++)
-            acc += mOdd[k] * v0[-mOddIndex[k]];
+         if (mSymDown)
+         {
+            const int half = (int)mHalfOdd.size();
+            for (int k = 0; k < half; k++)
+            {
+               const int i0 = mOddParity + 2 * k;
+               const int i1 = 2 * mGd - i0;
+               acc += mHalfOdd[(size_t)k] * (v0[-i0] + v0[-i1]);
+            }
+         }
+         else
+         {
+            for (size_t k = 0; k < mOddIndex.size(); k++)
+               acc += mOdd[k] * v0[-mOddIndex[k]];
+         }
          return acc;
       }
 
@@ -223,8 +257,12 @@ public:
       std::vector<float> mOdd;
       std::vector<int> mOddIndex;
       std::vector<float> mUpOdd;
+      std::vector<float> mHalfOdd;
+      std::vector<float> mHalfUp;
       int mUpSpan = 0;
       int mOddParity = 1;
+      bool mSymDown = false;
+      bool mSymUp = false;
       std::vector<float> mUpHist, mDownHist;
       int mUpSize = 0, mDownSize = 0;
       int mUpPos = 0, mDownPos = 0;

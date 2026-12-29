@@ -184,8 +184,6 @@ void SimParticles::InteractLimbs(ISimLimbs* figure, float density, bool buoyant,
    const float shell = 0.5f * h;
    const float topX = (float)mN[0] - 0.02f, topY = (float)mN[1] - 0.02f, topZ = (float)mN[2] - 0.02f;
 
-   std::vector<float> limbHits(limbs.size(), 0.0f);
-   std::vector<float> limbVx(limbs.size(), 0.0f), limbVy(limbs.size(), 0.0f), limbVz(limbs.size(), 0.0f);
    float imp[3] = { 0.0f, 0.0f, 0.0f };
 
    // Compute a tight AABB over all limbs in cell space to skip particles far away cheaply.
@@ -201,6 +199,15 @@ void SimParticles::InteractLimbs(ISimLimbs* figure, float density, bool buoyant,
    }
    if (boxMax[0] < 0.0f || boxMax[1] < 0.0f || boxMax[2] < 0.0f || boxMin[0] > topX || boxMin[1] > topY || boxMin[2] > topZ)
       return;
+
+   mLimbHits.assign(limbs.size(), 0.0f);
+   mLimbVx.assign(limbs.size(), 0.0f);
+   mLimbVy.assign(limbs.size(), 0.0f);
+   mLimbVz.assign(limbs.size(), 0.0f);
+   auto& limbHits = mLimbHits;
+   auto& limbVx = mLimbVx;
+   auto& limbVy = mLimbVy;
+   auto& limbVz = mLimbVz;
 
    for (size_t i = 0; i < mCount; i++)
    {
