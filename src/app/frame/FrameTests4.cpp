@@ -2216,6 +2216,81 @@ void FrameTest_RENDER3DCACHESWEEPTEST(int frameId, GLFWwindow* window)
             checkCacheInvalidates("CurveNode", &node, [&]() { node.pointCount = 7; });
          }
 
+         // Render3DNode CookPasses (MRT vs 5-pass parity & timing).
+         {
+            GeometryNode sphere;
+            sphere.shape = 0;
+            sphere.detail = 24;
+            sphere.color[0] = 0.8f; sphere.color[1] = 0.2f; sphere.color[2] = 0.3f;
+            GeometryNode cube;
+            cube.shape = 1;
+            cube.detail = 4;
+            cube.color[0] = 0.2f; cube.color[1] = 0.7f; cube.color[2] = 0.9f;
+            cube.opacity = 0.65f;
+            cube.posZ = 0.8f;
+
+            Render3DNode render;
+            render.width = 256;
+            render.height = 192;
+            render.passes = true;
+            render.passMask = 1;
+            render.samples = 0;
+            render.passThreshold = 0.2f;
+            render.geometry[0] = &sphere;
+            render.geometry[1] = &cube;
+            // Warm shader/mesh caches once, then time a fresh CookPasses redraw.
+            render.CookIfNeeded(frame++);
+            sphere.color[0] = 0.81f;
+            const auto t0 = std::chrono::steady_clock::now();
+            render.CookIfNeeded(frame++);
+            glFinish();
+            const auto t1 = std::chrono::steady_clock::now();
+            const double passMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+
+            bool passesOk = true;
+            const char* dumpDir = getenv("INFINITE_R3D_DUMP_PASSES");
+            static const char* kPassNames[5] = { "depth", "normal", "albedo", "mask", "id" };
+            std::vector<float> px((size_t)256 * 192 * 4);
+            for (int k = 0; k < 5; k++)
+            {
+               const unsigned int tex = render.GetOutputTexture(k + 1);
+               if (tex == 0)
+               {
+                  passesOk = false;
+                  continue;
+               }
+               glBindTexture(GL_TEXTURE_2D, tex);
+               glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_FLOAT, px.data());
+               double sum = 0.0, var = 0.0;
+               bool finiteOk = true;
+               for (size_t i = 0; i < px.size(); i++)
+               {
+                  if (!std::isfinite(px[i])) finiteOk = false;
+                  sum += px[i];
+               }
+               const double mean = sum / (double)px.size();
+               for (size_t i = 0; i < px.size(); i++)
+                  var += (px[i] - mean) * (px[i] - mean);
+               const bool ok = finiteOk && var > 1e-3;
+               printf("  [pass-data] %-6s tex=%u mean=%.5f std=%.5f %s\n",
+                      kPassNames[k], tex, mean, std::sqrt(var / (double)px.size()), ok ? "ok" : "BAD");
+               if (!ok) passesOk = false;
+               if (dumpDir != nullptr)
+               {
+                  std::string path = std::string(dumpDir) + "/pass_" + kPassNames[k] + ".f32";
+                  if (FILE* f = fopen(path.c_str(), "wb"))
+                  {
+                     fwrite(px.data(), sizeof(float), px.size(), f);
+                     fclose(f);
+                  }
+               }
+            }
+            glBindTexture(GL_TEXTURE_2D, 0);
+            printf("  CookPasses (256x192, %s): %.2f ms\n",
+                   getenv("INFINITE_R3D_NO_MRT") ? "5-pass" : "MRT", passMs);
+            results.push_back({ "Render3DNode::CookPasses", passesOk });
+         }
+
          bool allOk = true;
          for (const Result& r : results)
          {
