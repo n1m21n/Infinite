@@ -21,8 +21,10 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | 16 | `feature/wave16-surface-splat` | Done (Windows/Linux path). Particle surface splat uses plain adds, one thread per slab: Liquid cook 83 to 50 ms, meshes bit-identical. Metal unchanged. |
 | dropped | Forest | Trees already grow on all cores (15 to 27 ms each); no single hot spot. |
 | 17 | `feature/wave17-sim-scatter` | Done (Windows/Linux path). Particle-to-grid in slabs, no atomic adds: Sand and Snow about 1.4x faster, Liquid about 10%, identical output. Metal unchanged. |
+| 18 | `feature/wave18-texture-hash` | Done. Displacement/Set Color texture change check: 47 to 3 ms per 1080p read; Displacement cook 58 to 11 ms. GEOTEST passes. |
+| dropped | Smoke sampling | Already vectorized by the compiler; no result-preserving gain found. |
 
 ## Next step
 
-Smoke sampling (most of a smoke step on the processor), then Displacement readback.
+Full node-sweep profile, ranked by app functions only.
 Merge into `main` from the `feature/` branches, not from this one.
