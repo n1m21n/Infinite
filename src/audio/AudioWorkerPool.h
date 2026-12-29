@@ -46,6 +46,9 @@ public:
    // job, so a node computes the same bits on any thread. Read on the caller.
    static uint64_t ReadFpControl();
    static void WriteFpControl(uint64_t v);
+   // Tiny numbers count as zero on the calling thread from here on: a decay tail left to go denormal costs
+   // far more per sample.
+   static void FlushDenormalsToZero();
    // A spin-wait hint (yield/pause), not a syscall.
    static void Relax();
 
