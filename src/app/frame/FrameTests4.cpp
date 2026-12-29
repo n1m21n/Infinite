@@ -2234,7 +2234,12 @@ void FrameTest_RENDER3DCACHESWEEPTEST(int frameId, GLFWwindow* window)
             render.height = 192;
             render.passes = true;
             render.passMask = 1;
-            render.samples = 0;
+            // INFINITE_R3D_SAMPLES picks the antialiasing row (0 none, 2 = 4x, the node's default);
+            // INFINITE_R3D_SHADING the sphere's viewport shading.
+            const char* samplesEnv = getenv("INFINITE_R3D_SAMPLES");
+            render.samples = samplesEnv != nullptr ? atoi(samplesEnv) : 0;
+            if (const char* shading = getenv("INFINITE_R3D_SHADING"))
+               sphere.shading = atoi(shading);
             render.passThreshold = 0.2f;
             render.geometry[0] = &sphere;
             render.geometry[1] = &cube;

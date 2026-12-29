@@ -1198,7 +1198,8 @@ namespace
       "#endif\n"
       "   vec3 mrtBase = toLinear(uBaseColor) * vInstanceColor * vVertexColor;\n"
       "   if (uHasTexture == 1) mrtBase *= toLinear(sampleMap(uTexture, n, mrtMapUv).rgb);\n"
-      "   fragAlbedoOut = vec4(mrtBase, alpha);\n"
+      // The shading modes answer the albedo pass with their own colour, as the single-pass path does.
+      "   fragAlbedoOut = vec4(uShading == 1 ? n * 0.5 + 0.5 : uShading == 2 ? vec3(vUv, 0.0) : uShading == 3 ? toSrgb(mrtBase) : mrtBase, alpha);\n"
       "   return;\n"
       "#endif\n"
       // Data passes leave out what is more see-through than the threshold, the way a
@@ -3033,6 +3034,12 @@ namespace
       unsigned int depthRbo = 0;
       int w = 0, h = 0;
       unsigned int tex[5] = {};
+      // The multisampled twin, resolved one attachment at a time.
+      unsigned int msFbo = 0;
+      unsigned int msColor[5] = {};
+      unsigned int msDepth = 0;
+      int msW = 0, msH = 0, msSamples = 0;
+      GLenum msFormat = 0;
    };
    std::unordered_map<const Render3DNode*, MrtState> gMrtStates;
 
@@ -3144,6 +3151,67 @@ namespace
       st.h = ok ? h : 0;
       return ok;
    }
+
+   void ReleaseMrtMs(MrtState& st)
+   {
+      for (unsigned int& rb : st.msColor)
+         if (rb != 0) { Bench::GpuMem::ReleaseRenderbuffer(rb); glDeleteRenderbuffers(1, &rb); rb = 0; }
+      if (st.msDepth != 0) { Bench::GpuMem::ReleaseRenderbuffer(st.msDepth); glDeleteRenderbuffers(1, &st.msDepth); st.msDepth = 0; }
+      if (st.msFbo != 0) { glDeleteFramebuffers(1, &st.msFbo); st.msFbo = 0; }
+      st.msW = st.msH = st.msSamples = 0;
+      st.msFormat = 0;
+   }
+
+   // Five attachments in the image's own colour format, so each resolves exactly as the one-pass-each path does.
+   // Five times the colour memory of that path: over budget, the caller keeps drawing pass by pass.
+   bool EnsureMrtMsFbo(MrtState& st, GLUtil::Fbo passFbo[5], int w, int h, int samples, GLenum format)
+   {
+      const double bytes = (double)w * (double)h * samples * (5.0 * (format == GL_RGBA16F ? 8.0 : 4.0) + 4.0);
+      if (samples < 2 || bytes > 512.0 * 1024.0 * 1024.0)
+      {
+         ReleaseMrtMs(st);
+         return false;
+      }
+      for (int k = 0; k < 5; k++)
+         if (!GLUtil::EnsureFbo(passFbo[k], w, h, GL_RGBA16F, "Render3D_Pass"))
+            return false;
+      if (st.msFbo != 0 && st.msW == w && st.msH == h && st.msSamples == samples && st.msFormat == format)
+         return true;
+
+      ReleaseMrtMs(st);
+      GLint prevFbo = 0;
+      glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+      glGenFramebuffers(1, &st.msFbo);
+      glBindFramebuffer(GL_FRAMEBUFFER, st.msFbo);
+      static const GLenum kBufs[5] = {
+         GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2,
+         GL_COLOR_ATTACHMENT3, GL_COLOR_ATTACHMENT4
+      };
+      auto storage = [&](unsigned int& rb, GLenum fmt, GLenum attachment) {
+         glGenRenderbuffers(1, &rb);
+         glBindRenderbuffer(GL_RENDERBUFFER, rb);
+         glRenderbufferStorageMultisample(GL_RENDERBUFFER, samples, fmt, w, h);
+         glFramebufferRenderbuffer(GL_FRAMEBUFFER, attachment, GL_RENDERBUFFER, rb);
+         Bench::GpuMem::RecordRenderbuffer(rb, Bench::GpuMemCategory::RenderTargets, w, h, fmt, samples, "Render3D_MRT_MSAA");
+      };
+      for (int k = 0; k < 5; k++)
+         storage(st.msColor[k], format, kBufs[k]);
+      storage(st.msDepth, GL_DEPTH_COMPONENT24, GL_DEPTH_ATTACHMENT);
+      glBindRenderbuffer(GL_RENDERBUFFER, 0);
+      glDrawBuffers(5, kBufs);
+      const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+      glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
+      if (!ok)
+      {
+         ReleaseMrtMs(st);
+         return false;
+      }
+      st.msW = w;
+      st.msH = h;
+      st.msSamples = samples;
+      st.msFormat = format;
+      return true;
+   }
 }
 
 void ReleaseRender3DMrt(const Render3DNode* node)
@@ -3154,6 +3222,7 @@ void ReleaseRender3DMrt(const Render3DNode* node)
    MrtState& st = it->second;
    if (st.fbo != 0) glDeleteFramebuffers(1, &st.fbo);
    if (st.depthRbo != 0) glDeleteRenderbuffers(1, &st.depthRbo);
+   ReleaseMrtMs(st);
    if (st.prog != 0) glDeleteProgram(st.prog);
    gMrtStates.erase(it);
 }
@@ -3176,11 +3245,21 @@ void Render3DNode::CookPasses(int frameId)
 
    static const bool sNoMrt = std::getenv("INFINITE_R3D_NO_MRT") != nullptr;
    bool didMrt = false;
-   if (!sNoMrt && samples <= 0 && EnsureShader())
+   if (!sNoMrt && EnsureShader())
    {
       MrtState& st = gMrtStates[this];
       const unsigned int mrtProg = EnsureMrtProgram(st);
-      if (mrtProg != 0 && EnsureMrtFbo(st, mPassFbo, w, h))
+      const int wantSamples =
+         kSampleCounts[std::max(0, std::min(samples, (int)(sizeof(kSampleCounts) / sizeof(int)) - 1))];
+      // Multisampled: the sample count and format are whatever the image's own targets settle on.
+      const bool ms = wantSamples > 1;
+      unsigned int drawFbo = 0;
+      if (mrtProg != 0 && !ms && EnsureMrtFbo(st, mPassFbo, w, h))
+         drawFbo = st.fbo;
+      else if (mrtProg != 0 && ms && EnsureResources(w, h, wantSamples) && mMsFbo != 0 &&
+               EnsureMrtMsFbo(st, mPassFbo, w, h, mActiveSamples, mFloatTarget ? GL_RGBA16F : GL_RGBA8))
+         drawFbo = st.msFbo;
+      if (drawFbo != 0)
       {
          const unsigned int keepFull = mProgramFull;
          const unsigned int keepOpaque = mProgramOpaque;
@@ -3189,7 +3268,7 @@ void Render3DNode::CookPasses(int frameId)
          mProgramFull = mrtProg;
          mProgramOpaque = 0;
          mProgram = mrtProg;
-         gActiveMrtFbo = st.fbo;
+         gActiveMrtFbo = drawFbo;
          renderPass = 1; // non-zero data pass: disables beauty-only paths
          mHasSceneBuilt = false;
          CookOnce(frameId);
@@ -3198,6 +3277,25 @@ void Render3DNode::CookPasses(int frameId)
          mProgramOpaque = keepOpaque;
          mProgram = keepProg;
          didMrt = true;
+         if (ms)
+         {
+            // Resolve into the image's single-sample target, then widen, the same two blits the pass path makes.
+            const GLboolean prevScissor = glIsEnabled(GL_SCISSOR_TEST);
+            glDisable(GL_SCISSOR_TEST);
+            for (int k = 0; k < 5; k++)
+            {
+               glBindFramebuffer(GL_READ_FRAMEBUFFER, st.msFbo);
+               glReadBuffer(GL_COLOR_ATTACHMENT0 + k);
+               glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mFbo);
+               glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+               glBindFramebuffer(GL_READ_FRAMEBUFFER, mFbo);
+               glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mPassFbo[k].fbo);
+               glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+            }
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+            glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+            if (prevScissor) glEnable(GL_SCISSOR_TEST);
+         }
       }
    }
 
