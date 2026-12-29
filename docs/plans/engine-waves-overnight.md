@@ -44,8 +44,19 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 ## Waiting for Naman
 
-- Push the `feature/wave14` to `wave20` branches so CI builds macOS, Windows and Linux? Nothing is merged.
+- Nothing is merged into `main`. The `feature/wave14` to `wave20` branches are pushed.
+- `bugfix/gltf-empty-buffer` and `ci/mac-checks` are pushed too.
+
+## Second part of the night (from 22:30 UTC)
+
+- CI for waves 14 to 20 together was started by hand (run 52628476833). macOS never got a machine there.
+- Mac checks on hosted virtual Macs: branch `ci/mac-checks`, `tools/ci/maccheck/` (probe, then old `d31d15e4`
+  against new). Results to be added.
+- `bugfix/gltf-empty-buffer`: a model file with a buffer of no length and an empty file name crashed the app.
+  Found by the gltf fuzzer, fixed, crash file kept in `tools/bughunt/fuzz/seeds/gltf/`.
+- Nightly hunt also reported a Field reader crash (not reproduced in 40+ minutes of fuzzing) and a leak
+  (leak-checking build under way here).
 
 ## Next step
 
-Finished: nothing worthwhile left that can be measured without a real graphics card.
+Read the Mac job, then the leak check.
