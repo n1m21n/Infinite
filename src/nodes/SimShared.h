@@ -17,7 +17,17 @@ namespace simshared
    using std::atomic_int;
    using std::atomic_uint;
    using std::memory_order_relaxed;
-   using std::atomic_fetch_add_explicit;
+   // True while this thread is the only one writing the cells it adds to (SimScatter.h), so the add can be
+   // a plain one.
+   inline thread_local bool gOwnsGrid = false;
+   inline int atomic_fetch_add_explicit(atomic_int* a, int v, std::memory_order order)
+   {
+      if (!gOwnsGrid)
+         return a->fetch_add(v, order);
+      const int old = a->load(std::memory_order_relaxed);
+      a->store(old + v, std::memory_order_relaxed);
+      return old;
+   }
    using std::atomic_load_explicit;
    using std::atomic_store_explicit;
    inline void atomic_fetch_min_explicit(atomic_uint* a, uint v, std::memory_order)
