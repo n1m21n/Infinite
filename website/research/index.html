@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 3, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 4, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/one-meaning.html", "name": "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 4, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://infinitedevices.org/research/"}]}</script>
   <link rel="stylesheet" href="../system.css?v=1badfac9">
   <link rel="stylesheet" href="../neumo.css?v=5adfc8d6">
@@ -64,10 +64,27 @@
         <p class="bm-spec mono">Pre-registered studies · Pinned commits · Raw CSVs &amp; audio</p>
         <p class="lead">Empirical studies, compiler proofs, and honest negative results from building Infinite's audio, visual, and Field engines.</p>
         <div class="bm-actions">
-          <a class="btn btn-primary" href="saturating-loops.html">Read Report 3</a>
+          <a class="btn btn-primary" href="one-meaning.html">Read Report 4</a>
           <a class="btn btn-ghost" href="../benchmarks.html">Engine benchmarks</a>
           <a class="btn btn-ghost" href="https://github.com/n1m21n/Infinite/blob/main/docs/research/RESEARCH_STANDARD.md" target="_blank" rel="noopener">Standard</a>
         </div>
+
+        <div class="kick chap">Technical Report 4 · 2026-12-29</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">8 of 12 pass marks met</span>
+            <span class="pill">Vectors and noise failed (0 of 300 lines each)</span>
+            <span class="pill">No real graphics card measured</span>
+          </div>
+          <h2><a href="one-meaning.html" style="color:inherit;text-decoration:none;">One meaning: does the same line of Field give the same number as sound, as a pixel and as a point</a></h2>
+          <p>About one real line of plain numbers in eight gave a different number, or was refused, between a control, a sound, a point and a pixel. One shared table of rules fixed nearly all of them and changed no shipped program's output. Random lines missed their 99% mark (97.0%), audio code became about 7% slower, and lines with vectors or noise still do not run everywhere. Nobody outside has repeated the study.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="one-meaning.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="one-meaning.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="one-meaning/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/16e9fb440fa5a1ce9a0202b8f59d200aecd707c9/docs/research/one-meaning" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
 
         <div class="kick chap">Technical Report 3 · 2026-11-25</div>
         <article class="bm-card">

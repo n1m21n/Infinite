@@ -1,0 +1,9 @@
+{
+ "monniaux2008": {"authors": "D. Monniaux", "year": "2008", "title": "The pitfalls of verifying floating-point computations", "venue": "ACM TOPLAS 30(3), article 12", "url": "https://doi.org/10.1145/1353445.1353446"},
+ "donaldson2017": {"authors": "A. F. Donaldson, H. Evrard, A. Lascu, P. Thomson", "year": "2017", "title": "Automated testing of graphics shader compilers", "venue": "PACMPL 1 (OOPSLA), article 93", "url": "https://doi.org/10.1145/3133917"},
+ "zahid2024": {"authors": "A. H. Zahid, I. Laguna, W. Le", "year": "2024", "title": "Testing GPU numerics: finding numerical differences between NVIDIA and AMD GPUs", "venue": "SC24 Workshops, 547-557", "url": "https://doi.org/10.1109/SCW63240.2024.00077"},
+ "varity": {"authors": "I. Laguna", "year": "2020", "title": "Varity: quantifying floating-point variations in HPC systems through randomized testing", "venue": "IEEE IPDPS 2020, 622-633", "url": "https://github.com/LLNL/Varity"},
+ "glsl": {"authors": "The Khronos Group", "title": "The OpenGL Shading Language 4.60: built-in functions", "venue": "Specification, read 26 December 2026", "url": "https://docs.vulkan.org/glsl/latest/chapters/builtinfunctions.html"},
+ "zhu2024": {"authors": "A. Zhu Aday, G. Wang", "year": "2024", "title": "ChuGL: unified audiovisual programming in ChucK", "venue": "NIME 2024, 351-358", "url": "https://nime.org/proc/nime2024_52/"},
+ "roberts2014": {"authors": "C. Roberts, M. Wright, J. Kuchera-Morin, T. Höllerer", "year": "2014", "title": "Gibber: abstractions for creative multimedia programming", "venue": "ACM Multimedia 2014", "url": "https://doi.org/10.1145/2647868.2654949"}
+}

@@ -1,0 +1,54 @@
+{
+ "kernels": 132,
+ "not run": 0,
+ "pixel": {
+  "n": 45,
+  "same as before": 1.0,
+  "median cost, after over before": 0.9988,
+  "95": [
+   0.983,
+   1.0093
+  ],
+  "moved": []
+ },
+ "element": {
+  "n": 36,
+  "same as before": 1.0,
+  "median cost, after over before": 0.9999,
+  "95": [
+   0.9913,
+   1.0109
+  ],
+  "moved": []
+ },
+ "synth": {
+  "n": 27,
+  "same as before": 1.0,
+  "median cost, after over before": 1.0764,
+  "95": [
+   1.0436,
+   1.1144
+  ],
+  "moved": []
+ },
+ "effect": {
+  "n": 24,
+  "same as before": 1.0,
+  "median cost, after over before": 1.0612,
+  "95": [
+   1.0391,
+   1.1089
+  ],
+  "moved": []
+ },
+ "all": {
+  "n": 132,
+  "same as before": 1.0,
+  "median cost, after over before": 1.0171,
+  "95": [
+   1.0011,
+   1.0371
+  ],
+  "moved": []
+ }
+}

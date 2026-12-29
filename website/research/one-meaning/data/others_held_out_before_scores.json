@@ -1,0 +1,218 @@
+{
+ "set": "others_held_out",
+ "tag": "before",
+ "music": {
+  "agrees": {
+   "value": 0.949,
+   "95": [
+    0.9374,
+    0.96
+   ],
+   "n": 1549,
+   "95 by source": [
+    0.934,
+    0.9623
+   ],
+   "sources": 197
+  },
+  "accepted everywhere": {
+   "value": 0.9929,
+   "95": [
+    0.9884,
+    0.9968
+   ],
+   "n": 1549
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.9529,
+   "95": [
+    0.9419,
+    0.9632
+   ],
+   "n": 1549
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.04,
+   "95": [
+    0.0303,
+    0.0504
+   ],
+   "n": 1549
+  },
+  "not accepted in": {
+   "number": 9,
+   "sound": 11,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 7,
+   "number/sound": 7,
+   "point/pixel": 72,
+   "sound/pixel": 68,
+   "sound/point": 17
+  },
+  "delicate share of the grid": 0.0
+ },
+ "picture": {
+  "agrees": {
+   "value": 0.6447,
+   "95": [
+    0.5787,
+    0.7107
+   ],
+   "n": 197,
+   "95 by source": [
+    0.5385,
+    0.731
+   ],
+   "sources": 33
+  },
+  "accepted everywhere": {
+   "value": 0.7411,
+   "95": [
+    0.6802,
+    0.802
+   ],
+   "n": 197
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.8731,
+   "95": [
+    0.8223,
+    0.9188
+   ],
+   "n": 197
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.1168,
+   "95": [
+    0.0761,
+    0.1624
+   ],
+   "n": 197
+  },
+  "not accepted in": {
+   "number": 4,
+   "sound": 51,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 4,
+   "number/point": 2,
+   "number/sound": 3,
+   "point/pixel": 25,
+   "sound/pixel": 18,
+   "sound/point": 4
+  },
+  "delicate share of the grid": 0.0016
+ },
+ "sound": {
+  "agrees": {
+   "value": 0.6722,
+   "95": [
+    0.6222,
+    0.7194
+   ],
+   "n": 360,
+   "95 by source": [
+    0.5907,
+    0.7493
+   ],
+   "sources": 27
+  },
+  "accepted everywhere": {
+   "value": 0.9889,
+   "95": [
+    0.9778,
+    0.9972
+   ],
+   "n": 360
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.6806,
+   "95": [
+    0.6306,
+    0.7278
+   ],
+   "n": 360
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.1944,
+   "95": [
+    0.1556,
+    0.2389
+   ],
+   "n": 360
+  },
+  "not accepted in": {
+   "number": 3,
+   "sound": 4,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 13,
+   "number/sound": 10,
+   "point/pixel": 115,
+   "sound/pixel": 114,
+   "sound/point": 19
+  },
+  "delicate share of the grid": 0.0004
+ },
+ "others": {
+  "agrees": {
+   "value": 0.8732,
+   "95": [
+    0.859,
+    0.887
+   ],
+   "n": 2106,
+   "95 by source": [
+    0.8428,
+    0.9011
+   ],
+   "sources": 257
+  },
+  "accepted everywhere": {
+   "value": 0.9687,
+   "95": [
+    0.9615,
+    0.9758
+   ],
+   "n": 2106
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.8989,
+   "95": [
+    0.8856,
+    0.9117
+   ],
+   "n": 2106
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0736,
+   "95": [
+    0.0627,
+    0.085
+   ],
+   "n": 2106
+  },
+  "not accepted in": {
+   "number": 16,
+   "sound": 66,
+   "point": 0,
+   "pixel": 0
+  },
+  "apart": {
+   "number/pixel": 24,
+   "number/point": 2,
+   "number/sound": 20,
+   "point/pixel": 212,
+   "sound/pixel": 200,
+   "sound/point": 40
+  },
+  "delicate share of the grid": 0.0002
+ }
+}

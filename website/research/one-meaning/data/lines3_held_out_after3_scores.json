@@ -1,0 +1,96 @@
+{
+ "set": "lines3_held_out",
+ "tag": "after3",
+ "vector": {
+  "agrees": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "accepted everywhere": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.9967,
+   "95": [
+    0.99,
+    1.0
+   ],
+   "n": 300
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0033,
+   "95": [
+    0.0,
+    0.01
+   ],
+   "n": 300
+  },
+  "not accepted in": {
+   "number": 299,
+   "sound": 300,
+   "point": 0,
+   "pixel": 0,
+   "graphics": 0
+  },
+  "apart": {
+   "pixel/graphics": 1,
+   "point/pixel": 1
+  },
+  "delicate share of the grid": 0.0
+ },
+ "noise": {
+  "agrees": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "accepted everywhere": {
+   "value": 0.0,
+   "95": [
+    0.0,
+    0.0
+   ],
+   "n": 300
+  },
+  "same numbers wherever it is accepted": {
+   "value": 0.9967,
+   "95": [
+    0.99,
+    1.0
+   ],
+   "n": 300
+  },
+  "numbers differ inside 0..1": {
+   "value": 0.0033,
+   "95": [
+    0.0,
+    0.01
+   ],
+   "n": 300
+  },
+  "not accepted in": {
+   "number": 113,
+   "sound": 300,
+   "point": 0,
+   "pixel": 0,
+   "graphics": 0
+  },
+  "apart": {
+   "pixel/graphics": 1,
+   "point/pixel": 1
+  },
+  "delicate share of the grid": 0.0774
+ }
+}
