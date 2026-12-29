@@ -17,7 +17,9 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | Wave | Branch | Result |
 |---|---|---|
 | 14 | `feature/wave14-view2dtest-memory` | Done. `VIEW2DTEST` ran out of memory because retired nodes are only freed at a frame boundary and the suite runs in one frame. Test-only fix: peak over 14 GB to 5.3 GB; 1244 pass, 4 expected timing fails, 3 macOS gaps. |
+| 15 | `feature/wave15-terrain-build` | Done. Terrain water filling uses a radix heap. 25 to 35% faster (default 820 to 575 ms), output bit-identical over 400 random settings. |
 
 ## Next step
 
-Profile what a user would feel next: undo and editing in large 2D documents, export, simulations.
+Processor-bound nodes from the cook sweep: Forest (tree growing, 164 ms), Liquid surface splat (85 ms a frame,
+Windows and Linux path), Displacement readback (57 ms). Merge into `main` from the `feature/` branches, not from this one.
