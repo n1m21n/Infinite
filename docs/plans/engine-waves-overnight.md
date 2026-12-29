@@ -20,8 +20,9 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | 15 | `feature/wave15-terrain-build` | Done. Terrain water filling uses a radix heap. 25 to 35% faster (default 820 to 575 ms), output bit-identical over 400 random settings. |
 | 16 | `feature/wave16-surface-splat` | Done (Windows/Linux path). Particle surface splat uses plain adds, one thread per slab: Liquid cook 83 to 50 ms, meshes bit-identical. Metal unchanged. |
 | dropped | Forest | Trees already grow on all cores (15 to 27 ms each); no single hot spot. |
+| 17 | `feature/wave17-sim-scatter` | Done (Windows/Linux path). Particle-to-grid in slabs, no atomic adds: Sand and Snow about 1.4x faster, Liquid about 10%, identical output. Metal unchanged. |
 
 ## Next step
 
-The Liquid and Sand solvers share the atomic-add pattern. Then Displacement readback (57 ms).
+Smoke sampling (most of a smoke step on the processor), then Displacement readback.
 Merge into `main` from the `feature/` branches, not from this one.
