@@ -35,6 +35,12 @@ timing fail, 3 macOS-only gaps. All 20 SIMSPEED cases hash the same as main. Cha
 Not built: macOS and Windows (CI runs when the feature branches are pushed).
 | 20 | `feature/wave20-windows-flush` | Done. Windows never set flush-to-zero on the audio threads (MSVC macro names). Fading effect tails cost up to 1.7x without it. Needs the Windows CI build. |
 | dropped | Node creation time | Only Oscillator (38 ms, once) pauses; the rest are under 5 ms. |
+| dropped | Graphics memory | Image nodes keep only their output (15.8 MB at 1080p, 16F); scratch buffers are already shared. |
+
+## Not done
+
+- Windows on ARM: `ReverbKernel`, `ReverbKernelLegacy` and `ProximityLinesNode` test `__ARM_NEON`, which MSVC may not
+  define, so they would run the plain code there. Needs a Windows ARM build to change and check.
 
 ## Waiting for Naman
 
@@ -42,4 +48,4 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 ## Next step
 
-Keep looking while time allows. Hourly check-ins are set until 02:30 UTC.
+Finished: nothing worthwhile left that can be measured without a real graphics card.
