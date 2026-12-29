@@ -19,6 +19,8 @@ Passed on from the owner by another session. The three studies (proof of done, s
 2. Find new research areas as deep fundamentals, not checks on our own app: 3D (shading, reflection, materials, shaders, BSDFs, meshes), the audio engine, and the 2D view and tools. For each: the open problem in one plain sentence, closest work with links, what would be new, how to prove it, what could kill it. Rank by: a scientific or mathematical advance, relevant to industry today or felt by users, provable with our means. Drop what is solved.
 3. Push the ranked list and show the owner the best two or three of each in everyday words. **Start no new study before the owner picks.**
 
+**State, 29 December:** step 1 is done: `one-meaning/paper/paper.pdf` (third round in it) and `one-meaning/MAC_STEPS.md`. Step 2 and 3 are done: `AREAS_2026-12-29.md`. **Waiting for the owner to pick**, and to read the paper.
+
 ## Under way again since 27 December, at the owner's word
 
 The hold of 27 December was lifted the same day. Order: proof of done (final run on unseen pieces), same twice (cut-off final run again, whole), heard and exported (cut-off practice run again, lock, final run), then down `AGENDA.md`. Each study is brought to paper standard before a new topic is started. Nothing is submitted or published. Another session does the bug fixes and the next release on `bugfix/research-repairs`, `bugfix/release-2.5.0-prep` and `claude/magical-gates-v3sndq`: leave those branches alone.
@@ -28,7 +30,7 @@ The hold of 27 December was lifted the same day. Order: proof of done (final run
 | Topic | State | Next step |
 |---|---|---|
 | Cheap looking | Closed, written up. Same bits on all 38 steady pieces; main aim (30 s) killed | nothing |
-| One meaning | Closed, two rounds, second graphics driver included, full paper draft `one-meaning/paper/paper.pdf` | only gaps from outside: a real graphics card, Metal, a second reader, the owner's name and note on AI use |
+| One meaning | Closed, three rounds (third: vectors and noise, both bars failed), second graphics driver included, full paper draft `one-meaning/paper/paper.pdf` | only gaps from outside: a real graphics card, Metal, a second reader, the owner's name and note on AI use |
 | Proof of done, relative goals | Practice done (0 of 193 good edits refused, 98 % of 347 wrong ones caught), **method locked**. No held-out row exists | app of `05ae0d5b`: `ask.py T`, then `ask.py U --jobs 3` (up to 45 minutes a piece), `score.py`, write up |
 | Same twice | **Method locked.** Repaired app (`05ae0d5b`) on 36 practice pieces: 33 could be judged, all 33 the same in a second run and after another piece, all 30 measured on a busy machine too | `held_out_before.jsonl` holds 2 rows of a run that was cut off: run it again whole. `play.py held_out --tag before` (app of `fc2b0a21` plus the `everywhere` option), `--tag after` (`05ae0d5b`), `calibration --tag before`; score; write up; then correct the promise in `docs/headless/GUIDE.md` (lines 3 and 412, then `tools/gen-agent-docs.py`) |
 | Heard and exported | Registered. `practice_before.jsonl` was cut off at 19 of 38 pieces (app of `0e62b989`): run it again whole. On the first 14 judged, 13 exports were not what was last heard. **Practice only, no evidence yet.** Repairs below | `run.py practice after`, leave out the two pieces with Brain Source (a stand-in for a live input), settle 3.1, lock, `run.py held_out before` and `after`, `score.py held_out after before` |
@@ -51,6 +53,8 @@ None of these is on `main`. Each was found by a study.
 | Predictive Notes, "movement" source: every note was as long as what was left of the sound card's buffer | `a402ef8b` | one piece, at 128 and 512 samples and exported. No test yet |
 | Whole numbers, menus and switches moved by a cable or a gesture stood still in measurements of a session | `0a01335a` | one piece, by hand |
 | Field: the same line meant other things for sound, picture and shape | `8d71c56e` | `tests/headless/field/test_one_meaning.py` and the study |
+| Field Pixel: a line that does not depend on the pixel read as 0 for most functions (`fract`, `step`, `noise` and more) and `if` blocks there never ran, with no error. Lens Dirt + Flare drew no flare; `every` in Game of Life did nothing. In 2.5.0 too | `40291b5fb` | same test file, second test; 43 of 45 shipped pixel kernels draw as before, the other two are those |
+| The function list (`field.docs`) said vector and noise functions work everywhere; sound has none, controls no vector ones. Words corrected, functions not added | `40291b5fb` | compiled one by one |
 | Trails, feedback, Field Pixel, Brain Source, recorded movements carried something over from an earlier run | `8d71c56e`, `dcd20760`, `525352b4` | `tests/headless/session/test_same_twice.py` |
 
 **Tests, exactly:** the five older Python files under `tests/headless` passed during 26 December, the last time on `05ae0d5b` for `test_same_twice`, `test_proof` and `test_session`. `test_heard` passed on `0e679c3e`. The whole smoke check ran before the last three repairs: 270 passed, one ran out of time and passed alone with more time (`tools/determinism-check.py tests/headless/patch_video.inf --times 0,1 --audio-seconds 1 --timeout 2400`). **The branch head has not been through the whole set.** Run all of it before taking anything over.
