@@ -145,6 +145,47 @@ namespace FilterModels
       return r * r;
    }
 
+   // Algebraic slope+stage: merges FastTanh(v)/v and gt/(1+gt) into ONE division.
+   // For |v| < 3: Slope(v) = (27 + v^2) / (27 + 9 v^2); for |v| >= 3: 1 / |v|.
+   // Therefore a = g*num / (den + g*num), b = s*den / (den + g*num).
+   // Eliminates the old 1e-4 threshold step and cuts 3 divisions down to 1.
+   inline void StageCoeffs(float g, float s, float dInvH, float& a, float& b)
+   {
+      INFINITE_NO_FMA
+      const float av = std::fabs(dInvH);
+      float num, den;
+      if (av < 3.0f)
+      {
+         const float c2 = dInvH * dInvH;
+         num = 27.0f + c2;
+         den = 27.0f + 9.0f * c2;
+      }
+      else
+      {
+         num = 1.0f;
+         den = av;
+      }
+      const float gNum = g * num;
+      const float inv = 1.0f / (den + gNum);
+      a = gNum * inv;
+      b = s * den * inv;
+   }
+
+   inline void StageCoeffs(F4 g, F4 s, F4 dInvH, F4& a, F4& b)
+   {
+      INFINITE_NO_FMA
+      const F4 one(1.0f);
+      const F4 c = ClampTanhArg(dInvH);
+      const F4 av = Abs(dInvH);
+      const F4 c2 = c * c;
+      const F4 num = SelectLess(av, F4(3.0f), F4(27.0f) + c2, one);
+      const F4 den = SelectLess(av, F4(3.0f), F4(27.0f) + F4(9.0f) * c2, av);
+      const F4 gNum = g * num;
+      const F4 inv = one / (den + gNum);
+      a = gNum * inv;
+      b = s * den * inv;
+   }
+
    // Solves z = C + E tanh(z) by Newton's method from `guess`. This is the
    // loop's limiter, solved instead of linearised: a slope taken from the
    // previous sample is a one-sample-late gain, and in a ringing loop that
@@ -152,7 +193,9 @@ namespace FilterModels
    // and 96 kHz. f(z) = z - C - E tanh(z) has f' = 1 - E tanh'(z) >= 1 - E,
    // positive for every E < 1 (negative feedback has E < 0), so it is
    // monotone and three steps from the previous sample's root land within
-   // float rounding.
+   // float rounding. Multiplying numerator & denominator of f/fp by den^2
+   // (den = 27 + 9 c^2 in [27, 108], den^2 <= 11664) collapses two serial
+   // divisions per Newton step into one.
    template <class T>
    inline T SolveLimiter(T C, T E, T guess)
    {
@@ -160,9 +203,14 @@ namespace FilterModels
       T z = guess;
       for (int it = 0; it < 3; it++)
       {
-         const T f = z - C - E * Tanh(z);
-         const T fp = Lit(z, 1.0f) - E * TanhDeriv(z);
-         z = z - f / fp;
+         const T c = ClampTanhArg(z);
+         const T c2 = c * c;
+         const T den = Lit(z, 27.0f) + Lit(z, 9.0f) * c2;
+         const T tNum = c * (Lit(z, 27.0f) + c2);
+         const T rNum = Lit(z, 27.0f) - Lit(z, 3.0f) * c2;
+         const T num = ((z - C) * den - E * tNum) * den;
+         const T fpDen = den * den - E * (rNum * rNum);
+         z = z - num / fpDen;
       }
       return z;
    }
@@ -202,16 +250,10 @@ namespace FilterModels
       T Process(T x, T g, T k)
       {
          INFINITE_NO_FMA
-         const T one = Lit(x, 1.0f);
          const T invH = Lit(x, 1.0f / kStageHeadroom);
          T a[4], b[4];
          for (int i = 0; i < 4; i++)
-         {
-            const T gt = g * Slope(d[i] * invH);
-            const T den = one / (one + gt);
-            a[i] = gt * den;
-            b[i] = s[i] * den;
-         }
+            StageCoeffs(g, s[i], d[i] * invH, a[i], b[i]);
          T A = a[0], B = b[0];
          for (int i = 1; i < 4; i++)
          {
@@ -261,16 +303,14 @@ namespace FilterModels
          INFINITE_NO_FMA
          const T one = Lit(x, 1.0f);
          const T invH = Lit(x, 1.0f / kStageHeadroom);
-         const T gt1 = g * Slope(d1 * invH);
-         const T gt2 = g * Slope(d2 * invH);
+         T a1, b1, a2, b2;
+         StageCoeffs(g, s1, d1 * invH, a1, b1);
+         StageCoeffs(g, s2, d2 * invH, a2, b2);
 
-         const T y1 = (s1 + gt1 * x) / (one + gt1);
+         const T y1 = a1 * x + b1;
          // hp = y2 - lp3, lp3 = (s3 + g y2) / (1 + g)  =>  hp = gamma y2 - gamma s3.
          const T gamma = one / (one + g);
          // y2 = a2 v + b2, v = y1 + k tanh(hp).
-         const T den2 = one / (one + gt2);
-         const T a2 = gt2 * den2;
-         const T b2 = s2 * den2;
          const T C = gamma * (a2 * y1 + b2) - gamma * s3;
          const T D = gamma * a2;
          const T h = SolveLimiter(C, D * k, hp);
