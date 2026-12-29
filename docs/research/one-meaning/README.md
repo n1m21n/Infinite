@@ -156,3 +156,25 @@ Registered 2026-12-26, after the results above and before any line, driver or pl
 | Someone from outside who repeats the quick check and reads the claims against the data | a person |
 | Author line, and a sentence on how AI tools were used, which most venues ask for | the owner |
 | The venue's own template, a fixed archive with a DOI | when a venue is chosen; both are the owner's step |
+
+## 9. Third round: vectors and noise
+
+Registered 2026-12-29, before any line of this round was run in any place.
+
+| Gap | What this round does |
+|---|---|
+| No line used a vector | **vector** lines: made-up lines that build vectors from `a`, `b`, `c` and bring them back to one number (`length`, `dot`, `distance`, over `vec3`, `normalize`, `cross`) |
+| No line used noise over space | **noise** lines: made-up lines around one of `noise3`, `noise4`, `fbm`, `wave`, `checker`, `gradient`, `white`, `brick`, `voronoi3` |
+
+- 100 of each to practise on (seed 3), 300 of each held out (seed 4): `scripts/lines3.py`, `data/lines3.json`.
+- Five places, the app after the repair, llvmpipe. "Agree" and "same" as in section 2.
+- **Delicate** cannot be worked out in Python for noise. Here a place of the grid is delicate when moving `a` and `b` by one part in ten million, each way, moves the answer of the number place by more than the tolerance.
+- **Not covered, and why:** memory between samples (`state`, `delay`) means "a sample ago" in sound and "a frame ago" elsewhere, so there is no one right answer to compare. `rand`, `noise` and `sh` run on the clock, which the places do not share.
+- If practice lines show a fault it is reported and **not** repaired in this round: the round asks what the engine that was measured does.
+
+| ID | Hypothesis | Bar on held-out lines | Kill criterion |
+|---|---|---|---|
+| R6 | A line with vectors means the same in all five places | at least 99 % agree | under 95 % |
+| R7 | A line with noise over space means the same in all five places | at least 99 % agree | under 95 % |
+
+**Seen before registering:** the names of the functions in `field.docs`, which says all of them work in "all" places. None was run for this study.

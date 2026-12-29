@@ -36,6 +36,16 @@ def number(app, line, c):
     return part(STEPS)
 
 
+def nudged(app, line, c):
+    """Places of the grid where the number place itself moves when a and b move by one part in ten million (README 9)."""
+    base, moved = number(app, line, c), [False] * 256
+    for da, db in ((1e-7, 1e-7), (1e-7, -1e-7), (-1e-7, 1e-7), (-1e-7, -1e-7)):
+        other = number(app, lines.re.sub(r"\bb\b", f"(b * {1 + db!r})", lines.re.sub(r"\ba\b", f"(a * {1 + da!r})", line)), c)
+        for i, (x, y) in enumerate(zip(base, other)):
+            if "x" not in (x, y): moved[i] |= not bool(lines.same(lines.np.nan if x is None else x, lines.np.nan if y is None else y))
+    return [i for i, m in enumerate(moved) if m]
+
+
 def sound(app, line, c):
     code = f"{HEAD}\na = (n - 16.0 * floor(n / 16.0)) * 0.5 - 4.0\nb = floor(n / 16.0) * 0.5 - 4.0\nv = {line}\nout = if(v == v, clamp(v, -60000.0, 60000.0), 99999.0)"
     v = app.call("field.probe", kind="synth", code=code, set={"c": c}, at=[(i + 0.5) / 48000 for i in STEPS])["values"]
@@ -97,6 +107,9 @@ if __name__ == "__main__":
         rows = []
         for kind, x in jobs:
             row = {"kind": kind, **x}
+            if kind in ("vector", "noise"):
+                try: row["delicate_at"] = nudged(mine.app, x["line"], x["c"])
+                except Refused: row["delicate_at"] = []
             for name, go in PLACES.items():
                 try: row[name] = tidy(go(mine.app, x["line"], x["c"]))
                 except Refused as e: row[name] = {"no": str(e)[:200]}

@@ -18,7 +18,11 @@ def judge(row):
     if "from" in row: out["from"] = row["from"]
     here = [p for p in PLACES if p in row and p not in out["not_accepted"]]
     got = {p: row[p] for p in here}
-    skip = lines.delicate(row["line"], row["c"])
+    if "delicate_at" in row:   # README 9
+        skip = np.zeros(256, bool)
+        skip[row["delicate_at"]] = True
+    else:
+        skip = lines.delicate(row["line"], row["c"])
     out["delicate"] = int(skip.sum())
     refused = np.array([v == "x" for v in got["number"]]) if "number" in got else np.zeros(256, bool)
     out["refused"] = int(refused.sum())
@@ -65,7 +69,7 @@ if __name__ == "__main__":
     rows = [judge(json.loads(l)) for l in open(lines.DATA / f"{a.set}_{a.tag}.jsonl")]
     out = {"set": a.set, "tag": a.tag}
     here = json.loads(open(lines.DATA / f"{a.set}_{a.tag}.jsonl").readline())
-    for kind in ("random", "written", "music", "picture", "sound", "others"):
+    for kind in ("random", "written", "music", "picture", "sound", "vector", "noise", "others"):
         k = [r for r in rows if r["kind"] == kind or kind == "others" and "from" in r]
         if not k: continue
         out[kind] = {"agrees": rate([r["agrees"] for r in k]), "accepted everywhere": rate([not r["not_accepted"] for r in k]),
