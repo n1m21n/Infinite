@@ -4075,18 +4075,75 @@ namespace Field
       // pixel body costs a few ALU per pixel and is always correct; making
       // them a real vec2/3/4 uniform is the alternative and needs the CPU
       // prologue evaluator to return vectors, which it does not.
-      for (const auto& s : irStmts)
+      //
+      // And only what that evaluator can work out. It answers 0 for a function
+      // or a name it does not know and never runs an `if`, so anything else
+      // stays in the shader. The call list is EvalPrologueNode's
+      // (FieldPixelNode.cpp): add to both or to neither.
       {
-         const bool coarse = (s->domain == Domain::Graph || s->domain == Domain::Frame);
-         const bool scalar = !s->rvalueExpr || s->rvalueExpr->type.lanes == 1;
-         if (coarse && scalar)
+         static const std::unordered_set<std::string> kCpuCalls = {
+            "sin", "cos", "tan", "abs", "floor", "ceil", "round", "sign", "sqrt", "exp", "log", "min", "max", "mod", "pow", "clamp", "lerp", "mix", "if",
+            "rand", "noise", "sh"   // the shader has no such functions: these can only run here
+         };
+         std::unordered_set<std::string> params;
+         for (const auto& p : outProgram.declaredParams)
+            params.insert(p.name);
+
+         // Names the shader has to work out itself: none of their assignments may be hoisted, or a read in the
+         // shader would get the uniform in place of its own local.
+         std::unordered_set<std::string> inShader;
+         std::unordered_set<std::string> hoisted;
+         auto cpuCan = [&](const IRNodePtr& n, auto& self) -> bool {
+            if (!n) return false;
+            if (n->type.lanes != 1) return false;
+            switch (n->kind)
+            {
+               case IRKind::Literal: return true;
+               case IRKind::Variable:
+                  return n->varName == "t" || n->varName == "dt" || n->varName == "frame" || n->varName.rfind("brain.", 0) == 0 ||
+                         params.count(n->varName) != 0 || hoisted.count(n->varName) != 0;
+               case IRKind::Unary:
+               case IRKind::Binary: break;
+               case IRKind::Call:
+                  if (kCpuCalls.count(n->callee) == 0) return false;
+                  break;
+               default: return false;
+            }
+            for (const auto& c : n->children)
+               if (!self(c, self)) return false;
+            return true;
+         };
+         auto assignedIn = [&](const IRStmtPtr& s, auto& self) -> void {
+            if (!s) return;
+            if (!s->assignTarget.empty()) inShader.insert(s->assignTarget);
+            for (const auto& x : s->thenStmts) self(x, self);
+            for (const auto& x : s->elseStmts) self(x, self);
+            for (const auto& x : s->forBody) self(x, self);
+         };
+
+         std::vector<bool> up(irStmts.size(), false);
+         for (size_t before = 0;; before = inShader.size())
          {
-            outProgram.prologue.push_back(s);
+            hoisted.clear();
+            for (size_t i = 0; i < irStmts.size(); i++)
+            {
+               const auto& s = irStmts[i];
+               const bool coarse = (s->domain == Domain::Graph || s->domain == Domain::Frame);
+               const bool scalar = !s->rvalueExpr || s->rvalueExpr->type.lanes == 1;
+               const bool block = s->kind == IRStmtKind::If || s->kind == IRStmtKind::StateWrite || !s->forBody.empty();
+               up[i] = coarse && scalar && !block;
+               if (up[i] && s->kind == IRStmtKind::Assign)
+               {
+                  up[i] = s->assignField.empty() && inShader.count(s->assignTarget) == 0 && cpuCan(s->rvalueExpr, cpuCan);
+                  if (up[i]) hoisted.insert(s->assignTarget);
+               }
+               if (!up[i]) assignedIn(s, assignedIn);
+            }
+            if (inShader.size() == before)
+               break;
          }
-         else
-         {
-            outProgram.pixelBody.push_back(s);
-         }
+         for (size_t i = 0; i < irStmts.size(); i++)
+            (up[i] ? outProgram.prologue : outProgram.pixelBody).push_back(irStmts[i]);
       }
 
       // Check time dependency
