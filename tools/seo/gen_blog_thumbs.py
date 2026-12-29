@@ -458,6 +458,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "16 steps · filter pump · saw + sub",
         "visual": "french_house",
     },
+    "make-a-melodic-house-pluck-arp-in-infinite": {
+        "kicker": "CREATIVE · SOUND DESIGN",
+        "headline": "Melodic house pluck",
+        "hand": None,
+        "spec": "16 steps · detuned saws · short decay",
+        "visual": "melodic_pluck",
+    },
 }
 
 
@@ -1014,6 +1021,37 @@ function renderVisual(vis, spec) {
       const t = x / (W - 96);
       const pump = Math.exp(-((t * 4) % 1) * 3.2);
       const y = 452 - pump * 62 + Math.sin(t * Math.PI * 40) * 4;
+      x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+
+  else if (vis === 'melodic_pluck') {
+    graticule(ctx, W, H, 48);
+    // 16-step pluck arp: root, fifth and octave leaps, one Ember hit
+    const notes = [0,0,7,12, 0,3,7,10, 0,0,7,12, 3,5,7,10];
+    pill(ctx, 28, 54, W - 56, 250, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('PLUCK ARP · 16 STEPS', 48, 84);
+    const x0 = 48, bw = (W - 96) / 16;
+    notes.forEach((n, i) => {
+      const x = x0 + i * bw;
+      ctx.beginPath(); ctx.arc(x + bw / 2, 272, 3, 0, Math.PI * 2);
+      ctx.fillStyle = C.s3; ctx.fill();
+      const h = 44 + n * 9, y = 252 - h;
+      pill(ctx, x + 3, y, bw - 6, h, 7, i === 3 ? C.ember : C.signal);
+    });
+    // Pluck decay: bright attack, fast fall, repeated per note
+    pill(ctx, 28, 336, W - 56, 140, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('PLUCK · FILTER DECAY', 48, 366);
+    ctx.beginPath();
+    for (let x = 0; x <= W - 96; x++) {
+      const t = x / (W - 96);
+      const decay = Math.exp(-((t * 4) % 1) * 4.2);
+      const y = 452 - decay * 62 + Math.sin(t * Math.PI * 40) * 4;
       x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
     }
     ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
