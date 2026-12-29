@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <cstring>
 #include <functional>
 
 #include "GLUtil.h"
@@ -36,15 +37,33 @@ namespace
    // that merely re-read the same as last frame (the common, static case) from
    // one that actually changed (an animated Noise/Voronoi) - see
    // DisplacementNode::CookIfNeeded.
+   // Tells whether a read-back texture changed since last frame; the value never leaves memory. Four lanes of
+   // eight bytes a step, as a byte at a time costs tens of ms on a 1080p float picture.
    unsigned long long HashFloats(const std::vector<float>& v)
    {
-      unsigned long long h = 1469598103934665603ull;
+      const auto round = [](unsigned long long h, unsigned long long word) {
+         h += word * 14029467366897019727ull;
+         return ((h << 31) | (h >> 33)) * 11400714785074694791ull;
+      };
       const unsigned char* bytes = reinterpret_cast<const unsigned char*>(v.data());
       const size_t n = v.size() * sizeof(float);
-      for (size_t i = 0; i < n; i++)
+      unsigned long long lane[4] = { 1, 2, 3, 4 };
+      size_t i = 0;
+      for (; i + 32 <= n; i += 32)
       {
-         h ^= bytes[i];
-         h *= 1099511628211ull;
+         unsigned long long word[4];
+         std::memcpy(word, bytes + i, 32);
+         for (int k = 0; k < 4; k++)
+            lane[k] = round(lane[k], word[k]);
+      }
+      unsigned long long h = round(1469598103934665603ull, (unsigned long long)n);
+      for (int k = 0; k < 4; k++)
+         h = round(h, lane[k]);
+      for (; i < n; i += sizeof(float))
+      {
+         unsigned int word;
+         std::memcpy(&word, bytes + i, sizeof word);
+         h = round(h, word);
       }
       return h;
    }
