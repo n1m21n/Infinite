@@ -57,6 +57,7 @@ struct Render3DNode::EngineState
    std::vector<float> farSpan;
    std::vector<unsigned char> farNow;
    std::vector<size_t> meshTris;
+   std::vector<size_t> depthOrder;
    unsigned frame = 0;
    unsigned int readFbo = 0;
    unsigned int depthProg = 0, depthVao = 0, depthVbo = 0, depthEbo = 0;
@@ -1498,7 +1499,8 @@ bool Render3DNode::CookEngine(int frameId)
 
          Mat4 vp;
          std::memcpy(vp.m, fr.viewProj, 64);
-         std::vector<size_t> depthOrder;
+         auto& depthOrder = E.depthOrder;
+         depthOrder.clear();
          depthOrder.reserve(fr.instances.size());
          bool needSort = false;
          int prevMesh = -1;

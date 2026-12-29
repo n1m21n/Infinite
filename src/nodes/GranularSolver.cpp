@@ -42,48 +42,53 @@ SIM_SHARED(kGranularSource,
    /* Principal stretches of a symmetric matrix by Jacobi turns. */
    inline GrainEigen grainEigen(float3 d, float3 o)
    {
-      float m[9];
-      m[0] = d.x; m[4] = d.y; m[8] = d.z;
-      m[1] = o.x; m[3] = o.x; m[2] = o.y; m[6] = o.y; m[5] = o.z; m[7] = o.z;
-      float v[9];
-      for (int i = 0; i < 9; i++)
-         v[i] = i % 4 == 0 ? 1.0f : 0.0f;
-      for (int turn = 0; turn < 12; turn++)
+      float m[3][3] = { { d.x, o.x, o.y }, { o.x, d.y, o.z }, { o.y, o.z, d.z } };
+      float v[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
+      for (int sweep = 0; sweep < 4; sweep++)
       {
-         const int p = turn % 3 == 2 ? 1 : 0;
-         const int q = turn % 3 == 0 ? 1 : 2;
-         const float x = m[p * 3 + q];
-         if (fabs(x) < 1e-9f)
-            continue;
-         const float th = (m[q * 4] - m[p * 4]) / (2.0f * x);
-         const float t = (th >= 0.0f ? 1.0f : -1.0f) / (fabs(th) + sqrt(th * th + 1.0f));
-         const float c = 1.0f / sqrt(t * t + 1.0f);
-         const float s = t * c;
-         for (int k = 0; k < 3; k++)
+         bool moved = false;
+         for (int pair = 0; pair < 3; pair++)
          {
-            const float e = m[k * 3 + p];
-            const float f = m[k * 3 + q];
-            m[k * 3 + p] = c * e - s * f;
-            m[k * 3 + q] = s * e + c * f;
+            const int p = pair == 2 ? 1 : 0;
+            const int q = pair == 0 ? 1 : 2;
+            const int r = 3 - p - q;
+            const float x = m[p][q];
+            if (fabs(x) < 1e-9f)
+               continue;
+            moved = true;
+            const float th = (m[q][q] - m[p][p]) / (2.0f * x);
+            const float t = (th >= 0.0f ? 1.0f : -1.0f) / (fabs(th) + sqrt(th * th + 1.0f));
+            const float c = 1.0f / sqrt(t * t + 1.0f);
+            const float s = t * c;
+            const float mpp = m[p][p];
+            const float mqq = m[q][q];
+            const float mpr = m[p][r];
+            const float mqr = m[q][r];
+            m[p][p] = mpp - t * x;
+            m[q][q] = mqq + t * x;
+            m[p][q] = 0.0f;
+            m[q][p] = 0.0f;
+            m[p][r] = c * mpr - s * mqr;
+            m[r][p] = m[p][r];
+            m[q][r] = s * mpr + c * mqr;
+            m[r][q] = m[q][r];
+            for (int k = 0; k < 3; k++)
+            {
+               const float g = v[k][p];
+               const float h = v[k][q];
+               v[k][p] = c * g - s * h;
+               v[k][q] = s * g + c * h;
+            }
          }
-         for (int k = 0; k < 3; k++)
-         {
-            const float e = m[p * 3 + k];
-            const float f = m[q * 3 + k];
-            m[p * 3 + k] = c * e - s * f;
-            m[q * 3 + k] = s * e + c * f;
-            const float g = v[k * 3 + p];
-            const float h = v[k * 3 + q];
-            v[k * 3 + p] = c * g - s * h;
-            v[k * 3 + q] = s * g + c * h;
-         }
+         if (!moved)
+            break;
       }
-      GrainEigen r;
-      r.value = float3(m[0], m[4], m[8]);
-      r.a = float3(v[0], v[3], v[6]);
-      r.b = float3(v[1], v[4], v[7]);
-      r.c = float3(v[2], v[5], v[8]);
-      return r;
+      GrainEigen res;
+      res.value = float3(m[0][0], m[1][1], m[2][2]);
+      res.a = float3(v[0][0], v[1][0], v[2][0]);
+      res.b = float3(v[0][1], v[1][1], v[2][1]);
+      res.c = float3(v[0][2], v[1][2], v[2][2]);
+      return res;
    }
    kernel void grainClear(device int* sum [[buffer(0)]], uint id [[thread_position_in_grid]]) { sum[id] = 0; }
    kernel void grainScatter(const device float4* pos [[buffer(0)]], const device float4* speed [[buffer(1)]],
@@ -106,9 +111,12 @@ SIM_SHARED(kGranularSource,
       const float3 gz = float3(dot(fz, rx), dot(fz, ry), dot(fz, rz));
       const GrainEigen e = grainEigen(float3(dot(gx, fx), dot(gy, fy), dot(gz, fz)), float3(dot(gx, fy), dot(gx, fz), dot(gy, fz)));
       float kept = shapeA[id].w;
-      float3 s = float3(0.5f * log(max(e.value.x, 1e-6f)), 0.5f * log(max(e.value.y, 1e-6f)), 0.5f * log(max(e.value.z, 1e-6f)));
+      const float3 ev = float3(max(e.value.x, 1e-6f), max(e.value.y, 1e-6f), max(e.value.z, 1e-6f));
+      const float3 s0 = float3(0.5f * log(ev.x), 0.5f * log(ev.y), 0.5f * log(ev.z));
+      float3 s = s0;
       const float mu = 0.3846f;
       const float la = 0.5769f;
+      const float slopeFactor = (3.0f * la + 2.0f * mu) / (2.0f * mu) * c.slope;
       if (c.snow != 0)
       {
          const float3 was = s;
@@ -133,14 +141,15 @@ SIM_SHARED(kGranularSource,
          {
             const float3 dev = s - float3(tr / 3.0f);
             const float size = length(dev);
-            const float over = size + (3.0f * la + 2.0f * mu) / (2.0f * mu) * tr * c.slope;
+            const float over = size + slopeFactor * tr;
             if (over > 0.0f)
                s = size > 1e-9f ? s - dev * (over / size) : s;
             s = s + float3(c.cohesion);
          }
          kept = clamp(kept + (was.x + was.y + was.z) - (s.x + s.y + s.z), 0.0f, 0.2f);
       }
-      const float3 b = float3(exp(2.0f * s.x), exp(2.0f * s.y), exp(2.0f * s.z));
+      const bool sSame = (s.x == s0.x && s.y == s0.y && s.z == s0.z);
+      const float3 b = sSame ? ev : float3(exp(2.0f * s.x), exp(2.0f * s.y), exp(2.0f * s.z));
       const float3 a0 = e.a;
       const float3 a1 = e.b;
       const float3 a2 = e.c;
@@ -153,22 +162,40 @@ SIM_SHARED(kGranularSource,
       const int3 base = int3(floor(p - float3(0.5f)));
       const float3 d = p - float3(base);
       const float3 v = xyz(speed[id]);
-      for (int i = 0; i < 27; i++)
+      const float wx[3] = { grainWeight(d.x, 0), grainWeight(d.x, 1), grainWeight(d.x, 2) };
+      const float wy[3] = { grainWeight(d.y, 0), grainWeight(d.y, 1), grainWeight(d.y, 2) };
+      const float wz[3] = { grainWeight(d.z, 0), grainWeight(d.z, 1), grainWeight(d.z, 2) };
+      const int ix[3] = { clamp(base.x, 0, c.n.x - 1), clamp(base.x + 1, 0, c.n.x - 1), clamp(base.x + 2, 0, c.n.x - 1) };
+      const int iy[3] = { clamp(base.y, 0, c.n.y - 1), clamp(base.y + 1, 0, c.n.y - 1), clamp(base.y + 2, 0, c.n.y - 1) };
+      const int iz[3] = { clamp(base.z, 0, c.n.z - 1), clamp(base.z + 1, 0, c.n.z - 1), clamp(base.z + 2, 0, c.n.z - 1) };
+      const float3 spx = xyz(spinX[id]);
+      const float3 spy = xyz(spinY[id]);
+      const float3 spz = xyz(spinZ[id]);
+      for (int oz = 0; oz < 3; oz++)
       {
-         const int ox = i % 3;
-         const int oy = (i / 3) % 3;
-         const int oz = i / 9;
-         const float w = grainWeight(d.x, ox) * grainWeight(d.y, oy) * grainWeight(d.z, oz);
-         const float3 r = float3((float)ox, (float)oy, (float)oz) - d;
-         const float3 m = v + float3(dot(xyz(spinX[id]), r), dot(xyz(spinY[id]), r), dot(xyz(spinZ[id]), r)) +
-                          a0 * (t.x * dot(a0, r)) + a1 * (t.y * dot(a1, r)) + a2 * (t.z * dot(a2, r));
-         const int at = grainAt(c.n, clamp(base.x + ox, 0, c.n.x - 1), clamp(base.y + oy, 0, c.n.y - 1), clamp(base.z + oz, 0, c.n.z - 1)) * 4;
-         const float k = w * 65536.0f;
-         const float3 mm = clamp(m, float3(-2000.0f), float3(2000.0f));
-         atomic_fetch_add_explicit(&sum[at], (int)(mm.x * k), memory_order_relaxed);
-         atomic_fetch_add_explicit(&sum[at + 1], (int)(mm.y * k), memory_order_relaxed);
-         atomic_fetch_add_explicit(&sum[at + 2], (int)(mm.z * k), memory_order_relaxed);
-         atomic_fetch_add_explicit(&sum[at + 3], (int)k, memory_order_relaxed);
+         const float rz = (float)oz - d.z;
+         const int zOff = c.n.y * iz[oz];
+         for (int oy = 0; oy < 3; oy++)
+         {
+            const float ry = (float)oy - d.y;
+            const float wzy = wz[oz] * wy[oy];
+            const int yzOff = c.n.x * (iy[oy] + zOff);
+            for (int ox = 0; ox < 3; ox++)
+            {
+               const float rx = (float)ox - d.x;
+               const float w = wzy * wx[ox];
+               const float3 r = float3(rx, ry, rz);
+               const float3 m = v + float3(dot(spx, r), dot(spy, r), dot(spz, r)) +
+                                a0 * (t.x * dot(a0, r)) + a1 * (t.y * dot(a1, r)) + a2 * (t.z * dot(a2, r));
+               const int at = (ix[ox] + yzOff) * 4;
+               const float k = w * 65536.0f;
+               const float3 mm = clamp(m, float3(-2000.0f), float3(2000.0f));
+               atomic_fetch_add_explicit(&sum[at], (int)(mm.x * k), memory_order_relaxed);
+               atomic_fetch_add_explicit(&sum[at + 1], (int)(mm.y * k), memory_order_relaxed);
+               atomic_fetch_add_explicit(&sum[at + 2], (int)(mm.z * k), memory_order_relaxed);
+               atomic_fetch_add_explicit(&sum[at + 3], (int)k, memory_order_relaxed);
+            }
+         }
       }
    }
    /* Speed against a surface facing `up`: no way in, and friction along it. */
@@ -237,18 +264,32 @@ SIM_SHARED(kGranularSource,
       float3 sx = float3(0.0f);
       float3 sy = float3(0.0f);
       float3 sz = float3(0.0f);
-      for (int i = 0; i < 27; i++)
+      const float wx[3] = { grainWeight(d.x, 0), grainWeight(d.x, 1), grainWeight(d.x, 2) };
+      const float wy[3] = { grainWeight(d.y, 0), grainWeight(d.y, 1), grainWeight(d.y, 2) };
+      const float wz[3] = { grainWeight(d.z, 0), grainWeight(d.z, 1), grainWeight(d.z, 2) };
+      const int ix[3] = { clamp(base.x, 0, c.n.x - 1), clamp(base.x + 1, 0, c.n.x - 1), clamp(base.x + 2, 0, c.n.x - 1) };
+      const int iy[3] = { clamp(base.y, 0, c.n.y - 1), clamp(base.y + 1, 0, c.n.y - 1), clamp(base.y + 2, 0, c.n.y - 1) };
+      const int iz[3] = { clamp(base.z, 0, c.n.z - 1), clamp(base.z + 1, 0, c.n.z - 1), clamp(base.z + 2, 0, c.n.z - 1) };
+      for (int oz = 0; oz < 3; oz++)
       {
-         const int ox = i % 3;
-         const int oy = (i / 3) % 3;
-         const int oz = i / 9;
-         const float w = grainWeight(d.x, ox) * grainWeight(d.y, oy) * grainWeight(d.z, oz);
-         const float3 g = xyz(vel[grainAt(c.n, clamp(base.x + ox, 0, c.n.x - 1), clamp(base.y + oy, 0, c.n.y - 1), clamp(base.z + oz, 0, c.n.z - 1))]);
-         const float3 r = (float3((float)ox, (float)oy, (float)oz) - d) * (4.0f * w);
-         v += g * w;
-         sx += r * g.x;
-         sy += r * g.y;
-         sz += r * g.z;
+         const float rz = (float)oz - d.z;
+         const int zOff = c.n.y * iz[oz];
+         for (int oy = 0; oy < 3; oy++)
+         {
+            const float ry = (float)oy - d.y;
+            const float wzy = wz[oz] * wy[oy];
+            const int yzOff = c.n.x * (iy[oy] + zOff);
+            for (int ox = 0; ox < 3; ox++)
+            {
+               const float w = wzy * wx[ox];
+               const float3 g = xyz(vel[ix[ox] + yzOff]);
+               const float3 r = float3((float)ox - d.x, ry, rz) * (4.0f * w);
+               v += g * w;
+               sx += r * g.x;
+               sy += r * g.y;
+               sz += r * g.z;
+            }
+         }
       }
       float3 to = xyz(pos[id]) + v * c.dt;
       const float3 top = float3((float)(c.n.x - 7), (float)(c.n.y - 7), (float)(c.n.z - 7));

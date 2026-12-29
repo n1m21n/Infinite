@@ -165,11 +165,17 @@ namespace
          MipStamp& st = gMipStamps[tex];
          // GL reuses a deleted texture's handle, and owners' stamps are small counters, so a stamp match alone can
          // name a new texture that has no chain yet; level 1 at half the level-0 width says the chain is there.
-         GLint w0 = 0, w1 = 0;
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
-         const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
-         const bool fresh = hasChain && (st.pass == gMipPass || (rev != 0 && st.rev == rev));
+         // Within the same draw pass (gMipPass), owners have already cooked and no handles are freed mid-pass, so
+         // repeat binds of the same texture skip the two synchronous glGetTexLevelParameteriv queries.
+         bool fresh = (st.pass == gMipPass);
+         if (!fresh)
+         {
+            GLint w0 = 0, w1 = 0;
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
+            const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
+            fresh = hasChain && (rev != 0 && st.rev == rev);
+         }
          if (!fresh)
             glGenerateMipmap(GL_TEXTURE_2D);
          if (!fresh || rev != 0)
@@ -2968,6 +2974,12 @@ unsigned int Render3DNode::GetOutputTexture(int index)
 
 // Row 7.3: the pass outputs, each drawn by the raster data pass of that name into the shared target, then copied
 // out, before the image (any engine) is drawn. Redrawn only when the scene changed, or on every export frame.
+namespace
+{
+   bool gInCookPasses = false;
+   const void* gCookPassesSig = nullptr;
+}
+
 void Render3DNode::CookPasses(int frameId)
 {
    const SceneSignature sig = BuildSceneSignature();
@@ -2979,6 +2991,10 @@ void Render3DNode::CookPasses(int frameId)
    mPassKeepFloat = floatOutput || HdrActive();
    const int w = GLUtil::TargetSide(width, 16), h = GLUtil::TargetSide(height, 16);
    mPassValid = true;
+   const bool prevIn = gInCookPasses;
+   const void* prevSig = gCookPassesSig;
+   gInCookPasses = true;
+   gCookPassesSig = &sig;
    for (int k = 0; k < 5; k++)
    {
       renderPass = kPass[k];
@@ -2991,6 +3007,8 @@ void Render3DNode::CookPasses(int frameId)
       glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
       glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
    }
+   gInCookPasses = prevIn;
+   gCookPassesSig = prevSig;
    renderPass = 0;
    samples = keepSamples;
    mPassKeepFloat = false;
@@ -3144,14 +3162,21 @@ void Render3DNode::CookOnce(int frameId)
    // albedo-only animated texture BuildSceneSignature doesn't track), which
    // would silently recapture the prior frame's pixels under a new
    // timestamp - so a take always redraws, matching NodeViewport's fix.
-   SceneSignature sceneSig = BuildSceneSignature();
-   if (mFaceOverride < 0 && mHasSceneBuilt && sceneSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+   SceneSignature localSig;
+   if (!gInCookPasses)
    {
-      mLastUploads = 0;
-      return;
+      localSig = BuildSceneSignature();
+      if (mFaceOverride < 0 && mHasSceneBuilt && localSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+      {
+         mLastUploads = 0;
+         return;
+      }
+      mSceneBuilt = localSig;
+      mHasSceneBuilt = true;
    }
-   mSceneBuilt = sceneSig;
-   mHasSceneBuilt = true;
+   const SceneSignature& sceneSig = (gInCookPasses && gCookPassesSig != nullptr)
+      ? *static_cast<const SceneSignature*>(gCookPassesSig)
+      : localSig;
    NodeWorkCounter()++;
    Bench::GpuTimerRing* benchPassRing = Bench::Render3DPassSplit() ? Bench::NodeGpuRing() : nullptr;
    Bench::ConditionalGpuStageTimer benchGpu(benchPassRing ? nullptr : Bench::NodeGpuRing(), "render3d", frameId);

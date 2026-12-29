@@ -73,5 +73,6 @@ private:
    size_t mLimit = 0;
    unsigned int mBorn = 0;
    std::vector<unsigned char> mSource, mHave;   // cells the source covers; particles in each cell
+   std::vector<float> mLimbHits, mLimbVx, mLimbVy, mLimbVz;
    SimCollider mEmitter;
 };

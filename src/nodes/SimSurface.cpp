@@ -134,8 +134,17 @@ void SimSurface::Net(const float* f, const int* m, const Settings& s, Mesh& out)
    const float step = s.cell / (float)std::max(1, s.fine);
    const size_t row = (size_t)nx, slice = (size_t)nx * ny;
    mIndex.assign(slice * nz, -1);
-   std::vector<std::vector<Vertex>> verts((size_t)nz);
-   std::vector<std::vector<unsigned int>> quads((size_t)nz);
+   if (mVerts.size() < (size_t)nz)
+      mVerts.resize((size_t)nz);
+   if (mQuads.size() < (size_t)nz)
+      mQuads.resize((size_t)nz);
+   for (int z = 0; z < nz; z++)
+   {
+      mVerts[(size_t)z].clear();
+      mQuads[(size_t)z].clear();
+   }
+   auto& verts = mVerts;
+   auto& quads = mQuads;
    const size_t corner[8] = { 0, 1, row, row + 1, slice, slice + 1, slice + row, slice + row + 1 };
    static const int kEdges[12][2] = { { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 }, { 0, 2 }, { 1, 3 }, { 4, 6 }, { 5, 7 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
    SimThreads::ParallelFor((size_t)nz - 1, 1, [&](size_t z0, size_t z1) {
@@ -189,7 +198,8 @@ void SimSurface::Net(const float* f, const int* m, const Settings& s, Mesh& out)
                verts[z].push_back(o);
             }
    });
-   std::vector<unsigned int> first((size_t)nz + 1, 0);
+   mFirst.assign((size_t)nz + 1, 0);
+   auto& first = mFirst;
    for (int z = 0; z < nz; z++)
       first[(size_t)z + 1] = first[(size_t)z] + (unsigned int)verts[(size_t)z].size();
    // Each grid edge the skin crosses gets the four cells around it as a quad, facing out.
@@ -220,17 +230,19 @@ void SimSurface::Net(const float* f, const int* m, const Settings& s, Mesh& out)
                      continue;
                   if (!in)
                      std::swap(q[1], q[3]);
-                  quads[z].insert(quads[z].end(), { q[0], q[1], q[2], q[0], q[2], q[3] });
+                  auto& qz = quads[z];
+                  qz.push_back(q[0]); qz.push_back(q[1]); qz.push_back(q[2]);
+                  qz.push_back(q[0]); qz.push_back(q[2]); qz.push_back(q[3]);
                }
             }
    });
    size_t total = 0;
-   for (const auto& q : quads)
-      total += q.size();
+   for (int z = 0; z < nz; z++)
+      total += quads[(size_t)z].size();
    out.vertices.reserve(first[(size_t)nz]);
    out.indices.reserve(total);
-   for (const auto& v : verts)
-      out.vertices.insert(out.vertices.end(), v.begin(), v.end());
-   for (const auto& q : quads)
-      out.indices.insert(out.indices.end(), q.begin(), q.end());
+   for (int z = 0; z < nz; z++)
+      out.vertices.insert(out.vertices.end(), verts[(size_t)z].begin(), verts[(size_t)z].end());
+   for (int z = 0; z < nz; z++)
+      out.indices.insert(out.indices.end(), quads[(size_t)z].begin(), quads[(size_t)z].end());
 }

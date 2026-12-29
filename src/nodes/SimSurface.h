@@ -26,4 +26,7 @@ private:
    void Net(const float* f, const int* m, const Settings& s, Mesh& out);
    simc::Buffer mSum, mField[2];
    std::vector<int> mIndex;
+   std::vector<std::vector<Vertex>> mVerts;
+   std::vector<std::vector<unsigned int>> mQuads;
+   std::vector<unsigned int> mFirst;
 };
