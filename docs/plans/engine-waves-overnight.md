@@ -12,6 +12,12 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | Canvas editor, 300 nodes | app code about 3% of samples, no hot spot | Dropped |
 | Audio render of shipped patches | 20 s of audio in 1 to 2 s; slow patches are 88% software GL | Dropped |
 
+## Waves
+
+| Wave | Branch | Result |
+|---|---|---|
+| 14 | `feature/wave14-view2dtest-memory` | Done. `VIEW2DTEST` ran out of memory because retired nodes are only freed at a frame boundary and the suite runs in one frame. Test-only fix: peak over 14 GB to 5.3 GB; 1244 pass, 4 expected timing fails, 3 macOS gaps. |
+
 ## Next step
 
-Find why `INFINITE_VIEW2DTEST` runs out of memory (it does so on unmodified builds too).
+Profile what a user would feel next: undo and editing in large 2D documents, export, simulations.
