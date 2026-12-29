@@ -4369,7 +4369,10 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
          glUniform1f(GLUtil::UniformLoc(prog, "uFillScale"), sc);
          glUniform2f(GLUtil::UniformLoc(prog, "uFillOff"), ox, oy);
       }
-      StopUniforms(prog, a.fill != nullptr ? a.fill->stops : std::vector<GradStop>());
+      if (a.fill != nullptr)
+         StopUniforms(prog, a.fill->stops);
+      else
+         glUniform1i(GLUtil::UniformLoc(prog, "uStopN"), 0);
    };
    if (direct)
    {
@@ -5441,18 +5444,28 @@ void Scene2DNode::TopHashes(const std::vector<const Layer*>& kids, std::vector<u
    global = mTopHashDoc;
    global = Mix(global, (unsigned long long)soloLayer);
    const CompCam cam = Camera();
-   out.assign(kids.size(), 0);
+   out.assign(kids.size(), 1469598103934665603ull);
+   std::unordered_map<int, size_t> topIndex;
+   topIndex.reserve(kids.size());
    for (size_t i = 0; i < kids.size(); i++)
+      topIndex.emplace(kids[i]->id, i);
+   for (const Layer& l : mLayers)
    {
-      unsigned long long h = 1469598103934665603ull;
-      for (const Layer& l : mLayers)
+      int cur = l.id;
+      size_t idx = kids.size();
+      for (int hops = 0; cur != 0 && hops < 64; hops++)
       {
-         if (!IsInside(l.id, kids[i]->id))
-            continue;
-         // Same fold as before the split: the layer's id and line, then the rest of its own hash.
-         h = Mix(h, LayerOwnHash(l, mTopHashLines, true, cam));
+         auto it = topIndex.find(cur);
+         if (it != topIndex.end())
+         {
+            idx = it->second;
+            break;
+         }
+         const Layer* p = FindConst(cur);
+         cur = p != nullptr ? p->parent : 0;
       }
-      out[i] = h;
+      if (idx < kids.size())
+         out[idx] = Mix(out[idx], LayerOwnHash(l, mTopHashLines, true, cam));
    }
 }
 
@@ -5480,7 +5493,7 @@ void Scene2DNode::DrawList(int parent, int depth, int frameId, float opacityMul)
    const bool top = parent == 0 && depth == 0 && sBelowCache && mDepthLevel < 0 && !mIsolating && !sExport;
    std::vector<unsigned long long> hashes;
    unsigned long long global = 0;
-   size_t start = 0, changed = 0;
+   size_t start = 0, changed = 0, saveAt = kids.size();
    if (top)
    {
       TopHashes(kids, hashes, global);
@@ -5515,12 +5528,35 @@ void Scene2DNode::DrawList(int parent, int depth, int frameId, float opacityMul)
          mBelowAt = 0;
       mGlobalHash = global;
       mKidHash = hashes;
+      // Save mBelow once, at the exact DrawList step that contains `changed`.
+      // Saving at every earlier i <= changed broke sBatch batching and issued
+      // O(changed) full-screen blits per frame.
+      if (sized && changed > mBelowAt && changed < kids.size())
+      {
+         for (size_t k = start; k < kids.size(); )
+         {
+            size_t stepEnd = k + 1;
+            while (stepEnd < kids.size() && kids[stepEnd]->clip)
+               stepEnd++;
+            if (card(*kids[k]) && stepEnd == k + 1)
+            {
+               size_t j = k;
+               while (j < kids.size() && card(*kids[j]) && !(j + 1 < kids.size() && kids[j + 1]->clip))
+                  j++;
+               stepEnd = j;
+            }
+            if (k > mBelowAt && stepEnd > changed)
+            {
+               saveAt = k;
+               break;
+            }
+            k = stepEnd;
+         }
+      }
    }
    for (size_t i = start; i < kids.size(); i++)
    {
-      // Save the picture so far at each step start up to the edited entry; the last one saved is where the next
-      // frame resumes.
-      if (top && i > mBelowAt && i <= changed)
+      if (top && i == saveAt)
       {
          Pair& root = PairAt(0);
          Blit(root.f[root.cur].fbo, mBelow.fbo, mDoc.w, mDoc.h);
