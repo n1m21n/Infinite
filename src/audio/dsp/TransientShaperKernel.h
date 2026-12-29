@@ -35,6 +35,7 @@ public:
    {
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
+      UpdateCoeffs();
       Reset();
    }
 
@@ -52,8 +53,20 @@ public:
    MeterRing* ExtraMeter() override { return &mTransientMeter; } // {transientAmount 0..1}
 
 private:
+   // The envelope coefficients depend on the rate alone.
+   void UpdateCoeffs()
+   {
+      mCoeffRate = mSampleRate;
+      mFastAtk = expf(-1.0f / (0.0005f * (float)mSampleRate)); // 0.5ms
+      mFastRel = expf(-1.0f / (0.030f * (float)mSampleRate));  // 30ms
+      mSlowAtk = expf(-1.0f / (0.030f * (float)mSampleRate));  // 30ms
+      mSlowRel = expf(-1.0f / (0.300f * (float)mSampleRate));  // 300ms
+   }
+
    ParamMailbox mMailbox;
    double mSampleRate = 44100.0;
+   double mCoeffRate = 0.0;
+   float mFastAtk = 0.0f, mFastRel = 0.0f, mSlowAtk = 0.0f, mSlowRel = 0.0f;
 
    float mFastEnv = 0.0f, mSlowEnv = 0.0f;
    MeterRing mTransientMeter;
