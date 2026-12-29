@@ -1,4 +1,5 @@
 #include "Expression.h"
+#include "field/FieldRules.h"
 #include "bci/BciTypes.h"
 #include "field/FieldProgramCache.h"
 #include "field/FieldVM.h"
@@ -48,7 +49,8 @@ namespace Expression
       // pow(-1, 0.5), pow(0, -1) and overflow give NaN/inf without a VM
       // error. Report it like any other runtime error so the caller keeps the
       // param's last good value instead of writing NaN into a kernel.
-      if (!std::isfinite((float)result))
+      // A kernel holds a too-big result at Field::Rule::kMost; a control's expression still refuses it.
+      if (!std::isfinite((float)result) || std::fabs(result) >= Field::Rule::kMost)
       {
          outError = "result is not a finite number";
          return false;

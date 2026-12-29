@@ -21,6 +21,8 @@ Passed on from the owner by another session. The three studies (proof of done, s
 
 **State, 29 December:** step 1 is done: `one-meaning/paper/paper.pdf` (third round in it) and `one-meaning/MAC_STEPS.md`. Step 2 and 3 are done: `AREAS_2026-12-29.md`. **Waiting for the owner to pick**, and to read the paper.
 
+**Tests, 29 December, at `40291b5fb` and after:** the six Python files under `tests/headless` and `scripts/headless_smoke.sh` passed. Field self-tests: two still expected the answers from before the shared rules and now take the release's version (`FieldTests1.cpp`, `FieldTests2.cpp`, `Expression.cpp` from `1c2a0eb3`: a control refuses a number past `Field::Rule::kMost`), and pass. `FIELDGRAPHENCAPTEST` assertion 5 failed here **and on the released 2.5.0**: its made-up old save lacked `hasFlags`; fixed here (`FrameTests3.cpp`), passes. **For the release session:** take that line. Several graph, device, pin and pixel self-tests print no failure but were stopped by the time limit of 300 or 420 seconds, so they count as not finished.
+
 ## Under way again since 27 December, at the owner's word
 
 The hold of 27 December was lifted the same day. Order: proof of done (final run on unseen pieces), same twice (cut-off final run again, whole), heard and exported (cut-off practice run again, lock, final run), then down `AGENDA.md`. Each study is brought to paper standard before a new topic is started. Nothing is submitted or published. Another session does the bug fixes and the next release on `bugfix/research-repairs`, `bugfix/release-2.5.0-prep` and `claude/magical-gates-v3sndq`: leave those branches alone.

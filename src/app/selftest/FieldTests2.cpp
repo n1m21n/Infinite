@@ -1405,13 +1405,11 @@ int RunFieldSampleTest()
    // ------------------------------------------------------------
    {
       bool secOk = true;
-      // pow(-1, 0.5) = NaN - unguarded by the interpreter's domain guards
-      // (unlike sqrt/log/div), so this deterministically poisons 'out' and
-      // the voice's own state on the very first sample. '0 - 1' rather than
-      // a negative literal, since a state initial value must be a literal
-      // AST node (BackendRegister.cpp) and this doesn't need state at all.
+      // Every function has an answer of its own (FieldRules.h), so only plain
+      // arithmetic can still leave the number line: two held-at-the-top
+      // exponentials multiplied are infinity in single precision.
       FieldSampleNode node;
-      node.code = "out = pow(0 - 1, 0.5)\n";
+      node.code = "out = exp(80) * exp(80)\n";
       if (!node.Apply())
       {
          printf("SECTION 7: FAIL - compile failed: %s\n", node.LastError().c_str());
