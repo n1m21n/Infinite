@@ -1,0 +1,910 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Infinite Devices — Blog, Tutorials &amp; Audio Visuals</title>
+    <link>https://infinitedevices.org/</link>
+    <description>Free open-source DAW tutorials, DSP deep dives, sound design guides, and interactive audio-reactive embeds from Infinite Devices.</description>
+    <language>en-us</language>
+    <atom:link href="https://infinitedevices.org/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Zero-Overshoot True-Peak Limiter DSP</title>
+      <link>https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/zero-overshoot-true-peak-limiter-lookahead-dsp.html</guid>
+      <description>How Infinite's Limiter pairs a 4x Kaiser-windowed true-peak detector with a hold and box-averaged lookahead ramp to guarantee zero sample overshoot.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_zero-overshoot-true-peak-limiter-lookahead-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_zero-overshoot-true-peak-limiter-lookahead-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Zero-Latency Partitioned Convolution Reverb</title>
+      <link>https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/zero-latency-partitioned-convolution-reverb-dsp.html</guid>
+      <description>How Infinite's Convolution Reverb pairs zero-latency FFT partitioning with Allen-Berkley room synthesis and click-free crossfades.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_zero-latency-partitioned-convolution-reverb-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>ZDF Ladder, MS-20, and Diode Filter DSP</title>
+      <link>https://infinitedevices.org/blog/zero-delay-feedback-ladder-ms20-diode-filters-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/zero-delay-feedback-ladder-ms20-diode-filters-dsp.html</guid>
+      <description>How Infinite builds zero-delay feedback Moog ladder, MS-20 Sallen-Key, and TB-303 diode filters in C++ using trapezoidal integration.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_zero-delay-feedback-ladder-ms20-diode-filters-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_zero-delay-feedback-ladder-ms20-diode-filters-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Wave Terrain Synthesis: Audio from 3D Surfaces</title>
+      <link>https://infinitedevices.org/blog/wave-terrain-synthesis-in-real-time.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/wave-terrain-synthesis-in-real-time.html</guid>
+      <description>See how wave terrain synthesis turns 3D surfaces and orbital trajectories into alias-free sound in real time, plus a free modular patch you can run today.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_wave-terrain-synthesis-in-real-time.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_wave-terrain-synthesis-in-real-time.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Make a Kaleidoscope Feedback Loop</title>
+      <link>https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/video-feedback-kaleidoscope-loop-in-infinite.html</guid>
+      <description>Build a glowing, hypnotic video feedback loop in Infinite using Shape, Blend, Transform, Feedback, Kaleidoscope, and Bloom with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_video-feedback-kaleidoscope-loop-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_video-feedback-kaleidoscope-loop-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Turn Chords into an Arpeggio</title>
+      <link>https://infinitedevices.org/blog/turn-chords-into-an-arpeggio-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/turn-chords-into-an-arpeggio-in-infinite.html</guid>
+      <description>Patch Chorder or MIDI Notes into Arpeggiator, Analog, Delay, and Reverb in Infinite to turn chords into an arpeggio with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_turn-chords-into-an-arpeggio-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_turn-chords-into-an-arpeggio-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Turn Any Sound into a Synth</title>
+      <link>https://infinitedevices.org/blog/turn-any-sound-into-a-playable-synth-with-sampler.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/turn-any-sound-into-a-playable-synth-with-sampler.html</guid>
+      <description>Load or record any everyday sound into Sampler, trim the start and end handles, enable loop, and play melodies with MIDI Notes or Note Sequencer.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_turn-any-sound-into-a-playable-synth-with-sampler.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_turn-any-sound-into-a-playable-synth-with-sampler.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Barberpole Allpass Phaser DSP in Field</title>
+      <link>https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/three-phase-barberpole-allpass-phaser-field-dsp.html</guid>
+      <description>Build a continuous-sweep 6-stage allpass barberpole phaser in Infinite Field Effect with 120-degree modulation, multi-tap notches, and a free .inf patch.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_three-phase-barberpole-allpass-phaser-field-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_three-phase-barberpole-allpass-phaser-field-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>SuperFlux Transient Slicing DSP</title>
+      <link>https://infinitedevices.org/blog/superflux-transient-slicing-and-beat-chopping-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/superflux-transient-slicing-and-beat-chopping-dsp.html</guid>
+      <description>How Infinite's Slicer node uses SuperFlux onset detection, centred STFT framing, and position-domain confinement for tight real-time beat chopping.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_superflux-transient-slicing-and-beat-chopping-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_superflux-transient-slicing-and-beat-chopping-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Stretch Any Sample into an Ambient Pad</title>
+      <link>https://infinitedevices.org/blog/stretch-a-sample-into-an-ambient-pad.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/stretch-a-sample-into-an-ambient-pad.html</guid>
+      <description>Turn any short voice memo, guitar chord, or field recording into a lush ambient pad in Infinite using Paul Stretch, Audio Filter, Chorus, and Reverb.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_stretch-a-sample-into-an-ambient-pad.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_stretch-a-sample-into-an-ambient-pad.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Real-Time STFT Phase Vocoder Kernels</title>
+      <link>https://infinitedevices.org/blog/spectral-field-real-time-stft-phase-vocoder-kernels.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/spectral-field-real-time-stft-phase-vocoder-kernels.html</guid>
+      <description>How Infinite runs per-bin STFT phase vocoder kernels on the audio thread: zero-phase framing, identity phase locking, per-bin state, and dual-mode synthesis.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_spectral-field-real-time-stft-phase-vocoder-kernels.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_spectral-field-real-time-stft-phase-vocoder-kernels.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Single-Sideband Frequency Shifting in C++</title>
+      <link>https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/single-sideband-frequency-shifting-hilbert-allpass-dsp.html</guid>
+      <description>How Infinite's Frequency Shifter node uses an 8th-order IIR allpass Hilbert transform pair, SSB modulation, and analog feedback saturation in C++.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_single-sideband-frequency-shifting-hilbert-allpass-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_single-sideband-frequency-shifting-hilbert-allpass-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Sidechain Bass to a Kick Drum</title>
+      <link>https://infinitedevices.org/blog/sidechain-bass-to-kick-drum-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/sidechain-bass-to-kick-drum-in-infinite.html</guid>
+      <description>Learn how to sidechain a synth bass or pad to your kick drum in Infinite using Drum Sequencer, Analog, Dynamics, and Mixer with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_sidechain-bass-to-kick-drum-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_sidechain-bass-to-kick-drum-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Shadertoy GLSL shaders in Infinite, made audio-reactive</title>
+      <link>https://infinitedevices.org/blog/shadertoy-to-infinite-audio-reactive-glsl.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/shadertoy-to-infinite-audio-reactive-glsl.html</guid>
+      <description>Make Shadertoy audio reactive: paste any GLSL fragment shader, drive uniforms with real-time FFT audio bands and MIDI, and export 4K video with no boilerplate.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_shadertoy-to-infinite-audio-reactive-glsl.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_shadertoy-to-infinite-audio-reactive-glsl.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Projector, Syphon, and NDI Output in Infinite</title>
+      <link>https://infinitedevices.org/blog/send-visuals-to-a-projector-or-obs-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/send-visuals-to-a-projector-or-obs-in-infinite.html</guid>
+      <description>Learn how to send live visuals from Infinite to a projector, second screen, OBS, or Resolume using Output, Projection, Syphon Out, and NDI Out.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_send-visuals-to-a-projector-or-obs-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_send-visuals-to-a-projector-or-obs-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Render video and audio from a text file with no window open</title>
+      <link>https://infinitedevices.org/blog/render-video-and-audio-from-a-text-file.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/render-video-and-audio-from-a-text-file.html</guid>
+      <description>Infinite's headless mode turns a plain-text patch into stills, video and a loudness report from the command line. Here is the five-minute workflow.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_render-video-and-audio-from-a-text-file.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_render-video-and-audio-from-a-text-file.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Webcam Background Removal &amp; Visuals</title>
+      <link>https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/remove-webcam-background-for-audio-reactive-visuals.html</guid>
+      <description>Remove webcam background clutter with no green screen in Infinite using Video In, Remove Background, Noise, Trails, Audio Analyze, and Layer Stack.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_remove-webcam-background-for-audio-reactive-visuals.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_remove-webcam-background-for-audio-reactive-visuals.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Real-time fluid simulation in GLSL</title>
+      <link>https://infinitedevices.org/blog/real-time-fluid-simulation-in-glsl.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/real-time-fluid-simulation-in-glsl.html</guid>
+      <description>How to implement real-time Eulerian fluid simulation in GLSL: velocity advection, multigrid pressure solves, vorticity confinement, and audio reactivity.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_real-time-fluid-simulation-in-glsl.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_real-time-fluid-simulation-in-glsl.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Reaction-Diffusion Simulation in Real-Time GLSL</title>
+      <link>https://infinitedevices.org/blog/reaction-diffusion-simulation-in-real-time-glsl.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/reaction-diffusion-simulation-in-real-time-glsl.html</guid>
+      <description>How to build a reaction-diffusion simulation in real-time GLSL shaders and nodes, creating generative Turing patterns with audio-reactive parameter modulation.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_reaction-diffusion-simulation-in-real-time-glsl.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_reaction-diffusion-simulation-in-real-time-glsl.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Raymarching signed distance fields in real-time GLSL</title>
+      <link>https://infinitedevices.org/blog/raymarching-signed-distance-fields-in-real-time-glsl.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/raymarching-signed-distance-fields-in-real-time-glsl.html</guid>
+      <description>How to build a real-time raymarcher in GLSL: sphere tracing algorithm, primitive distance functions, smooth blending, normals, and audio-reactive scenes.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_raymarching-signed-distance-fields-in-real-time-glsl.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_raymarching-signed-distance-fields-in-real-time-glsl.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Procedural Game Audio &amp; SFX Synthesis</title>
+      <link>https://infinitedevices.org/blog/procedural-game-audio-sfx-synthesis-headless-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/procedural-game-audio-sfx-synthesis-headless-dsp.html</guid>
+      <description>How game developers synthesise procedural SFX, physical-modelling foley, and deterministic WAV variations in Infinite using Field kernels, Python, and CLI.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_procedural-game-audio-sfx-synthesis-headless-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_procedural-game-audio-sfx-synthesis-headless-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Procedural 3D geometry and audio mesh deformation</title>
+      <link>https://infinitedevices.org/blog/procedural-3d-geometry-nodes-and-audio-deformation.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/procedural-3d-geometry-nodes-and-audio-deformation.html</guid>
+      <description>Build procedural 3D meshes in Infinite DAW, deform topology with Field modifier kernels, and drive real-time geometric mutations.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_procedural-3d-geometry-nodes-and-audio-deformation.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_procedural-3d-geometry-nodes-and-audio-deformation.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Polyphonic Pitch Quantisation DSP</title>
+      <link>https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.html</guid>
+      <description>How Infinite's Key-Snap node quantises polyphonic audio to a scale in real time using peak-locked STFT phase-vocoder regions.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_polyphonic-peak-locked-pitch-quantisation-phase-vocoder-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Physical Modelling String Synthesis in Real Time</title>
+      <link>https://infinitedevices.org/blog/physical-modelling-string-synthesis-in-real-time.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/physical-modelling-string-synthesis-in-real-time.html</guid>
+      <description>How physical modelling string synthesis works: digital waveguides, Karplus-Strong delay loops, allpass dispersion, bow friction, and acoustic modal bodies.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_physical-modelling-string-synthesis-in-real-time.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_physical-modelling-string-synthesis-in-real-time.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Phase-Wrapped Wavefolding &amp; Vactrol LPG DSP</title>
+      <link>https://infinitedevices.org/blog/phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/phase-wrapped-wavefolding-and-vactrol-lpg-dsp.html</guid>
+      <description>How Infinite builds periodic phase-wrapped wavefolding with 8x oversampling and mip-level anti-aliasing in C++, paired with a free Buchla-style LPG patch.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_phase-wrapped-wavefolding-and-vactrol-lpg-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_phase-wrapped-wavefolding-and-vactrol-lpg-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Phase-Locked Cycle Shaping DSP</title>
+      <link>https://infinitedevices.org/blog/phase-locked-cycle-shaping-quintic-tracking-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/phase-locked-cycle-shaping-quintic-tracking-dsp.html</guid>
+      <description>How Infinite's Cycle Shaper uses 6-point quintic tracking, phase-locked synthesis, and 10-mip band-limited tables for aliasing-free cycle shaping DSP.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_phase-locked-cycle-shaping-quintic-tracking-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_phase-locked-cycle-shaping-quintic-tracking-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Phase Distortion Synthesis in Field Synth</title>
+      <link>https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/phase-distortion-synthesis-dcw-field-synth.html</guid>
+      <description>Build a Casio CZ-style dual-line phase distortion synth in Infinite using Field Synth, envelope-swept DCW warping, windowed resonance, and a free .inf patch.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_phase-distortion-synthesis-dcw-field-synth.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_phase-distortion-synthesis-dcw-field-synth.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Writing 48kHz audio DSP kernels in Field language</title>
+      <link>https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/per-sample-dsp-audio-kernels-in-field-language.html</guid>
+      <description>Write audio DSP C++ kernels in Infinite Field language: breakdown of the register machine for Field Synth and Effect nodes at 48kHz.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_per-sample-dsp-audio-kernels-in-field-language.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_per-sample-dsp-audio-kernels-in-field-language.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>PaulStretch on Mac: extreme spectral time stretching</title>
+      <link>https://infinitedevices.org/blog/paulstretch-extreme-spectral-time-stretching.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/paulstretch-extreme-spectral-time-stretching.html</guid>
+      <description>Run PaulStretch-style extreme spectral time stretching natively on Apple Silicon Mac. Turn any sound into lush ambient drones in real time with Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_paulstretch-extreme-spectral-time-stretching.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_paulstretch-extreme-spectral-time-stretching.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Patch a Lush Synth Pad with Reverb</title>
+      <link>https://infinitedevices.org/blog/patch-a-lush-synth-pad-with-analog-and-reverb.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/patch-a-lush-synth-pad-with-analog-and-reverb.html</guid>
+      <description>Learn how to patch a warm, evolving synth pad in Infinite using Analog, Chorus, Delay, Reverb, and a slow LFO with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_patch-a-lush-synth-pad-with-analog-and-reverb.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_patch-a-lush-synth-pad-with-analog-and-reverb.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Parallel Resonator Banks &amp; Formant Filters</title>
+      <link>https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/parallel-resonator-banks-and-formant-filters-dsp.html</guid>
+      <description>How Infinite's Resonator Bank and Formant Filter nodes use parallel TPT state-variable filters and seqlock parameter snapshots in C++.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_parallel-resonator-banks-and-formant-filters-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_parallel-resonator-banks-and-formant-filters-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Out-of-process VST3 and AU plugin IPC</title>
+      <link>https://infinitedevices.org/blog/out-of-process-vst3-au-plugin-shared-memory-ipc.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/out-of-process-vst3-au-plugin-shared-memory-ipc.html</guid>
+      <description>How Infinite runs a modular synth and GPU visual engine as a VST3 and AU plugin using lock-free shared-memory IPC, PBO readback, and host isolation.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_out-of-process-vst3-au-plugin-shared-memory-ipc.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_out-of-process-vst3-au-plugin-shared-memory-ipc.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>unique Infinite nodes: wave terrain, resonator, cymatics</title>
+      <link>https://infinitedevices.org/blog/original-audiovisual-nodes-wave-terrain-shape-resonator-cymatics.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/original-audiovisual-nodes-wave-terrain-shape-resonator-cymatics.html</guid>
+      <description>explore infinite original nodes: convert images to sound with wave terrain, ring 3d geometry with shape resonator, and simulate chladni cymatics.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_original-audiovisual-nodes-wave-terrain-shape-resonator-cymatics.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_original-audiovisual-nodes-wave-terrain-shape-resonator-cymatics.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Optimal Transport Spectral Morphing DSP</title>
+      <link>https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/optimal-transport-spectral-morphing-phase-vocoder-dsp.html</guid>
+      <description>How Infinite's Spectrum Slide node morphs audio spectra via 1-D Wasserstein transport, phase locking, and stereo linking.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_optimal-transport-spectral-morphing-phase-vocoder-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>OpenGL 4.1 Path Tracing &amp; AgX</title>
+      <link>https://infinitedevices.org/blog/opengl-41-path-tracing-bvh-texture-buffers-agx.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/opengl-41-path-tracing-bvh-texture-buffers-agx.html</guid>
+      <description>How Infinite's Render 3D node runs a progressive OpenGL 4.1 path tracer using RGBA32F BVH texture buffers, 12 ms strip budgets, and shared AgX tonemapping.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_opengl-41-path-tracing-bvh-texture-buffers-agx.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_opengl-41-path-tracing-bvh-texture-buffers-agx.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Open-source VJ software in Infinite</title>
+      <link>https://infinitedevices.org/blog/open-source-vj-software.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/open-source-vj-software.html</guid>
+      <description>Build real-time generative visuals, map live audio frequencies, and drive stage projection with Infinite, an open source VJ software workstation for performers.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_open-source-vj-software.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_open-source-vj-software.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>One graph for sound and pictures: how Infinite syncs them</title>
+      <link>https://infinitedevices.org/blog/one-graph-for-sound-and-pictures.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/one-graph-for-sound-and-pictures.html</guid>
+      <description>Infinite runs a pull-based audio graph and a GPU texture pipeline off one BPM transport, so audio can drive visuals and visuals can drive audio.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_one-graph-for-sound-and-pictures.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_one-graph-for-sound-and-pictures.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Node-based DAW workflows</title>
+      <link>https://infinitedevices.org/blog/node-based-daw-modular-audio-routing.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/node-based-daw-modular-audio-routing.html</guid>
+      <description>Patch synths, VST3 plugins, generative MIDI sequencers, and live GLSL visuals on one infinite node canvas. Free native app for macOS, Windows, Linux.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_node-based-daw-modular-audio-routing.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_node-based-daw-modular-audio-routing.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Free motion tracking for music and visuals in Infinite</title>
+      <link>https://infinitedevices.org/blog/motion-tracking-hand-face-pose-modulators.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/motion-tracking-hand-face-pose-modulators.html</guid>
+      <description>Hand Track, Face Track and Pose Track turn a camera or picture into modulators, so a pinch, a smile or a raised arm can drive any parameter in your patch.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_motion-tracking-hand-face-pose-modulators.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_motion-tracking-hand-face-pose-modulators.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Modulate any VST3 or AU plugin with LFOs, audio and visuals</title>
+      <link>https://infinitedevices.org/blog/modulate-vst3-plugins-with-visuals-and-lfos.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/modulate-vst3-plugins-with-visuals-and-lfos.html</guid>
+      <description>How to modulate VST3 parameters in Infinite DAW using modular LFOs, audio envelopes, webcam feeds and real-time visual movement.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_modulate-vst3-plugins-with-visuals-and-lfos.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_modulate-vst3-plugins-with-visuals-and-lfos.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Modular VST3 host: routing plugins and CV</title>
+      <link>https://infinitedevices.org/blog/modular-vst3-host-audio-routing-and-modulation.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/modular-vst3-host-audio-routing-and-modulation.html</guid>
+      <description>Explore modular VST3 host architecture in Infinite: patch audio and MIDI between plugins, route CV automation across an open canvas, and isolate plugin crashes.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_modular-vst3-host-audio-routing-and-modulation.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_modular-vst3-host-audio-routing-and-modulation.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Modal Synthesis and Metallic Percussion</title>
+      <link>https://infinitedevices.org/blog/modal-synthesis-and-physical-modelling-of-metallic-percussion.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/modal-synthesis-and-physical-modelling-of-metallic-percussion.html</guid>
+      <description>How real-time modal synthesis models metallic percussion: mallet strike exciters, inharmonic second-order resonators, waveguides, and Chladni plates.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_modal-synthesis-and-physical-modelling-of-metallic-percussion.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_modal-synthesis-and-physical-modelling-of-metallic-percussion.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>How to Mix a Track in Infinite</title>
+      <link>https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/mix-your-track-with-mixer-eq-and-dynamics.html</guid>
+      <description>Learn how to mix a track in Infinite by balancing drums, bass, and synths with Mixer, EQ, Dynamics, Reverb, and Limiter for clear, punchy sound.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_mix-your-track-with-mixer-eq-and-dynamics.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_mix-your-track-with-mixer-eq-and-dynamics.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Mix a Track with EQ &amp; Reverb</title>
+      <link>https://infinitedevices.org/blog/mix-a-track-with-eq-dynamics-and-reverb-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/mix-a-track-with-eq-dynamics-and-reverb-in-infinite.html</guid>
+      <description>Learn how to balance drums, bass, and synths in Infinite using Mixer, EQ, Dynamics, Reverb, and Limiter for a clear, punchy mix.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_mix-a-track-with-eq-dynamics-and-reverb-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_mix-a-track-with-eq-dynamics-and-reverb-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Minimum-Phase vs Linear-Phase Oversampling</title>
+      <link>https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/minimum-phase-vs-linear-phase-oversampling-dsp.html</guid>
+      <description>Comparing Kaiser FIR and elliptic IIR half-band oversamplers in Infinite: latency, stopbands, ADAA saturation, and phase alignment.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_minimum-phase-vs-linear-phase-oversampling-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Matched-Magnitude Biquads for EQ DSP</title>
+      <link>https://infinitedevices.org/blog/matched-magnitude-biquads-anti-cramping-eq-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/matched-magnitude-biquads-anti-cramping-eq-dsp.html</guid>
+      <description>How Infinite avoids Nyquist cramping in its 5-band EQ using Vicanek matched-magnitude biquads, cut-side inversion, minimax Q matching, and lock-free smoothing.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_matched-magnitude-biquads-anti-cramping-eq-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_matched-magnitude-biquads-anti-cramping-eq-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Make your first beat and synth bassline</title>
+      <link>https://infinitedevices.org/blog/make-your-first-beat-and-synth-bassline.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/make-your-first-beat-and-synth-bassline.html</guid>
+      <description>Build a drum groove, patch a warm synth bassline, add space with Reverb and Delay, and mix everything to your speakers in Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_make-your-first-beat-and-synth-bassline.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_make-your-first-beat-and-synth-bassline.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Make your first audio-reactive visual in Infinite</title>
+      <link>https://infinitedevices.org/blog/make-your-first-audio-reactive-visual.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/make-your-first-audio-reactive-visual.html</guid>
+      <description>A beginner walkthrough from a free template to a shape that moves with your music, using the Audio Analyze node and a single cable.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_make-your-first-audio-reactive-visual.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_make-your-first-audio-reactive-visual.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Detroit Chord Stabs Synth Guide</title>
+      <link>https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/make-warm-detroit-chord-stabs-in-infinite.html</guid>
+      <description>Download a free six-node chord synth patch and learn how to shape warm Detroit techno chord stabs and audio-reactive visuals with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_make-warm-detroit-chord-stabs-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_make-warm-detroit-chord-stabs-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Dreamy Vaporwave Rhodes Pads Guide</title>
+      <link>https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/make-dreamy-vaporwave-rhodes-pads-in-infinite.html</guid>
+      <description>Download a free five-node electric piano pad patch and learn how to shape soft vaporwave Rhodes chords with warm tape wobble and zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_make-dreamy-vaporwave-rhodes-pads-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_make-dreamy-vaporwave-rhodes-pads-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Lorenz Attractor Interactive Simulation</title>
+      <link>https://infinitedevices.org/blog/lorenz-attractor-interactive-simulation.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/lorenz-attractor-interactive-simulation.html</guid>
+      <description>How to build a Lorenz attractor interactive simulation in real time using differential equations, interactive Sketch code, and audio modulation.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_lorenz-attractor-interactive-simulation.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_lorenz-attractor-interactive-simulation.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Lo-Fi Beat &amp; Tape Piano Tutorial</title>
+      <link>https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/lofi-hip-hop-beat-and-tape-piano-in-infinite.html</guid>
+      <description>Learn how to make a warm lo-fi hip-hop beat in Infinite using Drum Sequencer, Chorder, Piano, Bitcrush, Delay in tape mode, and Audio Filter.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_lofi-hip-hop-beat-and-tape-piano-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_lofi-hip-hop-beat-and-tape-piano-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Lock-Free Audio Visualisers &amp; 3D Meshes</title>
+      <link>https://infinitedevices.org/blog/lock-free-audio-visualisers-textures-ribbons-3d-displacement.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/lock-free-audio-visualisers-textures-ribbons-3d-displacement.html</guid>
+      <description>How Infinite's audio visualiser DSP bridges lock-free MeterRing buffers to GL_RGBA8 textures, 8-band spectral ramps, 3D ribbons, and mesh displacement.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_lock-free-audio-visualisers-textures-ribbons-3d-displacement.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_lock-free-audio-visualisers-textures-ribbons-3d-displacement.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Lock-Free Audio Graph, PDC, and Mailboxes</title>
+      <link>https://infinitedevices.org/blog/lock-free-audio-graph-pdc-and-parameter-mailboxes.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/lock-free-audio-graph-pdc-and-parameter-mailboxes.html</guid>
+      <description>How Infinite compiles audio graphs on the main thread, schedules parallel DAG execution, aligns branches with idempotent PDC, and smooths parameters per sample.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_lock-free-audio-graph-pdc-and-parameter-mailboxes.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_lock-free-audio-graph-pdc-and-parameter-mailboxes.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Load VST3 &amp; AU Plugins Tutorial</title>
+      <link>https://infinitedevices.org/blog/load-and-play-vst3-and-au-plugins-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/load-and-play-vst3-and-au-plugins-in-infinite.html</guid>
+      <description>Learn how to scan, load, play, and automate third-party VST3 and Audio Unit instruments and effects in Infinite using the Plugins panel and Plugin node.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_load-and-play-vst3-and-au-plugins-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_load-and-play-vst3-and-au-plugins-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Live Looping Guitar, Vocals, and Synths</title>
+      <link>https://infinitedevices.org/blog/live-looping-guitar-vocals-and-synths-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/live-looping-guitar-vocals-and-synths-in-infinite.html</guid>
+      <description>Learn how to set up tempo-synced live looping in Infinite using Audio In, Looper, Delay, Reverb, and foot-switch or pad triggers with zero code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_live-looping-guitar-vocals-and-synths-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_live-looping-guitar-vocals-and-synths-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Linux DAW workflows: audio and visuals</title>
+      <link>https://infinitedevices.org/blog/linux-daw-modular-audio-and-generative-visuals.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/linux-daw-modular-audio-and-generative-visuals.html</guid>
+      <description>Explore modular music production on Linux with Infinite: a Linux DAW to route synthesiser graphs, host Linux VST3 plugins, and patch audio into live visuals.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_linux-daw-modular-audio-and-generative-visuals.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_linux-daw-modular-audio-and-generative-visuals.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Layer &amp; Blend Videos, Images, and Text</title>
+      <link>https://infinitedevices.org/blog/layer-and-blend-videos-images-and-text-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/layer-and-blend-videos-images-and-text-in-infinite.html</guid>
+      <description>Learn how to layer videos, images, and text in Infinite using Blend, Layer Stack, Fit, Switcher, and Output nodes with no code required.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_layer-and-blend-videos-images-and-text-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_layer-and-blend-videos-images-and-text-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>L-System Procedural 3D Branching and Fractals</title>
+      <link>https://infinitedevices.org/blog/l-system-procedural-3d-branching-fractals.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/l-system-procedural-3d-branching-fractals.html</guid>
+      <description>Build procedural 3D trees and fractals using L-system branching, 3D turtle geometry, mesh extrusion, and real-time audio modulation in Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_l-system-procedural-3d-branching-fractals.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_l-system-procedural-3d-branching-fractals.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>javascript sketches as nodes: draw with code, wire anything</title>
+      <link>https://infinitedevices.org/blog/javascript-sketches.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/javascript-sketches.html</guid>
+      <description>how sketch nodes let you draw with javascript in infinite and expose real modulation pins to synths and audio signals.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_javascript-sketches.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_javascript-sketches.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Embed interactive audio-reactive WebGL visuals on any site</title>
+      <link>https://infinitedevices.org/blog/interactive-audio-reactive-webgl-embeds-for-websites.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/interactive-audio-reactive-webgl-embeds-for-websites.html</guid>
+      <description>How to embed responsive, microphone-reactive 3D WebGL visualisers into portfolios, documentation, and blogs using self-contained HTML iframes.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_interactive-audio-reactive-webgl-embeds-for-websites.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_interactive-audio-reactive-webgl-embeds-for-websites.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Infinite vs TouchDesigner, Max/MSP, VCV &amp; Resolume</title>
+      <link>https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/infinite-vs-touchdesigner-max-msp-vcv-rack-resolume.html</guid>
+      <description>Compare Infinite against TouchDesigner, Max/MSP, VCV Rack, and Resolume for audio-reactive visuals, modular synthesis, VST3 hosting, and live VJ performance.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_free-touchdesigner-alternative-for-audio-reactive-visuals.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_free-touchdesigner-alternative-for-audio-reactive-visuals.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Infinite v0.6 benchmarks: where it is fast, where it is not</title>
+      <link>https://infinitedevices.org/blog/infinite-v0-6-benchmarks.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/infinite-v0-6-benchmarks.html</guid>
+      <description>Infinite benchmarks on a base MacBook Air M2 against Blender, Vital, Serum 2 and popular DAWs, with the results published, including where Infinite is slower.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_infinite-v0-6-benchmarks.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_infinite-v0-6-benchmarks.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Image to Sound: Spectrogram Additive Synthesis</title>
+      <link>https://infinitedevices.org/blog/image-to-sound-spectrogram-additive-synthesis.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/image-to-sound-spectrogram-additive-synthesis.html</guid>
+      <description>How to turn live shaders, drawings, and textures into polyphonic sound in real time using Infinite's Spectral Synth additive partial bank.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_image-to-sound-spectrogram-additive-synthesis.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_image-to-sound-spectrogram-additive-synthesis.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Hardware MIDI and controller mapping in Infinite</title>
+      <link>https://infinitedevices.org/blog/hardware-midi-and-controller-mapping-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/hardware-midi-and-controller-mapping-in-infinite.html</guid>
+      <description>Use Infinite as a MIDI controller DAW: connect hardware synthesizers, MIDI controllers, and DMX lighting with low-latency routing and parameter modulation.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_hardware-midi-and-controller-mapping-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_hardware-midi-and-controller-mapping-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Granular synthesis in modular audio</title>
+      <link>https://infinitedevices.org/blog/granular-synthesis-modular-audio-sound-design.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/granular-synthesis-modular-audio-sound-design.html</guid>
+      <description>Explore granular synthesis in modular audio: grain clouds, window functions, time-stretching, stochastic spray, and feature sorting in Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_granular-synthesis-modular-audio-sound-design.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_granular-synthesis-modular-audio-sound-design.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>GPU Pyramidal Lucas-Kanade Optical Flow</title>
+      <link>https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/gpu-pyramidal-lucas-kanade-optical-flow-glsl.html</guid>
+      <description>How Infinite's Optical Flow node computes dense 16-bit GPU motion vectors using pyramidal Lucas-Kanade and separable box filters.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_gpu-pyramidal-lucas-kanade-optical-flow-glsl.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Generative visuals in live performance</title>
+      <link>https://infinitedevices.org/blog/generative-visuals-live-performance.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/generative-visuals-live-performance.html</guid>
+      <description>Build robust generative visuals for live performance with audio FFT analysis, GPU shaders, procedural geometry, and stable feedback loops in Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_generative-visuals-live-performance.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_generative-visuals-live-performance.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Build a generative melody and chord progression</title>
+      <link>https://infinitedevices.org/blog/generative-melody-and-chords-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/generative-melody-and-chords-in-infinite.html</guid>
+      <description>Patch Chorder, Arpeggiator, Random Note Generator, Analog, Delay, and Reverb in Infinite to create evolving chords and melodies without music theory.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_generative-melody-and-chords-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_generative-melody-and-chords-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Free TouchDesigner Alternative for Audio-Reactive Visuals</title>
+      <link>https://infinitedevices.org/blog/free-touchdesigner-alternative-for-audio-reactive-visuals.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/free-touchdesigner-alternative-for-audio-reactive-visuals.html</guid>
+      <description>Looking for a free TouchDesigner alternative on macOS, Windows, or Linux? Compare Infinite vs. TouchDesigner for audio-reactive GLSL shaders, MIDI, and VJing.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_free-touchdesigner-alternative-for-audio-reactive-visuals.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_free-touchdesigner-alternative-for-audio-reactive-visuals.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Free Audio-Reactive Visuals Templates (Starter Pack)</title>
+      <link>https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/free-audio-reactive-visuals-templates.html</guid>
+      <description>Download free audio-reactive visuals templates (.field shader pack) for Infinite. Includes CRT, kaleido, dither, and fluid visuals ready for 8-band FFT input.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_audio-reactive-glsl-shaders.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_audio-reactive-glsl-shaders.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Field Patcher: a visual DSP and shader patcher</title>
+      <link>https://infinitedevices.org/blog/field-patcher-visual-box-and-wire-dsp-shader-editor.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/field-patcher-visual-box-and-wire-dsp-shader-editor.html</guid>
+      <description>Field Patcher is a docked visual DSP and shader patcher in Infinite, keeping boxes, wires, and Field code in two-way sync for audio, shaders, 3D, and notes.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_field-patcher-visual-box-and-wire-dsp-shader-editor.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_field-patcher-visual-box-and-wire-dsp-shader-editor.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Field: write a kernel, the node decides where it runs</title>
+      <link>https://infinitedevices.org/blog/field-language-write-what-a-node-does.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/field-language-write-what-a-node-does.html</guid>
+      <description>Field is the language built into Infinite. One kernel can become a shader, a geometry deformer or an audio effect, depending on the node it lives in.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_field-language-write-what-a-node-does.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_field-language-write-what-a-node-does.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Feed-Forward, Bus, Opto &amp; FET Compressor DSP</title>
+      <link>https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/feed-forward-bus-opto-fet-compressor-dsp.html</guid>
+      <description>How Infinite's Dynamics node implements clean, VCA bus, opto, and feedback FET compressor topologies in C++ with quadratic soft-knee gain reduction.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_feed-forward-bus-opto-fet-compressor-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_feed-forward-bus-opto-fet-compressor-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Export a music video from your patch in Infinite</title>
+      <link>https://infinitedevices.org/blog/export-a-music-video-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/export-a-music-video-in-infinite.html</guid>
+      <description>Load a track or build a beat, patch audio-reactive visuals, and export a synced MP4 or MOV music video in Infinite using live recording or Offline Render.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_export-a-music-video-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_export-a-music-video-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Every Synthesizer in Infinite: 20 Audio Nodes Explained</title>
+      <link>https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/every-synthesizer-node-in-infinite-sound-design-guide.html</guid>
+      <description>The complete guide to all 20 Infinite synth nodes: subtractive, wavetable, FM, physical modelling, granular, spectral resynthesis, and DSP kernels.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_every-synthesizer-node-in-infinite-sound-design-guide.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_every-synthesizer-node-in-infinite-sound-design-guide.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Every Note Node in Infinite: 24 Generative MIDI Nodes</title>
+      <link>https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/every-note-node-in-infinite-generative-sequencing-guide.html</guid>
+      <description>Explore all 24 note nodes in Infinite: algorithmic arpeggiators, scale quantizers, Markov chains, chord generators, humanizers, and generative note logic.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_every-note-node-in-infinite-generative-sequencing-guide.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_every-note-node-in-infinite-generative-sequencing-guide.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Euclidean Rhythm Sequencer: Bjorklund Algorithm Explained</title>
+      <link>https://infinitedevices.org/blog/euclidean-rhythm-sequencer-algorithm.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/euclidean-rhythm-sequencer-algorithm.html</guid>
+      <description>Learn how the Bjorklund Euclidean rhythm sequencer algorithm works, with modular arithmetic, polymetric patterns, and free real-time audio patching in Infinite.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_euclidean-rhythm-sequencer-algorithm.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_euclidean-rhythm-sequencer-algorithm.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Sound design in Infinite: sub bass, plucks, and pads</title>
+      <link>https://infinitedevices.org/blog/electronic-music-sound-design-sub-bass-pluck-pad.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/electronic-music-sound-design-sub-bass-pluck-pad.html</guid>
+      <description>Guide to modular sound design in Infinite DAW: subtractive sub bass, Karplus-Strong plucks, and ambient pads with Field kernels.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_electronic-music-sound-design-sub-bass-pluck-pad.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_electronic-music-sound-design-sub-bass-pluck-pad.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Dub Delay and Tape Echo Effect in Infinite</title>
+      <link>https://infinitedevices.org/blog/dub-delay-and-tape-echo-effect-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/dub-delay-and-tape-echo-effect-in-infinite.html</guid>
+      <description>Learn how to patch a warm dub delay and tape echo effect in Infinite using Analog, Delay with tape mode, Audio Filter, Reverb, and LFO modulation.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_dub-delay-and-tape-echo-effect-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_dub-delay-and-tape-echo-effect-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Dual-Engine Pitch Shifting: WSOLA vs Vocoder</title>
+      <link>https://infinitedevices.org/blog/dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.html</guid>
+      <description>How Infinite's Pitch Shifter pairs correlation-steered WSOLA (1-sample latency) with a 4096-point phase-locked STFT vocoder and live PDC switching.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_dual-engine-pitch-shifting-wsola-vs-phase-vocoder-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>writing audio dsp without juce: notes from infinite</title>
+      <link>https://infinitedevices.org/blog/dsp-without-juce.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/dsp-without-juce.html</guid>
+      <description>why infinite's audio engine is written in modern c++ without a framework, and what that changes for real-time safety.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_dsp-without-juce.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_dsp-without-juce.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Reese bass sound design: modular drum and bass guide</title>
+      <link>https://infinitedevices.org/blog/drum-and-bass-reese-bass-sound-design.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/drum-and-bass-reese-bass-sound-design.html</guid>
+      <description>Master drum and bass Reese bass sound design in modular synthesisers: detuned saw phase movement, multi-band splits, distortion, and live visuals.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_drum-and-bass-reese-bass-sound-design.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_drum-and-bass-reese-bass-sound-design.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Digital Waveguide Wind and Piano DSP</title>
+      <link>https://infinitedevices.org/blog/digital-waveguide-wind-and-piano-physical-modelling.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/digital-waveguide-wind-and-piano-physical-modelling.html</guid>
+      <description>How Infinite Wind and Piano nodes model clarinet reeds, brass lips, felt hammers, dispersion allpasses, and a 224-mode soundboard in C++ DSP.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_digital-waveguide-wind-and-piano-physical-modelling.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_digital-waveguide-wind-and-piano-physical-modelling.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Delay-Free Allpass Phasers &amp; BBD Chorus/Flanger</title>
+      <link>https://infinitedevices.org/blog/delay-free-allpass-phasers-bbd-chorus-flanger-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/delay-free-allpass-phasers-bbd-chorus-flanger-dsp.html</guid>
+      <description>How Infinite's Phaser, Chorus, and Flanger nodes avoid sample-rate peak drift, tame comb-filter gain, and model BBD saturation in C++ without JUCE.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_delay-free-allpass-phasers-bbd-chorus-flanger-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_delay-free-allpass-phasers-bbd-chorus-flanger-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Delaunay Triangulation &amp; Voronoi in Real Time</title>
+      <link>https://infinitedevices.org/blog/delaunay-triangulation-and-voronoi-geometry-in-real-time.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/delaunay-triangulation-and-voronoi-geometry-in-real-time.html</guid>
+      <description>How real-time Delaunay triangulation and dual Voronoi cells work in creative coding: empty circumcircles, Bowyer-Watson, and audio-reactive 3D.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_delaunay-triangulation-and-voronoi-geometry-in-real-time.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_delaunay-triangulation-and-voronoi-geometry-in-real-time.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Chop and remix a drum loop with Slicer</title>
+      <link>https://infinitedevices.org/blog/chop-and-remix-a-drum-loop-with-slicer.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/chop-and-remix-a-drum-loop-with-slicer.html</guid>
+      <description>Load or record a drum loop in Infinite, chop it into playable slices with Slicer, sequence new grooves with Note Sequencer, and add Delay and Reverb.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_chop-and-remix-a-drum-loop-with-slicer.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_chop-and-remix-a-drum-loop-with-slicer.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Build an ambient granular cloud patch in Infinite</title>
+      <link>https://infinitedevices.org/blog/build-an-ambient-granular-cloud-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/build-an-ambient-granular-cloud-in-infinite.html</guid>
+      <description>Turn simple notes into a drifting ambient texture and pulsing visual using Random Note Generator, Field Synth, and a free ready-made patch.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_build-an-ambient-granular-cloud-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_build-an-ambient-granular-cloud-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Live Performance Page &amp; Session Scenes</title>
+      <link>https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/build-a-live-performance-page-and-trigger-scenes-in-infinite.html</guid>
+      <description>Learn how to build a custom Performance page with knobs, faders, and XY pads and trigger live scenes in Session view with no code required.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_build-a-live-performance-page-and-trigger-scenes-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_build-a-live-performance-page-and-trigger-scenes-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Binaural HRTF Spatial Audio DSP</title>
+      <link>https://infinitedevices.org/blog/binaural-hrtf-spatial-audio-mixer-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/binaural-hrtf-spatial-audio-mixer-dsp.html</guid>
+      <description>How Infinite Spatial Mixer renders 12 3D audio objects on the audio thread with KEMAR HRTF convolution, Woodworth ITD, and BS.1770-4 metering.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_binaural-hrtf-spatial-audio-mixer-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_binaural-hrtf-spatial-audio-mixer-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Band-Limited Wavetable Synthesis DSP</title>
+      <link>https://infinitedevices.org/blog/band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.html</guid>
+      <description>How Infinite's Wavetable node builds 10-mip spectral wavetables and tracks local phase-warp derivatives and BLEP breakpoints for aliasing-free synthesis.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_band-limited-wavetable-synthesis-mipmaps-phase-warping-dsp.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Automatic visuals for DJ sets in Infinite</title>
+      <link>https://infinitedevices.org/blog/automatic-visuals-for-dj-sets.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/automatic-visuals-for-dj-sets.html</guid>
+      <description>Generate hands-free, audio-reactive visuals for DJ sets in Infinite using live audio analysis, frequency-split modulation, and hardware projection.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_automatic-visuals-for-dj-sets.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_automatic-visuals-for-dj-sets.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Audio-Reactive 3D Particle Systems in Real Time</title>
+      <link>https://infinitedevices.org/blog/audio-reactive-particle-systems-in-real-time.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/audio-reactive-particle-systems-in-real-time.html</guid>
+      <description>How to build audio-reactive 3D particle systems: Euler physics, 3D noise force fields, transient triggers, and GPU point rendering on a modular canvas.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_audio-reactive-particle-systems-in-real-time.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_audio-reactive-particle-systems-in-real-time.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Audio-reactive GLSL shaders in Infinite</title>
+      <link>https://infinitedevices.org/blog/audio-reactive-glsl-shaders.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/audio-reactive-glsl-shaders.html</guid>
+      <description>Learn how to write real-time audio-reactive GLSL shaders in Infinite, map FFT frequency bands to shader uniforms, and generate responsive visuals on the GPU.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_audio-reactive-glsl-shaders.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_audio-reactive-glsl-shaders.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Animate Knobs with LFO &amp; Modulators</title>
+      <link>https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/animate-any-knob-with-lfo-random-and-pattern.html</guid>
+      <description>Learn how to automate synth filters, effects, and visuals in Infinite using LFO, Random, Pattern, and Smoothing nodes without writing any code.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_animate-any-knob-with-lfo-random-and-pattern.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_animate-any-knob-with-lfo-random-and-pattern.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Animate 3D Shapes to Music in Infinite</title>
+      <link>https://infinitedevices.org/blog/animate-3d-shapes-to-music-in-infinite.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/animate-3d-shapes-to-music-in-infinite.html</guid>
+      <description>Learn how to animate 3D shapes to live music in Infinite using Geometry, Audio Displacement, Light, Render 3D, and Bloom with zero coding.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_animate-3d-shapes-to-music-in-infinite.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_animate-3d-shapes-to-music-in-infinite.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>Aliasing-Free Virtual Analog DSP</title>
+      <link>https://infinitedevices.org/blog/aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.html</guid>
+      <description>How Infinite Analog synth combines 24-tap BLEP/BLAMP oscillators, 4x oversampling, ADAA drive, and SIMD ZDF filters below -80 dB aliasing.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_aliasing-free-virtual-analog-dsp-blep-zdf-oversampling.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>AI agents make music, art and 3D with Infinite headless</title>
+      <link>https://infinitedevices.org/blog/ai-agents-make-music-art-3d-headless.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/ai-agents-make-music-art-3d-headless.html</guid>
+      <description>Infinite headless engine lets AI agents write text patches, inspect signals, and render music, pictures and 3D from the command line.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_ai-agents-make-music-art-3d-headless.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_ai-agents-make-music-art-3d-headless.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>AI agent MCP guide for audio and visual synthesis</title>
+      <link>https://infinitedevices.org/blog/ai-agent-mcp-audio-visual-engine-guide.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/ai-agent-mcp-audio-visual-engine-guide.html</guid>
+      <description>Connect AI coding agents to Infinite via Model Context Protocol audio tools (MCP) and Python SDK for headless synthesis, 3D meshes, and video rendering.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_ai-agent-mcp-audio-visual-engine-guide.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_ai-agent-mcp-audio-visual-engine-guide.png" type="image/png" length="0" />
+    </item>
+    <item>
+      <title>ADAA Waveshaping and Multi-Stage Saturation DSP</title>
+      <link>https://infinitedevices.org/blog/adaa-waveshaping-and-multi-stage-saturation-dsp.html?utm_source=pinterest&amp;utm_medium=social&amp;utm_campaign=rss_pinterest</link>
+      <guid isPermaLink="true">https://infinitedevices.org/blog/adaa-waveshaping-and-multi-stage-saturation-dsp.html</guid>
+      <description>How Saturator in Infinite pairs closed-form ADAA waveshaping with 8x minimum-phase oversampling, Linkwitz-Riley 3-band crossovers, and feedback.</description>
+      <pubDate>Sat, 26 Dec 2026 11:48:44 +0000</pubDate>
+      <media:content url="https://infinitedevices.org/assets/blog_adaa-waveshaping-and-multi-stage-saturation-dsp.png" medium="image" />
+      <enclosure url="https://infinitedevices.org/assets/blog_adaa-waveshaping-and-multi-stage-saturation-dsp.png" type="image/png" length="0" />
+    </item>
+  </channel>
+</rss>
