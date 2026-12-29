@@ -21,6 +21,8 @@ Passed on from the owner by another session. The three studies (proof of done, s
 
 **State, 29 December:** step 1 is done: `one-meaning/paper/paper.pdf` (third round in it) and `one-meaning/MAC_STEPS.md`. Step 2 and 3 are done: `AREAS_2026-12-29.md`. **Waiting for the owner to pick**, and to read the paper.
 
+**Publishing, 29 December:** the owner asked for the research to be published. Technical Report 4 is built and pushed on `claude/one-meaning-report` (from `main`; `website/research/one-meaning.html`, `.pdf`, index, sitemap, search; the study without engine changes). **Not merged: waits for the owner to read it and to approve the line on AI use.** Its text is `web/note.md` on that branch and supersedes `paper/`. Merge without squashing: the page pins commit `16e9fb440`. Do not delete `claude/amazing-hamilton-kxkruw`: the page links commits on it.
+
 **Tests, 29 December, at `40291b5fb` and after:** the six Python files under `tests/headless` and `scripts/headless_smoke.sh` passed. Field self-tests: two still expected the answers from before the shared rules and now take the release's version (`FieldTests1.cpp`, `FieldTests2.cpp`, `Expression.cpp` from `1c2a0eb3`: a control refuses a number past `Field::Rule::kMost`), and pass. `FIELDGRAPHENCAPTEST` assertion 5 failed here **and on the released 2.5.0**: its made-up old save lacked `hasFlags`; fixed here (`FrameTests3.cpp`), passes. **For the release session:** take that line. Several graph, device, pin and pixel self-tests print no failure but were stopped by the time limit of 300 or 420 seconds, so they count as not finished.
 
 ## Under way again since 27 December, at the owner's word
