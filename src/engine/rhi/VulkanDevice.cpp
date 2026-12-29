@@ -72,6 +72,10 @@ namespace
       // The test triangle's pipelines, one per target format.
       VkPipelineLayout triLayout = VK_NULL_HANDLE;
       VkPipeline triPso[2] = { VK_NULL_HANDLE, VK_NULL_HANDLE };
+      // One command buffer and fence for every submission: Submit waits, so neither is ever in flight at the next
+      // Begin. Callers are the thread that owns the GL context, one Begin..Submit at a time.
+      mutable VkCommandBuffer cmd = VK_NULL_HANDLE;
+      mutable VkFence done = VK_NULL_HANDLE;
 
       ~Ctx()
       {
@@ -81,7 +85,8 @@ namespace
             for (VkPipeline p : triPso)
                if (p) vkDestroyPipeline(dev, p, nullptr);
             if (triLayout) vkDestroyPipelineLayout(dev, triLayout, nullptr);
-            if (pool) vkDestroyCommandPool(dev, pool, nullptr);
+            if (done) vkDestroyFence(dev, done, nullptr);
+            if (pool) vkDestroyCommandPool(dev, pool, nullptr); // frees cmd
             vkDestroyDevice(dev, nullptr);
          }
          if (inst)
@@ -96,29 +101,35 @@ namespace
       }
       VkCommandBuffer Begin() const
       {
-         VkCommandBufferAllocateInfo ai = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-         ai.commandPool = pool; ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY; ai.commandBufferCount = 1;
-         VkCommandBuffer cb = VK_NULL_HANDLE;
-         if (vkAllocateCommandBuffers(dev, &ai, &cb) != VK_SUCCESS)
-            return VK_NULL_HANDLE;
+         if (!cmd)
+         {
+            VkCommandBufferAllocateInfo ai = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+            ai.commandPool = pool; ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY; ai.commandBufferCount = 1;
+            if (vkAllocateCommandBuffers(dev, &ai, &cmd) != VK_SUCCESS)
+               return cmd = VK_NULL_HANDLE;
+         }
+         else
+            vkResetCommandBuffer(cmd, 0);
          VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
          bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-         vkBeginCommandBuffer(cb, &bi);
-         return cb;
+         vkBeginCommandBuffer(cmd, &bi);
+         return cmd;
       }
-      // Ends, submits and waits; frees the command buffer.
+      // Ends, submits and waits.
       bool Submit(VkCommandBuffer cb) const
       {
          vkEndCommandBuffer(cb);
-         VkFenceCreateInfo fi = { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
-         VkFence fence = VK_NULL_HANDLE;
-         vkCreateFence(dev, &fi, nullptr, &fence);
+         if (!done)
+         {
+            VkFenceCreateInfo fi = { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
+            if (vkCreateFence(dev, &fi, nullptr, &done) != VK_SUCCESS)
+               return false;
+         }
+         else
+            vkResetFences(dev, 1, &done);
          VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
          si.commandBufferCount = 1; si.pCommandBuffers = &cb;
-         bool ok = vkQueueSubmit(queue, 1, &si, fence) == VK_SUCCESS && vkWaitForFences(dev, 1, &fence, VK_TRUE, UINT64_MAX) == VK_SUCCESS;
-         vkDestroyFence(dev, fence, nullptr);
-         vkFreeCommandBuffers(dev, pool, 1, &cb);
-         return ok;
+         return vkQueueSubmit(queue, 1, &si, done) == VK_SUCCESS && vkWaitForFences(dev, 1, &done, VK_TRUE, UINT64_MAX) == VK_SUCCESS;
       }
    };
 

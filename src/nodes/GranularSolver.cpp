@@ -171,24 +171,35 @@ SIM_SHARED(kGranularSource,
       const float3 spx = xyz(spinX[id]);
       const float3 spy = xyz(spinY[id]);
       const float3 spz = xyz(spinZ[id]);
+      /* The grid speed is v + (spin + push) r, one matrix for all 27 points. The push
+         a diag(t) a^T is symmetric, so fold it into spin once and keep the columns. */
+      const float3 ta = a0 * t.x;
+      const float3 tb = a1 * t.y;
+      const float3 tc = a2 * t.z;
+      const float3 cx = float3(spx.x, spy.x, spz.x) + ta * a0.x + tb * a1.x + tc * a2.x;
+      const float3 cy = float3(spx.y, spy.y, spz.y) + ta * a0.y + tb * a1.y + tc * a2.y;
+      const float3 cz = float3(spx.z, spy.z, spz.z) + ta * a0.z + tb * a1.z + tc * a2.z;
       for (int oz = 0; oz < 3; oz++)
       {
          const float rz = (float)oz - d.z;
+         const float3 mz = v + cz * rz;
          const int zOff = c.n.y * iz[oz];
          for (int oy = 0; oy < 3; oy++)
          {
             const float ry = (float)oy - d.y;
             const float wzy = wz[oz] * wy[oy];
             const int yzOff = c.n.x * (iy[oy] + zOff);
+            const float3 mzy = mz + cy * ry;
             for (int ox = 0; ox < 3; ox++)
             {
                const float rx = (float)ox - d.x;
                const float w = wzy * wx[ox];
-               const float3 r = float3(rx, ry, rz);
-               const float3 m = v + float3(dot(spx, r), dot(spy, r), dot(spz, r)) +
-                                a0 * (t.x * dot(a0, r)) + a1 * (t.y * dot(a1, r)) + a2 * (t.z * dot(a2, r));
-               const int at = (ix[ox] + yzOff) * 4;
                const float k = w * 65536.0f;
+               /* Nothing to add. Not (int)k == 0: momentum can still round to whole units there. */
+               if (k == 0.0f)
+                  continue;
+               const float3 m = mzy + cx * rx;
+               const int at = (ix[ox] + yzOff) * 4;
                const float3 mm = clamp(m, float3(-2000.0f), float3(2000.0f));
                atomic_fetch_add_explicit(&sum[at], (int)(mm.x * k), memory_order_relaxed);
                atomic_fetch_add_explicit(&sum[at + 1], (int)(mm.y * k), memory_order_relaxed);
