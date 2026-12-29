@@ -9,6 +9,7 @@ bool View2DPanelSelfCheckPart4(Scene2DNode*& doc, int& fails)
 {
    auto expect = [&](const char* what, bool pass) {
       printf("  [%s] panel: %s\n", pass ? "pass" : "FAIL", what);
+      SelfTestFreeRetiredNodes();
       fails += pass ? 0 : 1;
    };
    auto picture = [&](Scene2DNode* d) {

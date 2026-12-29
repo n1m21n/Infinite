@@ -28,6 +28,7 @@ int View2DPanelSelfCheck(Scene2DNode* doc)
    int fails = 0;
    auto expect = [&](const char* what, bool pass) {
       printf("  [%s] panel: %s\n", pass ? "pass" : "FAIL", what);
+      SelfTestFreeRetiredNodes();
       fails += pass ? 0 : 1;
    };
    if (doc == nullptr || doc->Layers().empty())
