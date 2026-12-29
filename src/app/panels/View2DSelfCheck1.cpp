@@ -13,6 +13,7 @@ int View2DPanelParityTests(Scene2DNode* doc, const char* only)
    const auto want = [&](const char* tag) { return only[0] == '\0' || std::strncmp(tag, only, std::strlen(only)) == 0; };
    auto expect = [&](const char* what, bool pass) {
       printf("  [%s] panel: %s\n", pass ? "pass" : "FAIL", what);
+      SelfTestFreeRetiredNodes();
       fails += pass ? 0 : 1;
    };
    const size_t keep = sUserPresets.size();
@@ -145,6 +146,7 @@ bool View2DPanelSelfCheckPart1(Scene2DNode*& doc, int& fails)
 {
    auto expect = [&](const char* what, bool pass) {
       printf("  [%s] panel: %s\n", pass ? "pass" : "FAIL", what);
+      SelfTestFreeRetiredNodes();
       fails += pass ? 0 : 1;
    };
    // Edit > Define Custom Shape: a path kept fitted to its box and drawn back into any box.

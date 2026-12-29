@@ -2501,4 +2501,12 @@ void DrawPanel();
 void V2PathStyle(const nlohmann::json& c, std::vector<Scene2DNode::Shape>& shapes);
 }
 using namespace v2d;
+// The self-test runs thousands of undo steps inside one frame, so the frame pump never gets to free the nodes
+// each step retires (about 130 MB of surfaces per 2D document). Free them between checks. Self-test only.
+inline void SelfTestFreeRetiredNodes()
+{
+   for (RetiredNode& retired : gRetiredNodes)
+      ForgetNodeWidth(retired.node.get());
+   gRetiredNodes.clear();
+}
 } // namespace app
