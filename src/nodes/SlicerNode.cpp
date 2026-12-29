@@ -854,7 +854,7 @@ void SlicerNode::StopRecording()
    const float* data = mAudioNode->RecordBufferData();
 
    const std::string wavPath = AudioRecordings::GenerateFilePath("slicer");
-   AudioRecordings::WriteWav(wavPath, data, frames, sr, 1);
+   const bool onDisk = AudioRecordings::WriteFloatWav(wavPath, data, frames, sr, 1);
 
    auto* decoded = new Platform::SampleBuffer();
    decoded->channels = 1;
@@ -862,7 +862,7 @@ void SlicerNode::StopRecording()
    decoded->sampleRate = sr;
    decoded->channelData.assign(data, data + frames);
 
-   FinishBuffer(decoded, "recorded audio", wavPath, "recorded");
+   FinishBuffer(decoded, onDisk ? "recorded audio" : "recording NOT SAVED to disk", wavPath, "recorded");
 }
 
 bool SlicerNode::LoadFile(const std::string& path)

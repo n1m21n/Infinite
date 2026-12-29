@@ -80,6 +80,8 @@ namespace
    {
       int module = -1, source = -1, notes = -1, out = -1;
       int frame = 100000;
+      double clock = 0.0;
+      bool movesClock = false;
       StressTake take;
 
       void Render(double seconds)
@@ -95,6 +97,12 @@ namespace
          for (long long b = 0; b < blocks; b++)
          {
             frame++;
+            // A render moves the clock with its frames; a node that follows it (Brain Source) is silent on a still one.
+            if (movesClock)
+            {
+               clock += (double)kBlock / sr;
+               Transport::Instance().SetOfflineVideoTime(clock);
+            }
             for (GraphNode& gn : gNodes)
                if (gn.node && !gn.node->blockOff && !gn.node->bypassed) // as the frame loop cooks
                   gn.node->CookIfNeeded(frame);
@@ -238,6 +246,7 @@ bool RunAudioStressTest()
          return gn ? gn->index : -1;
       };
       rig.module = spawn(cand.name, cand.category, 400.0f, 0.0f);
+      rig.movesClock = cand.name == "Brain Source";
       rig.out = spawn("Audio Out", "Utility", 900.0f, 0.0f);
       if (rig.module < 0 || rig.out < 0)
          continue;

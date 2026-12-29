@@ -7,7 +7,7 @@ What it does, in order:
   3. loads the Google Fonts sheet without blocking first paint
   4. minifies every .js file with esbuild (npm i esbuild; skipped with a note if missing)
 Usage: python3 tools/website/build_site.py [out_dir]     (default _site; the Pages workflow runs this)"""
-import hashlib, os, re, shutil, subprocess, sys
+import base64, hashlib, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,6 +53,12 @@ def late_analytics(h):
 def main():
     if OUT.exists(): shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+    # Blog thumbnails travel as base64 text (*.png.b64) so text-only pushes can ship
+    # binary images; decode them into real files for the deployed site.
+    for f in OUT.rglob("*.b64"):
+        target = f.with_suffix("")
+        target.write_bytes(base64.b64decode(f.read_text()))
+        f.unlink()
     theme_js = (SRC / "theme.js").read_text() if (SRC / "theme.js").exists() else ""
     theme_min = re.sub(r"/\*.*?\*/", "", theme_js, flags=re.S)
     theme_min = re.sub(r"\s+", " ", theme_min).strip()

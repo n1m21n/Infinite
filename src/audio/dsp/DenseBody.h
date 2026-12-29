@@ -96,6 +96,7 @@ namespace DenseBody
          };
 
          const double nyq = 0.45 * sampleRate;
+         const float rateRef = (float)std::sqrt(48000.0 / sampleRate);
          mCount = 0;
          auto add = [&](float hz, float r, float gl, float gr) {
             if (mCount >= kMaxModes || hz >= nyq || hz <= 0.0f)
@@ -103,7 +104,9 @@ namespace DenseBody
             const double w = 2.0 * M_PI * hz / sampleRate;
             mC[mCount] = (float)(r * std::cos(w));
             mS[mCount] = (float)(r * std::sin(w));
-            mB[mCount] = 2.0f * std::sqrt(std::max(1.0f - r, 1e-9f));
+            // Referenced to 48 kHz, as ShapeResonatorKernel does: a string's partials are the same height at
+            // every rate, so without rateRef a mode answered them 3 dB louder each time the rate doubled.
+            mB[mCount] = 2.0f * std::sqrt(std::max(1.0f - r, 1e-9f)) * rateRef;
             mGL[mCount] = gl;
             mGR[mCount] = gr;
             mCount++;

@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/StartOver.h"
 #include "app/ui/CanvasMouse.h"
 #include "app/ui/PointerEmulation.h"
 #include "app/ui/design/Keymap.h"
@@ -432,6 +433,7 @@ void DrawFramePump(FrameCtx& fc)
       // With Start Audio off nothing runs the graph, so note generators and the
       // CV they drive would freeze; this keeps just the note nodes going.
       AudioEngine::Instance().PumpNoteNodesWithoutDevice();
+      StartOverPoll();
 
       // Projector windows are ordinary decorated windows - closing one via the
       // OS's own close button only sets its should-close flag, it doesn't
@@ -465,6 +467,7 @@ void DrawFramePump(FrameCtx& fc)
             gRetiredNodes.end());
       }
       gRetiredViewports.clear();
+      TickRemovedNodes();
 
       // One memory line in log.txt every five minutes. A process that dies after half an hour of use from memory
       // growth leaves a log with a climb in it; one that does not leaves a flat line, and either answers the report.

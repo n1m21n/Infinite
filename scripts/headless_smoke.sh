@@ -702,5 +702,15 @@ for _ in $(seq 1 100); do kill -0 $SPID 2>/dev/null || break; sleep 0.1; done
 wait $SPID; check "serve: exit 0 after quit" $?
 "$BIN" --frame "$PATCH" 0 "$OUT/s9/" --serve >/dev/null 2>&1; [ $? = 2 ]; check "serve without --batch is a usage error" $?
 
+# A session with no window: menu choices by name, the same answer twice, one meaning for a line of Field.
+case "$BIN" in *.com|*.exe) ;; *)
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/session/test_repairs.py" > "$OUT/repairs.log" 2>&1; rc=$?
+  [ $rc = 0 ] || tail -30 "$OUT/repairs.log"
+  check "session: choices by name, measured twice alike (tests/headless/session)" $rc
+  INFINITE_BIN="$BIN" python3 "$ROOT/tests/headless/field/test_one_meaning.py" > "$OUT/meaning.log" 2>&1; rc=$?
+  [ $rc = 0 ] || tail -30 "$OUT/meaning.log"
+  check "field: one line, one meaning (tests/headless/field)" $rc ;;
+esac
+
 rm -rf "$OUT"
 exit $fail

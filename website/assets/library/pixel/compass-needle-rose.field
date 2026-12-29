@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Brass Compass Rose",
+    "author": "Infinite",
+    "description": "Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette.",
+    "domain": "pixel",
+    "palette": "yahi-rose-indigo",
+    "reference_loop": "taste-brass-compass-needle-snaps-toward-"
+  },
+  "device": {
+    "code": "// Brass Compass Rose (Creative Studio palette: yahi-rose-indigo)\nparam float swing = 0.42 [0.05, 1.2];\nparam float speed = 1.1 [0.2, 3.0];\nparam float glow = 0.35 [0.0, 1.0];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 cNight  = vec3(0.067, 0.086, 0.169);\nvec3 cIndigo = vec3(0.302, 0.302, 0.643);\nvec3 cRose   = vec3(0.800, 0.278, 0.392);\nvec3 cGold   = vec3(0.839, 0.804, 0.224);\nvec3 cCream  = vec3(0.886, 0.878, 0.882);\n\nfloat r = length(p);\nfloat ang = atan(p.y, p.x);\nvec3 col = mix(cIndigo * 0.55 + cNight * 0.45, cNight, smoothstep(0.08, 0.85, r));\ncol = mix(col, cGold, exp(-abs(r - 0.36) * 210.0) * 0.92);\ncol = mix(col, cCream, exp(-abs(r - 0.25) * 230.0) * 0.42);\ncol = mix(col, cRose, exp(-abs(r - (0.31 + 0.018 * bass)) * 180.0) * glow);\n\nfloat theta = swing * sin(time * speed) + 0.14 * sin(time * speed * 2.4) * (0.6 + bass);\nvec2 np = vec2(p.x * cos(theta) + p.y * sin(theta), -p.x * sin(theta) + p.y * cos(theta));\nfloat hw = 0.042 * clamp(1.0 - abs(np.y) / 0.27, 0.0, 1.0);\nfloat nMask = smoothstep(hw + 0.004, hw - 0.004, abs(np.x)) * smoothstep(0.275, 0.26, abs(np.y));\ncol = mix(col, cRose, nMask * smoothstep(-0.005, 0.005, np.y) * 0.98);\ncol = mix(col, cCream, nMask * smoothstep(0.005, -0.005, np.y) * 0.92);\ncol = mix(col, cGold, smoothstep(0.048, 0.040, r));\ncol = mix(col, cNight, smoothstep(0.025, 0.018, r));\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "swing": 0.42,
+      "speed": 1.1,
+      "glow": 0.35
+    }
+  }
+}

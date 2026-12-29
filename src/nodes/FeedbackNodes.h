@@ -32,6 +32,8 @@ public:
    ImageCable& Input() { return mInput; }
    INode* BypassSource() override { return mInput.GetSource(); }
 
+   void Clear();   // forget the picture held back
+
    float delayFrames = 1.0f; // held for information; the node has no adjustable delay
 
    void VisitParams(ParamVisitor& v) override { v.Float("delayFrames", delayFrames); }
@@ -113,7 +115,8 @@ public:
 
    ImageCable& Input() { return mInput; }
    INode* BypassSource() override { return mInput.GetSource(); }
-   void Reseed() { mNeedsSeed = true; }
+   void Reseed() { mNeedsSeed = true, mSeedValue = -1.0f; }
+   void Rewind() { mNeedsSeed = true; }   // the same pattern again from its start
    void ApplyPreset(int index);
 
    int preset = 0;
@@ -128,9 +131,8 @@ public:
    float lowColor[3] = { 0.02f, 0.02f, 0.06f };
    float highColor[3] = { 0.95f, 0.85f, 0.6f };
 
-   // The simulated chemical field itself is not persisted - like DrawNode's
-   // canvas, it is runtime state that reseeds from these params rather than a
-   // value to round-trip.
+   // The simulated chemical field itself is not saved: after open it reseeds
+   // from these params. Undo keeps the live node, so the field carries on.
    void VisitParams(ParamVisitor& v) override
    {
       v.Int("preset", preset); v.Float("width", width); v.Float("height", height);
@@ -153,5 +155,6 @@ private:
    unsigned int mDrawProgram = 0;
    bool mShaderTried = false;
    bool mNeedsSeed = true;
+   float mSeedValue = -1.0f;   // under 0: not drawn yet
    int mLastCookFrame = -1;
 };

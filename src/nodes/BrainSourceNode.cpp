@@ -1,5 +1,6 @@
 #include "BrainSourceNode.h"
 
+#include "core/TakeText.h"
 #include "core/Transport.h"
 #include "core/bci/BciDspEngine.h"
 #include "core/bci/BciRuntime.h"
@@ -91,6 +92,15 @@ public:
          else if (out.numChannels == 1)
             out.channels[0][i] = 0.5f * (l + r);
       }
+   }
+
+   // Offline only, where the picture and the sound take turns on one thread: silence, and nothing waiting.
+   void Restart()
+   {
+      mRead.store(mWrite.load(std::memory_order_acquire), std::memory_order_release);
+      mPos = 0.0;
+      std::fill(std::begin(mOsc), std::end(mOsc), 0.0);
+      mPrev = mCur = Bci::AudifyFrame();
    }
 
 private:
@@ -554,7 +564,14 @@ void BrainSourceNode::CookIfNeeded(int frameId)
       return;
    mLastCookFrame = frameId;
 
-   if (!(playTake && !mRecordingTake && !mTakeFrames.empty()))
+   const bool offline = Transport::Instance().IsOfflineMode() && device == kDeviceSynthetic;
+   if (!offline)
+      mOffline.reset();
+   if (playTake && !mRecordingTake && !mTakeFrames.empty())
+      ;   // a take needs no signal
+   else if (offline)
+      CookOffline(Transport::Instance().Seconds());
+   else
       StartWorker();
 
    if (mRecordingTake)
@@ -645,8 +662,9 @@ void BrainSourceNode::VisitParams(ParamVisitor& v)
    }
    const std::string before = hex;
    v.Text("takeData", hex);
-   if (hex != before && !mRecordingTake)
+   if (hex != before && !TakeText::RunningTakeHolds(mRecordingTake, before, hex))
    {
+      mRecordingTake = false;
       mTakeFrames.clear();
       const size_t maxBytes = (size_t)kTakeMaxSteps * (size_t)kOutputCount;
       for (size_t i = 0; i + 1 < hex.size() && mTakeFrames.size() < maxBytes; i += 2)
@@ -660,6 +678,73 @@ void BrainSourceNode::VisitParams(ParamVisitor& v)
       const size_t rem = mTakeFrames.size() % (size_t)kOutputCount;
       if (rem != 0)
          mTakeFrames.resize(mTakeFrames.size() - rem);
+   }
+}
+
+void BrainSourceNode::Publish(Bci::TelemetrySnapshot& snap, const float* pins, unsigned& lastImgSeq,
+                              const std::vector<Bci::AudifyFrame>& frames, double rateHz)
+{
+   {
+      std::lock_guard<std::mutex> tlk(mTelemetryMu);
+      std::snprintf(snap.statusText, sizeof(snap.statusText), "%s",
+                    snap.stateCalibFailed ? "calibration: no clean signal, check contact" : mStatus.c_str());
+      mTelemetry = snap;
+   }
+   for (int i = 0; i < kOutputCount; ++i)
+      mPublished[i].store(std::clamp(pins[i], 0.0f, 1.0f), std::memory_order_relaxed);
+   FeedDirect(snap, lastImgSeq, frames, rateHz);
+}
+
+struct BrainSourceNode::Offline
+{
+   Bci::BciRuntime runtime;
+   Bci::BciDspEngine dsp;
+   std::vector<Bci::SampleFrame> batch;
+   Bci::TelemetrySnapshot snap;
+   float pins[kOutputCount] = {};
+   unsigned lastImgSeq = 0;
+   long long done = 0;      // samples taken since the start
+   double last = 0.0;
+   int preset = -1;
+};
+
+void BrainSourceNode::CookOffline(double seconds)
+{
+   constexpr int kBatch = 4;             // as the worker takes them
+   constexpr double kWarmUp = 1.0;       // seconds the filters have already run when a piece starts
+   if (mOffline == nullptr || seconds < mOffline->last)
+   {
+      StopWorker();
+      mAudio->Restart();
+      mOffline = std::make_unique<Offline>();
+      std::string status;
+      mOffline->runtime.Open(Bci::BoardKind::Synthetic, "", "", status);
+      mOffline->dsp.SetSampleRate(mOffline->runtime.SampleRateHz());
+      std::fill(std::begin(mLightPhase), std::end(mLightPhase), 0.0);
+      {
+         std::lock_guard<std::mutex> lk(mPixMu);
+         mPixels.clear();
+         mLight = Bci::BrainLightFrame();
+      }
+      std::lock_guard<std::mutex> tlk(mTelemetryMu);
+      mStatus = status;
+   }
+   Offline& o = *mOffline;
+   o.last = seconds;
+   if (o.preset != syntheticPreset)
+      o.runtime.Synth().SetPreset(static_cast<Bci::SyntheticPreset>(std::clamp(o.preset = syntheticPreset, 0, 3)));
+   o.dsp.SetSmoothing(smoothing);
+   o.dsp.SetArtifactBlanking(artifactBlanking);
+   o.dsp.SetStartleGuard(startleGuard);
+   o.dsp.SetBlinkMode(static_cast<Bci::BlinkMode>(std::clamp(blinkMode, 0, 2)));
+   const long long due = (long long)((seconds + kWarmUp) * o.runtime.SampleRateHz());
+   for (; o.done + kBatch <= due; o.done += kBatch)
+   {
+      o.runtime.PollSamples(kBatch, o.batch);
+      if (o.batch.empty())
+         continue;
+      o.dsp.Process(o.batch.data(), (int)o.batch.size(), o.pins, o.snap);
+      Publish(o.snap, o.pins, o.lastImgSeq, o.dsp.Audify(), o.runtime.SampleRateHz());
    }
 }
 
@@ -754,16 +839,7 @@ void BrainSourceNode::WorkerLoop()
       {
          dsp.Process(batch.data(), (int)batch.size(), pins, snap);
          snap.packMissing = runtime.IsPackMissing();
-         {
-            std::lock_guard<std::mutex> tlk(mTelemetryMu);
-            std::snprintf(snap.statusText, sizeof(snap.statusText), "%s",
-                          snap.stateCalibFailed ? "calibration: no clean signal, check contact" : mStatus.c_str());
-            mTelemetry = snap;
-         }
-         for (int i = 0; i < kOutputCount; ++i)
-            mPublished[i].store(std::clamp(pins[i], 0.0f, 1.0f), std::memory_order_relaxed);
-
-         FeedDirect(snap, lastImgSeq, dsp.Audify(), runtime.SampleRateHz());
+         Publish(snap, pins, lastImgSeq, dsp.Audify(), runtime.SampleRateHz());
       }
    }
 

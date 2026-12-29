@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <atomic>
 #include <memory>
 #include <string>
 #include <vector>
@@ -131,7 +132,11 @@ public:
    // with the patch, read back on load. See the class comment.
    std::string loopFile;
    // Why the saved loop could not be read back, or empty.
-   const std::string& LoopStatus() const { return mLoopStatus; }
+   const std::string& LoopStatus() const
+   {
+      static const std::string kFailed = "loop file could not be written";
+      return mWriteFailed->load() ? kFailed : mLoopStatus;
+   }
    // Settled layers UNDO can still step back through.
    int UndoDepth() const { return mHistory.empty() ? 0 : (int)mHistory.size() - 1; }
 
@@ -164,7 +169,11 @@ private:
    void SyncLoopFile();
    std::string mAppliedFile;  // the loopFile the audio half currently holds
    std::string mLoopStatus;
+   // Set by the writer thread, which can outlive the node.
+   std::shared_ptr<std::atomic<bool>> mWriteFailed = std::make_shared<std::atomic<bool>>(false);
    int mSavedVersion = 0;     // audio loop version last written (or loaded)
+   bool mFileNamed = false;   // something may hold loopFile's path: don't rewrite that file
+   int mLayerSerial = 0;
    int mFileTake = -1;        // take serial loopFile was written for; -1 = not written here
 
    // Undo history (main thread): every settled loop, oldest first; back() is

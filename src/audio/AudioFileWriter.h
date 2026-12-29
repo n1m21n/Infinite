@@ -76,4 +76,7 @@ namespace AudioRecordings
    std::string GetRecordingsDirectory();
    std::string GenerateFilePath(const std::string& prefix, const std::string& extension = "wav");
    bool WriteWav(const std::string& path, const float* data, int frames, double sampleRate, int numChannels = 1);
+   // 32-bit float, lossless: what a node's own recording is kept in.
+   bool WriteFloatWav(const std::string& path, const float* interleaved, int frames, double sampleRate,
+                      int numChannels = 1);
 }

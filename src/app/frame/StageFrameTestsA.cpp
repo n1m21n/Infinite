@@ -1866,6 +1866,7 @@ void DrawFrameTestsA(FrameCtx& fc)
       // digit that opens the field arrives.
       FrameTest_CLIPFIELDTEST(frameId, window);
 
+      FrameTest_KEEPTEST(frameId, window);
       FrameTest_UNDOPERFTEST(frameId, window);
 
       // Bring the comment into view for the screenshot check. Frame 2 rather

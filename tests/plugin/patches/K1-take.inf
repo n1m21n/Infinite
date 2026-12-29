@@ -1,0 +1,27 @@
+infinite-patch 1
+# Delete then undo in a DAW (keep_host_check): host notes -> Note Capturer -> Wavetable -> out, and a Draw node to paint on.
+node 1 Notes MIDI Notes
+  id midi
+  pos 0 0
+end
+node 2 Notes Note Capturer
+  id take
+  pos 400 0
+end
+node 3 Synths Wavetable
+  id synth
+  pos 800 0
+end
+node 4 Utility Audio Out
+  id speakers
+  pos 1200 0
+end
+node 5 Source Draw
+  id paint
+  f canvasWidth 256
+  f canvasHeight 256
+  pos 0 400
+end
+note take 0 midi
+note synth 0 take
+aud speakers 0 synth

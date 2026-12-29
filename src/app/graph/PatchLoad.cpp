@@ -1,11 +1,15 @@
 // Patch load, auto layout, field graph regenerate, undo/redo, copy/paste (moved verbatim from main.cpp).
 #include "app/graph/ApiRegistry.h"
 #include "app/AppShared.h"
+#include "app/graph/PendingNames.h"
 #include "core/UndoDescribe.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "core/MediaCollect.h"
 #include "core/Notices.h"
+#include "nodes/Scene2DNode.h"
 #include "plugin/ipc/PluginIpc.h"
+#include <algorithm>
+#include <iterator>
 
 namespace app
 {
@@ -83,6 +87,9 @@ namespace app
       }
       int topIndex = 0;
       std::map<int, int> remap;
+      std::set<uint64_t> named;
+      for (const Patch::NodeRecord& rec : data.nodes)
+         named.insert(rec.uid);
       for (const Patch::NodeRecord& rec : data.nodes)
       {
          if (keepIndices)
@@ -94,6 +101,19 @@ namespace app
             for (const auto& kv : rec.params)
                if (kv.first == "i mode" && kv.second == "1") // saved keys carry their type letter
                   typeName = "Shadertoy";
+         }
+         // Undo and redo: a node the step does not change, or changes only in
+         // its settings, is the live one (SetLiveNodesAside), not a new one.
+         if (GraphNode* kept = keepIndices ? AdoptLiveNode(rec) : nullptr)
+         {
+            remap[rec.index] = kept->index;
+            topIndex = std::max(topIndex, kept->index);
+            kept->patchId = rec.id;
+            kept->showParams = rec.showParams;
+            kept->node->bypassed = rec.bypassed;
+            kept->showMiniViewport = rec.showMiniViewport;
+            kept->showAdvancedParams = rec.showAdvancedParams;
+            continue;
          }
          GraphNode* spawned = SpawnNode(typeName, rec.category, rec.x, rec.y);
          if (spawned == nullptr)
@@ -109,9 +129,11 @@ namespace app
          topIndex = std::max(topIndex, spawned->index);
          // SpawnNode already minted a fresh uid; a patch that carries one
          // overrides it, which is what lets a clip's srcUid still resolve
-         // after a full undo or a reload. A patch saved before uids existed
-         // (rec.uid == 0) keeps the fresh one. gNextNodeUid is clamped past
-         // every restored value below, so no later spawn can collide.
+         // after a full undo or a reload. In a patch saved before uids existed
+         // (rec.uid == 0) the node's number in the file is its uid, so the same
+         // file opened twice gives its nodes the same names: a fresh one made
+         // every node of the second opening a stranger to the first. gNextNodeUid
+         // is clamped past every restored value below, so no later spawn can collide.
          // ...unless something else already answers to it. A patch that mixes
          // uid-bearing and uid-less node lines (a hand edit, a bad merge) can
          // name the same uid twice; FindNodeByUid returns the first, so the
@@ -119,10 +141,11 @@ namespace app
          // resolve to the wrong node. Keeping the freshly minted uid is the
          // only lossless option - the clip goes offline rather than silently
          // attaching to a different node.
-         if (rec.uid != 0 && FindNodeByUid(rec.uid) == nullptr)
+         const uint64_t uid = rec.uid != 0 || rec.index < 1 || named.count((uint64_t)rec.index) ? rec.uid : (uint64_t)rec.index;
+         if (uid != 0 && FindNodeByUid(uid) == nullptr)
          {
             const uint64_t mintedUid = spawned->uid;
-            spawned->uid = rec.uid;
+            spawned->uid = uid;
             NoteNodeUidChanged(mintedUid, spawned);
          }
          spawned->patchId = rec.id;
@@ -153,6 +176,7 @@ namespace app
       }
       if (keepIndices)
          gNextIndex = topIndex + 1;
+      ReleaseKeptNodes();
 
       // `remap` is fully populated now (every node in `data.nodes` has been
       // spawned) - VisitParams/LoadParams above already parsed each
@@ -520,7 +544,8 @@ namespace app
 
    void StashPendingKeyed(PendingKeyed& p)
    {
-      p.active = (!p.mods.empty() || !p.exprs.empty()) && !HeadlessJobActive();
+      // A render has probed every type before it loads; a session answering calls has not, so it waits like the window.
+      p.active = (!p.mods.empty() || !p.exprs.empty() || !PendingNames().empty()) && (!HeadlessJobActive() || gHeadlessJob.serve);
       gHeadlessProbeAll = p.active; // draw every body each frame until the keys are joined
       gPendingKeyed = std::move(p);
    }
@@ -687,11 +712,26 @@ namespace app
 
       std::string openNote;
       PendingKeyed pending;
+      PendingNames().clear();
       if (data.hasKeyRefs)
       {
          // Keys and option names need a drawn node of each type (a headless run has probed
          // them). The window app has not: mod/expr lines wait until the nodes have drawn
-         // (PollPendingKeyed); dropdown option names cannot be resolved and are skipped.
+         // (PollPendingKeyed); and so do menu choices given by name.
+         // They wait even when this type's controls are known from an earlier patch: that list was read off
+         // another node, and one in another state (a Logic Gate with a cable in A hides that knob) numbers its
+         // controls differently, so the binding landed on the wrong knob or replaced its neighbour's.
+         if (!HeadlessJobActive() || gHeadlessJob.serve)
+         {
+            auto hold = [](auto& from, auto& to)
+            {
+               auto keyed = std::stable_partition(from.begin(), from.end(), [](const auto& r) { return r.dstKey.empty(); });
+               to.assign(std::make_move_iterator(keyed), std::make_move_iterator(from.end()));
+               from.erase(keyed, from.end());
+            };
+            hold(data.modulation, pending.mods);
+            hold(data.expressions, pending.exprs);
+         }
          std::vector<Headless::Issue> keyErrors;
          PatchSchema::ResolveKeys(data, MakeSchemaEnv(false), keyErrors);
          if (!keyErrors.empty() || data.hasKeyRefs)
@@ -710,15 +750,20 @@ namespace app
                                    data.expressions.end());
             for (Patch::NodeRecord& n : data.nodes)
                n.params.erase(std::remove_if(n.params.begin(), n.params.end(),
-                                             [](const std::pair<std::string, std::string>& p)
+                                             [&n](const std::pair<std::string, std::string>& p)
                                              {
                                                 char* end = nullptr;
                                                 std::strtod(p.second.c_str(), &end);
-                                                return p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                const bool word = p.first[0] == 'i' && !p.second.empty() && (end == p.second.c_str() || *end != '\0');
+                                                if (word)
+                                                   PendingNames().push_back({ n.index, p.first, p.second });
+                                                return word;
                                              }),
                               n.params.end());
-            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size()) + " binding(s) by control name will attach once the nodes have drawn";
          }
+         if (!pending.mods.empty() || !pending.exprs.empty() || !PendingNames().empty())
+            openNote = "Opened; " + std::to_string(pending.mods.size() + pending.exprs.size() + PendingNames().size()) +
+                       " binding(s) and choices by name will attach once the nodes have drawn";
       }
 
       MovementLog::NoteMark(MovementLog::Mark::PatchLoaded);
@@ -1700,6 +1745,53 @@ namespace app
    }
 
 
+   // Makes the graph what `step` recorded. `now` is the entry just pushed on the
+   // opposite stack: the graph as it was a moment ago. Shared by Undo and Redo.
+   static void ApplyHistoryStep(UndoEntry& step, const UndoEntry& now)
+   {
+      std::map<int, int> remap;
+      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange); // see ApplyArrangeOnlyEntry
+      // The file this document lives in and the Performance page on screen are
+      // not edits. NewPatch, the first thing ApplyPatchData does, clears both,
+      // which used to turn the next Save into Save As.
+      const std::string keepPath = gPatchPath;
+      const int keepPage = gPerfActivePage;
+      KeepDocSessions();
+      SetLiveNodesAside(now.patch, step.patch);
+      // Indices kept (see ApplyPatchData): a node is the same node before and
+      // after an undo, so anything holding its index (an RPC client, an agent,
+      // the Terminal, a redo entry) still names it. The counter never steps
+      // back, so a stale index can't alias a node made later.
+      const int nextIndexBefore = gNextIndex;
+      ApplyPatchData(step.patch, &remap, true);
+      gNextIndex = std::max(gNextIndex, nextIndexBefore);
+      RestoreDocSessions();
+      gPatchPath = keepPath;
+      gPerfActivePage = std::clamp(keepPage, 0, std::max(0, gPerfLayout.pageCount - 1));
+      ArrangeRestoreViewSettings(gArrange, keepView);
+      gArrangeGestureOpen = false;
+      gArrangeDrag = ArrangeDragState();
+      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
+      // After ApplyPatchData, never before: NewPatch (its first step) clears
+      // the recorder, so restoring earlier would just be wiped. A loop the step
+      // did not touch goes on from where it is; one it brings back starts over.
+      GestureRecorder& recorder = GestureRecorder::Instance();
+      const double nowSec = GestureClockNow();
+      recorder.Restore(RemapGestures(step.gestures, remap), nowSec);
+      recorder.KeepPhase(now.gestures);
+   }
+
+
+   // The 2D View writes a layer edit into its node's saved text at the end of the frame. Undo and Redo keep running
+   // nodes whose settings did not change, so that text has to be current before they compare.
+   static void FlushNodeEdits()
+   {
+      for (GraphNode& gn : gNodes)
+         if (auto* doc = dynamic_cast<::Scene2DNode*>(gn.node.get()); doc != nullptr && !doc->DocText().empty())
+            doc->Commit();
+   }
+
+
    void Undo()
    {
       if (ShowLockBlocks())
@@ -1731,28 +1823,12 @@ namespace app
          return;
       }
       MovementLog::NoteMark(MovementLog::Mark::Undo);
+      FlushNodeEdits();
       gRedoStack.push_back({ BuildPatchData(), GestureRecorder::Instance().Playbacks() });
       gRedoStack.back().label = what;
       UndoEntry prev = std::move(gUndoStack.back());
       gUndoStack.pop_back();
-      std::map<int, int> remap;
-      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange); // see ApplyArrangeOnlyEntry
-      KeepDocSessions();
-      // Indices kept (see ApplyPatchData): a node is the same node before and
-      // after an undo, so anything holding its index (an RPC client, an agent,
-      // the Terminal, a redo entry) still names it. The counter never steps
-      // back, so a stale index can't alias a node made later.
-      const int nextIndexBefore = gNextIndex;
-      ApplyPatchData(prev.patch, &remap, true);
-      gNextIndex = std::max(gNextIndex, nextIndexBefore);
-      RestoreDocSessions();
-      ArrangeRestoreViewSettings(gArrange, keepView);
-      gArrangeGestureOpen = false;
-      gArrangeDrag = ArrangeDragState();
-      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
-      // After ApplyPatchData, never before: NewPatch (its first step) clears
-      // the recorder, so restoring earlier would just be wiped.
-      GestureRecorder::Instance().Restore(RemapGestures(prev.gestures, remap), GestureClockNow());
+      ApplyHistoryStep(prev, gRedoStack.back());
       gPatchDirty = true;
       gPatchStatus = "Undo " + what;
    }
@@ -1789,26 +1865,12 @@ namespace app
          return;
       }
       MovementLog::NoteMark(MovementLog::Mark::Redo);
+      FlushNodeEdits();
       gUndoStack.push_back({ BuildPatchData(), GestureRecorder::Instance().Playbacks() });
       gUndoStack.back().label = what;
       UndoEntry next = std::move(gRedoStack.back());
       gRedoStack.pop_back();
-      std::map<int, int> remap;
-      const ArrangeViewSettings keepView = ArrangeKeepViewSettings(gArrange);
-      KeepDocSessions();
-      // Indices kept (see ApplyPatchData): a node is the same node before and
-      // after an undo, so anything holding its index (an RPC client, an agent,
-      // the Terminal, a redo entry) still names it. The counter never steps
-      // back, so a stale index can't alias a node made later.
-      const int nextIndexBefore = gNextIndex;
-      ApplyPatchData(next.patch, &remap, true);
-      gNextIndex = std::max(gNextIndex, nextIndexBefore);
-      RestoreDocSessions();
-      ArrangeRestoreViewSettings(gArrange, keepView);
-      gArrangeGestureOpen = false;
-      gArrangeDrag = ArrangeDragState();
-      gArrangeMarkerDragId = 0; // a flag drag's gesture just closed too
-      GestureRecorder::Instance().Restore(RemapGestures(next.gestures, remap), GestureClockNow());
+      ApplyHistoryStep(next, gUndoStack.back());
       gPatchDirty = true;
       gPatchStatus = "Redo " + what;
    }

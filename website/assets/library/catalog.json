@@ -1,7 +1,7 @@
 {
  "name": "Infinite Library",
  "url": "https://infinitedevices.org/library.html",
- "count": 1563,
+ "count": 1568,
  "items": [
   {
    "id": "first-sound",
@@ -20272,7 +20272,7 @@
   },
   {
    "id": "karplus-bowed-cello-synth",
-   "name": "Karplus Bowed Cello Synth",
+   "name": "Plucked Bowed Cello Synth",
    "category": "Synths",
    "type": "Generator",
    "description": "Physical-modeling bowed cello waveguide with stick-slip rosin friction, vibrato modulation, and warm spruce body resonance.",
@@ -20285,7 +20285,7 @@
   },
   {
    "id": "spectral-comb-resonator-fx",
-   "name": "Spectral Comb Resonator FX",
+   "name": "Shimmer Comb Ring Effect",
    "category": "Audio effects",
    "type": "Generator",
    "description": "Tuned four-voice harmonic comb resonator bank with allpass dispersion, resonant feedback, and stereo shimmer.",
@@ -20298,7 +20298,7 @@
   },
   {
    "id": "analog-bbd-ensemble-fx",
-   "name": "Analog BBD Ensemble FX",
+   "name": "Analog BBD Ensemble Effect",
    "category": "Audio effects",
    "type": "Generator",
    "description": "Triple-tap bucket-brigade string ensemble chorus with dual-rate LFO modulation, warm lowpass filtering, and stereo spread.",
@@ -20321,6 +20321,71 @@
    "preview": "https://infinitedevices.org/assets/library/previews/schlieren-thermal-plume.jpg",
    "sample": "",
    "page": "https://infinitedevices.org/library/schlieren-thermal-plume.html"
+  },
+  {
+   "id": "compass-needle-rose",
+   "name": "Brass Compass Rose",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/compass-needle-rose.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/compass-needle-rose.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/compass-needle-rose.html"
+  },
+  {
+   "id": "spinning-record-spiral",
+   "name": "Spinning Record Spiral",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/spinning-record-spiral.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/spinning-record-spiral.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/spinning-record-spiral.html"
+  },
+  {
+   "id": "dusk-lantern-ripple",
+   "name": "Dusk Lantern Ripple",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/dusk-lantern-ripple.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/dusk-lantern-ripple.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/dusk-lantern-ripple.html"
+  },
+  {
+   "id": "petal-clock-wheel",
+   "name": "Petal Clock Wheel",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/petal-clock-wheel.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/petal-clock-wheel.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/petal-clock-wheel.html"
+  },
+  {
+   "id": "ember-ribbon-flame",
+   "name": "Ember Ribbon Flame",
+   "category": "Pixel",
+   "type": "Generator",
+   "description": "Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette.",
+   "author": "",
+   "price": 0,
+   "file": "https://infinitedevices.org/assets/library/pixel/ember-ribbon-flame.field",
+   "preview": "https://infinitedevices.org/assets/library/previews/ember-ribbon-flame.jpg",
+   "sample": "",
+   "page": "https://infinitedevices.org/library/ember-ribbon-flame.html"
   }
  ]
 }

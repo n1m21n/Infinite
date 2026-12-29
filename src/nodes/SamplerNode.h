@@ -80,10 +80,9 @@ public:
    bool LoadFile(const std::string& path);
 
    // Reloads from whatever path a patch/copy-paste restored. Called by
-   // ReloadDerivedState after VisitParams has filled in mFilePath. A no-op
-   // for a buffer that came from Record rather than a file - mFilePath is
-   // empty in that case, and a recording doesn't survive save/reload today
-   // (no "export recording to disk" step exists yet).
+   // ReloadDerivedState after VisitParams has filled in mFilePath. A recording
+   // is written to the Recordings folder when it stops and mFilePath names it,
+   // so it comes back the same way.
    void ReloadFromPath();
 
    // Starts/stops capturing whatever's connected to audioInput. Stopping

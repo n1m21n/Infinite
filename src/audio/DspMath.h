@@ -23,9 +23,15 @@ namespace DspMath
    {
       float current = 0.0f;
       float coeff = 0.0f; // set via SetTimeConstant
+      float lastTimeSec = std::numeric_limits<float>::quiet_NaN();
+      double lastSampleRate = std::numeric_limits<double>::quiet_NaN();
 
       void SetTimeConstant(float timeConstantSec, double sampleRate)
       {
+         if (timeConstantSec == lastTimeSec && sampleRate == lastSampleRate)
+            return;
+         lastTimeSec = timeConstantSec;
+         lastSampleRate = sampleRate;
          coeff = (timeConstantSec > 0.0f && sampleRate > 0.0)
             ? expf(-1.0f / (timeConstantSec * (float)sampleRate))
             : 0.0f;
@@ -142,6 +148,23 @@ namespace DspMath
       return std::fabs(x) < 1.0e-20f ? 0.0f : x;
    }
 
+   // A voice taken for a new note while it still rings stops on a step, which is a click. Take() keeps the level it
+   // was cut at and Next() lets that level fall away over about 3 ms, so what is left is a bend and not a step.
+   struct StealFade
+   {
+      float level = 0.0f, k = 0.99f;
+
+      void SetSampleRate(double sampleRate) { k = (float)std::exp(-1.0 / (0.003 * std::max(1.0, sampleRate))); }
+      void Reset() { level = 0.0f; }
+      void Take(float lastOut) { level += lastOut; }
+      float Next()
+      {
+         const float y = level;
+         level = std::fabs(level) < 1e-7f ? 0.0f : level * k;
+         return y;
+      }
+   };
+
    // Soft ceiling: the identity below `knee`, then a tanh shoulder that is C1
    // at the knee and tops out at 1. For a feedback loop or a resonator that
    // must stay bounded without colouring anything at normal levels -
@@ -175,13 +198,33 @@ namespace DspMath
    // Antiderivative of FastTanh: the rational part x(27+x^2)/(27+9x^2)
    // divides to x/9 + 24x/(9x^2+27), and past |x| = 3 the curve is a flat
    // +-1. Continuous at 3, and even.
+   // Range-reduced log(t) for t strictly in [3, 12] (i.e. a^2 + 3 for |a| <= 3).
+   // Maps t -> m in (0.707, 1.5] via 1-2 halvings, then evaluates the degree-11
+   // atanh series in u = (m - 1) / (m + 1). Max error: 1.3e-10.
+   inline double FastLog3to12(double t)
+   {
+      static constexpr double kLn2 = 0.693147180559945309417232121458;
+      int e = 2;
+      double m = t * 0.25;
+      if (m > 1.4142135623730951)
+      {
+         m *= 0.5;
+         e = 3;
+      }
+      const double u = (m - 1.0) / (m + 1.0);
+      const double u2 = u * u;
+      const double p = ((((1.0 / 11.0 * u2 + 1.0 / 9.0) * u2 + 1.0 / 7.0) * u2 + 1.0 / 5.0) * u2 + 1.0 / 3.0) * u2 + 1.0;
+      return (double)e * kLn2 + 2.0 * u * p;
+   }
+
    inline double FastTanhAntiderivative(double u)
    {
+      static constexpr double kLn9 = 2.197224577336219382790490473845;
+      static const double atThree = 9.0 / 18.0 + (4.0 / 3.0) * std::log(9.0 * 9.0 + 27.0);
       const double a = std::fabs(u);
-      const double atThree = 9.0 / 18.0 + (4.0 / 3.0) * std::log(9.0 * 9.0 + 27.0);
       if (a > 3.0)
          return atThree + (a - 3.0);
-      return a * a / 18.0 + (4.0 / 3.0) * std::log(9.0 * a * a + 27.0);
+      return a * a * (1.0 / 18.0) + (4.0 / 3.0) * (kLn9 + FastLog3to12(a * a + 3.0));
    }
 
    // First-order antiderivative anti-aliasing (ADAA) of FastTanh: the

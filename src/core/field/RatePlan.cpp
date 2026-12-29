@@ -33,6 +33,8 @@ namespace Field
             case SampleOp::Fract:
             case SampleOp::Exp:
             case SampleOp::Log:
+            case SampleOp::Round:
+            case SampleOp::Sign:
             case SampleOp::DcBlock:
             case SampleOp::AdaaTanh:
                r[0] = i.a;
@@ -70,6 +72,8 @@ namespace Field
             case SampleOp::LogOr:
             case SampleOp::Min:
             case SampleOp::Max:
+            case SampleOp::Step:
+            case SampleOp::Atan2:
             case SampleOp::BlepSaw:
             case SampleOp::OnePole:
                r[0] = i.a;
@@ -77,6 +81,7 @@ namespace Field
                return 2;
             case SampleOp::Select:
             case SampleOp::Clamp:
+            case SampleOp::SmoothStep:
             case SampleOp::BlepPulse:
             case SampleOp::SvfLp:
             case SampleOp::SvfHp:
@@ -137,6 +142,11 @@ namespace Field
             case SampleOp::Min:
             case SampleOp::Max:
             case SampleOp::Clamp:
+            case SampleOp::Round:
+            case SampleOp::Sign:
+            case SampleOp::Step:
+            case SampleOp::Atan2:
+            case SampleOp::SmoothStep:
             case SampleOp::PhaseShape:
             case SampleOp::BlepSaw:
             case SampleOp::BlepPulse:
@@ -210,6 +220,11 @@ namespace Field
             case SampleOp::Min:
             case SampleOp::Max:
             case SampleOp::Clamp:
+            case SampleOp::Round:
+            case SampleOp::Sign:
+            case SampleOp::Step:
+            case SampleOp::Atan2:
+            case SampleOp::SmoothStep:
             case SampleOp::Mod:
             case SampleOp::Select:
             case SampleOp::Lt:

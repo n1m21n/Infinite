@@ -164,6 +164,7 @@ public:
    std::string csvPath;
 
    void VisitParams(ParamVisitor& v) override;
+   bool LoadsTextInPlace() const override { return true; }
 
 private:
    struct Tap : public IModulator
@@ -174,6 +175,12 @@ private:
    };
 
    void WorkerLoop();
+   // A render, a check and a measurement have a clock of their own. The built-in signal then follows it, sample by sample
+   // from the start, and not the worker's wall clock: the same piece gives the same picture and sound every time.
+   struct Offline;
+   void CookOffline(double seconds);
+   void Publish(Bci::TelemetrySnapshot& snap, const float* pins, unsigned& lastImgSeq, const std::vector<Bci::AudifyFrame>& frames, double rateHz);
+   std::unique_ptr<Offline> mOffline;
    void RecordTakeStep(double beats);
    float SampleTake(int index, double beats) const;
 

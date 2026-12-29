@@ -275,6 +275,8 @@ std::string NodeTitleWithInstance(const GraphNode& gn);
 extern std::map<GroupNode*, std::set<int>> gGroupMembers;
 
 extern int gNextIndex;
+// Counts every time a node leaves the graph: a cached pointer into a node is good while this and the node count stand.
+extern unsigned long long gNodesGone;
 
 extern ed::EditorContext* gEditor;
 
@@ -2339,6 +2341,34 @@ DiscreteParamHandle RegisterDiscreteParam(const char* label, float current, floa
                                              bool isBool, const std::vector<std::string>* options,
                                              bool momentary = false);
 
+// A menu, a switch or a whole-number control that a cable, an expression or a recorded movement drives takes its value when
+// it is drawn. A run that plays many frames with nothing drawn between them (api::OfflineRun) asks for it here instead.
+void RememberMenu(const DiscreteParamHandle& h, const std::function<void(int)>& onSelect);
+void ForgetMenus(int nodeIndex = -1);
+
+class WholeControls
+{
+public:
+   WholeControls();    // the controls registered in the last drawn frame
+   void Take();        // hands every changed value to its node
+   int Unreached() const { return mUnreached; }   // driven, but only the drawn control knows where the value goes
+
+private:
+   struct One
+   {
+      std::pair<int, int> key;
+      const float* slot = nullptr;
+      float lo = 0.0f, hi = 0.0f;
+      int* whole = nullptr;
+      bool* flag = nullptr;
+      std::function<void(int)> menu;
+      int last = 0;
+      bool isInt = false;   // kept in gIntParamStore, else in gDiscreteParamStore
+   };
+   std::vector<One> mAll;
+   int mUnreached = 0;
+};
+
 ImVec4 AccentEmphasisHover();
 
 ImVec4 AccentEmphasisSelected();
@@ -3374,6 +3404,7 @@ void EndAudioSection();
 
          const DiscreteParamHandle h =
             RegisterDiscreteParam(label, (float)safe, (float)lastIndex, /*isBool=*/false, &options);
+         RememberMenu(h, onSelect);
 
          const float knobW = (maxDia >= kKnobLarge) ? kKnobLarge : kKnobSmall;
          const float pinX = cellX0 + std::max(tok::cell_edge_min, (cellW - knobW) * 0.5f - tok::cell_pin_lead);
@@ -3471,6 +3502,7 @@ void EndAudioSection();
             // Modulatable, same as AudioKnobRow::Dropdown above.
             const DiscreteParamHandle h =
                RegisterDiscreteParam(dropId, (float)safe, (float)lastIndex, /*isBool=*/false, &options);
+            RememberMenu(h, onSelect);
             bool drawIt = true;
             if (h.registered)
             {
@@ -5889,22 +5921,20 @@ extern bool gSuppressUndoCheckpoints;
    // heap-allocated strings per param per node) - expensive to shift at a
    // 200-deep cap on a large patch. pop_front() is O(1) on a deque.
    // One point in history. `patch` is the graph; `gestures` is the Shift-drag
-   // recordings looping at that moment (see GestureRecorder). Recordings are
-   // session state rather than patch content - they are not in Patch::Data
-   // and never reach a saved file - but undo still has to make one appear and
-   // disappear at the right point in history, exactly the way a typed
-   // expression (which IS in Patch::Data) already does. Snapshotting them
-   // alongside the graph is what gives that: the checkpoint pushed when the
-   // user grabbed the knob predates the recording, so undoing to it removes
-   // the recording, and redo brings it back. Carried across ApplyPatchData's
-   // respawn through the same old-index -> new-index remap as RemapGestures.
+   // recordings looping at that moment (see GestureRecorder). A saved patch
+   // holds them too (Patch::Data::gestures); undo keeps this copy alongside
+   // the graph so a recording appears and disappears at the right point in
+   // history: the checkpoint pushed when the user grabbed the knob predates
+   // the recording, so undoing to it removes it, and redo brings it back.
+   // Carried across ApplyPatchData's respawn through the same
+   // old-index -> new-index remap as RemapGestures.
    struct ClearedHistory;
    // Above 0 while an agent call (RPC, MCP, chat, Terminal `infinite`) is running: undo steps made then are the
    // agent's, and an agent's `undo` takes back only those (ai-engine C2).
    extern int gAgentEditDepth;
    struct UndoEntry
    {
-      Patch::Data patch;
+      SharedPatch patch; // what this step has in common with the others is held once
       GestureRecorder::PlaybackMap gestures;
       // Set only for timeline-only gestures (move a clip, trim, split, add a
       // marker). Undoing one of these swaps the arrangement back and touches
@@ -6090,6 +6120,8 @@ bool HistoryStatePatch(int undos, int redos, Patch::Data& out);
 // node, and the layer eyes History Options left out of the steps; defined with the 2D panel.
 void KeepDocSessions();
 void RestoreDocSessions();
+void KeepDocSession(GraphNode& gn);
+void ForgetDocSessions();
 // A new step discarded the states from `fromDepth` on: a History source that was one of them goes.
 void HistoryDiscardedStates(unsigned long long fromDepth);
 void SnapshotDocsOnSave();
@@ -6317,6 +6349,15 @@ void PushArrangeUndoSnapshot(const Arrange::Model& before);
 void PushArrangeUndo();
 
 void Undo();
+
+// Undo and redo keep the nodes a step does not change (LiveNodes.cpp).
+void SetLiveNodesAside(const Patch::Data& live, const Patch::Data& target);
+GraphNode* AdoptLiveNode(const Patch::NodeRecord& rec);
+void ReleaseKeptNodes();
+bool KeepRemovedNode(GraphNode& gn);
+void TickRemovedNodes();
+void DropRemovedNodes();
+size_t RemovedNodeCount();
 
 void Redo();
 
@@ -6814,6 +6855,7 @@ bool RunSaturatorFixture();
 bool RunFMFixture();
 bool RunPartialsFixture();
 bool RunStringFixture();
+bool RunPhysModelFixture();
 bool RunSplitterFixture();
 bool RunSpatialFixture();
 

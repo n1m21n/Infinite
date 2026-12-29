@@ -1,4 +1,5 @@
 #include "FieldGraphKernel.h"
+#include "FieldRules.h"
 #include "FieldNoise.h"
 #include "../../audio/PhaseShape.h"
 
@@ -244,7 +245,7 @@ namespace Field
                else if (op == "*") r = a * b;
                else if (op == "/") r = (b != 0.0) ? (a / b) : 0.0;
                else if (op == "%") r = (b != 0.0) ? std::fmod(a, b) : 0.0;
-               else if (op == "^") r = std::pow(a, b);
+               else if (op == "^") r = Rule::Pow(a, b);
                else return Fail(node->span, "unsupported binary operator '" + op + "' in graph kernel");
                out.lanes[i] = r;
             }
@@ -317,11 +318,11 @@ namespace Field
             if (fn == "abs") return unary([](double x){ return std::fabs(x); });
             if (fn == "floor") return unary([](double x){ return std::floor(x); });
             if (fn == "ceil") return unary([](double x){ return std::ceil(x); });
-            if (fn == "round") return unary([](double x){ return std::round(x); });
+            if (fn == "round") return unary([](double x){ return Rule::Round(x); });
             if (fn == "sign") return unary([](double x){ return (double)((x > 0.0) - (x < 0.0)); });
-            if (fn == "exp") return unary([](double x){ return std::exp(x); });
+            if (fn == "exp") return unary([](double x){ return Rule::Exp(x); });
             if (fn == "sqrt") return unary([](double x){ return x > 0.0 ? std::sqrt(x) : 0.0; });
-            if (fn == "log") return unary([](double x){ return x > 0.0 ? std::log(x) : 0.0; });
+            if (fn == "log") return unary([](double x){ return Rule::Log(x); });
             if (fn == "fract") return unary([](double x){ return x - std::floor(x); });
 
             if (fn == "length")
@@ -362,7 +363,7 @@ namespace Field
                   if (fn == "min") r = std::min(a, b);
                   else if (fn == "max") r = std::max(a, b);
                   else if (fn == "mod" || fn == "fmod") r = (b != 0.0) ? std::fmod(a, b) : 0.0;
-                  else if (fn == "pow") r = std::pow(a, b);
+                  else if (fn == "pow") r = Rule::Pow(a, b);
                   else r = (a >= b) ? 1.0 : 0.0; // step(edge, x)
                   out.lanes[i] = r;
                }
@@ -397,7 +398,7 @@ namespace Field
             }
             if (fn == "atan2")
             {
-               out = LocalValue::Scalar(std::atan2(args[0].lanes[0], args[1].lanes[0]));
+               out = LocalValue::Scalar(Rule::Atan2(args[0].lanes[0], args[1].lanes[0]));
                return true;
             }
 
@@ -427,8 +428,7 @@ namespace Field
             if (fn == "smoothstep")
             {
                double lo = args[0].lanes[0], hi = args[1].lanes[0], x = args[2].lanes[0];
-               double t = (hi != lo) ? std::min(std::max((x - lo) / (hi - lo), 0.0), 1.0) : 0.0;
-               out = LocalValue::Scalar(t * t * (3.0 - 2.0 * t));
+               out = LocalValue::Scalar(Rule::SmoothStep(lo, hi, x));
                return true;
             }
             if (fn == "if")

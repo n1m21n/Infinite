@@ -418,20 +418,47 @@ namespace app
    }
 
 
+   namespace
+   {
+      std::unordered_map<int, GraphNode*> gNodeByIndex;
+      bool gNodeByIndexDirty = true;
+      const GraphNode* gNodeByIndexData = nullptr;
+      size_t gNodeByIndexSize = 0;
+
+      void RebuildNodeByIndex()
+      {
+         gNodeByIndex.clear();
+         gNodeByIndex.reserve(gNodes.size());
+         for (GraphNode& gn : gNodes)
+            gNodeByIndex.emplace(gn.index, &gn); // first wins on duplicates, matching linear scan
+         gNodeByIndexData = gNodes.data();
+         gNodeByIndexSize = gNodes.size();
+         gNodeByIndexDirty = false;
+      }
+   }
+
+
    GraphNode* FindNodeByIndex(int index)
    {
-      for (GraphNode& gn : gNodes)
+      if (gNodeByIndexDirty || gNodes.data() != gNodeByIndexData || gNodes.size() != gNodeByIndexSize)
+         RebuildNodeByIndex();
+      auto it = gNodeByIndex.find(index);
+      if (it == gNodeByIndex.end())
+         return nullptr;
+      if (it->second->index != index)
       {
-         if (gn.index == index)
-            return &gn;
+         RebuildNodeByIndex();
+         it = gNodeByIndex.find(index);
+         return it == gNodeByIndex.end() ? nullptr : it->second;
       }
-      return nullptr;
+      return it->second;
    }
 
 
    void InvalidateNodeByUid()
    {
       gNodeByUidDirty = true;
+      gNodeByIndexDirty = true;
       // Every gNodes erase/clear/reload site already reports here, and so
       // does the main loop once a frame - the title-instance cache
       // (GetNodeInstanceIndex) wants exactly the same notifications.
@@ -467,6 +494,16 @@ namespace app
       else
       {
          gNodeByUidDirty = true;
+      }
+      if (!gNodeByIndexDirty && gNodes.data() == gNodeByIndexData && gNodes.size() == gNodeByIndexSize + 1)
+      {
+         GraphNode& gn = gNodes.back();
+         gNodeByIndex.emplace(gn.index, &gn);
+         gNodeByIndexSize = gNodes.size();
+      }
+      else
+      {
+         gNodeByIndexDirty = true;
       }
    }
 

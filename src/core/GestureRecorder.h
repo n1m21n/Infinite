@@ -198,6 +198,10 @@ public:
    // underneath it has just been rebuilt.
    void Restore(PlaybackMap playbacks, double nowSec);
 
+   // Gives every loop that is also in `running`, unchanged, that one's start
+   // time, so an undo of something else does not jump it back to its beginning.
+   void KeepPhase(const PlaybackMap& running);
+
    // Restarts every loop from `nowSec` and keeps everything else: samples,
    // speed, range, curve, and any in-progress session. Used when playback
    // switches clocks (live ClockNow() <-> offline Transport seconds), so each

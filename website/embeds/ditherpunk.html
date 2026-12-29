@@ -89,15 +89,13 @@
         vec3 col = vec3(0.0);
         float alpha = 1.0;
 
-        vec2 px = floor(gl_FragCoord.xy * 0.5);
+        vec2 px = uv * res;
         float gx = floor(mod(px.x, 4.0));
         float gy = floor(mod(px.y, 4.0));
-        float dither = (gx * 3.0 + gy * 7.0) / 16.0;
-        float dist = length(p);
-        float lum = 0.5 + 0.5 * sin(dist * (14.0 + 4.0 * audio_bass) - t * 2.0 + audio_mid * 1.4);
+        float dither = (gx * 3.0 + gy * 7.0) / 32.0;
+        float lum = 0.5 + 0.5 * sin(length(p) * 15.0 - t * 2.0 + audio_bass * 1.5);
         float on = step(dither, lum);
-        col = mix(vec3(0.082, 0.059, 0.086), vec3(0.965, 0.918, 0.824), on);
-        col = mix(col, vec3(0.153, 0.200, 0.820), on * smoothstep(0.65, 0.15, dist) * (0.45 + 0.35 * audio_high));
+        col = mix(vec3(0.01, 0.08, 0.6), vec3(0.96, 0.95, 0.9), on);
 
         gl_FragColor = vec4(col, alpha);
       }

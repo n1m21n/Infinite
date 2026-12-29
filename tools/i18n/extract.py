@@ -114,7 +114,7 @@ def font_gaps():
         if gap:
             print("      rerun tools/i18n/subset_fonts.py; missing:", ''.join(chr(c) for c in gap[:20]))
             bad = 1
-    return bad | font_gaps()
+    return bad
 
 
 def main():
@@ -148,7 +148,7 @@ def main():
             print("      format :", esc(k), '=>', t[k])
         if missing or fmt:
             bad = 1
-    return bad
+    return bad | font_gaps()
 
 
 if __name__ == '__main__':

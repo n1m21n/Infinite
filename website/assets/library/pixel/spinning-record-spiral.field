@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Spinning Record Spiral",
+    "author": "Infinite",
+    "description": "Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette.",
+    "domain": "pixel",
+    "palette": "khatam-night-ink",
+    "reference_loop": "taste-cracked-vinyl-disc-spins-a-hypnoti"
+  },
+  "device": {
+    "code": "// Spinning Record Spiral (Creative Studio palette: khatam-night-ink)\nparam float spin = 2.6 [0.4, 5.0];\nparam float sheenAmt = 0.35 [0.0, 1.0];\nparam float labelSize = 0.148 [0.08, 0.22];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 cInk   = vec3(0.078, 0.059, 0.086);\nvec3 cPink  = vec3(1.000, 0.180, 0.533);\nvec3 cTeal  = vec3(0.071, 0.776, 0.745);\nvec3 cGold  = vec3(1.000, 0.824, 0.122);\nvec3 cCream = vec3(0.965, 0.941, 0.886);\n\nfloat r = length(p);\nfloat ang = atan(p.y, p.x);\nvec3 col = mix(cInk, cInk * 1.35 + cPink * 0.08, smoothstep(0.75, 0.15, r));\ncol = mix(col, cInk * 1.15 + cCream * 0.05, smoothstep(0.41, 0.398, r));\nfloat inVinyl = smoothstep(labelSize, labelSize + 0.01, r) * smoothstep(0.395, 0.382, r);\nfloat sheen = pow(max(0.0, cos((ang - 0.65) * 2.0)), 6.0);\nvec3 gCol = mix(cTeal, cPink, 0.5 + 0.5 * sin(r * 16.0 - time * 0.7));\ncol = mix(col, gCol, inVinyl * sheen * sheenAmt);\ncol = mix(col, cCream, smoothstep(0.62, 0.82, sin(r * 34.0 + ang * 2.0 - time * spin)) * inVinyl * 0.55);\ncol = mix(col, cGold, exp(-abs(r - 0.402) * 220.0) * 0.82);\ncol = mix(col, cGold, smoothstep(labelSize + 0.008 * bass, labelSize + 0.008 * bass - 0.008, r));\ncol = mix(col, cInk, smoothstep(0.026, 0.019, r));\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "spin": 2.6,
+      "sheenAmt": 0.35,
+      "labelSize": 0.148
+    }
+  }
+}

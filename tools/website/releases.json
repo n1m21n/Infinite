@@ -1,5 +1,12 @@
 [
   {
+    "tag": "v2.5.0",
+    "name": "Infinite v2.5.0",
+    "published_at": "2026-12-27T00:00:00Z",
+    "url": "https://github.com/n1m21n/Infinite/releases/tag/v2.5.0",
+    "body": "## What's new in v2.5.0\n\n- Undo keeps your work. Note Capturer takes, Draw paintings, audio recordings and Looper loops stay through undo, through deleting the plugin in your DAW and undoing that, and through saving and reopening.\n- Undo no longer restarts the rest of your patch: nodes you did not change keep playing, and simulations and feedback pictures carry on.\n- If a recording cannot be written to disk, the node now says so.\n- Membrane is a new percussion and handpan synth.\n- Piano, String, Clarinet, Sax, Flute, Brass, Metallic and Electric Piano models: fixes for silent, growing, detuned and clicking notes. Saved patches can sound different where these were wrong, Brass most of all.\n- Less aliasing in Wavetable phase warps, stacked Saturators and Analog FM.\n- Faster spectral effects and synth.\n- Render 3D takes up to 1024 parts (was 256), with more textures, specular maps, anisotropic reflections and coloured glass absorption.\n- Faster scattering of many objects on grids.\n- Menu choices written by name in a patch file are no longer dropped when it opens.\n- Playing again from the start now starts your patch fresh, as an export does, so repeat takes match much more closely.\n- Predictive Notes note lengths no longer depend on the audio buffer size.\n- Field: the same line now gives the same number as a control, a sound, a point and a picture, including division by zero and roots of negative numbers. A few older Field patches can look or sound different.\n- A saved modulation link now lands on the right knob."
+  },
+  {
     "tag": "v2.4.0",
     "name": "Infinite v2.4.0",
     "published_at": "2026-12-24T00:00:00Z",

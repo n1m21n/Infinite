@@ -210,6 +210,11 @@ public:
    // none of its settings.
    virtual void VisitParams(ParamVisitor& /*visitor*/) {}
 
+   // Undo and Redo keep the running node when they can and put the old values into it (PatchLoad.cpp): numbers always,
+   // the way a hand on the knob would. A changed text (a file path, code, a document) makes the node anew instead,
+   // unless the node says here that its VisitParams takes a new text on a running node, dropping what no longer holds.
+   virtual bool LoadsTextInPlace() const { return false; }
+
    // Called on a node spawned from a saved patch, just before its saved
    // params are applied. A node sets here any param whose ABSENCE from a
    // patch means "saved before this existed" (e.g. FilterNode's Linear

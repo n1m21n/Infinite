@@ -35,6 +35,11 @@ namespace GLUtil
       gUniformGeneration.fetch_add(1, std::memory_order_relaxed);
    }
 
+   unsigned UniformGeneration()
+   {
+      return gUniformGeneration.load(std::memory_order_relaxed);
+   }
+
    int UniformLoc(unsigned int program, const char* name)
    {
       thread_local UniformMemo memo;

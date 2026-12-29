@@ -6879,10 +6879,10 @@ bool RunStringFixture()
       }
       return 2.0 * std::sqrt(re * re + im * im) / wsum;
    };
-   // The spectral peak near `hz` (within +-60 cents), to a hundredth of a cent.
-   auto peak = [&](const std::vector<float>& x, double hz, size_t from, size_t to) {
+   // The spectral peak near `hz` (within +-span cents), to a hundredth of a cent.
+   auto peak = [&](const std::vector<float>& x, double hz, size_t from, size_t to, int span = 60) {
       double best = hz, bestA = -1.0;
-      for (int c = -60; c <= 60; c += 2)
+      for (int c = -span; c <= span; c += 2)
       {
          const double f = hz * std::exp2((double)c / 1200.0);
          const double a = amp(x, f, from, to);
@@ -6951,6 +6951,8 @@ bool RunStringFixture()
       ok = ok && good;
    }
    // 2. Stiffness stretches the upper partials; the fundamental stays in tune.
+   // The 4th partial, up to 77 c sharp at C5: the 6th runs past half the gap to
+   // the 7th there, so a peak search near 6 f cannot tell which partial it found.
    {
       reset();
       node.stiffness = 1.0f;
@@ -6962,10 +6964,10 @@ bool RunStringFixture()
          const size_t from = 4800, len = 24000;
          const std::vector<float> y = play(n, 0.8f, (int)(from + len), -1);
          worst = std::max(worst, std::fabs(cents(peak(y, f, from, from + len), f)));
-         stretch = std::min(stretch, cents(peak(y, 6.0 * f, from, from + len), 6.0 * f));
+         stretch = std::min(stretch, cents(peak(y, 4.0 * f, from, from + len, 120), 4.0 * f));
       }
       const bool good = worst <= 2.0 && stretch >= 5.0;
-      printf("STRINGTEST stiffness 1: fundamental worst %.3f c (<= 2), 6th partial at least %+.1f c sharp (>= +5)  %s\n",
+      printf("STRINGTEST stiffness 1: fundamental worst %.3f c (<= 2), 4th partial at least %+.1f c sharp (>= +5)  %s\n",
              worst, stretch, good ? "OK" : "FAIL");
       ok = ok && good;
    }

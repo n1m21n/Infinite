@@ -19,12 +19,12 @@ project(Infinite LANGUAGES C CXX)
 # "am I current" comparison. Bump this (and INFINITE_VERSION_RC below it,
 # kept in sync by hand) when cutting a release; nothing else should hardcode
 # a version string.
-set(INFINITE_VERSION "2.4.0")
+set(INFINITE_VERSION "2.5.0")
 # VERSIONINFO (src/platform/win/Infinite.rc.in) wants four dot/comma-separated
 # numeric components but INFINITE_VERSION is three; kept as an explicit
 # second value rather than derived, so bump both together when cutting a
 # release.
-set(INFINITE_VERSION_RC "2,4,0,0")
+set(INFINITE_VERSION_RC "2,5,0,0")
 string(REPLACE "," "." INFINITE_VERSION_RC_STR "${INFINITE_VERSION_RC}")
 
 if(APPLE)
@@ -525,6 +525,7 @@ set(COMMON_SOURCES
     src/app/graph/LearningLog.cpp
     src/app/graph/GenerateSamplesNode.cpp
     src/app/graph/PatchLoad.cpp
+    src/app/graph/LiveNodes.cpp
     src/app/graph/NodeClipboard.cpp
     src/app/graph/Projector.cpp
     src/app/graph/Rpc.cpp
@@ -633,10 +634,12 @@ set(COMMON_SOURCES
     src/app/selftest/NoteAudit.cpp
     src/app/selftest/SeqTimingTests.cpp
     src/app/selftest/NoteGenTest.cpp
+    src/app/selftest/KeepTests.cpp
     src/app/selftest/IoAudit.cpp
     src/app/selftest/GeoAudit.cpp
     src/app/selftest/SimSpeed.cpp
     src/app/selftest/CompAudit.cpp
+    src/app/selftest/PhysModelTests.cpp
     src/app/selftest/PitchTests.cpp
     src/app/selftest/GenSampleTests.cpp
     src/app/selftest/FieldTests1.cpp
@@ -883,6 +886,7 @@ set(COMMON_SOURCES
     src/nodes/PredictiveRhythmNode.cpp
     src/nodes/PredictiveModulatorNode.cpp
     src/audio/NoteModel.cpp
+    src/audio/FloatWav.cpp
     src/nodes/OscNodes.cpp
     src/nodes/NoiseNode.cpp
     src/nodes/SketchNode.cpp

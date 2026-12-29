@@ -3673,6 +3673,34 @@ static bool RunLooperFixture()
       if (a->loopFile != first)
          fail("persist: an overdub did not rewrite its own take's file");
 
+      // Once a save or an undo step has read the path, that file is theirs:
+      // the next layer goes to a new one and the old one keeps its audio.
+      {
+         struct Reader : ParamVisitor
+         {
+            void Float(const char*, float&) override {}
+            void Int(const char*, int&) override {}
+            void Bool(const char*, bool&) override {}
+            void Color(const char*, float*) override {}
+            void Text(const char*, std::string&) override {}
+         } reader;
+         a->VisitParams(reader);
+         const auto sizeAndHead = [&](const std::string& path)
+         {
+            Platform::SampleBuffer sb;
+            std::string err;
+            Platform::DecodeAudioFileToBuffer(path, sb, err);
+            return sb.channelData;
+         };
+         const std::vector<float> before = sizeAndHead(first);
+         Press(*a, LooperNode::kDub);
+         Run(*a, 0, 2048, tone(468.75f, 0.2f), false, &cook);
+         Press(*a, LooperNode::kDub);
+         Run(*a, 0, 3 * kBlock, nullptr, false, &cook);
+         if (a->loopFile == first || before.empty() || sizeAndHead(first) != before)
+            fail("persist: an overdub changed a loop file an undo step may still name");
+      }
+
       Press(*b, LooperNode::kDub);
       Run(*b, 0, 2048, tone(468.75f, 0.2f), false, &cook);
       Press(*b, LooperNode::kDub);

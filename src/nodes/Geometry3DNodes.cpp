@@ -165,11 +165,17 @@ namespace
          MipStamp& st = gMipStamps[tex];
          // GL reuses a deleted texture's handle, and owners' stamps are small counters, so a stamp match alone can
          // name a new texture that has no chain yet; level 1 at half the level-0 width says the chain is there.
-         GLint w0 = 0, w1 = 0;
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
-         glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
-         const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
-         const bool fresh = hasChain && (st.pass == gMipPass || (rev != 0 && st.rev == rev));
+         // Within the same draw pass (gMipPass), owners have already cooked and no handles are freed mid-pass, so
+         // repeat binds of the same texture skip the two synchronous glGetTexLevelParameteriv queries.
+         bool fresh = (st.pass == gMipPass);
+         if (!fresh)
+         {
+            GLint w0 = 0, w1 = 0;
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w0);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 1, GL_TEXTURE_WIDTH, &w1);
+            const bool hasChain = w0 <= 1 || w1 == std::max(1, w0 / 2);
+            fresh = hasChain && (rev != 0 && st.rev == rev);
+         }
          if (!fresh)
             glGenerateMipmap(GL_TEXTURE_2D);
          if (!fresh || rev != 0)
@@ -532,7 +538,16 @@ namespace
       "in vec4 vLightSpacePos;\n"
       "in vec4 vCurClip;\n"
       "in vec4 vPrevClip;\n"
+      "#ifdef INF_MRT_PASSES\n"
+      "out vec4 fragDepthOut;\n"
+      "out vec4 fragNormalOut;\n"
+      "out vec4 fragAlbedoOut;\n"
+      "out vec4 fragMaskOut;\n"
+      "out vec4 fragIdOut;\n"
+      "#define fragColor fragDepthOut\n"
+      "#else\n"
       "out vec4 fragColor;\n"
+      "#endif\n"
       "uniform int uVelocity;\n"
       "uniform vec2 uVelocityScale;\n"   // NDC to encoded: half the size over twice the longest smear
       "uniform mat4 uViewProj;\n"
@@ -1121,15 +1136,16 @@ namespace
       "}\n"
       "\n"
       "void main() {\n"
-      "   if (uShadowsOn == 1) {\n"
+      "   if (uShadowsOn == 1 && uVelocity == 0 && (uRenderPass == 0 || uRenderPass == 8)) {\n"
       "      vec3 sp = vLightSpacePos.xyz / max(vLightSpacePos.w, 1e-6) * 0.5;\n"
       "      vec3 sx = dFdx(sp), sy = dFdy(sp);\n"
       "      float det = sx.x * sy.y - sx.y * sy.x;\n"
       "      if (abs(det) > 1e-12)\n"
-      "         gShadowDzDuv = vec2(sy.y * sx.z - sx.y * sy.z, sx.x * sy.z - sy.x * sx.z) / det;\n"
+      "         gShadowDzDuv = vec2(sy.y * sx.z - sx.y * sy.z, sx.x * sy.z - sx.x * sx.z) / det;\n"
       "   }\n"
+      "   vec3 nNorm = normalize(vNormal);\n"
       "   if (uIsSprite == 1) {\n"
-      "      vec2 uv0 = computeMapUv(normalize(vNormal));\n"
+      "      vec2 uv0 = computeMapUv(nNorm);\n"
       "      gSpriteDx = dFdx(uv0);\n"
       "      gSpriteDy = dFdy(uv0);\n"
       "   }\n"
@@ -1138,8 +1154,8 @@ namespace
       "      if (dot(d, d) > 1.0) KILL_FRAGMENT;\n"
       "   }\n"
       "   float alpha = uOpacity;\n"
-      "   if (uTextureAlpha == 1 && uHasTexture == 1) alpha *= sampleMap(uTexture, normalize(vNormal), computeMapUv(normalize(vNormal))).a;\n"
-      "   if (uHasOpacityMap == 1) alpha *= sampleMap(uOpacityMap, normalize(vNormal), computeMapUv(normalize(vNormal))).r;\n"
+      "   if (uTextureAlpha == 1 && uHasTexture == 1) alpha *= sampleMap(uTexture, nNorm, computeMapUv(nNorm)).a;\n"
+      "   if (uHasOpacityMap == 1) alpha *= sampleMap(uOpacityMap, nNorm, computeMapUv(nNorm)).r;\n"
       "   if (uAlphaCutoff > 0.0 && alpha < uAlphaCutoff) KILL_FRAGMENT;\n"
       // How far this pixel moved since the last frame, 0.5 = still; alpha 1 marks the scene.
       "   if (uVelocity == 1) {\n"
@@ -1150,8 +1166,41 @@ namespace
       "      fragColor = vec4(d + 0.5, 0.0, 1.0);\n"
       "      return;\n"
       "   }\n"
-      "   vec3 n = normalize(vNormal);\n"
+      "   vec3 n = nNorm;\n"
       "   if (uTwoSided == 1 && !gl_FrontFacing) n = -n;\n"
+      "#ifdef INF_MRT_PASSES\n"
+      "   if (alpha < uPassThreshold) KILL_FRAGMENT;\n"
+      "   int mrtPassId = uObjectIndex > 0 ? uObjectIndex : uDrawSlot;\n"
+      "   float mrtD = clamp((length(vWorldPos - uCamPos) - uNear) / max(0.001, uFar - uNear), 0.0, 1.0);\n"
+      "   fragDepthOut = vec4(vec3(mrtD), alpha);\n"
+      "   fragNormalOut = vec4(n * 0.5 + 0.5, alpha);\n"
+      "   fragMaskOut = vec4(vec3(mrtPassId == uPassMask ? 1.0 : 0.0), alpha);\n"
+      "   float mrtHh = fract(float(mrtPassId) * 0.618034);\n"
+      "   fragIdOut = vec4(clamp(abs(fract(mrtHh + vec3(0.0, 2.0, 1.0) / 3.0) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * (0.55 + 0.45 * fract(float(mrtPassId) * 0.381966)), alpha);\n"
+      "   vec2 mrtMapUv = computeMapUv(n);\n"
+      "#ifndef R3D_AB_NOPOM\n"
+      "   {\n"
+      "      vec2 pdx = dFdx(mrtMapUv), pdy = dFdy(mrtMapUv);\n"
+      "      vec3 pp1 = dFdx(vWorldPos), pp2 = dFdy(vWorldPos);\n"
+      "      if (uHasNormalMap == 1 && uNormalBump == 1 && uMapSpace == 0 && uFurMesh == 0 && uHair == 0 && uIsSprite == 0 && uBreakup <= 0.001) {\n"
+      "         vec2 tsz = vec2(textureSize(uNormalMap, 0));\n"
+      "         float rho = max(length(pdx * tsz), length(pdy * tsz));\n"
+      "         float sc = 4.0 * uNormalStrength / tsz.x * (1.0 - smoothstep(4.0, 8.0, rho));\n"
+      "         vec3 t = cross(pp2, n) * pdx.x + cross(n, pp1) * pdy.x, bt = cross(pp2, n) * pdx.y + cross(n, pp1) * pdy.y;\n"
+      "         vec3 V = normalize(uCamPos - vWorldPos);\n"
+      "         if (sc > 1e-6 && max(dot(t, t), dot(bt, bt)) > 1e-12 && dot(V, n) > 0.0) {\n"
+      "            gPom = true; gPomDx = pdx; gPomDy = pdy; gPomScale = sc;\n"
+      "            gPomT = normalize(t); gPomB = normalize(bt); gPomN = n;\n"
+      "            mrtMapUv = pomMarch(mrtMapUv, vec3(dot(V, gPomT), dot(V, gPomB), dot(V, n)), sc);\n"
+      "         }\n"
+      "      }\n"
+      "   }\n"
+      "#endif\n"
+      "   vec3 mrtBase = toLinear(uBaseColor) * vInstanceColor * vVertexColor;\n"
+      "   if (uHasTexture == 1) mrtBase *= toLinear(sampleMap(uTexture, n, mrtMapUv).rgb);\n"
+      "   fragAlbedoOut = vec4(mrtBase, alpha);\n"
+      "   return;\n"
+      "#endif\n"
       // Data passes leave out what is more see-through than the threshold, the way a
       // depth or index pass cannot hold half a value.
       "   if (((uRenderPass >= 1 && uRenderPass <= 9) || uRenderPass >= 11) && alpha < uPassThreshold) KILL_FRAGMENT;\n"
@@ -2143,6 +2192,8 @@ Render3DNode::~Render3DNode()
    ReleaseShadowTargets();
    for (GLUtil::Fbo& f : mPassFbo)
       GLUtil::DestroyFbo(f);
+   void ReleaseRender3DMrt(const Render3DNode* node);
+   ReleaseRender3DMrt(this);
    for (GpuMesh& gpu : mGpu)
       ReleaseGpuMesh(gpu);
    if (mProgramFull != 0) glDeleteProgram(mProgramFull);
@@ -2968,6 +3019,145 @@ unsigned int Render3DNode::GetOutputTexture(int index)
 
 // Row 7.3: the pass outputs, each drawn by the raster data pass of that name into the shared target, then copied
 // out, before the image (any engine) is drawn. Redrawn only when the scene changed, or on every export frame.
+namespace
+{
+   bool gInCookPasses = false;
+   const void* gCookPassesSig = nullptr;
+   unsigned int gActiveMrtFbo = 0;
+
+   struct MrtState
+   {
+      unsigned int prog = 0;
+      bool progTried = false;
+      unsigned int fbo = 0;
+      unsigned int depthRbo = 0;
+      int w = 0, h = 0;
+      unsigned int tex[5] = {};
+   };
+   std::unordered_map<const Render3DNode*, MrtState> gMrtStates;
+
+   unsigned int EnsureMrtProgram(MrtState& st)
+   {
+      if (st.progTried)
+         return st.prog;
+      st.progTried = true;
+      GLint maxAtt = 0, maxDb = 0;
+      glGetIntegerv(GL_MAX_COLOR_ATTACHMENTS, &maxAtt);
+      glGetIntegerv(GL_MAX_DRAW_BUFFERS, &maxDb);
+      if (maxAtt < 5 || maxDb < 5)
+         return 0u;
+
+      auto compile = [](GLenum type, const char* src) -> unsigned int {
+         unsigned int shader = glCreateShader(type);
+         glShaderSource(shader, 1, &src, nullptr);
+         glCompileShader(shader);
+         GLint ok = 0;
+         glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+         if (!ok)
+         {
+            char log[1024];
+            glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
+            fprintf(stderr, "Render3D MRT shader error: %s\n", log);
+            glDeleteShader(shader);
+            return 0u;
+         }
+         return shader;
+      };
+
+      std::string fragSrc = R3dAbGlsl(kFragSrc);
+      fragSrc.insert(fragSrc.find('\n') + 1, "#define INF_MRT_PASSES\n");
+      const unsigned int vert = compile(GL_VERTEX_SHADER, kVertSrc);
+      const unsigned int frag = compile(GL_FRAGMENT_SHADER, fragSrc.c_str());
+      if (vert != 0 && frag != 0)
+      {
+         unsigned int program = glCreateProgram();
+         glBindAttribLocation(program, 0, "aPos");
+         glBindAttribLocation(program, 1, "aNormal");
+         glBindAttribLocation(program, 2, "aUv");
+         glBindAttribLocation(program, 3, "aInstance");
+         glBindAttribLocation(program, 7, "aInstanceColor");
+         glBindAttribLocation(program, 8, "aVertexColor");
+         glBindAttribLocation(program, 9, "aWear");
+         glBindFragDataLocation(program, 0, "fragDepthOut");
+         glBindFragDataLocation(program, 1, "fragNormalOut");
+         glBindFragDataLocation(program, 2, "fragAlbedoOut");
+         glBindFragDataLocation(program, 3, "fragMaskOut");
+         glBindFragDataLocation(program, 4, "fragIdOut");
+         glAttachShader(program, vert);
+         glAttachShader(program, frag);
+         glLinkProgram(program);
+         GLUtil::ForgetUniformLocations();
+         GLint linked = 0;
+         glGetProgramiv(program, GL_LINK_STATUS, &linked);
+         if (linked)
+            st.prog = program;
+         else
+         {
+            char log[1024];
+            glGetProgramInfoLog(program, sizeof(log), nullptr, log);
+            fprintf(stderr, "Render3D MRT link error: %s\n", log);
+            glDeleteProgram(program);
+         }
+      }
+      if (vert != 0) glDeleteShader(vert);
+      if (frag != 0) glDeleteShader(frag);
+      return st.prog;
+   }
+
+   bool EnsureMrtFbo(MrtState& st, GLUtil::Fbo passFbo[5], int w, int h)
+   {
+      for (int k = 0; k < 5; k++)
+         if (!GLUtil::EnsureFbo(passFbo[k], w, h, GL_RGBA16F, "Render3D_Pass"))
+            return false;
+      bool same = st.fbo != 0 && st.depthRbo != 0 && st.w == w && st.h == h;
+      for (int k = 0; same && k < 5; k++)
+         if (st.tex[k] != passFbo[k].tex)
+            same = false;
+      if (same)
+         return true;
+
+      GLint prevFbo = 0;
+      glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+      if (st.fbo == 0)
+         glGenFramebuffers(1, &st.fbo);
+      if (st.depthRbo == 0)
+         glGenRenderbuffers(1, &st.depthRbo);
+      glBindRenderbuffer(GL_RENDERBUFFER, st.depthRbo);
+      glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, w, h);
+      glBindRenderbuffer(GL_RENDERBUFFER, 0);
+
+      glBindFramebuffer(GL_FRAMEBUFFER, st.fbo);
+      for (int k = 0; k < 5; k++)
+      {
+         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + k, GL_TEXTURE_2D, passFbo[k].tex, 0);
+         st.tex[k] = passFbo[k].tex;
+      }
+      glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, st.depthRbo);
+      static const GLenum kBufs[5] = {
+         GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2,
+         GL_COLOR_ATTACHMENT3, GL_COLOR_ATTACHMENT4
+      };
+      glDrawBuffers(5, kBufs);
+      const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+      glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
+      st.w = ok ? w : 0;
+      st.h = ok ? h : 0;
+      return ok;
+   }
+}
+
+void ReleaseRender3DMrt(const Render3DNode* node)
+{
+   auto it = gMrtStates.find(node);
+   if (it == gMrtStates.end())
+      return;
+   MrtState& st = it->second;
+   if (st.fbo != 0) glDeleteFramebuffers(1, &st.fbo);
+   if (st.depthRbo != 0) glDeleteRenderbuffers(1, &st.depthRbo);
+   if (st.prog != 0) glDeleteProgram(st.prog);
+   gMrtStates.erase(it);
+}
+
 void Render3DNode::CookPasses(int frameId)
 {
    const SceneSignature sig = BuildSceneSignature();
@@ -2979,18 +3169,55 @@ void Render3DNode::CookPasses(int frameId)
    mPassKeepFloat = floatOutput || HdrActive();
    const int w = GLUtil::TargetSide(width, 16), h = GLUtil::TargetSide(height, 16);
    mPassValid = true;
-   for (int k = 0; k < 5; k++)
+   const bool prevIn = gInCookPasses;
+   const void* prevSig = gCookPassesSig;
+   gInCookPasses = true;
+   gCookPassesSig = &sig;
+
+   static const bool sNoMrt = std::getenv("INFINITE_R3D_NO_MRT") != nullptr;
+   bool didMrt = false;
+   if (!sNoMrt && samples <= 0 && EnsureShader())
    {
-      renderPass = kPass[k];
-      mHasSceneBuilt = false;
-      CookOnce(frameId);
-      if (mFbo == 0 || !GLUtil::EnsureFbo(mPassFbo[k], w, h, GL_RGBA16F, "Render3D_Pass")) { mPassValid = false; continue; }
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, mFbo);
-      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mPassFbo[k].fbo);
-      glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+      MrtState& st = gMrtStates[this];
+      const unsigned int mrtProg = EnsureMrtProgram(st);
+      if (mrtProg != 0 && EnsureMrtFbo(st, mPassFbo, w, h))
+      {
+         const unsigned int keepFull = mProgramFull;
+         const unsigned int keepOpaque = mProgramOpaque;
+         const unsigned int keepProg = mProgram;
+         const unsigned int keepMrtFbo = gActiveMrtFbo;
+         mProgramFull = mrtProg;
+         mProgramOpaque = 0;
+         mProgram = mrtProg;
+         gActiveMrtFbo = st.fbo;
+         renderPass = 1; // non-zero data pass: disables beauty-only paths
+         mHasSceneBuilt = false;
+         CookOnce(frameId);
+         gActiveMrtFbo = keepMrtFbo;
+         mProgramFull = keepFull;
+         mProgramOpaque = keepOpaque;
+         mProgram = keepProg;
+         didMrt = true;
+      }
    }
+
+   if (!didMrt)
+   {
+      for (int k = 0; k < 5; k++)
+      {
+         renderPass = kPass[k];
+         mHasSceneBuilt = false;
+         CookOnce(frameId);
+         if (mFbo == 0 || !GLUtil::EnsureFbo(mPassFbo[k], w, h, GL_RGBA16F, "Render3D_Pass")) { mPassValid = false; continue; }
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, mFbo);
+         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mPassFbo[k].fbo);
+         glBlitFramebuffer(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+      }
+   }
+   gInCookPasses = prevIn;
+   gCookPassesSig = prevSig;
    renderPass = 0;
    samples = keepSamples;
    mPassKeepFloat = false;
@@ -3038,6 +3265,8 @@ namespace
 
 void Render3DNode::SyncFieldPrograms()
 {
+   if (gActiveMrtFbo != 0)
+      return;
    std::vector<int> ids;
    for (IGeometrySource* s : FlattenedGeometry())
       if (s != nullptr)
@@ -3144,14 +3373,21 @@ void Render3DNode::CookOnce(int frameId)
    // albedo-only animated texture BuildSceneSignature doesn't track), which
    // would silently recapture the prior frame's pixels under a new
    // timestamp - so a take always redraws, matching NodeViewport's fix.
-   SceneSignature sceneSig = BuildSceneSignature();
-   if (mFaceOverride < 0 && mHasSceneBuilt && sceneSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+   SceneSignature localSig;
+   if (!gInCookPasses)
    {
-      mLastUploads = 0;
-      return;
+      localSig = BuildSceneSignature();
+      if (mFaceOverride < 0 && mHasSceneBuilt && localSig == mSceneBuilt && !Transport::Instance().IsOfflineMode())
+      {
+         mLastUploads = 0;
+         return;
+      }
+      mSceneBuilt = localSig;
+      mHasSceneBuilt = true;
    }
-   mSceneBuilt = sceneSig;
-   mHasSceneBuilt = true;
+   const SceneSignature& sceneSig = (gInCookPasses && gCookPassesSig != nullptr)
+      ? *static_cast<const SceneSignature*>(gCookPassesSig)
+      : localSig;
    NodeWorkCounter()++;
    Bench::GpuTimerRing* benchPassRing = Bench::Render3DPassSplit() ? Bench::NodeGpuRing() : nullptr;
    Bench::ConditionalGpuStageTimer benchGpu(benchPassRing ? nullptr : Bench::NodeGpuRing(), "render3d", frameId);
@@ -3356,7 +3592,7 @@ void Render3DNode::CookOnce(int frameId)
                            lightSpotPenumbra, lightArea, lightTerms, lightCutoff);
    // Probes light raster's own frames; the tracers find their own bounce light.
    static const bool sEngineEnvSet = std::getenv("INFINITE_LIVE_ENGINE") != nullptr;
-   if (!mVelocityPass && mFaceOverride < 0 && !PathTraceActive() && !LiveActive() && !sEngineEnvSet && !SolidActive() && !probesOff)
+   if (!mVelocityPass && mFaceOverride < 0 && !PathTraceActive() && !LiveActive() && !sEngineEnvSet && !SolidActive() && !probesOff && !gInCookPasses)
       UpdateProbes(sceneSig);
 
    // --- shadow pass ---------------------------------------------------
@@ -3369,7 +3605,7 @@ void Render3DNode::CookOnce(int frameId)
    float shadowKernel = casterSoftness;   // filter radius in shadow texels (an area light's widest)
    float penumbraScale = 0.0f;
    constexpr float kMaxShadowKernel = 48.0f;
-   if ((shadowsEnabled || (SolidActive() && solidShadows)) && !mVelocityPass && caster.castShadow && lightTypes[ci] != 1 && EnsureShadowShader())
+   if ((shadowsEnabled || (SolidActive() && solidShadows)) && !mVelocityPass && (renderPass == 0 || renderPass == 8) && caster.castShadow && lightTypes[ci] != 1 && EnsureShadowShader())
    {
       const int quality = caster.shadowRes > 0 ? caster.shadowRes - 1 : shadowQuality;
       const int wantSize = kShadowSizes[std::max(0, std::min(quality, 2))];
@@ -3525,21 +3761,36 @@ void Render3DNode::CookOnce(int frameId)
    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
    glDepthMask(GL_TRUE);
 
-   const bool multisampling = mActiveSamples > 1 && mMsFbo != 0;
-   glBindFramebuffer(GL_FRAMEBUFFER, multisampling ? mMsFbo : mFbo);
+   const bool multisampling = (gActiveMrtFbo == 0) && mActiveSamples > 1 && mMsFbo != 0;
+   glBindFramebuffer(GL_FRAMEBUFFER, gActiveMrtFbo != 0 ? gActiveMrtFbo : (multisampling ? mMsFbo : mFbo));
    glViewport(0, 0, w, h);
-   if (mVelocityPass)
-      glClearColor(0.5f, 0.5f, 0.0f, 0.0f);
-   else if (renderPass == 1 || renderPass == 2 || renderPass == 5 || renderPass == 8 || renderPass == 9)
-      glClearColor(1.0f, 1.0f, 1.0f, bgOpacity);
-   else if (renderPass == 3)
-      glClearColor(0.5f, 0.5f, 0.5f, bgOpacity);
-   else if (renderPass == 6 || renderPass == 7 || renderPass == 10 || renderPass >= 11)
-      glClearColor(0.0f, 0.0f, 0.0f, bgOpacity);
-   else
-      glClearColor(bgColor[0], bgColor[1], bgColor[2], bgOpacity);
    glClearDepth(1.0);
-   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+   if (gActiveMrtFbo != 0)
+   {
+      const float cDepth[4]  = { 1.0f, 1.0f, 1.0f, bgOpacity };
+      const float cNormal[4] = { 0.5f, 0.5f, 0.5f, bgOpacity };
+      const float cZero[4]   = { 0.0f, 0.0f, 0.0f, bgOpacity };
+      glClearBufferfv(GL_COLOR, 0, cDepth);
+      glClearBufferfv(GL_COLOR, 1, cNormal);
+      glClearBufferfv(GL_COLOR, 2, cZero);
+      glClearBufferfv(GL_COLOR, 3, cZero);
+      glClearBufferfv(GL_COLOR, 4, cZero);
+      glClear(GL_DEPTH_BUFFER_BIT);
+   }
+   else
+   {
+      if (mVelocityPass)
+         glClearColor(0.5f, 0.5f, 0.0f, 0.0f);
+      else if (renderPass == 1 || renderPass == 2 || renderPass == 5 || renderPass == 8 || renderPass == 9)
+         glClearColor(1.0f, 1.0f, 1.0f, bgOpacity);
+      else if (renderPass == 3)
+         glClearColor(0.5f, 0.5f, 0.5f, bgOpacity);
+      else if (renderPass == 6 || renderPass == 7 || renderPass == 10 || renderPass >= 11)
+         glClearColor(0.0f, 0.0f, 0.0f, bgOpacity);
+      else
+         glClearColor(bgColor[0], bgColor[1], bgColor[2], bgOpacity);
+      glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+   }
 
    // HDRI background: drawn first, into the just-cleared buffer, so it needs
    // neither depth testing nor a depth write - every geometry draw that
@@ -3961,7 +4212,11 @@ void Render3DNode::CookOnce(int frameId)
             const float wy = model.m[1]*p.px + model.m[5]*p.py + model.m[9]*p.pz + model.m[13];
             const float wz = model.m[2]*p.px + model.m[6]*p.py + model.m[10]*p.pz + model.m[14];
             const float s = p.scale * baseSize * scaleX * clampScale;
-            xforms.push_back(Mat4::Multiply(Mat4::Translation(wx, wy, wz), Mat4::Scale(s, s, s)));
+            Mat4 xm;
+            xm.m[0] = s; xm.m[5] = s; xm.m[10] = s;
+            xm.m[12] = wx; xm.m[13] = wy; xm.m[14] = wz;
+            xm.m[15] = 1.0f;
+            xforms.push_back(xm);
             colors.push_back(p.r); colors.push_back(p.g); colors.push_back(p.b);
          }
 
@@ -3969,6 +4224,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
          glBufferData(GL_ARRAY_BUFFER, xforms.size() * sizeof(Mat4), xforms.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceVboBytes = xforms.size() * sizeof(Mat4);
          Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xforms.size() * sizeof(Mat4), "CloudInstanceVbo");
          for (int col = 0; col < 4; col++)
          {
@@ -3982,6 +4238,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceColorVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
          glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceColorVboBytes = colors.size() * sizeof(float);
          Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "CloudInstanceColor");
          glEnableVertexAttribArray(7);
          glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -4424,10 +4681,15 @@ void Render3DNode::CookOnce(int frameId)
                   sorted.push_back(in[o.second]);
                if (colorsPerInstance)
                {
-                  sortedColors.reserve(srcColors.size());
-                  for (const auto& o : order)
-                     sortedColors.insert(sortedColors.end(), srcColors.begin() + o.second * 3,
-                                         srcColors.begin() + o.second * 3 + 3);
+                  sortedColors.resize(srcColors.size());
+                  for (size_t k = 0; k < order.size(); k++)
+                  {
+                     const size_t srcBase = (size_t)order[k].second * 3;
+                     const size_t dstBase = k * 3;
+                     sortedColors[dstBase + 0] = srcColors[srcBase + 0];
+                     sortedColors[dstBase + 1] = srcColors[srcBase + 1];
+                     sortedColors[dstBase + 2] = srcColors[srcBase + 2];
+                  }
                }
                uploadXforms = &sorted;
             }
@@ -4437,17 +4699,27 @@ void Render3DNode::CookOnce(int frameId)
             gpu.instanceSortEye[1] = eye[1];
             gpu.instanceSortEye[2] = eye[2];
             glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
-            glBufferData(GL_ARRAY_BUFFER, uploadXforms->size() * sizeof(Mat4), uploadXforms->data(),
-                         GL_STATIC_DRAW);
-            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, uploadXforms->size() * sizeof(Mat4), "Render3D_InstanceVbo");
-            // a mat4 attribute is four consecutive vec4 slots
-            for (int col = 0; col < 4; col++)
+            const size_t xformBytes = uploadXforms->size() * sizeof(Mat4);
+            const bool rebindXformAttribs = !gpu.instanceAttribsOn || gpu.instanceVboBytes != xformBytes;
+            if (xformBytes == gpu.instanceVboBytes && xformBytes > 0)
+               glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)xformBytes, uploadXforms->data());
+            else
             {
-               const unsigned int loc = 3 + col;
-               glEnableVertexAttribArray(loc);
-               glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
-                                     (void*)(size_t)(col * 4 * sizeof(float)));
-               glVertexAttribDivisor(loc, 1);
+               glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)xformBytes, uploadXforms->data(), GL_DYNAMIC_DRAW);
+               gpu.instanceVboBytes = xformBytes;
+            }
+            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xformBytes, "Render3D_InstanceVbo");
+            if (rebindXformAttribs)
+            {
+               // a mat4 attribute is four consecutive vec4 slots
+               for (int col = 0; col < 4; col++)
+               {
+                  const unsigned int loc = 3 + col;
+                  glEnableVertexAttribArray(loc);
+                  glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
+                                        (void*)(size_t)(col * 4 * sizeof(float)));
+                  glVertexAttribDivisor(loc, 1);
+               }
             }
             // Per-instance colours travel in their own buffer rather than being
             // packed into the transform, so the common case - instances sharing
@@ -4463,12 +4735,22 @@ void Render3DNode::CookOnce(int frameId)
                   if (gpu.instanceColorVbo == 0)
                      glGenBuffers(1, &gpu.instanceColorVbo);
                   glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
-                  glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(),
-                               GL_STATIC_DRAW);
-                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "Render3D_InstanceColor");
-                  glEnableVertexAttribArray(7);
-                  glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-                  glVertexAttribDivisor(7, 1);
+                  const size_t colorBytes = colors.size() * sizeof(float);
+                  const bool rebindColorAttribs = !gpu.instanceAttribsOn || gpu.instanceColorVboBytes != colorBytes;
+                  if (colorBytes == gpu.instanceColorVboBytes && colorBytes > 0)
+                     glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)colorBytes, colors.data());
+                  else
+                  {
+                     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)colorBytes, colors.data(), GL_DYNAMIC_DRAW);
+                     gpu.instanceColorVboBytes = colorBytes;
+                  }
+                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colorBytes, "Render3D_InstanceColor");
+                  if (rebindColorAttribs)
+                  {
+                     glEnableVertexAttribArray(7);
+                     glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+                     glVertexAttribDivisor(7, 1);
+                  }
                   gpu.instanceColorRevision = colorRevision;
                }
             }
@@ -4640,13 +4922,16 @@ void Render3DNode::CookOnce(int frameId)
    };
 
    bool anyTransmissive = false;
-   for (int i = 0; i < (int)mDraw.size(); i++)
+   if (renderPass == 0)
    {
-      IGeometrySource* s = mDraw[i];
-      if (s != nullptr && !IsCloudSource(s) && s->GetMaterial().transmission > 0.001f)
+      for (int i = 0; i < (int)mDraw.size(); i++)
       {
-         anyTransmissive = true;
-         break;
+         IGeometrySource* s = mDraw[i];
+         if (s != nullptr && !IsCloudSource(s) && s->GetMaterial().transmission > 0.001f)
+         {
+            anyTransmissive = true;
+            break;
+         }
       }
    }
 

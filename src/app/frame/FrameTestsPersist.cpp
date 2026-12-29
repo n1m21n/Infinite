@@ -30,7 +30,9 @@ namespace
       void Float(const char*, float& v) override { v += 1.0f + (float)(index++ % 5) * 0.1f; }
       void Int(const char* name, int& v) override
       {
-         if (strcmp(name, "mode") != 0 || !formula) // Formula's mode 1 is read as the Shadertoy node
+         // Formula's mode 1 is read as the Shadertoy node. genVersion names the generator that made the saved sample:
+         // one newer than the app's cannot exist, and a node that undo keeps running says so once it has rendered.
+         if ((strcmp(name, "mode") != 0 || !formula) && strcmp(name, "genVersion") != 0)
             v += 1;
          index++;
       }

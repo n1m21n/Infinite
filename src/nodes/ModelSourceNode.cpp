@@ -429,7 +429,9 @@ bool ModelSourceNode::Load(const std::string& path)
 
 void ModelSourceNode::FinishParts()
 {
-   // Render 3D draws 256 sources in all; a file with more parts than this has its smallest joined into one.
+   // A file with more parts than this has its smallest joined into one. Kept well under Render3DNode::kMaxDraw on
+   // purpose: every part is its own draw, and saved patches move and colour parts by name and number, so another
+   // number here would change how they open.
    constexpr size_t kMost = 224;
    if (mParts.size() > kMost)
    {

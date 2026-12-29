@@ -22050,7 +22050,7 @@
     },
     {
       "id": "karplus-bowed-cello-synth",
-      "name": "Karplus Bowed Cello Synth",
+      "name": "Plucked Bowed Cello Synth",
       "kind": "Generator",
       "tags": [
         "cello",
@@ -22072,7 +22072,7 @@
     },
     {
       "id": "spectral-comb-resonator-fx",
-      "name": "Spectral Comb Resonator FX",
+      "name": "Shimmer Comb Ring Effect",
       "kind": "Generator",
       "tags": [
         "comb",
@@ -22094,7 +22094,7 @@
     },
     {
       "id": "analog-bbd-ensemble-fx",
-      "name": "Analog BBD Ensemble FX",
+      "name": "Analog BBD Ensemble Effect",
       "kind": "Generator",
       "tags": [
         "bbd",
@@ -22136,7 +22136,121 @@
       "file": "assets/library/pixel/schlieren-thermal-plume.field",
       "preview": "assets/library/previews/schlieren-thermal-plume.jpg",
       "bytes": 1344
+    },
+    {
+      "id": "compass-needle-rose",
+      "name": "Brass Compass Rose",
+      "kind": "Generator",
+      "tags": [
+        "compass",
+        "gold",
+        "indigo",
+        "rose",
+        "dial",
+        "pixel",
+        "shader"
+      ],
+      "description": "Deep indigo compass dial with fine gold ticks and a swaying rose-and-cream needle that gently snaps north on the beat, coloured with the Creative Studio yahi-rose-indigo palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/compass-needle-rose.field",
+      "preview": "assets/library/previews/compass-needle-rose.jpg",
+      "bytes": 1968
+    },
+    {
+      "id": "spinning-record-spiral",
+      "name": "Spinning Record Spiral",
+      "kind": "Generator",
+      "tags": [
+        "record",
+        "vinyl",
+        "spiral",
+        "pink",
+        "teal",
+        "music",
+        "pixel",
+        "shader"
+      ],
+      "description": "Deep ink record disc with fine teal and pink light grooves, a rotating cream spiral stripe, and a warm gold center label pulsing to the beat, coloured with the Creative Studio khatam-night-ink palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/spinning-record-spiral.field",
+      "preview": "assets/library/previews/spinning-record-spiral.jpg",
+      "bytes": 1878
+    },
+    {
+      "id": "dusk-lantern-ripple",
+      "name": "Dusk Lantern Ripple",
+      "kind": "Generator",
+      "tags": [
+        "dusk",
+        "sunset",
+        "water",
+        "ripple",
+        "lantern",
+        "calm",
+        "pixel",
+        "shader"
+      ],
+      "description": "Warm cream-to-dusk sky with a glowing coral sun dipping behind calm water ripples and swaying light reflections, coloured with the Creative Studio teri-dusk palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/dusk-lantern-ripple.field",
+      "preview": "assets/library/previews/dusk-lantern-ripple.jpg",
+      "bytes": 1885
+    },
+    {
+      "id": "petal-clock-wheel",
+      "name": "Petal Clock Wheel",
+      "kind": "Generator",
+      "tags": [
+        "petals",
+        "flower",
+        "wheel",
+        "paper",
+        "print",
+        "colorful",
+        "pixel",
+        "shader"
+      ],
+      "description": "Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/petal-clock-wheel.field",
+      "preview": "assets/library/previews/petal-clock-wheel.jpg",
+      "bytes": 1856
+    },
+    {
+      "id": "ember-ribbon-flame",
+      "name": "Ember Ribbon Flame",
+      "kind": "Generator",
+      "tags": [
+        "ember",
+        "flame",
+        "warm",
+        "ribbon",
+        "orange",
+        "pink",
+        "pixel",
+        "shader"
+      ],
+      "description": "Soft glowing hot-pink, tangerine, and gold flame ribbons swaying upward against dark espresso with drifting cream sparks, coloured with the Creative Studio psych-heat palette.",
+      "price": 0,
+      "domain": "pixel",
+      "category": "Pixel",
+      "params": 3,
+      "file": "assets/library/pixel/ember-ribbon-flame.field",
+      "preview": "assets/library/previews/ember-ribbon-flame.jpg",
+      "bytes": 1993
     }
   ],
-  "count": 1053
+  "count": 1058
 }

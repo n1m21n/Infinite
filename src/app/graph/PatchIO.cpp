@@ -1245,9 +1245,16 @@ namespace app
    // Render Now, --frame, arrange WAV and the self-test fixtures all toggle
    // offline mode, and a missed site would leave loops on the wrong axis.
    // Called once per ApplyModulationAndPalette, before playback is read.
+   static bool sWasOffline = false;
+   void GestureStartLoops(double seconds)
+   {
+      sWasOffline = Transport::Instance().IsOfflineMode();
+      GestureRecorder::Instance().RestartLoops(seconds);
+   }
+
+
    void GestureSyncClockAxis()
    {
-      static bool sWasOffline = false;
       const bool offline = Transport::Instance().IsOfflineMode();
       if (offline == sWasOffline)
          return;
@@ -1332,6 +1339,7 @@ namespace app
       while (!gNodeViewports.empty())
          gRetiredViewports.push_back(gNodeViewports.extract(gNodeViewports.begin()));
       gNodes.clear();
+      gNodesGone++;
       InvalidateNodeByUid();
       gLinks.clear();
       gModHistory.clear();
@@ -1384,6 +1392,8 @@ namespace app
          gHistoryStartLabel = "New";
          gHistoryRollback = HistoryRollback();
          ClearPatchWatch();
+         DropRemovedNodes();
+         ForgetDocSessions();
          // A genuine "start a fresh document" also resets the global
          // transport - a loaded patch restores its own bpm/time signature/
          // key/scale right after this call (see ApplyPatchData), so this

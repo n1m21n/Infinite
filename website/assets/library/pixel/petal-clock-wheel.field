@@ -1,0 +1,20 @@
+{
+  "format": "field",
+  "version": 1,
+  "meta": {
+    "name": "Petal Clock Wheel",
+    "author": "Infinite",
+    "description": "Warm cream dot-print paper topped with layered turning teal, cobalt, and red petal rings and a sunny yellow dial center, coloured with the Creative Studio riso-pop palette.",
+    "domain": "pixel",
+    "palette": "riso-pop",
+    "reference_loop": "teri-aankhon-mein-lotus-dial"
+  },
+  "device": {
+    "code": "// Petal Clock Wheel (Creative Studio palette: riso-pop)\nparam float spinSpeed = 0.32 [0.05, 1.2];\nparam float dotGrid = 26.0 [10.0, 50.0];\nparam float petalPulse = 0.015 [0.0, 0.05];\n\nvec2 p = (uv - 0.5) * vec2(1.6, 1.0);\nvec3 cPaper  = vec3(0.965, 0.918, 0.824);\nvec3 cRed    = vec3(0.949, 0.224, 0.231);\nvec3 cBlue   = vec3(0.153, 0.200, 0.820);\nvec3 cTeal   = vec3(0.118, 0.800, 0.725);\nvec3 cYellow = vec3(0.945, 0.871, 0.129);\nvec3 cInk    = vec3(0.114, 0.071, 0.086);\n\nfloat r = length(p);\nfloat ang = atan(p.y, p.x);\nvec3 col = mix(cPaper, cTeal, smoothstep(0.16, 0.06, length(mod(p * dotGrid, 1.0) - 0.5)) * 0.14);\ncol = mix(col, cTeal, smoothstep(0.348 + 0.055 * cos((ang + time * spinSpeed * 0.7) * 12.0), 0.334 + 0.055 * cos((ang + time * spinSpeed * 0.7) * 12.0), r) * 0.94);\ncol = mix(col, cBlue, smoothstep(0.253 + 0.045 * cos((ang - time * spinSpeed) * 8.0) + petalPulse * bass, 0.239 + 0.045 * cos((ang - time * spinSpeed) * 8.0) + petalPulse * bass, r) * 0.95);\ncol = mix(col, cRed, smoothstep(0.162 + 0.032 * cos((ang + time * spinSpeed * 1.5) * 6.0), 0.149 + 0.032 * cos((ang + time * spinSpeed * 1.5) * 6.0), r) * 0.96);\ncol = mix(col, cYellow, smoothstep(0.088, 0.080, r));\ncol = mix(col, cInk, smoothstep(0.022, 0.015, r));\noutput = vec4(clamp(col, 0.0, 1.0), 1.0);\n",
+    "params": {
+      "spinSpeed": 0.32,
+      "dotGrid": 26.0,
+      "petalPulse": 0.015
+    }
+  }
+}

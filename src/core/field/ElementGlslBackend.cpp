@@ -1,4 +1,5 @@
 #include "ElementGlslBackend.h"
+#include "GlslHelpers.h"
 #include "FieldRandom.h"
 #include "FieldNoise.h"
 #include "../../audio/PhaseShape.h"
@@ -17,56 +18,10 @@ namespace Field
       // The element VM's maths where GLSL's differs. Scalar first, then the
       // vec2..4 overloads component by component.
       const char* const kScalarHelpers =
-         "float fld_ediv(float a, float b) { return b != 0.0 ? a / b : 0.0; }\n"
          "float fld_kdiv(float a, float b) { return b != 0.0 ? a / b : a; }\n"
-         "float fld_emod(float a, float b) { return b != 0.0 ? a - b * trunc(a / b) : 0.0; }\n"
-         "float fld_epow(float a, float b) {\n"
-         "   if (b == 0.0) return 1.0;\n"
-         "   if (a == 0.0) return b > 0.0 ? 0.0 : 3.0e38;\n"
-         "   if (a < 0.0) {\n"
-         "      if (b != floor(b)) return 0.0;\n"
-         "      float r = pow(-a, b);\n"
-         "      return mod(b, 2.0) == 1.0 ? -r : r;\n"
-         "   }\n"
-         "   return pow(a, b);\n"
-         "}\n"
-         "float fld_eatan2(float y, float x) { return (x == 0.0 && y == 0.0) ? 0.0 : atan(y, x); }\n"
-         "float fld_esmooth(float e0, float e1, float x) {\n"
-         "   if (e1 == e0) return x < e0 ? 0.0 : 1.0;\n"
-         "   float k = clamp((x - e0) / (e1 - e0), 0.0, 1.0);\n"
-         "   return k * k * (3.0 - 2.0 * k);\n"
-         "}\n";
-
-      std::string VecOverloads()
-      {
-         struct Fn { const char* name; int args; };
-         const Fn fns[] = { { "fld_ediv", 2 }, { "fld_kdiv", 2 }, { "fld_emod", 2 }, { "fld_epow", 2 },
-                            { "fld_eatan2", 2 }, { "fld_esmooth", 3 } };
-         const char* comps = "xyzw";
-         std::string out;
-         for (int n = 2; n <= 4; ++n)
-         {
-            const std::string t = "vec" + std::to_string(n);
-            for (const Fn& f : fns)
-            {
-               out += t + " " + f.name + "(";
-               for (int a = 0; a < f.args; ++a)
-                  out += std::string(a ? ", " : "") + t + " a" + std::to_string(a);
-               out += ") { return " + t + "(";
-               for (int c = 0; c < n; ++c)
-               {
-                  out += std::string(c ? ", " : "") + f.name + "(";
-                  for (int a = 0; a < f.args; ++a)
-                     out += std::string(a ? ", " : "") + "a" + std::to_string(a) + "." + comps[c];
-                  out += ")";
-               }
-               out += "); }\n";
-            }
-            out += t + " fld_enorm(" + t + " a) { float l = length(a); return l > 1e-20 ? a / l : " + t + "(0.0); }\n";
-         }
-         out += "float fld_enorm(float a) { float l = abs(a); return l > 1e-20 ? a / l : 0.0; }\n";
-         return out;
-      }
+         "vec2 fld_kdiv(vec2 a, vec2 b) { return vec2(fld_kdiv(a.x, b.x), fld_kdiv(a.y, b.y)); }\n"
+         "vec3 fld_kdiv(vec3 a, vec3 b) { return vec3(fld_kdiv(a.x, b.x), fld_kdiv(a.y, b.y), fld_kdiv(a.z, b.z)); }\n"
+         "vec4 fld_kdiv(vec4 a, vec4 b) { return vec4(fld_kdiv(a.xyz, b.xyz), fld_kdiv(a.w, b.w)); }\n";
 
       // FieldRandom's Xorwise on a 64-bit word held as (low, high), and the
       // seed half of TimeToRand; the time half arrives as `hTime`.
@@ -289,9 +244,9 @@ namespace Field
                      return Temp("((" + Lane0(a) + " != 0.0 " + op + " " + Lane0(b) + " != 0.0) ? 1.0 : 0.0)", 1);
                   const std::string fa = Fit(a, lanes), fb = Fit(b, lanes);
                   if (op == "+" || op == "-" || op == "*") return Temp(fa + " " + op + " " + fb, lanes);
-                  if (op == "/") return Temp("fld_ediv(" + fa + ", " + fb + ")", lanes);
-                  if (op == "%") return Temp("fld_emod(" + fa + ", " + fb + ")", lanes);
-                  if (op == "^") return Temp("fld_epow(" + fa + ", " + fb + ")", lanes);
+                  if (op == "/") return Temp("fld_div(" + fa + ", " + fb + ")", lanes);
+                  if (op == "%") return Temp("fld_mod(" + fa + ", " + fb + ")", lanes);
+                  if (op == "^") return Temp("fld_pow(" + fa + ", " + fb + ")", lanes);
                   Fail("operator " + op);
                   return { "0.0", 1 };
                }
@@ -365,7 +320,7 @@ namespace Field
             {
                if (!need(1)) return { "0.0", 1 };
                if (args[0].lanes != lanes) { Fail("normalize to another width"); return { "0.0", 1 }; }
-               return Temp("fld_enorm(" + args[0].expr + ")", lanes);
+               return Temp("fld_normalize(" + args[0].expr + ")", lanes);
             }
             if (fn == "distance" || fn == "dot" || fn == "cross")
             {
@@ -381,7 +336,7 @@ namespace Field
 
             static const std::unordered_map<std::string, std::string> kSame = {
                { "sin", "sin" }, { "cos", "cos" }, { "tan", "tan" }, { "tanh", "tanh" }, { "abs", "abs" },
-               { "floor", "floor" }, { "ceil", "ceil" }, { "exp", "exp" }, { "sign", "sign" },
+               { "floor", "floor" }, { "ceil", "ceil" }, { "exp", "fld_exp" }, { "sign", "sign" },
                { "fract", "fract" },
             };
             auto same = kSame.find(fn);
@@ -390,23 +345,22 @@ namespace Field
                if (!need(1)) return { "0.0", 1 };
                return Temp(same->second + "(" + lane(0) + ")", lanes);
             }
-            const std::string zero = TypeName(lanes) + "(0.0)";
             if (fn == "round") { if (!need(1)) return { "0.0", 1 }; return Temp("floor(" + lane(0) + " + 0.5)", lanes); }
-            if (fn == "sqrt") { if (!need(1)) return { "0.0", 1 }; return Temp("sqrt(max(" + lane(0) + ", " + zero + "))", lanes); }
-            if (fn == "log") { if (!need(1)) return { "0.0", 1 }; return Temp("log(max(" + lane(0) + ", " + TypeName(lanes) + "(1e-15)))", lanes); }
+            if (fn == "sqrt") { if (!need(1)) return { "0.0", 1 }; return Temp("fld_sqrt(" + lane(0) + ")", lanes); }
+            if (fn == "log") { if (!need(1)) return { "0.0", 1 }; return Temp("fld_log(" + lane(0) + ")", lanes); }
             if (fn == "min" || fn == "max")
             {
                if (!need(2)) return { "0.0", 1 };
                return Temp(fn + "(" + lane(0) + ", " + lane(1) + ")", lanes);
             }
-            if (fn == "pow") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_epow(" + lane(0) + ", " + lane(1) + ")", lanes); }
-            if (fn == "mod" || fn == "fmod") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_emod(" + lane(0) + ", " + lane(1) + ")", lanes); }
+            if (fn == "pow") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_pow(" + lane(0) + ", " + lane(1) + ")", lanes); }
+            if (fn == "mod" || fn == "fmod") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_mod(" + lane(0) + ", " + lane(1) + ")", lanes); }
             if (fn == "step") { if (!need(2)) return { "0.0", 1 }; return Temp("step(" + lane(0) + ", " + lane(1) + ")", lanes); }
-            if (fn == "atan2") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_eatan2(" + lane(0) + ", " + lane(1) + ")", lanes); }
+            if (fn == "atan2") { if (!need(2)) return { "0.0", 1 }; return Temp("fld_atan2(" + lane(0) + ", " + lane(1) + ")", lanes); }
             if (fn == "clamp")
             {
                if (!need(3)) return { "0.0", 1 };
-               return Temp("max(" + lane(1) + ", min(" + lane(2) + ", " + lane(0) + "))", lanes);
+               return Temp("fld_clamp(" + lane(0) + ", " + lane(1) + ", " + lane(2) + ")", lanes);
             }
             if (fn == "lerp" || fn == "mix")
             {
@@ -417,7 +371,7 @@ namespace Field
             if (fn == "smoothstep")
             {
                if (!need(3)) return { "0.0", 1 };
-               return Temp("fld_esmooth(" + lane(0) + ", " + lane(1) + ", " + lane(2) + ")", lanes);
+               return Temp("fld_smoothstep(" + lane(0) + ", " + lane(1) + ", " + lane(2) + ")", lanes);
             }
             PhaseShape::Kind shape;
             if (PhaseShape::FieldBuiltin(fn.c_str(), shape))
@@ -486,7 +440,7 @@ namespace Field
             if (op == "+=") return lhs + " + " + v;
             if (op == "-=") return lhs + " - " + v;
             if (op == "*=") return lhs + " * " + v;
-            return "fld_ediv(" + lhs + ", " + v + ")";
+            return "fld_div(" + lhs + ", " + v + ")";
          }
 
          void Stmt(const IRStmtPtr& s)
@@ -727,7 +681,7 @@ namespace Field
       res.writesSize = !e.sizeVar.empty() && program.writeMask.WroteAttrib(ElementStore::kPointSizeAttrib);
 
       std::ostringstream src;
-      src << kScalarHelpers << VecOverloads() << kRandHelpers << PhaseShape::kGlslPrelude << NoiseGlsl();
+      src << GlslRules() << kFieldHelperPrelude << kScalarHelpers << kRandHelpers << PhaseShape::kGlslPrelude << NoiseGlsl();
       src << "uniform float fld_baseSize;\n";
       for (const auto& u : res.uniforms)
          src << "uniform " << TypeName(u.lanes) << " " << u.glslName << ";\n";

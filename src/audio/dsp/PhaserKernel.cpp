@@ -25,6 +25,17 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
    const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
 
+   const double invSr = 1.0 / mSampleRate;
+   const float srF = (float)mSampleRate;
+   auto cachedAllpassL = [&](float fc) {
+      if (fc != mLastFcL || srF != mLastSr) { mLastFcL = fc; mLastAL = AllpassCoeff(fc, srF); }
+      return mLastAL;
+   };
+   auto cachedAllpassR = [&](float fc) {
+      if (fc != mLastFcR || srF != mLastSr) { mLastFcR = fc; mLastAR = AllpassCoeff(fc, srF); }
+      return mLastAR;
+   };
+
    for (int i = 0; i < out.numFrames; i++)
    {
       const float cutoffHz = mMailbox.SmoothedValue(kCutoffHz);
@@ -39,19 +50,20 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
       const float depth = std::clamp(mMailbox.SmoothedValue(kDepth), 0.0f, 1.0f);
       const float spread = std::clamp(mMailbox.SmoothedValue(kSpread), 0.0f, 1.0f);
 
-      mPhase += rateHz / mSampleRate;
+      mPhase += rateHz * invSr;
       if (mPhase >= 1.0)
-         mPhase -= floor(mPhase);
+         mPhase = mPhase < 2.0 ? mPhase - 1.0 : mPhase - floor(mPhase);
 
-      const float octaves = depth * 1.0f;
+      const float octaves = depth;
 
       if (analog)
       {
          const float lfoDrift = mDriftLfo.Advance(std::max(0.1f, rateHz), 0.15f, 0.04f, mSampleRate) * 0.04f;
-         const float fcL = cutoffHz * powf(2.0f, octaves * DspMath::FastSinCycles(((float)mPhase + lfoDrift)));
-         const float fcR = cutoffHz * powf(2.0f, octaves * DspMath::FastSinCycles(((float)mPhase + spread * 0.5f + lfoDrift)));
-         const float aL = AllpassCoeff(fcL, (float)mSampleRate);
-         const float aR = AllpassCoeff(fcR, (float)mSampleRate);
+         const float fcL = octaves > 0.0f ? cutoffHz * exp2f(octaves * DspMath::FastSinCycles(((float)mPhase + lfoDrift))) : cutoffHz;
+         const float fcR = octaves > 0.0f ? cutoffHz * exp2f(octaves * DspMath::FastSinCycles(((float)mPhase + spread * 0.5f + lfoDrift))) : cutoffHz;
+         const float aL = cachedAllpassL(fcL);
+         const float aR = cachedAllpassR(fcR);
+         mLastSr = srF;
 
          float xL = AnalogDsp::AsymTanh(in.channels[0][i] + kFeedbackAnalog * mFbL, 0.06f);
          float xR = numChannels >= 2 ? AnalogDsp::AsymTanh(in.channels[1][i] + kFeedbackAnalog * mFbR, 0.06f) : xL;
@@ -71,10 +83,11 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
       }
       else
       {
-         const float fcL = cutoffHz * powf(2.0f, octaves * DspMath::FastSinCycles((float)mPhase));
-         const float fcR = cutoffHz * powf(2.0f, octaves * DspMath::FastSinCycles(((float)mPhase + spread * 0.5f)));
-         const float aL = AllpassCoeff(fcL, (float)mSampleRate);
-         const float aR = AllpassCoeff(fcR, (float)mSampleRate);
+         const float fcL = octaves > 0.0f ? cutoffHz * exp2f(octaves * DspMath::FastSinCycles((float)mPhase)) : cutoffHz;
+         const float fcR = octaves > 0.0f ? cutoffHz * exp2f(octaves * DspMath::FastSinCycles(((float)mPhase + spread * 0.5f))) : cutoffHz;
+         const float aL = cachedAllpassL(fcL);
+         const float aR = cachedAllpassR(fcR);
+         mLastSr = srF;
 
          // Delay-free feedback: the cascade's output is y = G u + S (G the
          // product of the stage coefficients, S what the stage states already

@@ -5,8 +5,6 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <filesystem>
-#include <fstream>
 #include <mutex>
 #include <set>
 #include <thread>
@@ -107,52 +105,6 @@ namespace
    {
       std::lock_guard<std::mutex> lock(gLoopWritesMutex);
       return gLoopWrites.count(path) != 0;
-   }
-
-   // 32-bit IEEE float WAV (format 3, with the `fact` chunk non-PCM WAVs
-   // carry). Written to a temp name and renamed over the target, so a reader
-   // never sees a partial file.
-   bool WriteFloatWav(const std::string& path, const std::vector<float>& interleaved, int frames, double sr)
-   {
-      namespace fs = std::filesystem;
-      const fs::path target = fs::u8path(path);
-      const fs::path tmp = fs::u8path(path + ".tmp");
-      {
-         std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-         if (!f)
-            return false;
-         auto u32 = [&f](uint32_t v) { f.write(reinterpret_cast<const char*>(&v), 4); };
-         auto u16 = [&f](uint16_t v) { f.write(reinterpret_cast<const char*>(&v), 2); };
-         const uint32_t dataBytes = (uint32_t)frames * 2u * 4u;
-         f.write("RIFF", 4);
-         u32(4 + (8 + 18) + (8 + 4) + (8 + dataBytes));
-         f.write("WAVE", 4);
-         f.write("fmt ", 4);
-         u32(18);
-         u16(3);                              // WAVE_FORMAT_IEEE_FLOAT
-         u16(2);                              // channels
-         u32((uint32_t)std::lround(sr));      // sample rate
-         u32((uint32_t)std::lround(sr) * 8u); // byte rate
-         u16(8);                              // block align
-         u16(32);                             // bits per sample
-         u16(0);                              // cbSize
-         f.write("fact", 4);
-         u32(4);
-         u32((uint32_t)frames);
-         f.write("data", 4);
-         u32(dataBytes);
-         f.write(reinterpret_cast<const char*>(interleaved.data()), (std::streamsize)dataBytes);
-         if (!f)
-            return false;
-      }
-      std::error_code ec;
-      fs::rename(tmp, target, ec);
-      if (ec)
-      {
-         fs::remove(tmp, ec);
-         return false;
-      }
-      return true;
    }
 }
 
@@ -977,11 +929,13 @@ void LooperNode::SyncLoopFile()
       mFileTake = -1;
       return;
    }
-   // Overdubs rewrite this take's own file; a new take, or a loop that came
-   // from elsewhere, gets a new one.
+   // An overdub may rewrite this take's file only while nothing can have
+   // named it yet: once a save, an undo step or a DAW project has read the
+   // path (VisitParams), that older state must keep the loop it was made
+   // with, so the new layer gets a file of its own.
    std::string path = loopFile;
-   if (path.empty() || mFileTake != takeSerial)
-      path = NewLoopPath(std::to_string(takeSerial));
+   if (path.empty() || mFileTake != takeSerial || mFileNamed || LoopWriteInFlight(path))
+      path = NewLoopPath(std::to_string(takeSerial) + "_" + std::to_string(++mLayerSerial));
    mFileTake = takeSerial;
    WriteLoop(path, std::move(snap));
 }
@@ -1041,10 +995,12 @@ void LooperNode::WriteLoop(const std::string& path, std::shared_ptr<const LoopSn
 {
    loopFile = path;
    mAppliedFile = path;
+   mFileNamed = false;
    mLoopStatus.clear();
+   mWriteFailed->store(false);
    if (!testLoopDir.empty())
    {
-      if (!WriteFloatWav(path, snap->interleaved, snap->frames, snap->sampleRate))
+      if (!AudioRecordings::WriteFloatWav(path, snap->interleaved.data(), snap->frames, snap->sampleRate, 2))
          mLoopStatus = "loop file could not be written";
       return;
    }
@@ -1052,9 +1008,10 @@ void LooperNode::WriteLoop(const std::string& path, std::shared_ptr<const LoopSn
       std::lock_guard<std::mutex> lock(gLoopWritesMutex);
       gLoopWrites.insert(path);
    }
-   std::thread([path, snap = std::move(snap)]() {
+   std::thread([path, snap = std::move(snap), failed = mWriteFailed]() {
       Platform::BackgroundJobThread();
-      WriteFloatWav(path, snap->interleaved, snap->frames, snap->sampleRate);
+      if (!AudioRecordings::WriteFloatWav(path, snap->interleaved.data(), snap->frames, snap->sampleRate, 2))
+         failed->store(true);
       std::lock_guard<std::mutex> lock(gLoopWritesMutex);
       gLoopWrites.erase(path);
    }).detach();
@@ -1072,4 +1029,5 @@ void LooperNode::VisitParams(ParamVisitor& v)
    v.Float("fadeIn", fadeIn);
    v.Float("fadeOut", fadeOut);
    v.Text("loopFile", loopFile);
+   mFileNamed = true;
 }

@@ -199,11 +199,24 @@ namespace BlepOsc
          const float* r0 = tb.ramp[r];
          const float* r1 = tb.ramp[r + 1];
          const float fdv = (float)dv, fds = (float)ds;
-         for (int j = 0; j < kTaps; j++)
+         if (fds == 0.0f)
          {
-            const float st = s0[j] + (s1[j] - s0[j]) * f;
-            const float rp = r0[j] + (r1[j] - r0[j]) * f;
-            mCorr[(unsigned)(base + j) & kMask] += fdv * st + fds * rp;
+            for (int j = 0; j < kTaps; j++)
+               mCorr[(unsigned)(base + j) & kMask] += fdv * (s0[j] + (s1[j] - s0[j]) * f);
+         }
+         else if (fdv == 0.0f)
+         {
+            for (int j = 0; j < kTaps; j++)
+               mCorr[(unsigned)(base + j) & kMask] += fds * (r0[j] + (r1[j] - r0[j]) * f);
+         }
+         else
+         {
+            for (int j = 0; j < kTaps; j++)
+            {
+               const float st = s0[j] + (s1[j] - s0[j]) * f;
+               const float rp = r0[j] + (r1[j] - r0[j]) * f;
+               mCorr[(unsigned)(base + j) & kMask] += fdv * st + fds * rp;
+            }
          }
       }
 
