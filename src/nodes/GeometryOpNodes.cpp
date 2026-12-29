@@ -1686,16 +1686,62 @@ void InstanceOnPointsNode::Rebuild()
 
 void InstanceOnPointsNode::ApplyScale() const
 {
-   mTransforms.resize(mPoses.size());
+   const size_t n = mPoses.size();
+   mTransforms.resize(n);
    const bool shapeIdent = (mPoseShapeModel == Mat4::Identity());
-   for (size_t i = 0; i < mPoses.size(); i++)
+   if (shapeIdent)
+   {
+      for (size_t i = 0; i < n; i++)
+      {
+         const float s = instanceScale * mScaleJitter[i];
+         Mat4 scaled = mPoses[i];
+         scaled.m[0] *= s; scaled.m[1] *= s; scaled.m[2] *= s;
+         scaled.m[4] *= s; scaled.m[5] *= s; scaled.m[6] *= s;
+         scaled.m[8] *= s; scaled.m[9] *= s; scaled.m[10] *= s;
+         mTransforms[i] = scaled;
+      }
+      return;
+   }
+   const float* b = mPoseShapeModel.m;
+   const bool shapeAffine = (b[3] == 0.0f && b[7] == 0.0f && b[11] == 0.0f && b[15] == 1.0f);
+   if (shapeAffine)
+   {
+      for (size_t i = 0; i < n; i++)
+      {
+         const float s = instanceScale * mScaleJitter[i];
+         const float* a = mPoses[i].m;
+         Mat4 r;
+         const float a00 = a[0] * s, a10 = a[1] * s, a20 = a[2] * s;
+         const float a01 = a[4] * s, a11 = a[5] * s, a21 = a[6] * s;
+         const float a02 = a[8] * s, a12 = a[9] * s, a22 = a[10] * s;
+         r.m[0]  = a00 * b[0]  + a01 * b[1]  + a02 * b[2];
+         r.m[1]  = a10 * b[0]  + a11 * b[1]  + a12 * b[2];
+         r.m[2]  = a20 * b[0]  + a21 * b[1]  + a22 * b[2];
+         r.m[3]  = 0.0f;
+         r.m[4]  = a00 * b[4]  + a01 * b[5]  + a02 * b[6];
+         r.m[5]  = a10 * b[4]  + a11 * b[5]  + a12 * b[6];
+         r.m[6]  = a20 * b[4]  + a21 * b[5]  + a22 * b[6];
+         r.m[7]  = 0.0f;
+         r.m[8]  = a00 * b[8]  + a01 * b[9]  + a02 * b[10];
+         r.m[9]  = a10 * b[8]  + a11 * b[9]  + a12 * b[10];
+         r.m[10] = a20 * b[8]  + a21 * b[9]  + a22 * b[10];
+         r.m[11] = 0.0f;
+         r.m[12] = a00 * b[12] + a01 * b[13] + a02 * b[14] + a[12];
+         r.m[13] = a10 * b[12] + a11 * b[13] + a12 * b[14] + a[13];
+         r.m[14] = a20 * b[12] + a21 * b[13] + a22 * b[14] + a[14];
+         r.m[15] = 1.0f;
+         mTransforms[i] = r;
+      }
+      return;
+   }
+   for (size_t i = 0; i < n; i++)
    {
       const float s = instanceScale * mScaleJitter[i];
       Mat4 scaled = mPoses[i];
       scaled.m[0] *= s; scaled.m[1] *= s; scaled.m[2] *= s;
       scaled.m[4] *= s; scaled.m[5] *= s; scaled.m[6] *= s;
       scaled.m[8] *= s; scaled.m[9] *= s; scaled.m[10] *= s;
-      mTransforms[i] = shapeIdent ? scaled : Mat4::Multiply(scaled, mPoseShapeModel);
+      mTransforms[i] = Mat4::Multiply(scaled, mPoseShapeModel);
    }
 }
 

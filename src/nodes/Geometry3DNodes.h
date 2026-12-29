@@ -1074,6 +1074,8 @@ private:
       // than silently drawing nothing.
       int vertexCount = 0;
       int instanceCount = 0;
+      size_t instanceVboBytes = 0;
+      size_t instanceColorVboBytes = 0;
       bool instanceAttribsOn = false;
       bool instanceColored = false;
       bool hasVertexColor = false;

@@ -3961,7 +3961,11 @@ void Render3DNode::CookOnce(int frameId)
             const float wy = model.m[1]*p.px + model.m[5]*p.py + model.m[9]*p.pz + model.m[13];
             const float wz = model.m[2]*p.px + model.m[6]*p.py + model.m[10]*p.pz + model.m[14];
             const float s = p.scale * baseSize * scaleX * clampScale;
-            xforms.push_back(Mat4::Multiply(Mat4::Translation(wx, wy, wz), Mat4::Scale(s, s, s)));
+            Mat4 xm;
+            xm.m[0] = s; xm.m[5] = s; xm.m[10] = s;
+            xm.m[12] = wx; xm.m[13] = wy; xm.m[14] = wz;
+            xm.m[15] = 1.0f;
+            xforms.push_back(xm);
             colors.push_back(p.r); colors.push_back(p.g); colors.push_back(p.b);
          }
 
@@ -3969,6 +3973,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
          glBufferData(GL_ARRAY_BUFFER, xforms.size() * sizeof(Mat4), xforms.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceVboBytes = xforms.size() * sizeof(Mat4);
          Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xforms.size() * sizeof(Mat4), "CloudInstanceVbo");
          for (int col = 0; col < 4; col++)
          {
@@ -3982,6 +3987,7 @@ void Render3DNode::CookOnce(int frameId)
             glGenBuffers(1, &gpu.instanceColorVbo);
          glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
          glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(), GL_DYNAMIC_DRAW);
+         gpu.instanceColorVboBytes = colors.size() * sizeof(float);
          Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "CloudInstanceColor");
          glEnableVertexAttribArray(7);
          glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -4424,10 +4430,15 @@ void Render3DNode::CookOnce(int frameId)
                   sorted.push_back(in[o.second]);
                if (colorsPerInstance)
                {
-                  sortedColors.reserve(srcColors.size());
-                  for (const auto& o : order)
-                     sortedColors.insert(sortedColors.end(), srcColors.begin() + o.second * 3,
-                                         srcColors.begin() + o.second * 3 + 3);
+                  sortedColors.resize(srcColors.size());
+                  for (size_t k = 0; k < order.size(); k++)
+                  {
+                     const size_t srcBase = (size_t)order[k].second * 3;
+                     const size_t dstBase = k * 3;
+                     sortedColors[dstBase + 0] = srcColors[srcBase + 0];
+                     sortedColors[dstBase + 1] = srcColors[srcBase + 1];
+                     sortedColors[dstBase + 2] = srcColors[srcBase + 2];
+                  }
                }
                uploadXforms = &sorted;
             }
@@ -4437,17 +4448,27 @@ void Render3DNode::CookOnce(int frameId)
             gpu.instanceSortEye[1] = eye[1];
             gpu.instanceSortEye[2] = eye[2];
             glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceVbo);
-            glBufferData(GL_ARRAY_BUFFER, uploadXforms->size() * sizeof(Mat4), uploadXforms->data(),
-                         GL_STATIC_DRAW);
-            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, uploadXforms->size() * sizeof(Mat4), "Render3D_InstanceVbo");
-            // a mat4 attribute is four consecutive vec4 slots
-            for (int col = 0; col < 4; col++)
+            const size_t xformBytes = uploadXforms->size() * sizeof(Mat4);
+            const bool rebindXformAttribs = !gpu.instanceAttribsOn || gpu.instanceVboBytes != xformBytes;
+            if (xformBytes == gpu.instanceVboBytes && xformBytes > 0)
+               glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)xformBytes, uploadXforms->data());
+            else
             {
-               const unsigned int loc = 3 + col;
-               glEnableVertexAttribArray(loc);
-               glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
-                                     (void*)(size_t)(col * 4 * sizeof(float)));
-               glVertexAttribDivisor(loc, 1);
+               glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)xformBytes, uploadXforms->data(), GL_DYNAMIC_DRAW);
+               gpu.instanceVboBytes = xformBytes;
+            }
+            Bench::GpuMem::RecordBuffer(gpu.instanceVbo, Bench::GpuMemCategory::InstanceBuffers, xformBytes, "Render3D_InstanceVbo");
+            if (rebindXformAttribs)
+            {
+               // a mat4 attribute is four consecutive vec4 slots
+               for (int col = 0; col < 4; col++)
+               {
+                  const unsigned int loc = 3 + col;
+                  glEnableVertexAttribArray(loc);
+                  glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, sizeof(Mat4),
+                                        (void*)(size_t)(col * 4 * sizeof(float)));
+                  glVertexAttribDivisor(loc, 1);
+               }
             }
             // Per-instance colours travel in their own buffer rather than being
             // packed into the transform, so the common case - instances sharing
@@ -4463,12 +4484,22 @@ void Render3DNode::CookOnce(int frameId)
                   if (gpu.instanceColorVbo == 0)
                      glGenBuffers(1, &gpu.instanceColorVbo);
                   glBindBuffer(GL_ARRAY_BUFFER, gpu.instanceColorVbo);
-                  glBufferData(GL_ARRAY_BUFFER, colors.size() * sizeof(float), colors.data(),
-                               GL_STATIC_DRAW);
-                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colors.size() * sizeof(float), "Render3D_InstanceColor");
-                  glEnableVertexAttribArray(7);
-                  glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-                  glVertexAttribDivisor(7, 1);
+                  const size_t colorBytes = colors.size() * sizeof(float);
+                  const bool rebindColorAttribs = !gpu.instanceAttribsOn || gpu.instanceColorVboBytes != colorBytes;
+                  if (colorBytes == gpu.instanceColorVboBytes && colorBytes > 0)
+                     glBufferSubData(GL_ARRAY_BUFFER, 0, (GLsizeiptr)colorBytes, colors.data());
+                  else
+                  {
+                     glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)colorBytes, colors.data(), GL_DYNAMIC_DRAW);
+                     gpu.instanceColorVboBytes = colorBytes;
+                  }
+                  Bench::GpuMem::RecordBuffer(gpu.instanceColorVbo, Bench::GpuMemCategory::InstanceBuffers, colorBytes, "Render3D_InstanceColor");
+                  if (rebindColorAttribs)
+                  {
+                     glEnableVertexAttribArray(7);
+                     glVertexAttribPointer(7, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+                     glVertexAttribDivisor(7, 1);
+                  }
                   gpu.instanceColorRevision = colorRevision;
                }
             }
