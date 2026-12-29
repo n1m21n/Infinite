@@ -20,6 +20,7 @@ SIM_SHARED(kSmokeBase,
       float time;
       float expansion;
       int meshEmitter;
+      float flame;     /* what is left of a flame after a step: exp(-7 dt) */
    };
    struct SmokeLevelP
    {
@@ -244,7 +245,7 @@ SIM_SHARED(kSmokePush,
       const float invDt = 1.0f / c.dt;
       const float burntRate = burnt * invDt;
       /* Flame shows while fuel burns and dies within a few frames after. */
-      v.w = max(v.w * exp(-7.0f * c.dt), min(4.0f, burntRate));
+      v.w = max(v.w * c.flame, min(4.0f, burntRate));
       s[id] = v;
       grow[id] = c.expansion * burntRate * c.lo.w;
    }
@@ -612,6 +613,7 @@ static SmokeP Params(const SmokeSolver::Settings& s, const int* n, float h, floa
    p.time = time;
    p.expansion = s.expansion;
    p.meshEmitter = meshEmitter ? 1 : 0;
+   p.flame = std::exp(-7.0f * dt);
    return p;
 }
 
