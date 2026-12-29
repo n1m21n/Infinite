@@ -597,6 +597,7 @@ void FrameTest_FIELDGRAPHENCAPTEST(int frameId, GLFWwindow* window)
             rec.params.push_back({ "s code", "x = 1" });
             rec.params.push_back({ "s uid", "0000000000000001" });
             // Deliberately no "b encapsulated" key - reproduces a pre-step-15 save.
+            rec.hasFlags = true;   // the app wrote it, so a missing key means "saved before the key" (Patch::SavedBefore)
             data.nodes.push_back(rec);
             ApplyPatchData(data);
 
