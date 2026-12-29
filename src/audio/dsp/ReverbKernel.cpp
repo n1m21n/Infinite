@@ -191,16 +191,19 @@ inline float FastSin2Pi(float p)
 inline void AdvanceLfoBank(float* phase, float* driftPhase, float* out, float sampleRate)
 {
    using namespace ReverbDsp;
-   const float driftStep = 0.08f / sampleRate;
+   const float invSr = 1.0f / sampleRate;
+   const float driftStep = 0.08f * invSr;
    for (int l = 0; l < kNumLines; l++)
    {
       const float drift = FastSin2Pi(driftPhase[l]);
       const float rate = std::max(0.001f, kLfoRates[l] * (1.0f + drift * 0.25f));
-      float ph = phase[l] + rate / sampleRate;
-      ph = ph >= 1.0f ? ph - std::floor(ph) : ph;
+      float ph = phase[l] + rate * invSr;
+      if (ph >= 1.0f)
+         ph = ph < 2.0f ? ph - 1.0f : ph - std::floor(ph);
       phase[l] = ph;
       float dp = driftPhase[l] + driftStep;
-      dp = dp >= 1.0f ? dp - std::floor(dp) : dp;
+      if (dp >= 1.0f)
+         dp = dp < 2.0f ? dp - 1.0f : dp - std::floor(dp);
       driftPhase[l] = dp;
       out[l] = FastSin2Pi(ph);
    }

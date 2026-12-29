@@ -170,6 +170,7 @@ using DcBlocker = DspMath::DcBlocker;
 struct DriveToneFilter
 {
    DspMath::TptSvf svf;
+   float lastSampleRate = 0.0f;
 
    void Reset() { svf.Reset(); }
 
@@ -177,8 +178,12 @@ struct DriveToneFilter
    {
       if (tone != 0.0f)
       {
-         svf.SetSampleRate(sampleRate);
-         svf.SetCutoff(1000.0f, 0.707f);
+         if (sampleRate != lastSampleRate)
+         {
+            lastSampleRate = sampleRate;
+            svf.SetSampleRate(sampleRate);
+            svf.SetCutoff(1000.0f, 0.707f);
+         }
          const DspMath::TptSvf::Outputs o = svf.Process(x);
          x = x + tone * (o.high - o.low) * 0.5f;
       }
@@ -224,6 +229,8 @@ public:
          mDcBlockers[ch].Reset();
          mToneFilters[ch].Reset();
       }
+      mHasShape = false;
+      mHasOutputGain = false;
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -256,4 +263,10 @@ private:
    DriveDsp::Adaa mAdaa[kMaxChannels];
    DcBlocker mDcBlockers[kMaxChannels];
    DriveToneFilter mToneFilters[kMaxChannels];
+
+   bool mHasShape = false;
+   float mLastDriveDb = 0.0f, mLastBias = 0.0f, mLastColor = 0.0f;
+   DriveDsp::ShapeParams mLastShape;
+   bool mHasOutputGain = false;
+   float mLastOutputDb = 0.0f, mLastOutputGain = 1.0f;
 };

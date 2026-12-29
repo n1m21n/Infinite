@@ -39,9 +39,24 @@ void DriveKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
       const float bias = biasMod != nullptr ? biasMod[i] : mMailbox.SmoothedValue(kBias);
       const float tone = toneMod != nullptr ? toneMod[i] : mMailbox.SmoothedValue(kTone);
       const float color = std::clamp(colorMod != nullptr ? colorMod[i] : mMailbox.SmoothedValue(kColor), 0.0f, 1.0f);
-      const float outputGain = DspMath::DbToLinear(outputMod != nullptr ? outputMod[i] : mMailbox.SmoothedValue(kOutputDb));
+      const float outputDb = outputMod != nullptr ? outputMod[i] : mMailbox.SmoothedValue(kOutputDb);
+      if (!mHasOutputGain || outputDb != mLastOutputDb)
+      {
+         mHasOutputGain = true;
+         mLastOutputDb = outputDb;
+         mLastOutputGain = DspMath::DbToLinear(outputDb);
+      }
+      const float outputGain = mLastOutputGain;
 
-      const DriveDsp::ShapeParams shape(driveDb, bias, color);
+      if (!mHasShape || driveDb != mLastDriveDb || bias != mLastBias || color != mLastColor)
+      {
+         mHasShape = true;
+         mLastDriveDb = driveDb;
+         mLastBias = bias;
+         mLastColor = color;
+         mLastShape = DriveDsp::ShapeParams(driveDb, bias, color);
+      }
+      const DriveDsp::ShapeParams& shape = mLastShape;
       for (int ch = 0; ch < numChannels; ch++)
       {
          float os[MinPhaseOversampler::kMaxFactor];

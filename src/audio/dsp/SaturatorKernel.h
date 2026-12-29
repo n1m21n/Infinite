@@ -560,4 +560,16 @@ private:
    int mFeedbackDelay = 44;
    float mFeedbackLpState[kMaxChannels] = {};
    float mFeedbackLpCoef = 0.0f;
+
+   // Steady-state memoization: avoids per-sample std::pow / DbToLinear / SerialActiveBounds.
+   bool mHasCachedCurves = false;
+   int mCachedModel[kStages] = {};
+   float mCachedAmount[kStages] = {};
+   SaturatorDsp::Curve mCachedCurve[kStages];
+   double mCachedDrive = 1.0;
+   bool mHasCachedOutput = false;
+   float mCachedOutputDb = 0.0f;
+   float mCachedOutputGain = 1.0f;
+   bool mHasCachedBounds = false;
+   double mCachedLoX = 0.0, mCachedHiX = 0.0;
 };

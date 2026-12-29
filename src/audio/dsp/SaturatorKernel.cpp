@@ -48,6 +48,9 @@ void SaturatorKernel::Reset()
    mFeedbackPos = 0;
    mActiveRouting = mRouting.load(std::memory_order_relaxed);
    mSwitchGain = 1.0f;
+   mHasCachedCurves = false;
+   mHasCachedOutput = false;
+   mHasCachedBounds = false;
 }
 
 void SaturatorKernel::PushParams(const AudioEffectNode& node, double /*sampleRate*/)
@@ -115,27 +118,58 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
       const int routing = mActiveRouting;
       const bool midSide = routing == kMidSide && numChannels >= 2;
 
-      Curve c[kStages];
-      int active = 0;
+      bool curveChanged = !mHasCachedCurves;
       for (int s = 0; s < kStages; s++)
       {
-         c[s] = Curve(models[s], mMailbox.SmoothedValue(kAmount1 + s));
-         active += models[s] != kOff ? 1 : 0;
+         const float amt = mMailbox.SmoothedValue(kAmount1 + s);
+         if (!mHasCachedCurves || models[s] != mCachedModel[s] || amt != mCachedAmount[s])
+         {
+            mCachedModel[s] = models[s];
+            mCachedAmount[s] = amt;
+            mCachedCurve[s] = Curve(models[s], amt);
+            curveChanged = true;
+         }
       }
-      // Feedback is the loop gain at small signals: divided by the stages'
-      // drive, so 0.95 stays under 1 and the loop never howls on its own
-      // (a raw 0.5 at 18 dB of drive is a loop gain of 4).
-      double drive = 1.0;
+      const Curve* c = mCachedCurve;
+      if (curveChanged)
+      {
+         mHasCachedCurves = true;
+         mHasCachedBounds = false;
+         // Feedback is the loop gain at small signals: divided by the stages'
+         // drive, so 0.95 stays under 1 and the loop never howls on its own
+         // (a raw 0.5 at 18 dB of drive is a loop gain of 4).
+         double d = 1.0;
+         for (int s = 0; s < kStages; s++)
+            if (c[s].model != kOff && c[s].model != kCrush)
+               d *= c[s].gain;
+         mCachedDrive = d;
+      }
+      int active = 0;
       for (int s = 0; s < kStages; s++)
-         if (c[s].model != kOff && c[s].model != kCrush)
-            drive *= c[s].gain;
+         active += models[s] != kOff ? 1 : 0;
+      const double drive = mCachedDrive;
       const float feedback = std::clamp(mMailbox.SmoothedValue(kFeedbackAmount), 0.0f, 0.95f) / (float)drive;
-      const float outputGain = DspMath::DbToLinear(mMailbox.SmoothedValue(kOutputDb));
+      const float outDb = mMailbox.SmoothedValue(kOutputDb);
+      if (!mHasCachedOutput || outDb != mCachedOutputDb)
+      {
+         mHasCachedOutput = true;
+         mCachedOutputDb = outDb;
+         mCachedOutputGain = DspMath::DbToLinear(outDb);
+      }
+      const float outputGain = mCachedOutputGain;
       const bool useSerialAdaa2 =
          (routing == kSerial || routing == kFeedback) && CanUseSerialAdaa2(c, kStages, drive);
       double loX = 0.0, hiX = 0.0;
       if (useSerialAdaa2)
-         SerialActiveBounds(c, kStages, loX, hiX);
+      {
+         if (!mHasCachedBounds)
+         {
+            SerialActiveBounds(c, kStages, mCachedLoX, mCachedHiX);
+            mHasCachedBounds = true;
+         }
+         loX = mCachedLoX;
+         hiX = mCachedHiX;
+      }
 
       float os[kMaxChannels][MinPhaseOversampler::kMaxFactor];
       for (int ch = 0; ch < numChannels; ch++)
