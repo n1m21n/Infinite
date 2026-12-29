@@ -51,6 +51,12 @@ Intervals: 95 %, bootstrap over pieces. Pieces: `data/corpus.json`, 38 to practi
 - **A shift of the whole take counts as nothing.** The first text asked for less than 10 ms. But a take can begin one sound block early, live plays through the delay a plug-in needs (up to 150 ms for Key-Snap) while an export cuts it off, and nobody hears either. Up to half a second is lined up.
 - **Under 5 frames a second is not judged.** Without a graphics card a few pieces draw so slowly that their controls barely move. They are left out and counted.
 
+### 3.2 Before the practice run is made again (2026-12-29)
+
+No complete practice run exists and no held-out row. The bars and sets do not change.
+
+- **Two practice pieces are left out:** `bci_percussive_semg` and `bci_symphonic_patch`. They play from a Brain Source, a stand-in for a live input, and section 3 says no live input. No held-out piece has one. `score.py` leaves them out, which makes 36 practice pieces.
+
 ## 4. Results
 
 Not measured yet.
