@@ -15,7 +15,9 @@ For the agent that carries this on in a fresh session. Branch `claude/amazing-ha
 
 The hold of 27 December was lifted the same day. Order: proof of done (final run on unseen pieces), same twice (cut-off final run again, whole), heard and exported (cut-off practice run again, lock, final run), then down `AGENDA.md`. Each study is brought to paper standard before a new topic is started. Nothing is submitted or published. Another session does the bug fixes and the next release on `bugfix/research-repairs`, `bugfix/release-2.5.0-prep` and `claude/magical-gates-v3sndq`: leave those branches alone.
 
-**Running now (27 December, cloud session):** the final run of set U of relative goals, started 09:46 UTC with the app of `05ae0d5b`. Rows are committed only when the whole run is done; a cut-off run is thrown away and run again whole.
+**Running now (29 December, cloud session):** the final run of set U of relative goals, app of `05ae0d5b`. The run of 27 December was cut off at 22 of 27 pieces and thrown away (README 3.3). Rows are committed only when the whole run is done.
+
+**Ranking AGENDA.md** (passed on by another session, 29 December): the owner counts as research a scientific or mathematical advance that matters to current industry practice or to users, and that Infinite can prove with the means at hand. He does not count "old pieces after an update" as research: skip it.
 
 ## Where it stands
 

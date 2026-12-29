@@ -71,6 +71,10 @@ No row of T or U existed. The rule, the planter, the sets and the bars are uncha
 - **Machine:** the cloud container of this date (4 threads, 15 GB, no graphics card). T runs one piece at a time beside at most one other study, U three at a time with nothing else heavy.
 - **Once.** A set is run once. A run cut off by the machine is thrown away whole, said here, and run again; rows are never mixed.
 
+### 3.3 A cut-off run of U (2026-12-29)
+
+The first run of U, started 27 December 09:46 UTC, stopped when the machine was restarted, with 22 of 27 pieces written. As 3.2 says, it is thrown away whole and U is run again. Of it only the number of rows and seconds of each piece had been looked at, no verdict. Nothing is changed.
+
 ## 4. Results
 
 Practice only, so no evidence yet: of 193 good edits the line refuses 11.4 % (4.7 to 18.5) and the relative request none. Of 347 wrong ones the line catches 98.6 %, the relative request 98.0 %. The 7 it accepts are 4 of W4, all of them the transparent backgrounds of 3.1, and 3 of W2.
