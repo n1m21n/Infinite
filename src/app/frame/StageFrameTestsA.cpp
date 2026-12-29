@@ -2807,6 +2807,7 @@ void DrawFrameTestsA(FrameCtx& fc)
 
       // Every 2D visual module cooked, bypassed, resized and pushed to extremes, one per few frames.
       RunVisualStressTest(frameId, window);
+      RunPicturePresetTest(frameId, window);
 
       // NoteEventQueue multi-consumer fanout regression (docs/plans/
       // fm-and-note-fanout-fixes.md item 11): before the fix, a single-cursor
