@@ -23,8 +23,9 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | 17 | `feature/wave17-sim-scatter` | Done (Windows/Linux path). Particle-to-grid in slabs, no atomic adds: Sand and Snow about 1.4x faster, Liquid about 10%, identical output. Metal unchanged. |
 | 18 | `feature/wave18-texture-hash` | Done. Displacement/Set Color texture change check: 47 to 3 ms per 1080p read; Displacement cook 58 to 11 ms. GEOTEST passes. |
 | dropped | Smoke sampling | Already vectorized by the compiler; no result-preserving gain found. |
+| 19 | `feature/wave19-wavetable-build` | Done. Factory wavetables built on several cores (first synth added): about 145 to 52 ms, bit-identical. |
 
 ## Next step
 
-Full node-sweep profile, ranked by app functions only.
+Audio per-block costs: Field Synth interpreter, FM, Spectrum Slide, Analog.
 Merge into `main` from the `feature/` branches, not from this one.
