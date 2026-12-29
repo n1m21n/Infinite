@@ -1,10 +1,23 @@
 \begin{thebibliography}{1}
 
+\bibitem{zhu2024}
+Andrew~Zhu Aday and Ge~Wang.
+\newblock {ChuGL}: Unified audiovisual programming in {ChucK}.
+\newblock In {\em Proceedings of the International Conference on New Interfaces
+  for Musical Expression (NIME)}, pages 351--358, Utrecht, Netherlands, 2024.
+
 \bibitem{donaldson2017}
 Alastair~F. Donaldson, Hugues Evrard, Andrei Lascu, and Paul Thomson.
 \newblock Automated testing of graphics shader compilers.
 \newblock {\em Proceedings of the ACM on Programming Languages},
   1(OOPSLA):article 93, 2017.
+
+\bibitem{varity}
+Ignacio Laguna.
+\newblock Varity: Quantifying floating-point variations in {HPC} systems
+  through randomized testing.
+\newblock In {\em 2020 IEEE International Parallel and Distributed Processing
+  Symposium (IPDPS)}, pages 622--633, 2020.
 
 \bibitem{monniaux2008}
 David Monniaux.
@@ -29,13 +42,8 @@ Charles Roberts, Matthew Wright, JoAnn Kuchera-Morin, and Tobias H{\"o}llerer.
 \bibitem{zahid2024}
 Anwar~Hossain Zahid, Ignacio Laguna, and Wei Le.
 \newblock Testing {GPU} numerics: Finding numerical differences between
-  {NVIDIA} and {AMD} {GPUs}, 2024.
+  {NVIDIA} and {AMD} {GPUs}.
+\newblock In {\em SC24 Workshops}, pages 547--557, 2024.
 \newblock arXiv:2410.09172.
-
-\bibitem{zhu2024}
-Andrew Zhu and Ge~Wang.
-\newblock {ChuGL}: Unified audiovisual programming in {ChucK}.
-\newblock In {\em Proceedings of the International Conference on New Interfaces
-  for Musical Expression (NIME)}, Utrecht, Netherlands, 2024.
 
 \end{thebibliography}

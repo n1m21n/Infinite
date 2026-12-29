@@ -30,7 +30,7 @@ if __name__ == "__main__":
     names = {"a function is missing in sound": "function missing in sound", "a function is missing in number": "function missing as a number", "divided by zero": "$x/0$", "remainder of zero": "remainder by 0",
              "power without an answer": "power without a real answer", "log at or under zero": "$\\log x$, $x\\le 0$", "too big for single precision": "too large for single precision",
              "limits the wrong way round": "clamp, low $>$ high", "root of a negative": "$\\sqrt{x}$, $x<0$", "angle of nothing": "atan2 on an axis"}
-    table("causes", "lrr", ["Met by a line that disagrees", "Ours", "Outside"], [[n] + [c["met"].get(k, 0) for c in causes] for k, n in names.items()] + [["\\midrule lines that disagree"] + [c["lines that do not agree"] for c in causes]])
+    table("causes", "lrr", ["Met by a line that disagrees", "Random+shipped", "Outside"], [[n] + [c["met"].get(k, 0) for c in causes] for k, n in names.items()] + [["\\midrule lines that disagree"] + [c["lines that do not agree"] for c in causes]])
     cost = load("shipped_scores")
     table("cost", "lrrl", ["Kernels", "$n$", "Same output", "Cost, after/before"],
           [[n, cost[k]["n"], pc(cost[k]["same as before"], 0) + "\\,\\%", f"{cost[k]['median cost, after over before']:.3f} ({cost[k]['95'][0]:.3f} to {cost[k]['95'][1]:.3f})"] for n, k in (("Pixel", "pixel"), ("Shape", "element"), ("Synth", "synth"), ("Audio effect", "effect"))])
@@ -47,5 +47,11 @@ if __name__ == "__main__":
               "fiveWritten": f"{round(five['agrees']['value'] * five['agrees']['n']):,} of {five['agrees']['n']:,}", "fiveOthers": f"{round(oa['others']['agrees']['value'] * oa['others']['agrees']['n']):,} of {oa['others']['agrees']['n']:,}",
               "softWritten": "\\textbf{pending}", "softOthers": "\\textbf{pending}", **soft}
     (OUT / "numbers.tex").write_text("% written by scripts/build_tables.py\n" + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items()))
+    rows = [[json.loads(l) for l in open(lines.DATA / "lines3_held_out_after3_lines.jsonl")]][0]
+    third = []
+    for label, kind in (("Vectors", "vector"), ("Noise over space", "noise")):
+        k = [r for r in rows if r["kind"] == kind]
+        third.append([label, len(k), sum(r["agrees"] for r in k), sum("sound" in r["not_accepted"] for r in k), sum("number" in r["not_accepted"] for r in k), sum(not r["apart"] for r in k)])
+    table("third", "lrrrrr", ["Lines", "$n$", "Agree", "Refused by sound", "Refused by number", "Same where accepted"], third)
     bars = lambda i: " ".join(f"({x[i]['agrees']['value'] * 100:.2f},{{{x[0]}}})" for x in sets[:5])
     (OUT / "bars.tex").write_text(f"% written by scripts/build_tables.py\n\\addplot coordinates {{{bars(1)}}};\n\\addplot coordinates {{{bars(2)}}};\n")

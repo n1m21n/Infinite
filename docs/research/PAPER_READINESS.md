@@ -6,7 +6,7 @@ For agents and for the owner. Written 2026-12-26, after the owner asked whether 
 
 | Study | Verdict | Paper | Next |
 |---|---|---|---|
-| One meaning | nearly | `one-meaning/paper/paper.pdf` | only gaps from outside are left |
+| One meaning | nearly | `one-meaning/paper/paper.pdf` | the owner reads it; then only gaps from outside are left |
 | Proof of done, with relative goals | not yet | none | held-out T and U on the new build |
 | Same twice | not yet | none | held-out before and after; then export against what was heard |
 | Cheap looking | closed note | none planned | its main aim failed; the finding is a paragraph in same twice |
@@ -14,15 +14,16 @@ For agents and for the owner. Written 2026-12-26, after the owner asked whether 
 
 ## One meaning
 
-| A reviewer asks | State |
+| A reviewer asks | State (29 December) |
 |---|---|
-| Is the related work real and opened? | Yes, six sources, each opened. The search was short and the paper says so |
-| Are these only your own lines? | Closed here: 2,106 lines from MilkDrop, Shadertoy and Faust |
-| Only the places you repaired? | Closed here: a fifth place read for the first time afterwards |
-| One driver? | Half closed here: softpipe agrees as llvmpipe does. **Outside:** a real graphics card, Metal on a Mac |
-| Do these values ever occur? | Closed here, and it weakens the claim: at the values lines really meet, 5 of 622 give other numbers, 94 are refused |
-| Vectors, memory, noise? | Open. Could be closed here with a third round |
-| Audio costs 7 % more | Open. Could be closed here: drop the check where the divisor is a constant |
+| Is the related work real? | Yes, checked through search; `one-meaning/README.md` 10 says what was not re-read at the source |
+| Are these only your own lines? | Closed: 2,106 lines from MilkDrop, Shadertoy and Faust |
+| Only the places you repaired? | Closed: a fifth place read for the first time afterwards |
+| One driver? | Half closed: softpipe agrees. **Outside:** a real graphics card (`one-meaning/MAC_STEPS.md`). Metal cannot be read from a released app |
+| Do these values ever occur? | Closed, and it weakens the claim: of 622 lines at home values 94 were refused, 5 of those also gave other numbers |
+| Vectors and noise? | Closed, and both bars failed: two places cannot run them. The claim is for plain numbers |
+| Memory between samples, random functions of time? | Not comparable, said in the paper |
+| Audio costs 7 % more | Stated as a missed bar; winning it back not tried |
 | Has anyone else repeated it? | **Outside** |
 
 ## Proof of done, with relative goals

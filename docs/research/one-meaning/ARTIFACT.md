@@ -31,4 +31,5 @@ INFINITE_BEFORE=<app of fc2b0a21> INFINITE_AFTER=$PWD/build-linux/Infinite docs/
 | R3: the graphics points | `measure.py ... --graphics` | `data/held_out_five_*`, `data/others_held_out_after_*` | exact |
 | R4: second driver | the same with `GALLIUM_DRIVER=softpipe` | `data/*_softpipe_*` | exact |
 | R5: lines read in their own kernel | `scripts/home.py` | `data/home_*.jsonl`, `data/home_*_scores.json` | exact |
+| R6, R7: vectors and noise | `scripts/lines3.py`, `measure.py --file lines3.json`, `score.py` | `data/lines3.json`, `data/lines3_*` | exact with the app of `05ae0d5b` |
 | Every number and table in the paper | `scripts/build_tables.py` | all `data/*_scores.json` | exact |

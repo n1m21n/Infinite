@@ -20,4 +20,9 @@ for s in practice held_out; do
 done
 INFINITE_BIN=$INFINITE_AFTER xvfb-run -a python3 measure.py held_out five --kind written --graphics; python3 score.py held_out five
 GALLIUM_DRIVER=softpipe INFINITE_BIN=$INFINITE_AFTER xvfb-run -a python3 measure.py held_out softpipe --kind written --graphics --lines-at-once 200; python3 score.py held_out softpipe
+# third round: vectors and noise over space
+python3 lines3.py
+for s in practice held_out; do
+   INFINITE_BIN=$INFINITE_AFTER xvfb-run -a python3 measure.py $s after3 --file lines3.json --kind vector,noise --graphics; python3 score.py lines3_$s after3
+done
 python3 build_tables.py

@@ -146,16 +146,20 @@ Registered 2026-12-26, after the results above and before any line, driver or pl
 
 168 of 790 lines could not be read in place (vectors, lines before the declarations, no room left in the sound machine) and are left out.
 
+`MAC_STEPS.md` repeats the held-out plain lines on a Mac with the released 2.5.0. Run on 29 December against 2.5.0 built for Linux, it gave the figures of 5 and 8.2 for the four places: 1,666 of 1,666 shipped and 2,105 of 2,106 outside lines.
+
 ### 8.3 The paper
 
 `paper/paper.pdf`, written from `data/` by `scripts/build_tables.py`. Before it can go to a venue:
 
 | Still missing | Who or what can close it |
 |---|---|
-| A real graphics card, and Metal on a Mac | a machine with one; not here |
+| A real graphics card | the owner, with `MAC_STEPS.md` (OpenGL on a Mac). Metal is not reachable from a released app |
 | Someone from outside who repeats the quick check and reads the claims against the data | a person |
 | Author line, and a sentence on how AI tools were used, which most venues ask for | the owner |
 | The venue's own template, a fixed archive with a DOI | when a venue is chosen; both are the owner's step |
+| The figures quoted from Zahid et al. and the wording of two other sources read at the source again | arXiv and publisher sites are blocked here, see 10 |
+| Whether audio's 7 % can be won back | not tried; it changes no claim |
 
 ## 9. Third round: vectors and noise
 
@@ -185,3 +189,30 @@ Registered 2026-12-29, before any line of this round was run in any place.
 - 200 practice lines, five places: none is accepted everywhere. Sound refuses all 200 (no vector functions, no noise over space) and the number place refuses every line with a vector function, against `field.docs`, which says "all". Where a place does accept, the numbers agree on 199 of 200. Not repaired in this round, as registered.
 - Since "agree" asks that every place accept the line, both bars will almost surely be missed. They stay. Shown beside them, as before: same numbers wherever a line is accepted.
 - **Method locked** here.
+
+### 9.2 Results
+
+| ID | Measured (600 held-out lines, five places) | By the registered bar | What it is worth |
+|---|---|---|---|
+| R6 | 0 of 300 vector lines agree | **killed** (under 95 %) | **Not supported.** Sound has no vector functions, the number place neither. Where a place accepts a line, 299 of 300 give the same numbers |
+| R7 | 0 of 300 noise lines agree | **killed** | **Not supported.** Sound has no noise over space; the number place refuses 113 lines, those that build the position with vector functions. Where accepted, 299 of 300 give the same numbers |
+
+The claim of this study therefore holds for lines of **plain numbers**, which is what rounds 1 and 2 measured, and not for Field as a whole. `field.docs` said "all" for these functions; after the round it says where each runs.
+
+**The one line in each set that differed** gave 0 as a pixel and the right number elsewhere. Both use only `c`. A pixel kernel's line that does not depend on the pixel is worked out once a frame on the processor, and that calculator knew about 20 functions and answered 0 for every other one: `fract`, `step`, `smoothstep`, `tanh`, `atan2`, `rand`, `noise`, `length`, `dot`, noise over space and more. It also never ran an `if`. No error was shown. Two presets that ship were wrong for it: Lens Dirt + Flare drew no flare, and the `every` control of Game of Life did nothing. It is older than this study (`fc2b0a21` has it) and is **repaired** on this branch (`FieldIR.cpp`, `FieldPixelNode.cpp`; test in `tests/headless/field/test_one_meaning.py`). Of 45 shipped pixel kernels 43 give the same picture as before the repair; the two others are those two.
+
+**Why rounds 1 to 3 did not find it earlier:** every line of the grid reads `a` or `b`, which differ from pixel to pixel, so the once-a-frame path never ran. Two lines of round 3 happened to use `c` alone.
+
+## 10. References checked (2026-12-29)
+
+Publisher sites and arXiv cannot be opened from this machine, so each reference was checked through web search results, not by reading the source again.
+
+| Reference | Confirmed by search | Not confirmed today |
+|---|---|---|
+| Monniaux 2008 | journal, volume, issue, article number, DOI | |
+| Donaldson et al. 2017 | authors, venue, article number, DOI; that the language leaves floating point open and that variants of a shader are compared | |
+| Zahid et al. 2024 | authors, venue, pages, DOI; `fmod` as a cause in a summary by others | "1 %" and "9 %": read from arXiv on 26 December, not re-read |
+| GLSL 4.60 and its function pages | all five undefined cases | |
+| ChuGL, NIME 2024 | authors (first author is Andrew Zhu Aday, corrected), pages | the description of its design beyond the abstract |
+| Gibber, MM 2014 | authors, venue, DOI | that shaders are written in GLSL comes from its user manual |
+| Varity, IPDPS 2020 (added) | title, author, venue, pages | no DOI found |
