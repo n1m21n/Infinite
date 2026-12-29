@@ -24,8 +24,16 @@ Method: profile first, keep a change only when an A/B measurement shows a real g
 | 18 | `feature/wave18-texture-hash` | Done. Displacement/Set Color texture change check: 47 to 3 ms per 1080p read; Displacement cook 58 to 11 ms. GEOTEST passes. |
 | dropped | Smoke sampling | Already vectorized by the compiler; no result-preserving gain found. |
 | 19 | `feature/wave19-wavetable-build` | Done. Factory wavetables built on several cores (first synth added): about 145 to 52 ms, bit-identical. |
+| dropped | FM inline floor | Slower (0.56 to 0.81 ms a block): the library floor is already one instruction. Reverted. |
+| dropped | Field Synth, Analog, Spectrum Slide blocks | Already threaded or vectorized; no hot spot that keeps the sound identical. |
+| dropped | Liquid pressure solve | Would need a second processor-only copy of the kernel for about 5%. |
+
+## Verification of waves 14 to 19 together (llvmpipe)
+
+DSPTEST, ALIASTEST, SYNTHSIMDTEST, FXAUDIT, GEOTEST, RENDER3DCACHESWEEPTEST pass. VIEW2DTEST: 1244 pass, only M3 to M6
+timing fail, 3 macOS-only gaps. All 20 SIMSPEED cases hash the same as main. Changed files also compile with gcc.
+Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 ## Next step
 
-Audio per-block costs: Field Synth interpreter, FM, Spectrum Slide, Analog.
-Merge into `main` from the `feature/` branches, not from this one.
+Finished unless new candidates come up. Merge into `main` from the `feature/` branches, not from this one.
