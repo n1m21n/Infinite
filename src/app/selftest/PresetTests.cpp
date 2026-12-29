@@ -9,11 +9,17 @@
 //            over -60 dBFS RMS in its first 0.6 s
 //            effects: 2 s of noise bursts comes out finite, over -60 dBFS, and
 //            not equal to the input
+//            notes: a held chord over 8 beats puts out note-ons, and no two
+//            presets of a type put out the same notes
+//            LFO, Random: the value moves over 16 beats
+// Picture presets are rendered by INFINITE_PICTUREPRESETTEST (it needs GL).
 // Headless (runs before glfwInit).
 #include <sstream>
 #include "app/AppShared.h"
 #include "audio/AudioBuffer.h"
 #include "audio/NoteEventQueue.h"
+#include "core/Modulation.h"
+#include "core/Transport.h"
 #include "core/FactoryPresets.h"
 #include "nodes/AudioEffectNode.h"
 
@@ -120,6 +126,109 @@ namespace
       return out;
    }
 
+   void StartTransport()
+   {
+      Transport& t = Transport::Instance();
+      t.SetOfflineMode(false);
+      t.SetLoop(false, 0.0, 4.0);
+      t.SetPlaying(false);
+      t.SetTempo(120.0f);
+      t.Seek(0.0);
+      t.NotifyAudioEngineStarted(kRate);
+      t.SetPlaying(true);
+   }
+
+   void StopTransport()
+   {
+      Transport::Instance().SetPlaying(false);
+      Transport::Instance().NotifyAudioEngineStopped();
+   }
+
+   // Every note-on a note node puts out over 8 beats at 120 bpm. A C major chord is held for
+   // beats 0-1, 2-3 and 4-8, so pass-through nodes (echo, humanize) and held-note ones (arp) both speak.
+   std::string RenderNotes(INode* node, int& noteOns)
+   {
+      noteOns = 0;
+      std::string signature;
+      int frame = 1;
+      node->CookIfNeeded(frame++);
+      INoteSource* src = dynamic_cast<INoteSource*>(node);
+      AudioNode* audio = src->GetAudioNode();
+      NoteEventQueue in;
+      audio->PrepareToPlay(kRate, kBlock);
+      for (int s = 0; s < 8; s++)
+         if (node->NoteInputSlot(s) != nullptr)
+         {
+            audio->SetNoteInbox(s, &in, in.RegisterConsumer());
+            break;
+         }
+      NoteEventQueue* out = audio->NoteOutbox();
+      if (out == nullptr)
+         return signature;
+      const int cursor = out->RegisterConsumer();
+      const double beat = kRate * 0.5;
+      const double edges[] = { 0.0, 1.0, 2.0, 3.0, 4.0, 8.0 };
+      const bool edgeOn[] = { true, false, true, false, true, false };
+      int voices[3] = {};
+      int edge = 0;
+      std::vector<float> l(kBlock), r(kBlock);
+      float* ch[2] = { l.data(), r.data() };
+      AudioBuffer buf { ch, 2, kBlock };
+      StartTransport();
+      for (long long pos = 0; pos < (long long)(beat * 8.5); pos += kBlock)
+      {
+         while (edge < 6 && pos >= (long long)(edges[edge] * beat))
+         {
+            const int chord[3] = { 67, 60, 64 }; // out of pitch order, so "as played" differs from "up"
+            for (int k = 0; k < 3; k++)
+            {
+               NoteEvent e;
+               e.note = chord[k];
+               e.velocity = 0.8f;
+               e.isNoteOn = edgeOn[edge];
+               if (e.isNoteOn)
+                  voices[k] = NextVoiceId();
+               e.voiceId = voices[k];
+               in.Push(e);
+            }
+            edge++;
+         }
+         Transport::Instance().AdvanceAudioClock(kBlock);
+         node->CookIfNeeded(frame++);
+         audio->ProcessBlock(nullptr, 0, buf);
+         NoteEvent got[64];
+         int n;
+         while ((n = out->Pop(cursor, got, 64)) > 0)
+            for (int i = 0; i < n; i++)
+               if (got[i].isNoteOn && !got[i].bendUpdate)
+               {
+                  noteOns++;
+                  signature += std::to_string(pos + got[i].frameOffset) + ":" + std::to_string(got[i].note) + ":" +
+                               std::to_string((int)std::lround(got[i].velocity * 1000.0f)) + " ";
+               }
+      }
+      StopTransport();
+      return signature;
+   }
+
+   // How far a modulator's value travels over 16 beats.
+   float Travel(INode* node, IModulator* mod)
+   {
+      float lo = 1.0e9f, hi = -1.0e9f;
+      int frame = 1;
+      StartTransport();
+      for (long long pos = 0; pos < (long long)(kRate * 8.0); pos += kBlock)
+      {
+         Transport::Instance().AdvanceAudioClock(kBlock);
+         node->CookIfNeeded(frame++);
+         const float v = mod->Value01();
+         lo = std::min(lo, v);
+         hi = std::max(hi, v);
+      }
+      StopTransport();
+      return std::isfinite(hi - lo) && lo >= -0.001f && hi <= 1.001f ? hi - lo : -1.0f;
+   }
+
    Render RenderEffect(INode* node, AudioNode* audio)
    {
       Render out;
@@ -133,6 +242,7 @@ namespace
             node->CookIfNeeded(frame++);
          }
       float il[kBlock], ir[kBlock], ol[kBlock], orr[kBlock];
+      uint32_t seedR = 0x7654321u; // the right channel is its own noise, so width controls have a side signal
       float* iCh[2] = { il, ir };
       float* oCh[2] = { ol, orr };
       uint32_t seed = 0x1234567u;
@@ -148,7 +258,11 @@ namespace
             const int pos = (done + i) % (int)(kRate * 0.5);
             seed = seed * 1664525u + 1013904223u;
             const float noise = ((float)(seed >> 8) / 8388608.0f - 1.0f) * 0.5f;
-            il[i] = ir[i] = pos < (int)(kRate * 0.125) ? noise : 0.0f;
+            seedR = seedR * 1664525u + 1013904223u;
+            const float noiseR = ((float)(seedR >> 8) / 8388608.0f - 1.0f) * 0.5f;
+            const bool burst = pos < (int)(kRate * 0.125);
+            il[i] = burst ? noise : 0.0f;
+            ir[i] = burst ? noiseR : 0.0f;
          }
          AudioBuffer in { iCh, 2, kBlock };
          AudioBuffer o { oCh, 2, kBlock };
@@ -195,6 +309,7 @@ bool RunFactoryPresetTest()
          fail(type, "-", "fewer than 8 presets");
 
       std::set<std::string> names;
+      std::set<std::string> phrases;
       std::vector<Params> saved;
       double quietest = 0.0;
       for (int i = 0; i < (int)list.size(); i++)
@@ -228,8 +343,25 @@ bool RunFactoryPresetTest()
 
          IAudioSource* src = dynamic_cast<IAudioSource*>(node.get());
          AudioNode* audio = src != nullptr ? src->GetAudioNode() : nullptr;
+         if (src == nullptr && dynamic_cast<INoteSource*>(node.get()) != nullptr)
+         {
+            int noteOns = 0;
+            const std::string phrase = RenderNotes(node.get(), noteOns);
+            if (noteOns == 0)
+               fail(type, p.name, "no notes out");
+            else if (!phrases.insert(phrase).second)
+               fail(type, p.name, "plays the same notes as another preset");
+            continue;
+         }
+         if (src == nullptr && (type == "LFO" || type == "Random"))
+         {
+            const float travel = Travel(node.get(), dynamic_cast<IModulator*>(node.get()));
+            if (travel < 0.01f)
+               fail(type, p.name, "value does not move in 0..1 (travel " + std::to_string(travel) + ")");
+            continue;
+         }
          if (src == nullptr)
-            continue;   // a picture preset (Material): the read-back above is the check
+            continue;   // a picture, 3D or envelope preset: the read-back above is the check
          if (audio == nullptr)
          {
             fail(type, p.name, "no audio node");

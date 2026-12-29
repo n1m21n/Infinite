@@ -183,6 +183,8 @@ namespace FactoryPresets
          { "Material", "Ceramic", "color=0.906,0.906,0.896 metallic=0 roughness=0.5 clearcoat=1 clearcoatRoughness=0.05" },
          { "Material", "Plastic", "color=0.1,0.35,0.8 metallic=0 roughness=0.35 ior=1.46 specular=0.44" },
          { "Material", "Emissive", "color=0.05,0.05,0.05 metallic=0 roughness=0.5 emissionColor=1,0.75,0.45 emission=4" },
+#include "FactoryPresetsSound.inc"
+#include "FactoryPresetsPicture.inc"
       };
 
       struct Table
@@ -241,6 +243,15 @@ namespace FactoryPresets
             return false;
          Patch::SaveParams(fresh.get(), values);
       }
+      // What the user made stays: typed text, fonts, files (string keys) and the canvas size.
+      std::vector<std::pair<std::string, std::string>> current;
+      Patch::SaveParams(node, current);
+      for (auto& have : values)
+         if (have.first.size() > 2 && (have.first[0] == 's' || have.first.compare(2, std::string::npos, "width") == 0 ||
+                                       have.first.compare(2, std::string::npos, "height") == 0))
+            for (const auto& now : current)
+               if (now.first == have.first)
+                  have.second = now.second;
       for (const auto& kv : (*list)[(size_t)index].values)
       {
          // Saved keys carry a one-letter type tag ("f cutoff"); the table names

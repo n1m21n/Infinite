@@ -600,6 +600,7 @@ set(COMMON_SOURCES
     src/app/panels/SettingsWindow.cpp
     src/app/panels/ViewportPanel.cpp
     src/app/selftest/AudioStressTests.cpp
+    src/app/selftest/PicturePresetTests.cpp
     src/app/selftest/VisualStressTests.cpp
     src/app/selftest/AudioSweepTests.cpp
     src/app/selftest/AudioFeedbackTests.cpp
