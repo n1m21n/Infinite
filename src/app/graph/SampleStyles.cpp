@@ -1629,6 +1629,177 @@ namespace
       return m == "Mark I" || m == "Suitcase" || m == "Bell Tine" || m == "Barking Tine" || m == "Wurli 200A" || m == "Wurli Vibrato" ||
              m == "Wurli Bark" || m == "Soft Reed";
    }
+
+   // Native Field Synth voices adapted from the Dec 2026 Music Kits system
+   // (crack_to_node.py, sounds.py, acid.py, press.py). Bare names, no sigils,
+   // single-state per-note variation to stay well inside Field's 128-register cap.
+   std::string EscapeFieldCode(const std::string& raw)
+   {
+      std::string out;
+      out.reserve(raw.size() + 32);
+      for (char ch : raw)
+      {
+         if (ch == '\\')
+            out += "\\\\";
+         else if (ch == '\n')
+            out += "\\n";
+         else
+            out += ch;
+      }
+      return out;
+   }
+
+   Params MakeFieldSynthParams(const std::string& code, int maxVoices,
+                               const std::vector<std::pair<const char*, double>>& pvals)
+   {
+      Params p;
+      p["code"] = { 's', EscapeFieldCode(code) };
+      p["maxVoices"] = { 'i', std::to_string(maxVoices) };
+      p["field_nextParamId"] = { 'i', std::to_string((int)pvals.size() + 1) };
+      std::string mapStr;
+      for (size_t i = 0; i < pvals.size(); i++)
+      {
+         if (i > 0)
+            mapStr += ",";
+         mapStr += std::string(pvals[i].first) + ":" + std::to_string(i + 1);
+         p[std::string("p.") + pvals[i].first] = { 'f', Num(pvals[i].second) };
+      }
+      p["field_paramMap"] = { 's', mapStr };
+      return p;
+   }
+
+   // 2-stage pitch dive + smooth attack bloom + cubic saturation + bandpass click
+   // (spectrogram-fitted against real club kicks in musickits/crack_to_node.py).
+   const char* const kFieldKickCode =
+      "param float sweep_hz = 110 [10,400]\n"
+      "param float sweep_rate = 30 [4,80]\n"
+      "param float chirp_hz = 200 [0,1500]\n"
+      "param float chirp_rate = 160 [40,500]\n"
+      "param float rise_s = 0.008 [0.0004,0.03]\n"
+      "param float decay_s = 0.28 [0.03,0.8]\n"
+      "param float drive = 0.35 [0,1.5]\n"
+      "param float click_amt = 0.35 [0,1.2]\n"
+      "param float click_hz = 1800 [500,9000]\n"
+      "param float click_decay = 0.02 [0.002,0.08]\n"
+      "state float a = 9\n"
+      "state float ns = 0\n"
+      "state float ph = 0\n"
+      "state float r0 = 0.5\n"
+      "a = if(noteOn > 0.5, 0, a + 1 / sr)\n"
+      "r0 = if(noteOn > 0.5, fract(r0 * 97.31 + freq * 0.13), r0)\n"
+      "v = 0.94 + 0.12 * r0\n"
+      "f = freq + sweep_hz * exp(0 - a * sweep_rate) + chirp_hz * exp(0 - a * chirp_rate)\n"
+      "ph = if(noteOn > 0.5, 0, (ph + f / sr) % 1)\n"
+      "ns = (ns + 1) % 9973\n"
+      "nz = 2 * fract(sin(ns * 12.9898) * 43758.5453) - 1\n"
+      "att = 1 - exp(0 - a / rise_s)\n"
+      "env = att * exp(0 - a / (decay_s * v))\n"
+      "s = sin(6.283185 * ph)\n"
+      "b = tanh((s + 0.25 * drive * s * s * s) * (1 + 3.8 * drive) * env)\n"
+      "ck = svf_bp(nz, click_hz, 1.4) * (click_amt * v) * exp(0 - a / click_decay)\n"
+      "out = tanh(b + ck) * 0.85";
+
+   // 2-mode drum body with pitch drop + shaped noise wire + soft saturation.
+   const char* const kFieldSnareCode =
+      "param float tone = 0.45 [0,1]\n"
+      "param float rattle = 0.6 [0,1]\n"
+      "param float length = 0.11 [0.03,0.6]\n"
+      "param float bright = 0.35 [0,1]\n"
+      "param float shell = 0.55 [0,1]\n"
+      "param float ringing = 0.55 [0.2,4]\n"
+      "state float a = 9\n"
+      "state float ns = 0\n"
+      "state float p1 = 0\n"
+      "state float p2 = 0\n"
+      "state float lw = 0\n"
+      "state float l2 = 0\n"
+      "a = if(noteOn > 0.5, 0, a + 1 / sr)\n"
+      "f = freq * (1 + 0.7 * exp(0 - a * 70))\n"
+      "p1 = (p1 + f / sr) % 1\n"
+      "p2 = (p2 + f * 1.72 / sr) % 1\n"
+      "ns = (ns + 1) % 9973\n"
+      "nz = 2 * fract(sin(ns * 12.9898) * 43758.5453) - 1\n"
+      "lw = lw + 0.12 * (nz - lw)\n"
+      "h = nz - lw\n"
+      "l2 = l2 + (0.2 + 0.7 * bright) * (h - l2)\n"
+      "body = (sin(6.283185 * p1) + shell * sin(6.283185 * p2)) * exp(0 - a / (length * ringing))\n"
+      "wire = l2 * (0.75 * exp(0 - a / length) + 0.6 * exp(0 - a * 160))\n"
+      "out = tanh((body * tone + wire * rattle * 1.7) * 1.6) * 0.62 * min(a / 0.0006, 1)";
+
+   // 3-osc inharmonic FM metallic ring + HPF noise; noteNum cleanly chooses shut vs open decay.
+   const char* const kFieldHatCode =
+      "param float metal = 0.45 [0,1]\n"
+      "param float shut = 0.032 [0.008,0.2]\n"
+      "param float ring = 0.18 [0.05,1]\n"
+      "param float grain = 0.65 [0,1]\n"
+      "param float cut = 6600 [300,8000]\n"
+      "param float hold = 1.5 [0.5,4]\n"
+      "state float a = 9\n"
+      "state float ns = 0\n"
+      "state float q1 = 0\n"
+      "state float q2 = 0\n"
+      "state float q3 = 0\n"
+      "state float d = 0.032\n"
+      "a = if(noteOn > 0.5, 0, a + 1 / sr)\n"
+      "d = if(noteOn > 0.5, if(noteNum > 59, ring, shut), d)\n"
+      "q1 = (q1 + 337 / sr) % 1\n"
+      "q2 = (q2 + 487.7 / sr) % 1\n"
+      "q3 = (q3 + 845.1 / sr) % 1\n"
+      "ns = (ns + 1) % 9973\n"
+      "nz = 2 * fract(sin(ns * 12.9898) * 43758.5453) - 1\n"
+      "m = sin(6.283185 * q1 + 5 * sin(6.283185 * q3 + 4 * sin(6.283185 * q2)))\n"
+      "z = svf_hp(m * metal * 1.4 + nz * grain, cut, 0.35)\n"
+      "out = z * exp(0 - a / (d * hold)) * min(a / 0.0005, 1) * 0.9";
+
+   // Native 3-burst (~11 ms) handclap + tail (replaces Delay mono-folding loop).
+   const char* const kFieldClapCode =
+      "param float spread = 0.011 [0.004,0.03]\n"
+      "param float tail = 0.12 [0.03,0.6]\n"
+      "param float bright = 0.4 [0,1]\n"
+      "param float thump = 0 [0,1]\n"
+      "state float a = 9\n"
+      "state float ns = 0\n"
+      "state float lw = 0\n"
+      "state float hw = 0\n"
+      "a = if(noteOn > 0.5, 0, a + 1 / sr)\n"
+      "ns = (ns + 1) % 9973\n"
+      "nz = 2 * fract(sin(ns * 12.9898) * 43758.5453) - 1\n"
+      "hw = hw + 0.09 * (nz - hw)\n"
+      "x = nz - hw\n"
+      "lw = lw + (0.2 + 0.6 * bright) * (x - lw)\n"
+      "k = floor(min(a / spread, 3))\n"
+      "b = a - k * spread\n"
+      "e = if(k < 3, exp(0 - b * 330), exp(0 - b / tail))\n"
+      "out = lw * e * 1.05 + thump * 0.45 * sin(6.283185 * 95 * a) * exp(0 - a * 45)";
+
+   // Resonant acid mono synth with per-note squelch/decay/shape/slide variation.
+   const char* const kFieldAcidCode =
+      "param float low = 190 [40,2000]\n"
+      "param float squelch = 6.5 [0.5,14]\n"
+      "param float jump = 2.2 [0,5]\n"
+      "param float decay = 0.15 [0.02,2]\n"
+      "param float shape = 0.2 [0,1]\n"
+      "param float wild = 0.55 [0,1]\n"
+      "param float grind = 2.0 [0,6]\n"
+      "param float body = 0.30 [0,1]\n"
+      "param float release = 0.008 [0.001,1]\n"
+      "state float fr = 55\n"
+      "state float ra = 0.5\n"
+      "state float a = 9\n"
+      "state float g = 0\n"
+      "state float ph = 0\n"
+      "a = if(noteOn > 0.5, 0, a + 1 / sr)\n"
+      "g = g + (gate - g) / (sr * release)\n"
+      "ra = if(noteOn > 0.5, fract(ra * 97.31 + freq), ra)\n"
+      "rb = fract(ra * 7.3)\n"
+      "rc = fract(ra * 13.7) * wild\n"
+      "fr = fr + (freq - fr) / (sr * (0.0015 + 0.03 * rc * rc * rc * rc))\n"
+      "ph = (ph + fr / sr) % 1\n"
+      "w = sin(6.283185 * ph)\n"
+      "s = mix(2 * ph - 1, tanh(5 * w), clamp(shape + wild * (rb - 0.5), 0, 1))\n"
+      "cut = min(low * exp(jump * (1 - rc * 0.7) * exp(0 - a / (decay * (1 + wild * (2 * rb - 0.8))))), 7000)\n"
+      "f = svf_lp(s, cut, squelch * (1 - wild * 0.45 * ra))\n"
+      "out = (tanh(f * grind) * 0.7 + body * w) * g * 0.4";
 }
 
 namespace SampleStyles
@@ -2524,6 +2695,8 @@ Compiled Compile(const Recipe& recipe)
          k["a.ampDecay"] = { 'f', Num(decMs) };
          return g.Add("Wavetable", dr.Range(1 << 30), k);
       };
+      // Music Kits Field Synth drum stream (separate stream so unrelated draws stay stable).
+      Rng mk(std::string("musickits:drums:") + std::to_string(recipe.seed));
       if (*lanes[0] && dr.Uniform() < (part == Part::Kicks ? 0.95 : subPart ? 0.75 : 0.4))
       {
          int sq = 0;
@@ -2531,48 +2704,94 @@ Compiled Compile(const Recipe& recipe)
          const int kind = kKinds[dr.Range(4)]; // 0 punch, 1 808 (twice as likely), 2 thump
          is808Kick = (kind == 1);
          drumSeq(0, 29 + dr.Range(7), 90.0, sq); // 46-73 Hz: the kick's fundamental, audible on a small speaker too
-         Params k = F({ { "mix", 0.45 }, { "volume", 0.9 }, { "a.position", dr.Uniform(0.0, 0.3) }, { "a.cutoff", 9000.0 }, { "a.resonance", 0.0 },
-                        { "a.filterAmount", 0.0 }, { "a.ampAttack", 0.0 }, { "a.ampSustain", 0.0 }, { "a.pitchAttack", 0.0 },
-                        { "a.pitchSustain", 0.0 }, { "a.pitchRelease", 20.0 }, { "a.ampRelease", 30.0 }, { "a.detune", 0.0 },
-                        { "a.warpAmount", 0.0 }, { "fmDepth", 0.0 } });
-         CleanWavetable(k);
-         k["a.table"] = { 'i', kind == 2 ? "10" : "0" };
-         k["a.unison"] = { 'i', "1" };
-         k["a.filterType"] = { 'i', "1" };
-         k["b.on"] = { 'b', "0" };
-         k["a.octave"] = { 'i', "0" };
-         k["a.pitchAmount"] = { 'f', Num(kind == 0 ? dr.Uniform(14.0, 26.0) : kind == 1 ? dr.Uniform(8.0, 16.0) : dr.Uniform(20.0, 36.0)) };
-         k["a.pitchDecay"] = { 'f', Num(kind == 0 ? dr.Uniform(18.0, 40.0) : kind == 1 ? dr.Uniform(50.0, 110.0) : dr.Uniform(25.0, 60.0)) };
-         k["a.ampDecay"] = { 'f', Num(kind == 0 ? dr.Uniform(200.0, 340.0) : kind == 1 ? dr.Uniform(600.0, 1100.0) : dr.Uniform(300.0, 520.0)) };
-         const int sy = g.Add("Wavetable", dr.Range(1 << 30), k);
-         g.Connect(sq, sy, true);
-         force["lane0_volume"] = { 'f', "0" };
-         synthDrums.push_back({ 0, sy, -3.0f + fullLowDb });
-         if (dr.Uniform() < 0.45) // a 2-5 ms noise click on the front, 0.5-2.2 kHz: SubLab's attacks (item 16, click_measure.py)
+         if (kind != 1 && mk.Uniform() < 0.65)
          {
-            const int ck = noiseVoice(2, dr.Uniform(500.0, 2200.0), 0.1, dr.Uniform(2.0, 5.0), 0.8);
-            g.Connect(sq, ck, true);
-            synthDrums.push_back({ 0, ck, -13.0f });
+            // Spectrogram-informed 2-stage pitch dive + sub bloom + bandpass click kick (musickits/crack_to_node.py).
+            const bool nocturnal = mk.Uniform() < 0.5;
+            const double sweepHz = nocturnal ? mk.Uniform(60.0, 115.0) : mk.Uniform(80.0, 165.0);
+            const double sweepRate = nocturnal ? mk.Uniform(26.0, 42.0) : mk.Uniform(18.0, 36.0);
+            const double chirpHz = nocturnal ? mk.Uniform(120.0, 240.0) : mk.Uniform(180.0, 420.0);
+            const double chirpRate = nocturnal ? mk.Uniform(160.0, 280.0) : mk.Uniform(100.0, 220.0);
+            const double riseS = mk.Uniform(0.004, 0.016);
+            const double decayS = kind == 2 ? mk.Uniform(0.28, 0.40) : mk.Uniform(0.18, 0.34);
+            const double drive = mk.Uniform(0.22, 0.68);
+            const double clickAmt = mk.Uniform(0.18, 0.56);
+            const double clickHz = mk.Uniform(950.0, 2800.0);
+            const double clickDecay = mk.Uniform(0.012, 0.042);
+            const Params fp = MakeFieldSynthParams(kFieldKickCode, 1, {
+               { "sweep_hz", sweepHz }, { "sweep_rate", sweepRate },
+               { "chirp_hz", chirpHz }, { "chirp_rate", chirpRate },
+               { "rise_s", riseS }, { "decay_s", decayS },
+               { "drive", drive }, { "click_amt", clickAmt },
+               { "click_hz", clickHz }, { "click_decay", clickDecay }
+            });
+            const int sy = g.Add("Field Synth", 0, fp);
+            g.Connect(sq, sy, true);
+            force["lane0_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 0, sy, -3.0f + fullLowDb });
+         }
+         else
+         {
+            Params k = F({ { "mix", 0.45 }, { "volume", 0.9 }, { "a.position", dr.Uniform(0.0, 0.3) }, { "a.cutoff", 9000.0 }, { "a.resonance", 0.0 },
+                           { "a.filterAmount", 0.0 }, { "a.ampAttack", 0.0 }, { "a.ampSustain", 0.0 }, { "a.pitchAttack", 0.0 },
+                           { "a.pitchSustain", 0.0 }, { "a.pitchRelease", 20.0 }, { "a.ampRelease", 30.0 }, { "a.detune", 0.0 },
+                           { "a.warpAmount", 0.0 }, { "fmDepth", 0.0 } });
+            CleanWavetable(k);
+            k["a.table"] = { 'i', kind == 2 ? "10" : "0" };
+            k["a.unison"] = { 'i', "1" };
+            k["a.filterType"] = { 'i', "1" };
+            k["b.on"] = { 'b', "0" };
+            k["a.octave"] = { 'i', "0" };
+            k["a.pitchAmount"] = { 'f', Num(kind == 0 ? dr.Uniform(14.0, 26.0) : kind == 1 ? dr.Uniform(8.0, 16.0) : dr.Uniform(20.0, 36.0)) };
+            k["a.pitchDecay"] = { 'f', Num(kind == 0 ? dr.Uniform(18.0, 40.0) : kind == 1 ? dr.Uniform(50.0, 110.0) : dr.Uniform(25.0, 60.0)) };
+            k["a.ampDecay"] = { 'f', Num(kind == 0 ? dr.Uniform(200.0, 340.0) : kind == 1 ? dr.Uniform(600.0, 1100.0) : dr.Uniform(300.0, 520.0)) };
+            const int sy = g.Add("Wavetable", dr.Range(1 << 30), k);
+            g.Connect(sq, sy, true);
+            force["lane0_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 0, sy, -3.0f + fullLowDb });
+            if (dr.Uniform() < 0.45) // a 2-5 ms noise click on the front, 0.5-2.2 kHz: SubLab's attacks (item 16, click_measure.py)
+            {
+               const int ck = noiseVoice(2, dr.Uniform(500.0, 2200.0), 0.1, dr.Uniform(2.0, 5.0), 0.8);
+               g.Connect(sq, ck, true);
+               synthDrums.push_back({ 0, ck, -13.0f });
+            }
          }
       }
       if (*lanes[2] && dr.Uniform() < (part == Part::Hats ? 0.9 : subPart ? 0.75 : 0.35))
       {
-         // A hat is mostly noise: band-passed hiss around 7-9 kHz with a short decay, and only a little ring of metal under it.
          int sq = 0;
-         drumSeq(2, 84, 20.0, sq);
-         const int hz = noiseVoice(8, dr.Uniform(6500.0, 9500.0), dr.Uniform(0.15, 0.4), dr.Uniform(22.0, 80.0), 0.8);
-         g.Connect(sq, hz, true);
-         force["lane2_volume"] = { 'f', "0" };
-         synthDrums.push_back({ 2, hz, -7.0f });
-         if (dr.Uniform() < 0.6)
+         if (mk.Uniform() < 0.65)
          {
-            Params h = F({ { "transient", dr.Uniform(0.5, 1.6) }, { "decay", dr.Uniform(0.02, 0.07) }, { "stiffness", dr.Uniform(0.8, 2.0) },
-                           { "filterCutoff", dr.Uniform(7000.0, 16000.0) }, { "filterResonance", dr.Uniform(0.0, 0.3) },
-                           { "volume", 0.7 }, { "width", dr.Uniform(0.2, 0.8) } });
-            h["material"] = { 'i', std::to_string(dr.Range(8)) };
-            const int sy = g.Add("Metallic", dr.Range(1 << 30), h);
+            // Field Synth metallic hat (musickits/sounds.py): noteNum 42 (closed) cleanly separates from open (>59).
+            drumSeq(2, 42, 20.0, sq);
+            const Params hp = MakeFieldSynthParams(kFieldHatCode, 1, {
+               { "metal", mk.Uniform(0.32, 0.62) }, { "shut", mk.Uniform(0.018, 0.048) },
+               { "ring", mk.Uniform(0.12, 0.24) }, { "grain", mk.Uniform(0.55, 0.82) },
+               { "cut", mk.Uniform(6000.0, 7800.0) }, { "hold", mk.Uniform(1.0, 1.45) }
+            });
+            const int sy = g.Add("Field Synth", 0, hp);
             g.Connect(sq, sy, true);
-            synthDrums.push_back({ 2, sy, -18.0f });
+            force["lane2_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 2, sy, -6.5f });
+         }
+         else
+         {
+            // A hat is mostly noise: band-passed hiss around 7-9 kHz with a short decay, and only a little ring of metal under it.
+            drumSeq(2, 84, 20.0, sq);
+            const int hz = noiseVoice(8, dr.Uniform(6500.0, 9500.0), dr.Uniform(0.15, 0.4), dr.Uniform(22.0, 80.0), 0.8);
+            g.Connect(sq, hz, true);
+            force["lane2_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 2, hz, -7.0f });
+            if (dr.Uniform() < 0.6)
+            {
+               Params h = F({ { "transient", dr.Uniform(0.5, 1.6) }, { "decay", dr.Uniform(0.02, 0.07) }, { "stiffness", dr.Uniform(0.8, 2.0) },
+                              { "filterCutoff", dr.Uniform(7000.0, 16000.0) }, { "filterResonance", dr.Uniform(0.0, 0.3) },
+                              { "volume", 0.7 }, { "width", dr.Uniform(0.2, 0.8) } });
+               h["material"] = { 'i', std::to_string(dr.Range(8)) };
+               const int sy = g.Add("Metallic", dr.Range(1 << 30), h);
+               g.Connect(sq, sy, true);
+               synthDrums.push_back({ 2, sy, -18.0f });
+            }
          }
       }
       // A snare, clap or toms from a synth, each about one take in three: noise
@@ -2581,25 +2800,56 @@ Compiled Compile(const Recipe& recipe)
       {
          int sq = 0;
          drumSeq(1, 49 + dr.Range(7), 25.0, sq); // 140-210 Hz body, the snare's fundamental
-         const int nz = noiseVoice(dr.Range(2) ? 6 : 2, dr.Uniform(1500.0, 4500.0), dr.Uniform(0.05, 0.3), dr.Uniform(60.0, 160.0), 0.8);
-         g.Connect(sq, nz, true);
-         const int bd = toneVoice(dr.Uniform(6.0, 12.0), dr.Uniform(15.0, 45.0), dr.Uniform(110.0, 220.0), dr.Range(2) ? 0 : 10, 4500.0);
-         g.Connect(sq, bd, true);
-         force["lane1_volume"] = { 'f', "0" };
-         synthDrums.push_back({ 1, nz, -6.0f });
-         synthDrums.push_back({ 1, bd, -3.0f });
+         if (mk.Uniform() < 0.6)
+         {
+            // Field Synth 2-mode body + noise wire snare (musickits/sounds.py).
+            const Params sp = MakeFieldSynthParams(kFieldSnareCode, 1, {
+               { "tone", mk.Uniform(0.38, 0.60) }, { "rattle", mk.Uniform(0.40, 0.72) },
+               { "length", mk.Uniform(0.075, 0.145) }, { "bright", mk.Uniform(0.20, 0.45) },
+               { "shell", mk.Uniform(0.42, 0.68) }, { "ringing", mk.Uniform(0.45, 0.85) }
+            });
+            const int sy = g.Add("Field Synth", 0, sp);
+            g.Connect(sq, sy, true);
+            force["lane1_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 1, sy, -4.0f });
+         }
+         else
+         {
+            const int nz = noiseVoice(dr.Range(2) ? 6 : 2, dr.Uniform(1500.0, 4500.0), dr.Uniform(0.05, 0.3), dr.Uniform(60.0, 160.0), 0.8);
+            g.Connect(sq, nz, true);
+            const int bd = toneVoice(dr.Uniform(6.0, 12.0), dr.Uniform(15.0, 45.0), dr.Uniform(110.0, 220.0), dr.Range(2) ? 0 : 10, 4500.0);
+            g.Connect(sq, bd, true);
+            force["lane1_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 1, nz, -6.0f });
+            synthDrums.push_back({ 1, bd, -3.0f });
+         }
       }
       if (*lanes[4] && dr.Uniform() < (subPart ? 0.75 : 0.33))
       {
          int sq = 0;
          drumSeq(4, 60, 20.0, sq);
-         const int nz = noiseVoice(6, dr.Uniform(900.0, 2800.0), dr.Uniform(0.1, 0.6), dr.Uniform(90.0, 280.0), 0.9);
-         g.Connect(sq, nz, true);
-         // The 909 clap is one noise burst retriggered about four times, ~11 ms apart.
-         const int bursts = g.Add("Delay", dr.Range(1 << 30), F({ { "mix", 0.5 }, { "timeMs", dr.Uniform(9.0, 16.0) }, { "feedback", dr.Uniform(0.3, 0.5) } }));
-         g.Connect(nz, bursts, false);
-         force["lane4_volume"] = { 'f', "0" };
-         synthDrums.push_back({ 4, bursts, -4.0f });
+         if (mk.Uniform() < 0.75)
+         {
+            // Native 3-burst clap (musickits/sounds.py): avoids mono-folding Delay feedback loop.
+            const Params cp = MakeFieldSynthParams(kFieldClapCode, 1, {
+               { "spread", mk.Uniform(0.0085, 0.0135) }, { "tail", mk.Uniform(0.085, 0.16) },
+               { "bright", mk.Uniform(0.26, 0.56) }, { "thump", mk.Uniform(0.0, 0.18) }
+            });
+            const int sy = g.Add("Field Synth", 0, cp);
+            g.Connect(sq, sy, true);
+            force["lane4_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 4, sy, -4.5f });
+         }
+         else
+         {
+            const int nz = noiseVoice(6, dr.Uniform(900.0, 2800.0), dr.Uniform(0.1, 0.6), dr.Uniform(90.0, 280.0), 0.9);
+            g.Connect(sq, nz, true);
+            // The 909 clap is one noise burst retriggered about four times, ~11 ms apart.
+            const int bursts = g.Add("Delay", dr.Range(1 << 30), F({ { "mix", 0.5 }, { "timeMs", dr.Uniform(9.0, 16.0) }, { "feedback", dr.Uniform(0.3, 0.5) } }));
+            g.Connect(nz, bursts, false);
+            force["lane4_volume"] = { 'f', "0" };
+            synthDrums.push_back({ 4, bursts, -4.0f });
+         }
       }
       // A struck head (owner's review, 2026-10-29: toms "sound like bass"; Farnell's Designing Sound and the membrane
       // modes): a body that drops in pitch as the head relaxes, the head's second mode about 1.59 times higher and
@@ -3392,11 +3642,36 @@ Compiled Compile(const Recipe& recipe)
          if (kind == 1) // the 808's sine takes no filter
             k["b.filterType"] = k["a.filterType"] = { 'i', "0" };
          const int sq = sequence(vel, note, rate, gate, steps);
-         const int sy = g.Add("Wavetable", sp.Range(1 << 30), k);
-         g.Connect(sq, sy, true);
-         synths.push_back(sy);
-         chans.push_back({ sy, 0.0f });
-         if (role == kWobble)
+         Rng mkAcid(std::string("musickits:acid:") + std::to_string(recipe.seed));
+         const bool useFieldAcid = (kind == 5) && mkAcid.Uniform() < 0.65;
+         int sy = 0;
+         if (useFieldAcid)
+         {
+            // Music Kits acid_box (acid.py): per-note randomized squelch, decay, slide, and shape.
+            const Params ap = MakeFieldSynthParams(kFieldAcidCode, 1, {
+               { "low", mkAcid.Uniform(165.0, 310.0) }, { "squelch", mkAcid.Uniform(5.0, 8.8) },
+               { "jump", mkAcid.Uniform(1.8, 3.0) }, { "decay", mkAcid.Uniform(0.09, 0.22) },
+               { "shape", mkAcid.Uniform(0.08, 0.38) }, { "wild", mkAcid.Uniform(0.38, 0.72) },
+               { "grind", mkAcid.Uniform(1.5, 2.8) }, { "body", mkAcid.Uniform(0.18, 0.42) },
+               { "release", mkAcid.Uniform(0.004, 0.015) }
+            });
+            sy = g.Add("Field Synth", 0, ap);
+            g.Connect(sq, sy, true);
+            Params hp = F({ { "freq", 38.0 }, { "q", 0.707 }, { "mix", 1.0 }, { "gain", 0.0 }, { "envAmount", 0.0 }, { "drive", 0.0 } });
+            hp["type"] = { 'f', "4" }; // AudioFilterDsp::kHP24
+            const int cut38 = g.Add("Audio Filter", 0, hp);
+            g.Connect(sy, cut38, false);
+            synths.push_back(sy);
+            chans.push_back({ cut38, 0.0f });
+         }
+         else
+         {
+            sy = g.Add("Wavetable", sp.Range(1 << 30), k);
+            g.Connect(sq, sy, true);
+            synths.push_back(sy);
+            chans.push_back({ sy, 0.0f });
+         }
+         if (role == kWobble && !useFieldAcid)
          {
             // The wobble: the filter swept in time, a quarter, eighth, triplet or sixteenth.
             static const double kWob[] = { 1.0, 0.5, 0.5, 2.0 / 3.0, 0.25 };
@@ -4254,14 +4529,40 @@ Compiled Compile(const Recipe& recipe)
       g.Connect(from, f, false);
       return f;
    };
+   // Music Kits cut_space / clear EQ shaping (more.py, mixdown.py, ref_match.py):
+   // removes 200-400 Hz mud build-up, tames 2.5-5 kHz harshness, and shelves extreme air.
+   auto clearEq = [&](int from, double hpHz, double mudDipDb, double harshDipDb, double airDb, double airHz)
+   {
+      Params eq = F({
+         { "band1Type", hpHz > 0.0 ? 4.0 : 0.0 }, { "band1Freq", hpHz > 0.0 ? hpHz : 80.0 }, { "band1Q", 0.707 }, { "band1Gain", 0.0 },
+         { "band2Freq", 290.0 }, { "band2Q", 0.8 }, { "band2Gain", mudDipDb },
+         { "band3Freq", 3300.0 }, { "band3Q", 0.8 }, { "band3Gain", harshDipDb },
+         { "band5Freq", airHz }, { "band5Q", 0.707 }, { "band5Gain", airDb }
+      });
+      const int f = g.Add("EQ", 0, eq);
+      g.Connect(from, f, false);
+      return f;
+   };
    if (sendBus)
    {
       std::vector<std::pair<int, float>> low, mid;
       for (const auto& ch : chans)
          (lowNodes.count(ch.first) ? low : mid).push_back({ ch.first, ch.second + st.trim });
-      int midEnd = mid.empty() ? 0 : mixOf(mid, {});
+      // Gentle symmetric stereo spread across upper/melodic layers while keeping low end dead centre
+      // (musickits target side: -3 to -7 dB against mid).
+      std::vector<double> midPans;
+      if (mid.size() > 1)
+      {
+         midPans.resize(mid.size(), 0.0);
+         for (size_t i = 0; i < mid.size(); i++)
+         {
+            const double t = (double)i / (double)(mid.size() - 1) * 2.0 - 1.0; // -1..1
+            midPans[i] = t * 0.42;
+         }
+      }
+      int midEnd = mid.empty() ? 0 : mixOf(mid, midPans);
       if (full && midEnd != 0)
-         midEnd = highPass(midEnd, 150.0); // the kit and the bass own the room under 150 Hz
+         midEnd = clearEq(highPass(midEnd, 150.0), 0.0, -1.5, -2.5, -1.5, 10500.0);
       std::vector<std::pair<int, float>> bus;
       if (!low.empty())
          bus.push_back({ mixOf(low, {}), 0.0f });
@@ -4275,7 +4576,8 @@ Compiled Compile(const Recipe& recipe)
          g.Connect(midEnd, rv, false);
          // Equal-power insert at mix m is dry cos, wet sin; the same balance as a send is tan(pi m / 2).
          const double retDb = 20.0 * std::log10(std::max(1e-4, std::tan(M_PI * 0.5 * std::clamp(wet, 0.0, 0.98))));
-         bus.push_back({ highPass(rv, 250.0), (float)retDb });
+         // Shape the reverb return (more.py::cut_space): 320 Hz HP24 + 3.3 kHz -3 dB dip + 8 kHz -2 dB shelf.
+         bus.push_back({ clearEq(rv, 320.0, 0.0, -3.0, -2.0, 8000.0), (float)retDb });
       }
       end = mixOf(bus, {});
    }
@@ -4315,9 +4617,21 @@ Compiled Compile(const Recipe& recipe)
          end = bc;
       }
    }
+   // Tame harshness & extreme air on bright drum layers (never touching kicks' low end).
+   if (part == Part::Hats || part == Part::Snares || part == Part::Drums)
+      end = clearEq(end, 0.0, 0.0, -2.0, -1.5, 10500.0);
    if (reverbOn)
    {
       const bool wide = std::string(st.family) == "ambient" || pads || fxPart || texPart;
+      // Delay runs BEFORE Chorus so DelayKernel's mono sum never collapses Chorus stereo width (HANDOFF.md).
+      if (pads && padDelay)
+      {
+         const double dlMix = hasNeuralFx ? std::clamp((double)lastNeuralFx.delayMix, 0.08, 0.45) : padDelayMix;
+         const int dl = g.Add("Delay", seed(), F({ { "mix", dlMix }, { "timeMs", padDelayBeats * 60000.0 / out.bpm }, { "feedback", padDelayFb },
+                                                   { "tone", -0.4 }, { "bounce", 1.0 }, { "sync", 0.0 } }));
+         g.Connect(end, dl, false);
+         end = dl;
+      }
       if (pads)
       {
          Rng cr(std::string("padchorus:") + std::to_string(recipe.seed));
@@ -4327,14 +4641,6 @@ Compiled Compile(const Recipe& recipe)
          g.Connect(end, ch, false);
          end = ch;
       }
-      if (pads && padDelay)
-      {
-         const double dlMix = hasNeuralFx ? std::clamp((double)lastNeuralFx.delayMix, 0.08, 0.45) : padDelayMix;
-         const int dl = g.Add("Delay", seed(), F({ { "mix", dlMix }, { "timeMs", padDelayBeats * 60000.0 / out.bpm }, { "feedback", padDelayFb },
-                                                   { "tone", -0.4 } }));
-         g.Connect(end, dl, false);
-         end = dl;
-      }
       double rvMix = pads ? padWet : ownSpace ? specialWet : wide ? 0.45 : drumPart ? 0.05 : 0.15;
       double rvDec = pads ? padDecay : ownSpace ? specialDecay : wide ? 3.0 : drumPart ? 0.5 : 1.2;
       if (hasNeuralFx && !drumPart)
@@ -4342,9 +4648,12 @@ Compiled Compile(const Recipe& recipe)
          rvMix = std::clamp(0.65 * (double)lastNeuralFx.reverbMix + 0.35 * rvMix, 0.05, pads ? 0.65 : 0.45);
          rvDec = std::clamp(0.65 * (0.4 + 4.5 * (double)lastNeuralFx.reverbDecay) + 0.35 * rvDec, 0.35, pads ? 6.0 : 3.2);
       }
-      const int rv = g.Add("Reverb", seed(), F({ { "mix", rvMix }, { "decay", rvDec } }));
+      // Parallel shaped reverb return keeps dry warmth intact while preventing muddy/harsh tails.
+      const int rv = g.Add("Reverb", seed(), F({ { "mix", 1.0 }, { "decay", rvDec } }));
       g.Connect(end, rv, false);
-      end = rv;
+      const double retDb = 20.0 * std::log10(std::max(1e-4, std::tan(M_PI * 0.5 * std::clamp(rvMix, 0.0, 0.98))));
+      const int wetEnd = clearEq(rv, drumPart ? 250.0 : 320.0, 0.0, -3.0, -2.0, 8000.0);
+      end = mixOf({ { end, 0.0f }, { wetEnd, (float)retDb } }, {});
    }
    }
    // The master's floor: nothing under 30 Hz. A voice an octave down under a low note plays near 20 Hz, which no

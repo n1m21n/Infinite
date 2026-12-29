@@ -31,21 +31,17 @@ void StereoKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
       float l = in.channels[0][i];
       float r = in.channels[1][i];
 
-      // Bass-mono fold: below `bassMonoHz`, force the two channels to their
-      // shared low band; above it, each channel keeps its own high band.
-      // 0 Hz means "off" - both SVFs sit at their reset (silent) low output
-      // and every high output equals the dry signal.
+      // Bass-mono fold: high-pass the side component only so mid is untouched
+      // (bit-flat 0 dB with zero phase shift at every frequency) and side rolls
+      // off monotonically at -12 dB/oct below `bassMonoHz` with no overshoot.
       if (bassMonoHz > 0.0f)
       {
          mSvfL.SetSampleRate(mSampleRate);
          mSvfL.SetCutoff(bassMonoHz, 0.707f);
-         mSvfR.SetSampleRate(mSampleRate);
-         mSvfR.SetCutoff(bassMonoHz, 0.707f);
-         const DspMath::TptSvf::Outputs oL = mSvfL.Process(l);
-         const DspMath::TptSvf::Outputs oR = mSvfR.Process(r);
-         const float lowMid = 0.5f * (oL.low + oR.low);
-         l = oL.high + lowMid;
-         r = oR.high + lowMid;
+         const float midIn = 0.5f * (l + r);
+         const float sideHi = mSvfL.Process(0.5f * (l - r)).high;
+         l = midIn + sideHi;
+         r = midIn - sideHi;
       }
 
       const float mid = 0.5f * (l + r);

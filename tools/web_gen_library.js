@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const factory = require(path.resolve(process.argv[2]));
 const site = path.resolve(process.argv[3]);
 const PER = parseInt(process.argv[4] || process.env.PER || '8', 10); // takes per part: default 8 (15 parts x 8 = 120 recipes per round)
-const PARTS = { synths: 1, keys: 9, leads: 10, pads: 2, plucks: 3, textures: 11, bass: 6, drums: 5, kicks: 12, snares: 13, hats: 14, toms: 15, percussion: 4, fx: 7, foley: 8 };
+const PARTS = { synths: 1, keys: 9, piano: 18, leads: 10, strings: 16, winds: 17, pads: 2, plucks: 3, textures: 11, bass: 6, drums: 5, kicks: 12, snares: 13, hats: 14, toms: 15, percussion: 4, fx: 7, foley: 8 };
 const KEYLESS = new Set(['drums', 'percussion', 'kicks', 'snares', 'hats', 'toms', 'fx', 'foley']);
 const SHORT = new Set(['kicks', 'snares', 'hats', 'toms']);
 factory().then(M => {
