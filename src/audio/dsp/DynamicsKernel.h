@@ -166,6 +166,8 @@ public:
          {
             mLastReleaseMs = releaseMs;
             mLastReleaseCoeff = expf(-1.0f / (releaseMs * 0.001f * sr));
+            const float slowRelMs = std::clamp(releaseMs * 1.5f, 400.0f, 1500.0f);
+            mLastSlowRelCoeff = expf(-1.0f / (slowRelMs * 0.001f * sr));
          }
          const float releaseCoeff = mLastReleaseCoeff;
 
@@ -226,10 +228,8 @@ public:
             {
                // Fast transient release (40 ms) + slow cell release (400-1500 ms),
                // weighted by how hard it has been working.
-               const float slowRelMs = std::clamp(releaseMs * 1.5f, 400.0f, 1500.0f);
-               const float slowRelCoeff = expf(-1.0f / (slowRelMs * 0.001f * sr));
                const float optoWeight = std::clamp(mOptoMemoryDb / 12.0f, 0.2f, 0.85f);
-               const float effRelCoeff = fastRelCoeff * (1.0f - optoWeight) + slowRelCoeff * optoWeight;
+               const float effRelCoeff = fastRelCoeff * (1.0f - optoWeight) + mLastSlowRelCoeff * optoWeight;
                mSmoothedReductionDb = targetReductionDb + (mSmoothedReductionDb - targetReductionDb) * effRelCoeff;
                mOptoMemoryDb += (targetReductionDb - mOptoMemoryDb) * 0.0002f;
             }
@@ -304,6 +304,7 @@ private:
    float mLastAttackCoeff = 0.0f;
    float mLastReleaseMs = std::numeric_limits<float>::quiet_NaN();
    float mLastReleaseCoeff = 0.0f;
+   float mLastSlowRelCoeff = 0.0f; // opto's slow stage, follows mLastReleaseMs
    float mLastWarmFc = std::numeric_limits<float>::quiet_NaN();
    float mLastWarmCoeff = 1.0f;
 

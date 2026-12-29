@@ -13,10 +13,9 @@ void TransientShaperKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffe
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 8));
 
-   const float fastAtk = expf(-1.0f / (0.0005f * (float)mSampleRate));  // 0.5ms
-   const float fastRel = expf(-1.0f / (0.030f * (float)mSampleRate));   // 30ms
-   const float slowAtk = expf(-1.0f / (0.030f * (float)mSampleRate));   // 30ms
-   const float slowRel = expf(-1.0f / (0.300f * (float)mSampleRate));   // 300ms
+   if (mCoeffRate != mSampleRate) // PushParams can move the rate too
+      UpdateCoeffs();
+   const float fastAtk = mFastAtk, fastRel = mFastRel, slowAtk = mSlowAtk, slowRel = mSlowRel;
 
    float blockTransient = 0.0f;
 
