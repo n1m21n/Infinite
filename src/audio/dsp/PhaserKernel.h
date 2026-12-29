@@ -70,6 +70,8 @@ public:
       mPhase = 0.0;
       mDriftLfo.Reset();
       mFbL = mFbR = 0.0f;
+      mLastFcL = mLastFcR = -1.0f;
+      mLastSr = -1.0f;
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -113,4 +115,7 @@ private:
 
    // Analog mode components
    AnalogDsp::DriftLfo mDriftLfo;
+
+   float mLastFcL = -1.0f, mLastFcR = -1.0f, mLastSr = -1.0f;
+   float mLastAL = 0.0f, mLastAR = 0.0f;
 };

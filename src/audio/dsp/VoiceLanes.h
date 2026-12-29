@@ -99,21 +99,39 @@ namespace VoiceSimd
             st.gd = p.GroupDelay();
             st.centre = p.Centre();
             const std::vector<float>& odd = p.OddTaps();
+            const std::vector<int>& oddIdx = p.OddIndex();
             const std::vector<float>& up = p.UpTaps();
-            st.odd = odd;
-            st.oddIndex = p.OddIndex();
-            st.upTaps = up;
             st.parity = p.OddParity();
             st.symDown = (odd.size() % 2 == 0) && !odd.empty();
             for (size_t k = 0; st.symDown && k < odd.size() / 2; k++)
-               if (odd[k] != odd[odd.size() - 1 - k] || st.oddIndex[k] != st.parity + 2 * (int)k)
+               if (odd[k] != odd[odd.size() - 1 - k] || oddIdx[k] != st.parity + 2 * (int)k)
                   st.symDown = false;
             st.symUp = (up.size() % 2 == 0) && !up.empty();
             for (size_t k = 0; st.symUp && k < up.size() / 2; k++)
                if (up[k] != up[up.size() - 1 - k])
                   st.symUp = false;
-            st.halfOdd.assign(odd.begin(), odd.begin() + odd.size() / 2);
-            st.halfUp.assign(up.begin(), up.begin() + up.size() / 2);
+            if (st.symDown)
+            {
+               st.halfOdd.assign(odd.begin(), odd.begin() + odd.size() / 2);
+               std::vector<float>().swap(st.odd);
+               std::vector<int>().swap(st.oddIndex);
+            }
+            else
+            {
+               std::vector<float>().swap(st.halfOdd);
+               st.odd = odd;
+               st.oddIndex = oddIdx;
+            }
+            if (st.symUp)
+            {
+               st.halfUp.assign(up.begin(), up.begin() + up.size() / 2);
+               std::vector<float>().swap(st.upTaps);
+            }
+            else
+            {
+               std::vector<float>().swap(st.halfUp);
+               st.upTaps = up;
+            }
             st.upSize = p.UpSize();
             st.downSize = p.DownSize();
             st.upHist.assign((size_t)st.upSize * 2 * 4, 0.0f);

@@ -529,11 +529,14 @@ namespace MetallicDsp
 
       inline void Process(float in, float slew, float& outL, float& outR)
       {
-         a1 += (targetA1 - a1) * slew;
-         a2 += (targetA2 - a2) * slew;
-         gain += (targetGain - gain) * slew;
-         panL += (targetPanL - panL) * slew;
-         panR += (targetPanR - panR) * slew;
+         if (a1 != targetA1 || a2 != targetA2 || gain != targetGain || panL != targetPanL || panR != targetPanR)
+         {
+            a1 += (targetA1 - a1) * slew;
+            a2 += (targetA2 - a2) * slew;
+            gain += (targetGain - gain) * slew;
+            panL += (targetPanL - panL) * slew;
+            panR += (targetPanR - panR) * slew;
+         }
 
          const double y = (double)(gain * in) + a1 * s1 + a2 * s2;
          s2 = s1;

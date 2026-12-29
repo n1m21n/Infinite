@@ -112,9 +112,22 @@ namespace FilterModels
    inline float Slope(float v)
    {
       INFINITE_NO_FMA
-      return std::fabs(v) < 1.0e-4f ? 1.0f : DspMath::FastTanh(v) / v;
+      const float av = std::fabs(v);
+      if (av < 3.0f)
+      {
+         const float c2 = v * v;
+         return (27.0f + c2) / (27.0f + 9.0f * c2);
+      }
+      return 1.0f / av;
    }
-   inline F4 Slope(F4 v) { return SelectLess(Abs(v), F4(1.0e-4f), F4(1.0f), VoiceSimd::FastTanh(v) / v); }
+   inline F4 Slope(F4 v)
+   {
+      INFINITE_NO_FMA
+      const F4 c = Clamp(v, F4(-3.0f), F4(3.0f));
+      const F4 av = Abs(v);
+      const F4 c2 = c * c;
+      return SelectLess(av, F4(3.0f), (F4(27.0f) + c2) / (F4(27.0f) + F4(9.0f) * c2), F4(1.0f) / av);
+   }
 
    inline float Tanh(float v) { return DspMath::FastTanh(v); }
    inline F4 Tanh(F4 v) { return VoiceSimd::FastTanh(v); }

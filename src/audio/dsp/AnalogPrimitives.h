@@ -95,26 +95,30 @@ namespace AnalogDsp
    // `ditherLsb` is added before rounding, in units of one quantisation
    // step of the compressed signal (0 = undithered, the previous behaviour
    // exactly).
-   inline float MuLawQuantize(float x, float bits, float mu = 255.0f, float ditherLsb = 0.0f)
+   inline float MuLawQuantizePrepared(float x, float steps, float mu, float invLogMu, float invMu, float ditherLsb = 0.0f)
    {
       const float clamped = std::clamp(x, -1.0f, 1.0f);
       const float sgn = clamped < 0.0f ? -1.0f : 1.0f;
       const float absX = std::fabs(clamped);
 
       // Compress: y = sgn * ln(1 + mu*|x|) / ln(1 + mu)
-      const float logMu = logf(1.0f + mu);
-      const float y = sgn * (logf(1.0f + mu * absX) / logMu);
+      const float y = sgn * (logf(1.0f + mu * absX) * invLogMu);
 
       // Uniform quantization in compressed space (signed, so dither can
       // cross zero symmetrically; std::round is odd, so at zero dither this
       // matches quantising |y| and restoring the sign).
-      const float levels = powf(2.0f, std::clamp(bits, 1.0f, 16.0f));
-      const float steps = levels * 0.5f;
       const float yQuant = std::clamp(std::round(y * steps + ditherLsb) / steps, -1.0f, 1.0f);
 
       // Expand: x_recon = sgn * ((1 + mu)^|yQuant| - 1) / mu
       const float qs = yQuant < 0.0f ? -1.0f : 1.0f;
-      return qs * (powf(1.0f + mu, std::fabs(yQuant)) - 1.0f) / mu;
+      return qs * (powf(1.0f + mu, std::fabs(yQuant)) - 1.0f) * invMu;
+   }
+
+   inline float MuLawQuantize(float x, float bits, float mu = 255.0f, float ditherLsb = 0.0f)
+   {
+      const float invLogMu = 1.0f / logf(1.0f + mu);
+      const float levels = powf(2.0f, std::clamp(bits, 1.0f, 16.0f));
+      return MuLawQuantizePrepared(x, levels * 0.5f, mu, invLogMu, 1.0f / mu, ditherLsb);
    }
 
    // Slow LFO with secondary rate drift for wow & flutter / BBD clock drift

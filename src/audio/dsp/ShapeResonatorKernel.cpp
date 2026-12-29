@@ -293,6 +293,7 @@ void ShapeResonatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer
       float* re = mRe[cs];
       float* im = mIm[cs];
       Coeffs cur = from, step;
+      bool gliding = false;
       for (int m = 0; m < n; m++)
       {
          if (m >= from.n)
@@ -305,26 +306,47 @@ void ShapeResonatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer
          step.c[m] = (mCur.c[m] - cur.c[m]) * invFrames;
          step.s[m] = (mCur.s[m] - cur.s[m]) * invFrames;
          step.gOut[m] = (mCur.gOut[m] - cur.gOut[m]) * invFrames;
+         if (step.bIn[m] != 0.0f || step.c[m] != 0.0f || step.s[m] != 0.0f || step.gOut[m] != 0.0f)
+            gliding = true;
       }
-      for (int s = 0; s < out.numFrames; s++)
+      if (gliding)
       {
-         const float xs = x[s];
-         float sum = 0.0f;
-         for (int m = 0; m < n; m++)
+         for (int s = 0; s < out.numFrames; s++)
          {
-            cur.bIn[m] += step.bIn[m];
-            cur.c[m] += step.c[m];
-            cur.s[m] += step.s[m];
-            cur.gOut[m] += step.gOut[m];
-            const float t = re[m] + cur.bIn[m] * xs;
-            re[m] = cur.c[m] * t - cur.s[m] * im[m];
-            im[m] = cur.s[m] * t + cur.c[m] * im[m];
-            sum += cur.gOut[m] * im[m];
+            const float xs = x[s];
+            float sum = 0.0f;
+            for (int m = 0; m < n; m++)
+            {
+               cur.bIn[m] += step.bIn[m];
+               cur.c[m] += step.c[m];
+               cur.s[m] += step.s[m];
+               cur.gOut[m] += step.gOut[m];
+               const float t = re[m] + cur.bIn[m] * xs;
+               re[m] = cur.c[m] * t - cur.s[m] * im[m];
+               im[m] = cur.s[m] * t + cur.c[m] * im[m];
+               sum += cur.gOut[m] * im[m];
+            }
+            // Safety clip only: linear below the knee, so normal hits pass clean;
+            // a sustained tone parked on a long-ringing mode still builds (a
+            // resonator's steady-state gain is ~1/sqrt(1-r)) and is bounded here.
+            y[s] = DspMath::SoftCeiling(sum);
          }
-         // Safety clip only: linear below the knee, so normal hits pass clean;
-         // a sustained tone parked on a long-ringing mode still builds (a
-         // resonator's steady-state gain is ~1/sqrt(1-r)) and is bounded here.
-         y[s] = DspMath::SoftCeiling(sum);
+      }
+      else
+      {
+         for (int s = 0; s < out.numFrames; s++)
+         {
+            const float xs = x[s];
+            float sum = 0.0f;
+            for (int m = 0; m < n; m++)
+            {
+               const float t = re[m] + cur.bIn[m] * xs;
+               re[m] = cur.c[m] * t - cur.s[m] * im[m];
+               im[m] = cur.s[m] * t + cur.c[m] * im[m];
+               sum += cur.gOut[m] * im[m];
+            }
+            y[s] = DspMath::SoftCeiling(sum);
+         }
       }
    }
 
