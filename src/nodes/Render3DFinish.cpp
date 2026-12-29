@@ -169,8 +169,8 @@ void Render3DNode::RunFinish()
          GLUtil::RunShaderPass(to, mProgGlare, [&]() {
             Bind(mProgGlare, 0, from, "uSrc");
             Bind(mProgGlare, 1, below, "uBelow");
-            glUniform1i(GLUtil::UniformLoc(mProgGlare, "uStep"), step);
-            glUniform2f(GLUtil::UniformLoc(mProgGlare, "uTexel"), 1.0f / (float)tw, 1.0f / (float)th);
+            glUniform1i(INFINITE_UNIFORM_LOC(mProgGlare, "uStep"), step);
+            glUniform2f(INFINITE_UNIFORM_LOC(mProgGlare, "uTexel"), 1.0f / (float)tw, 1.0f / (float)th);
          });
       };
       if (ok && levels > 0)
@@ -192,14 +192,14 @@ void Render3DNode::RunFinish()
       const unsigned int p = mProgFinish;
       Bind(p, 0, src, "uSrc");
       Bind(p, 1, wide, "uGlareTex");
-      glUniform1f(GLUtil::UniformLoc(p, "uGlare"), wide != src ? std::clamp(glare, 0.0f, 1.0f) : 0.0f);
-      glUniform1f(GLUtil::UniformLoc(p, "uContrast"), std::clamp(contrast, 0.1f, 8.0f));
-      glUniform1f(GLUtil::UniformLoc(p, "uVignette"), std::clamp(vignette, 0.0f, 1.0f));
-      glUniform1f(GLUtil::UniformLoc(p, "uGrain"), std::clamp(grain, 0.0f, 1.0f));
-      glUniform1f(GLUtil::UniformLoc(p, "uCell"), std::max(1.0f, std::clamp(grainSize, 0.25f, 32.0f) * (float)std::min(w, h) / 1080.0f));
-      glUniform1f(GLUtil::UniformLoc(p, "uDither"), floatOutput ? 0.0f : 1.0f / 255.0f);
-      glUniform2f(GLUtil::UniformLoc(p, "uSize"), (float)w, (float)h);
-      glUniform1ui(GLUtil::UniformLoc(p, "uSeed"), seed);
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uGlare"), wide != src ? std::clamp(glare, 0.0f, 1.0f) : 0.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uContrast"), std::clamp(contrast, 0.1f, 8.0f));
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uVignette"), std::clamp(vignette, 0.0f, 1.0f));
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uGrain"), std::clamp(grain, 0.0f, 1.0f));
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uCell"), std::max(1.0f, std::clamp(grainSize, 0.25f, 32.0f) * (float)std::min(w, h) / 1080.0f));
+      glUniform1f(INFINITE_UNIFORM_LOC(p, "uDither"), floatOutput ? 0.0f : 1.0f / 255.0f);
+      glUniform2f(INFINITE_UNIFORM_LOC(p, "uSize"), (float)w, (float)h);
+      glUniform1ui(INFINITE_UNIFORM_LOC(p, "uSeed"), seed);
    });
    glActiveTexture(GL_TEXTURE0);
    if (wasDepth) glEnable(GL_DEPTH_TEST);

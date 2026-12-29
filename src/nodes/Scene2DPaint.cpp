@@ -1792,32 +1792,32 @@ void Scene2DNode::ApplyFill(Surface& s, int sw, int sh, const Layer& l, unsigned
    {
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, s.fbo.tex);
-      glUniform1i(GLUtil::UniformLoc(prog, "uSurf"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSurf"), 0);
       glActiveTexture(GL_TEXTURE1);
       glBindTexture(GL_TEXTURE_2D, coverage);
-      glUniform1i(GLUtil::UniformLoc(prog, "uCov"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uCov"), 1);
       glActiveTexture(GL_TEXTURE2);
       glBindTexture(GL_TEXTURE_2D, sel);
-      glUniform1i(GLUtil::UniformLoc(prog, "uSel"), 2);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSel"), 2);
       glActiveTexture(GL_TEXTURE0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uHasCov"), coverage != 0 ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uHasSel"), sel != 0 ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uOp"), kind == -3 ? 3 : kind == -2 ? 2 : kind < 0 ? 1 : 0);
-      glUniform2f(GLUtil::UniformLoc(prog, "uSurfSize"), (float)sw, (float)sh);
-      glUniform2f(GLUtil::UniformLoc(prog, "uBox"), bw, bh);
-      glUniform2f(GLUtil::UniformLoc(prog, "uDoc"), (float)mDoc.w, (float)mDoc.h);
-      glUniform3f(GLUtil::UniformLoc(prog, "uMA"), m[0], m[1], m[2]);
-      glUniform3f(GLUtil::UniformLoc(prog, "uMB"), m[3], m[4], m[5]);
-      glUniform4fv(GLUtil::UniformLoc(prog, "uColA"), 1, colA != nullptr ? colA : zero);
-      glUniform4fv(GLUtil::UniformLoc(prog, "uColB"), 1, colB != nullptr ? colB : zero);
-      glUniform1i(GLUtil::UniformLoc(prog, "uKind"), std::max(0, kind));
-      glUniform2f(GLUtil::UniformLoc(prog, "uP0"), p0 != nullptr ? p0[0] : 0.0f, p0 != nullptr ? p0[1] : 0.0f);
-      glUniform2f(GLUtil::UniformLoc(prog, "uP1"), p1 != nullptr ? p1[0] : 1.0f, p1 != nullptr ? p1[1] : 1.0f);
-      glUniform1f(GLUtil::UniformLoc(prog, "uOpacity"), std::clamp(opacity, 0.0f, 1.0f));
-      glUniform1i(GLUtil::UniformLoc(prog, "uLock"), (EffectiveLock(l) & kLockAlpha) != 0 ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uExtend"), mGradExtend);
-      glUniform1i(GLUtil::UniformLoc(prog, "uDither"), mGradDither ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(prog, "uMethod"), mGradMethod);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uHasCov"), coverage != 0 ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uHasSel"), sel != 0 ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uOp"), kind == -3 ? 3 : kind == -2 ? 2 : kind < 0 ? 1 : 0);
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uSurfSize"), (float)sw, (float)sh);
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uBox"), bw, bh);
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uDoc"), (float)mDoc.w, (float)mDoc.h);
+      glUniform3f(INFINITE_UNIFORM_LOC(prog, "uMA"), m[0], m[1], m[2]);
+      glUniform3f(INFINITE_UNIFORM_LOC(prog, "uMB"), m[3], m[4], m[5]);
+      glUniform4fv(INFINITE_UNIFORM_LOC(prog, "uColA"), 1, colA != nullptr ? colA : zero);
+      glUniform4fv(INFINITE_UNIFORM_LOC(prog, "uColB"), 1, colB != nullptr ? colB : zero);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uKind"), std::max(0, kind));
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uP0"), p0 != nullptr ? p0[0] : 0.0f, p0 != nullptr ? p0[1] : 0.0f);
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uP1"), p1 != nullptr ? p1[0] : 1.0f, p1 != nullptr ? p1[1] : 1.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(prog, "uOpacity"), std::clamp(opacity, 0.0f, 1.0f));
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uLock"), (EffectiveLock(l) & kLockAlpha) != 0 ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uExtend"), mGradExtend);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uDither"), mGradDither ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uMethod"), mGradMethod);
    });
    GLint prevRead = 0;
    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevRead);
@@ -3579,10 +3579,10 @@ unsigned Scene2DNode::SelectionOverlay(float time, bool quick)
    {
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, sel);
-      glUniform1i(GLUtil::UniformLoc(prog, "uSel"), 0);
-      glUniform2f(GLUtil::UniformLoc(prog, "uPx"), 1.0f / (float)mDoc.w, 1.0f / (float)mDoc.h);
-      glUniform1f(GLUtil::UniformLoc(prog, "uTime"), time);
-      glUniform1i(GLUtil::UniformLoc(prog, "uQuick"), quick ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSel"), 0);
+      glUniform2f(INFINITE_UNIFORM_LOC(prog, "uPx"), 1.0f / (float)mDoc.w, 1.0f / (float)mDoc.h);
+      glUniform1f(INFINITE_UNIFORM_LOC(prog, "uTime"), time);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uQuick"), quick ? 1 : 0);
    });
    mSelOverlayQuick = quick && !live;
    mSelOverlaySrc = sel;
@@ -6307,11 +6307,11 @@ bool Scene2DNode::MeshWarp(int id, const std::vector<std::string>& from, const W
    }
    const unsigned prog = mWarpProgram, tex = src->fbo.tex, selTex = useSel ? mWarpSel.tex : 0;
    auto bindSel = [&](bool isMask) {
-      glUniform1i(GLUtil::UniformLoc(prog, "uIsMask"), isMask ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uIsMask"), isMask ? 1 : 0);
       glActiveTexture(GL_TEXTURE1);
       glBindTexture(GL_TEXTURE_2D, selTex);
-      glUniform1i(GLUtil::UniformLoc(prog, "uSel"), 1);
-      glUniform1i(GLUtil::UniformLoc(prog, "uUseSel"), useSel ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSel"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uUseSel"), useSel ? 1 : 0);
       glActiveTexture(GL_TEXTURE0);
    };
    GLUtil::DrawPass(it->second.fbo, prog, [&]() {
@@ -6321,13 +6321,13 @@ bool Scene2DNode::MeshWarp(int id, const std::vector<std::string>& from, const W
       const GLint filt = nearest ? GL_NEAREST : GL_LINEAR;
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filt);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filt);
-      glUniform1i(GLUtil::UniformLoc(prog, "uSrc"), 0);
-      glUniform2fv(GLUtil::UniformLoc(prog, "uD"), nx * ny, d.data());
-      glUniform1fv(GLUtil::UniformLoc(prog, "uUs"), nx, moved.us.data());
-      glUniform1fv(GLUtil::UniformLoc(prog, "uVs"), ny, moved.vs.data());
-      glUniform1i(GLUtil::UniformLoc(prog, "uNx"), nx);
-      glUniform1i(GLUtil::UniformLoc(prog, "uNy"), ny);
-      glUniform4fv(GLUtil::UniformLoc(prog, "uR"), 1, box);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSrc"), 0);
+      glUniform2fv(INFINITE_UNIFORM_LOC(prog, "uD"), nx * ny, d.data());
+      glUniform1fv(INFINITE_UNIFORM_LOC(prog, "uUs"), nx, moved.us.data());
+      glUniform1fv(INFINITE_UNIFORM_LOC(prog, "uVs"), ny, moved.vs.data());
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uNx"), nx);
+      glUniform1i(INFINITE_UNIFORM_LOC(prog, "uNy"), ny);
+      glUniform4fv(INFINITE_UNIFORM_LOC(prog, "uR"), 1, box);
    });
    if (nearest)
    {
@@ -6350,13 +6350,13 @@ bool Scene2DNode::MeshWarp(int id, const std::vector<std::string>& from, const W
             bindSel(true);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, mtex);
-            glUniform1i(GLUtil::UniformLoc(prog, "uSrc"), 0);
-            glUniform2fv(GLUtil::UniformLoc(prog, "uD"), nx * ny, d.data());
-            glUniform1fv(GLUtil::UniformLoc(prog, "uUs"), nx, moved.us.data());
-            glUniform1fv(GLUtil::UniformLoc(prog, "uVs"), ny, moved.vs.data());
-            glUniform1i(GLUtil::UniformLoc(prog, "uNx"), nx);
-            glUniform1i(GLUtil::UniformLoc(prog, "uNy"), ny);
-            glUniform4fv(GLUtil::UniformLoc(prog, "uR"), 1, box);
+            glUniform1i(INFINITE_UNIFORM_LOC(prog, "uSrc"), 0);
+            glUniform2fv(INFINITE_UNIFORM_LOC(prog, "uD"), nx * ny, d.data());
+            glUniform1fv(INFINITE_UNIFORM_LOC(prog, "uUs"), nx, moved.us.data());
+            glUniform1fv(INFINITE_UNIFORM_LOC(prog, "uVs"), ny, moved.vs.data());
+            glUniform1i(INFINITE_UNIFORM_LOC(prog, "uNx"), nx);
+            glUniform1i(INFINITE_UNIFORM_LOC(prog, "uNy"), ny);
+            glUniform4fv(INFINITE_UNIFORM_LOC(prog, "uR"), 1, box);
          });
       }
    }
