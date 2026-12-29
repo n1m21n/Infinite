@@ -4,7 +4,7 @@ slug: "one-meaning"
 status: "validated"
 owner: "naman"
 date: "2026-12-29"
-commit_sha: "8d71c56ed9c4cff276967d9fa25ab9fa84040732"
+commit_sha: "16e9fb440fa5a1ce9a0202b8f59d200aecd707c9"
 prior_art: "docs/prior-art/2026-12-26-one-meaning.md"
 ---
 
