@@ -1,7 +1,9 @@
 #include "Wavetable.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
+#include <thread>
 #include <vector>
 
 namespace
@@ -828,9 +830,13 @@ namespace
       for (int L = 0; L < kMipLevels; L++)
          ceilings[L] = kMaxHarmonic >> L;
 
-      std::vector<float> accum(kFrameSize);
-      for (int table = 0; table < kNumTables; table++)
+      // The tables do not depend on each other, so each core takes the next one; the first synth added waits
+      // for this on the main thread.
+      std::atomic<int> nextTable{ 0 };
+      const auto buildTables = [&]
       {
+         std::vector<float> accum(kFrameSize);
+         for (int table = nextTable++; table < kNumTables; table = nextTable++)
          for (int frame = 0; frame < kFrames; frame++)
          {
             const float t = kFrames > 1 ? (float)frame / (float)(kFrames - 1) : 0.0f;
@@ -870,7 +876,14 @@ namespace
                   dst[i] *= norm;
             }
          }
-      }
+      };
+      std::vector<std::thread> helpers;
+      const int cores = (int)std::thread::hardware_concurrency();
+      for (int i = 1; i < std::min(cores, 8); i++)
+         helpers.emplace_back(buildTables);
+      buildTables();
+      for (std::thread& t : helpers)
+         t.join();
 
       bank.built = true;
    }
