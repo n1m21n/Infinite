@@ -236,7 +236,7 @@ void Render3DNode::CookPano(int frameId)
       GLUtil::RunShaderPass(face, mProgCubeCopy, [&]() {
          glActiveTexture(GL_TEXTURE0);
          glBindTexture(GL_TEXTURE_2D, mColorTex);
-         glUniform1i(GLUtil::UniformLoc(mProgCubeCopy, "uSrc"), 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgCubeCopy, "uSrc"), 0);
       });
       if (hdrOn && mDepthTex != 0)
       {
@@ -246,7 +246,7 @@ void Render3DNode::CookPano(int frameId)
          GLUtil::RunShaderPass(face, mProgCubeCopy, [&]() {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, mDepthTex);
-            glUniform1i(GLUtil::UniformLoc(mProgCubeCopy, "uSrc"), 0);
+            glUniform1i(INFINITE_UNIFORM_LOC(mProgCubeCopy, "uSrc"), 0);
          });
       }
    }
@@ -261,15 +261,15 @@ void Render3DNode::CookPano(int frameId)
       GLUtil::RunShaderPass(out, mProgPano, [&]() {
          glActiveTexture(GL_TEXTURE0);
          glBindTexture(GL_TEXTURE_CUBE_MAP, cube);
-         glUniform1i(GLUtil::UniformLoc(mProgPano, "uCube"), 0);
-         glUniform1i(GLUtil::UniformLoc(mProgPano, "uLayout"), layout);
-         glUniform1i(GLUtil::UniformLoc(mProgPano, "uDepth"), depthMode);
-         glUniform2f(GLUtil::UniformLoc(mProgPano, "uSize"), (float)w, (float)h);
-         glUniform1f(GLUtil::UniformLoc(mProgPano, "uDome"), dome);
-         glUniform1f(GLUtil::UniformLoc(mProgPano, "uTilt"), std::clamp(domeTilt, 0.0f, 90.0f));
-         glUniform1i(GLUtil::UniformLoc(mProgPano, "uLens"), fisheyeLens);
-         glUniform1fv(GLUtil::UniformLoc(mProgPano, "uK"), 5, fisheyeK);
-         glUniform4f(GLUtil::UniformLoc(mProgPano, "uLatLon"), std::clamp(latMin, -latCap, latCap), std::clamp(latMax, -latCap, latCap),
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgPano, "uCube"), 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgPano, "uLayout"), layout);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgPano, "uDepth"), depthMode);
+         glUniform2f(INFINITE_UNIFORM_LOC(mProgPano, "uSize"), (float)w, (float)h);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgPano, "uDome"), dome);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgPano, "uTilt"), std::clamp(domeTilt, 0.0f, 90.0f));
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgPano, "uLens"), fisheyeLens);
+         glUniform1fv(INFINITE_UNIFORM_LOC(mProgPano, "uK"), 5, fisheyeK);
+         glUniform4f(INFINITE_UNIFORM_LOC(mProgPano, "uLatLon"), std::clamp(latMin, -latCap, latCap), std::clamp(latMax, -latCap, latCap),
                      std::clamp(lonMin, -180.0f, 180.0f), std::clamp(lonMax, -180.0f, 180.0f));
       });
       glBindTexture(GL_TEXTURE_CUBE_MAP, 0);

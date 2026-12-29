@@ -1687,14 +1687,14 @@ static void SetSssUniforms(GLuint prog, const Material& m)
    float r[3];
    for (int k = 0; k < 3; k++)
       r[k] = std::max(m.subsurfaceColor[k], 0.0f) * 0.2f * std::max(m.subsurfaceRadius, 0.0f);
-   glUniform3fv(GLUtil::UniformLoc(prog, "uSssRadius"), 1, r);
-   glUniform1f(GLUtil::UniformLoc(prog, "uTranslucency"), std::clamp(m.translucency, 0.0f, 1.0f));
-   glUniform1f(GLUtil::UniformLoc(prog, "uSssK"), 4.0f); // curvature wrap gain, fitted on mat_subsurface (as live SSS_K)
+   glUniform3fv(INFINITE_UNIFORM_LOC(prog, "uSssRadius"), 1, r);
+   glUniform1f(INFINITE_UNIFORM_LOC(prog, "uTranslucency"), std::clamp(m.translucency, 0.0f, 1.0f));
+   glUniform1f(INFINITE_UNIFORM_LOC(prog, "uSssK"), 4.0f); // curvature wrap gain, fitted on mat_subsurface (as live SSS_K)
 }
 
 static void SetHairUniforms(GLuint prog, const Material& m)
 {
-   glUniform1i(GLUtil::UniformLoc(prog, "uHair"), m.hair ? 1 : 0);
+   glUniform1i(INFINITE_UNIFORM_LOC(prog, "uHair"), m.hair ? 1 : 0);
    if (!m.hair)
       return;
    float lc[3], lt[3], sa[3];
@@ -1705,9 +1705,9 @@ static void SetHairUniforms(GLuint prog, const Material& m)
    }
    const float bn = std::clamp(m.radialRoughness, 0.02f, 1.0f);
    r3dhair::Sigma(m.hair, m.melanin, m.melaninRedness, lc, lt, bn, sa);
-   glUniform3fv(GLUtil::UniformLoc(prog, "uHairSigma"), 1, sa);
-   glUniform1f(GLUtil::UniformLoc(prog, "uHairRadial"), bn);
-   glUniform1f(GLUtil::UniformLoc(prog, "uHairShift"), m.hairShift * 0.017453293f);
+   glUniform3fv(INFINITE_UNIFORM_LOC(prog, "uHairSigma"), 1, sa);
+   glUniform1f(INFINITE_UNIFORM_LOC(prog, "uHairRadial"), bn);
+   glUniform1f(INFINITE_UNIFORM_LOC(prog, "uHairShift"), m.hairShift * 0.017453293f);
 }
 
 GeometryNode::~GeometryNode()
@@ -2253,14 +2253,14 @@ static void BindGpuInstances(unsigned int program, const GpuPoints& gp, Instance
    glActiveTexture(GL_TEXTURE12);
    glBindTexture(GL_TEXTURE_2D, gp.colorTex);
    glActiveTexture(GL_TEXTURE0);
-   glUniform1i(GLUtil::UniformLoc(program, "uPointPos"), 11);
-   glUniform1i(GLUtil::UniformLoc(program, "uPointColor"), 12);
-   glUniform1i(GLUtil::UniformLoc(program, "uPointTexW"), gp.texW);
-   glUniformMatrix4fv(GLUtil::UniformLoc(program, "uPointModel"), 1, GL_FALSE, gp.pointMatrix.m);
-   glUniform1f(GLUtil::UniformLoc(program, "uPointSizeScale"), instancer.GpuInstanceSizeScale());
-   glUniformMatrix4fv(GLUtil::UniformLoc(program, "uInstanceGroup"), 1, GL_FALSE, groupMatrix.m);
+   glUniform1i(INFINITE_UNIFORM_LOC(program, "uPointPos"), 11);
+   glUniform1i(INFINITE_UNIFORM_LOC(program, "uPointColor"), 12);
+   glUniform1i(INFINITE_UNIFORM_LOC(program, "uPointTexW"), gp.texW);
+   glUniformMatrix4fv(INFINITE_UNIFORM_LOC(program, "uPointModel"), 1, GL_FALSE, gp.pointMatrix.m);
+   glUniform1f(INFINITE_UNIFORM_LOC(program, "uPointSizeScale"), instancer.GpuInstanceSizeScale());
+   glUniformMatrix4fv(INFINITE_UNIFORM_LOC(program, "uInstanceGroup"), 1, GL_FALSE, groupMatrix.m);
    const Mat4 shape = instancer.GpuInstanceShapeModel();
-   glUniformMatrix4fv(GLUtil::UniformLoc(program, "uShapeModel"), 1, GL_FALSE, shape.m);
+   glUniformMatrix4fv(INFINITE_UNIFORM_LOC(program, "uShapeModel"), 1, GL_FALSE, shape.m);
 }
 
 bool Render3DNode::EnsureShader()
@@ -3694,7 +3694,7 @@ void Render3DNode::CookOnce(int frameId)
          glDisable(GL_CULL_FACE);
 
          glUseProgram(mShadowProgram);
-         glUniformMatrix4fv(GLUtil::UniformLoc(mShadowProgram, "uLightViewProj"),
+         glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mShadowProgram, "uLightViewProj"),
                             1, GL_FALSE, mLightViewProj.m);
 
          for (int i = 0; i < (int)mDraw.size(); i++)
@@ -3710,9 +3710,9 @@ void Render3DNode::CookOnce(int frameId)
             const int instanceCount = gpuInstances != nullptr ? gpuInstances->count : mGpu[i].instanceCount;
             const bool instanced = instancer != nullptr && instanceCount > 0 &&
                                    (mGpu[i].instanceAttribsOn || gpuInstances != nullptr);
-            glUniformMatrix4fv(GLUtil::UniformLoc(mShadowProgram, "uModel"), 1, GL_FALSE, model.m);
-            glUniform1i(GLUtil::UniformLoc(mShadowProgram, "uInstanced"), instanced ? 1 : 0);
-            glUniform1i(GLUtil::UniformLoc(mShadowProgram, "uGpuPoints"), (instanced && gpuInstances) ? 1 : 0);
+            glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mShadowProgram, "uModel"), 1, GL_FALSE, model.m);
+            glUniform1i(INFINITE_UNIFORM_LOC(mShadowProgram, "uInstanced"), instanced ? 1 : 0);
+            glUniform1i(INFINITE_UNIFORM_LOC(mShadowProgram, "uGpuPoints"), (instanced && gpuInstances) ? 1 : 0);
             if (instanced && gpuInstances != nullptr)
                BindGpuInstances(mShadowProgram, *gpuInstances, *instancer, source->GetInstanceGroupMatrix());
             // Fur's strands stay out: a shadow map can't resolve them, and they would blot the coat.
@@ -3812,29 +3812,29 @@ void Render3DNode::CookOnce(int frameId)
       glDepthMask(GL_FALSE);
 
       glUseProgram(mEnvBgProgram);
-      glUniformMatrix4fv(GLUtil::UniformLoc(mEnvBgProgram, "uInvViewProj"), 1, GL_FALSE, invViewProj.m);
-      glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uCamPos"), 1, eye);
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uInvViewProj"), 1, GL_FALSE, invViewProj.m);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uCamPos"), 1, eye);
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, envTex);
-      glUniform1i(GLUtil::UniformLoc(mEnvBgProgram, "uEnvMap"), 0);
-      glUniform1i(GLUtil::UniformLoc(mEnvBgProgram, "uHasEnvMap"), hasEnvMap ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mEnvBgProgram, "uEnvRotation"), envRotationRad);
-      glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uEnvSky"), 1, envSky);
+      glUniform1i(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvMap"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uHasEnvMap"), hasEnvMap ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvRotation"), envRotationRad);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvSky"), 1, envSky);
       {
          float fc[3];
          for (int k = 0; k < 3; k++) fc[k] = ColorSpace::SrgbToLinear(std::clamp(fogColor[k], 0.0f, 1.0f));
-         glUniform4f(GLUtil::UniformLoc(mEnvBgProgram, "uFog"), std::max(0.0f, fogDensity), 0.0f, std::clamp(fogFalloff, 0.0f, 1.0f), 0.0f);
-         glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uFogLo"), 1, fogMin);
-         glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uFogHi"), 1, fogMax);
-         glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uFogColor"), 1, fc);
-         glUniform4f(GLUtil::UniformLoc(mEnvBgProgram, "uPlainBg"), bgColor[0], bgColor[1], bgColor[2], fogPlainBg ? 1.0f : 0.0f);
+         glUniform4f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uFog"), std::max(0.0f, fogDensity), 0.0f, std::clamp(fogFalloff, 0.0f, 1.0f), 0.0f);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uFogLo"), 1, fogMin);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uFogHi"), 1, fogMax);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uFogColor"), 1, fc);
+         glUniform4f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uPlainBg"), bgColor[0], bgColor[1], bgColor[2], fogPlainBg ? 1.0f : 0.0f);
       }
-      glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uEnvHorizon"), 1, envHorizon);
-      glUniform3fv(GLUtil::UniformLoc(mEnvBgProgram, "uEnvGround"), 1, envGround);
-      glUniform1f(GLUtil::UniformLoc(mEnvBgProgram, "uEnvIntensity"), envIntensity * envHdriIntensity);
-      glUniform1f(GLUtil::UniformLoc(mEnvBgProgram, "uExposure"), exposure);
-      glUniform1i(GLUtil::UniformLoc(mEnvBgProgram, "uTonemap"), HdrActive() ? 0 : tonemap);
-      glUniform1f(GLUtil::UniformLoc(mEnvBgProgram, "uBgOpacity"), bgOpacity);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvHorizon"), 1, envHorizon);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvGround"), 1, envGround);
+      glUniform1f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uEnvIntensity"), envIntensity * envHdriIntensity);
+      glUniform1f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uExposure"), exposure);
+      glUniform1i(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uTonemap"), HdrActive() ? 0 : tonemap);
+      glUniform1f(INFINITE_UNIFORM_LOC(mEnvBgProgram, "uBgOpacity"), bgOpacity);
 
       glBindVertexArray(mEnvBgVao);
       glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -3886,95 +3886,95 @@ void Render3DNode::CookOnce(int frameId)
          continue;
       mProgram = program;
       glUseProgram(mProgram);
-      glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uViewProj"), 1, GL_FALSE, viewProj.m);
-      glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uView"), 1, GL_FALSE, view.m);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uCamRight"), 1, camRight);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uCamUp"), 1, camUp);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSpriteShape"), spriteShape);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSpriteSizeMode"), spriteSizeMode);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightDir"), kMaxLights, lightDirs);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightAim"), kMaxLights, lightAims);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uWire"), rig != nullptr && rig->wireframe ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uClipOn"), clipOn ? 1 : 0);
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uViewProj"), 1, GL_FALSE, viewProj.m);
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uView"), 1, GL_FALSE, view.m);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uCamRight"), 1, camRight);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uCamUp"), 1, camUp);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSpriteShape"), spriteShape);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSpriteSizeMode"), spriteSizeMode);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uLightDir"), kMaxLights, lightDirs);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uLightAim"), kMaxLights, lightAims);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uWire"), rig != nullptr && rig->wireframe ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uClipOn"), clipOn ? 1 : 0);
       if (clipOn)
-         glUniform4fv(GLUtil::UniformLoc(mProgram, "uClipPlane"), 4, &rig->clip[0][0]);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uLightColor"), kMaxLights, lightCols);
-      glUniform1fv(GLUtil::UniformLoc(mProgram, "uLightIntensity"), kMaxLights, lightPower);
-      glUniform1iv(GLUtil::UniformLoc(mProgram, "uLightType"), kMaxLights, lightTypes);
-      glUniform1fv(GLUtil::UniformLoc(mProgram, "uLightSpotAngle"), kMaxLights, lightSpotAngle);
-      glUniform1fv(GLUtil::UniformLoc(mProgram, "uLightSpotPenumbra"), kMaxLights, lightSpotPenumbra);
-      glUniform2fv(GLUtil::UniformLoc(mProgram, "uLightArea"), kMaxLights, lightArea);
-      glUniform4fv(GLUtil::UniformLoc(mProgram, "uLightTerms"), kMaxLights, lightTerms);
-      glUniform1fv(GLUtil::UniformLoc(mProgram, "uLightCutoff"), kMaxLights, lightCutoff);
-      glUniform4fv(GLUtil::UniformLoc(mProgram, "uIesTab"), 32, iesTab);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uLightCount"), lightCount);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uFldTime"), (float)Transport::Instance().Seconds());
+         glUniform4fv(INFINITE_UNIFORM_LOC(mProgram, "uClipPlane"), 4, &rig->clip[0][0]);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uLightColor"), kMaxLights, lightCols);
+      glUniform1fv(INFINITE_UNIFORM_LOC(mProgram, "uLightIntensity"), kMaxLights, lightPower);
+      glUniform1iv(INFINITE_UNIFORM_LOC(mProgram, "uLightType"), kMaxLights, lightTypes);
+      glUniform1fv(INFINITE_UNIFORM_LOC(mProgram, "uLightSpotAngle"), kMaxLights, lightSpotAngle);
+      glUniform1fv(INFINITE_UNIFORM_LOC(mProgram, "uLightSpotPenumbra"), kMaxLights, lightSpotPenumbra);
+      glUniform2fv(INFINITE_UNIFORM_LOC(mProgram, "uLightArea"), kMaxLights, lightArea);
+      glUniform4fv(INFINITE_UNIFORM_LOC(mProgram, "uLightTerms"), kMaxLights, lightTerms);
+      glUniform1fv(INFINITE_UNIFORM_LOC(mProgram, "uLightCutoff"), kMaxLights, lightCutoff);
+      glUniform4fv(INFINITE_UNIFORM_LOC(mProgram, "uIesTab"), 32, iesTab);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uLightCount"), lightCount);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uFldTime"), (float)Transport::Instance().Seconds());
       const float rigAmbient[3] = { ambientColor[0] + (rig != nullptr ? rig->ambient[0] : 0.0f),
                                     ambientColor[1] + (rig != nullptr ? rig->ambient[1] : 0.0f),
                                     ambientColor[2] + (rig != nullptr ? rig->ambient[2] : 0.0f) };
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uAmbient"), 1, rigAmbient);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uAmbient"), 1, rigAmbient);
       {
          const bool probes = mProbeValid && mProbeTex != 0 && !probesOff;
          glActiveTexture(GL_TEXTURE16);
          glBindTexture(GL_TEXTURE_3D, probes ? mProbeTex : 0);
          glBindSampler(16, 0);
          glActiveTexture(GL_TEXTURE0);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uProbeTex"), 16);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uProbeTex"), 16);
          glActiveTexture(GL_TEXTURE17);
          glBindTexture(GL_TEXTURE_3D, probes ? mProbeDepthTex : 0);
          glBindSampler(17, 0);
          glActiveTexture(GL_TEXTURE0);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uProbeDepth"), 17);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uHasProbes"), probes ? 1 : 0);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uProbeLo"), 1, mProbeLo);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uProbeStep"), 1, mProbeStep);
-         glUniform3iv(GLUtil::UniformLoc(mProgram, "uProbeDims"), 1, mProbeDims);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uProbeDepth"), 17);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uHasProbes"), probes ? 1 : 0);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uProbeLo"), 1, mProbeLo);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uProbeStep"), 1, mProbeStep);
+         glUniform3iv(INFINITE_UNIFORM_LOC(mProgram, "uProbeDims"), 1, mProbeDims);
       }
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uRim"), rimIntensity);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uCamPos"), 1, eye);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uExposure"), exposure);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTonemap"), HdrActive() ? 0 : tonemap);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uRenderPass"), renderPass);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uPassMask"), std::clamp(passMask, 0, 255));
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uVelocity"), mVelocityPass ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uRim"), rimIntensity);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uCamPos"), 1, eye);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uExposure"), exposure);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTonemap"), HdrActive() ? 0 : tonemap);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uRenderPass"), renderPass);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uPassMask"), std::clamp(passMask, 0, 255));
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uVelocity"), mVelocityPass ? 1 : 0);
       if (mVelocityPass)
       {
          const float reach = std::max(1.0f, motionMax * (float)h / 1080.0f);
-         glUniform2f(GLUtil::UniformLoc(mProgram, "uVelocityScale"), 0.5f * (float)w / (2.0f * reach),
+         glUniform2f(INFINITE_UNIFORM_LOC(mProgram, "uVelocityScale"), 0.5f * (float)w / (2.0f * reach),
                      0.5f * (float)h / (2.0f * reach));
-         glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uPrevViewProj"), 1, GL_FALSE, mPrevViewProj.m);
+         glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uPrevViewProj"), 1, GL_FALSE, mPrevViewProj.m);
       }
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMistStart"), mistStart);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMistStart"), mistStart);
       {
          // Fog (row 4.1): the same medium the Metal engines trace.
          float fc[3];
          for (int k = 0; k < 3; k++) fc[k] = ColorSpace::SrgbToLinear(std::clamp(fogColor[k], 0.0f, 1.0f));
-         glUniform4f(GLUtil::UniformLoc(mProgram, "uFog"), std::max(0.0f, fogDensity), std::clamp(fogAnisotropy, -0.95f, 0.95f),
+         glUniform4f(INFINITE_UNIFORM_LOC(mProgram, "uFog"), std::max(0.0f, fogDensity), std::clamp(fogAnisotropy, -0.95f, 0.95f),
                      std::clamp(fogFalloff, 0.0f, 1.0f), 0.0f);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uFogLo"), 1, fogMin);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uFogHi"), 1, fogMax);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uFogColor"), 1, fc);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uFogLo"), 1, fogMin);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uFogHi"), 1, fogMax);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uFogColor"), 1, fc);
       }
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMistDepth"), mistDepth);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMistFalloff"), mistFalloff == 1 ? 1.0f : mistFalloff == 2 ? 0.5f : 2.0f);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMistIntensity"), mistIntensity);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMistHeight"), mistHeight);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uPassThreshold"), passThreshold);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSolid"), SolidActive() ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSolidLighting"), solidLighting);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSolidColor"), solidColor);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uSolidSingle"), 1, solidSingle);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uMatcap"), matcap);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSolidSpecular"), solidSpecular ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uStudioWorld"), studioWorld ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uStudioRotation"), studioRotation * 3.14159265f / 180.0f);
-      glUniform4f(GLUtil::UniformLoc(mProgram, "uSolidOpt"), studioIntensity, matcapFlip ? 1.0f : 0.0f,
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMistDepth"), mistDepth);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMistFalloff"), mistFalloff == 1 ? 1.0f : mistFalloff == 2 ? 0.5f : 2.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMistIntensity"), mistIntensity);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMistHeight"), mistHeight);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uPassThreshold"), passThreshold);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSolid"), SolidActive() ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSolidLighting"), solidLighting);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSolidColor"), solidColor);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uSolidSingle"), 1, solidSingle);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uMatcap"), matcap);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSolidSpecular"), solidSpecular ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uStudioWorld"), studioWorld ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uStudioRotation"), studioRotation * 3.14159265f / 180.0f);
+      glUniform4f(INFINITE_UNIFORM_LOC(mProgram, "uSolidOpt"), studioIntensity, matcapFlip ? 1.0f : 0.0f,
                   solidShadows ? std::clamp(solidShadowIntensity, 0.0f, 1.0f) : 0.0f, 0.0f);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uNear"), nearPlane);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uFar"), farPlane);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uNear"), nearPlane);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uFar"), farPlane);
       glActiveTexture(GL_TEXTURE1);
       glBindTexture(GL_TEXTURE_2D, shadowsActive ? mShadowTex : DummyShadowTexture());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uShadowMap"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShadowMap"), 1);
       {
          static GLuint sRawDepth = 0;   // reads the shadow map without the depth compare
          if (sRawDepth == 0)
@@ -3989,31 +3989,31 @@ void Render3DNode::CookOnce(int frameId)
          glActiveTexture(GL_TEXTURE15);
          glBindTexture(GL_TEXTURE_2D, shadowsActive ? mShadowTex : DummyShadowTexture());
          glBindSampler(15, sRawDepth);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uShadowDepth"), 15);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uPenumbraScale"), shadowsActive ? penumbraScale : 0.0f);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShadowDepth"), 15);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uPenumbraScale"), shadowsActive ? penumbraScale : 0.0f);
       }
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uShadowsOn"), shadowsActive ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uShadowBias"), shadowBiasDepth);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uShadowSoftness"),
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShadowsOn"), shadowsActive ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uShadowBias"), shadowBiasDepth);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uShadowSoftness"),
                   shadowKernel);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uShadowLight"), ci);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uShadowStrength"), shadowStrength);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uShadowTexel"),
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShadowLight"), ci);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uShadowStrength"), shadowStrength);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uShadowTexel"),
                   mShadowSize > 0 ? 1.0f / (float)mShadowSize : 0.0f);
-      glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uLightViewProj"), 1, GL_FALSE,
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uLightViewProj"), 1, GL_FALSE,
                          mLightViewProj.m);
       glActiveTexture(GL_TEXTURE0);
 
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uEnvSky"), 1, envSky);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uEnvHorizon"), 1, envHorizon);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uEnvGround"), 1, envGround);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uEnvIntensity"), envIntensity * envHdriIntensity);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uHasEnvMap"), hasEnvMap ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uEnvRotation"), envRotationRad);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uEnvMaxLod"), envMaxLod);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uEnvSky"), 1, envSky);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uEnvHorizon"), 1, envHorizon);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uEnvGround"), 1, envGround);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uEnvIntensity"), envIntensity * envHdriIntensity);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uHasEnvMap"), hasEnvMap ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uEnvRotation"), envRotationRad);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uEnvMaxLod"), envMaxLod);
       glActiveTexture(GL_TEXTURE6);
       glBindTexture(GL_TEXTURE_2D, hasEnvMap ? envTex : DummyEnvTexture());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uEnvMap"), 6);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uEnvMap"), 6);
       glActiveTexture(GL_TEXTURE0);
    }
 
@@ -4275,8 +4275,8 @@ void Render3DNode::CookOnce(int frameId)
       glBindTexture(GL_TEXTURE_2D, surface != 0 ? surface : WhiteTexture());
       if (surface != 0)
          PrepareSurfaceTexture(SurfaceWrapMode(cloud), surface, cloud->SurfaceTextureRevision());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTexture"), 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTexture"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
       // Per-channel material maps (roughness/metallic/normal/ao) don't apply
       // to a swatch-less billboard; explicitly off rather than left however
       // the previous slot's draw call last set them.
@@ -4287,18 +4287,18 @@ void Render3DNode::CookOnce(int frameId)
       for (int map = kMapRoughness; map < kMapCount; map++)
          glUniform1i(GLUtil::UniformLoc(mProgram, kHasUniform[map]), 0);
 
-      glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uModel"), 1, GL_FALSE, Mat4::Identity().m);
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uModel"), 1, GL_FALSE, Mat4::Identity().m);
       if (MotionActive())
-         glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uMotionDelta"), 1, GL_FALSE, MotionDelta(cloud, model).m);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uLightMask"), (int)cloud->LightMask());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uObjectIndex"), cloud->PassIndex());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uDrawSlot"), i + 1);
-      { float oc[3]; cloud->ObjectColor(oc); glUniform3fv(GLUtil::UniformLoc(mProgram, "uObjectColor"), 1, oc); }
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uDrawRandom"), std::fmod((float)i * 0.618034f, 1.0f));
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uInstanced"), 1);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uInstanceColored"), 1);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uIsSprite"), 1);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uGpuPoints"), gpuDraw ? 1 : 0);
+         glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uMotionDelta"), 1, GL_FALSE, MotionDelta(cloud, model).m);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uLightMask"), (int)cloud->LightMask());
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uObjectIndex"), cloud->PassIndex());
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uDrawSlot"), i + 1);
+      { float oc[3]; cloud->ObjectColor(oc); glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uObjectColor"), 1, oc); }
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDrawRandom"), std::fmod((float)i * 0.618034f, 1.0f));
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uInstanced"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uInstanceColored"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uIsSprite"), 1);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uGpuPoints"), gpuDraw ? 1 : 0);
       if (gpuDraw)
       {
          // Units 11/12: above every unit the material maps, env and shadow
@@ -4308,44 +4308,44 @@ void Render3DNode::CookOnce(int frameId)
          glActiveTexture(GL_TEXTURE12);
          glBindTexture(GL_TEXTURE_2D, gpuPoints->colorTex);
          glActiveTexture(GL_TEXTURE0);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uPointPos"), 11);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uPointColor"), 12);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uPointTexW"), gpuPoints->texW);
-         glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uPointModel"), 1, GL_FALSE, gpuPointModel.m);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uPointSizeScale"), gpuSizeScale);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uPointPos"), 11);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uPointColor"), 12);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uPointTexW"), gpuPoints->texW);
+         glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uPointModel"), 1, GL_FALSE, gpuPointModel.m);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uPointSizeScale"), gpuSizeScale);
       }
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uBaseColor"), 1, material.color);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uFldProgram"), (float)material.fieldProgram);
-      glUniform4fv(GLUtil::UniformLoc(mProgram, "uFldPrm"), 4, material.fieldParams);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMetallic"), material.metallic);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uRoughness"), material.roughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uOpacity"), material.opacity);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uShading"), material.shading);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uEmissionColor"), 1, material.emissionColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uEmission"), material.emission);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIor"), material.ior);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSpecular"), material.specular);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uClearcoat"), material.clearcoat);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uClearcoatRoughness"), material.clearcoatRoughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSubsurface"), material.subsurface);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uSubsurfaceColor"), 1, material.subsurfaceColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSubsurfaceRadius"), material.subsurfaceRadius);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uBaseColor"), 1, material.color);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uFldProgram"), (float)material.fieldProgram);
+      glUniform4fv(INFINITE_UNIFORM_LOC(mProgram, "uFldPrm"), 4, material.fieldParams);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMetallic"), material.metallic);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uRoughness"), material.roughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uOpacity"), material.opacity);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShading"), material.shading);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uEmissionColor"), 1, material.emissionColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uEmission"), material.emission);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIor"), material.ior);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSpecular"), material.specular);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uClearcoat"), material.clearcoat);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uClearcoatRoughness"), material.clearcoatRoughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSubsurface"), material.subsurface);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uSubsurfaceColor"), 1, material.subsurfaceColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSubsurfaceRadius"), material.subsurfaceRadius);
       SetSssUniforms(mProgram, material);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheen"), material.sheen);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uSheenColor"), 1, material.sheenColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheenRoughness"), material.sheenRoughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheenDir"), material.sheenDirection);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheen"), material.sheen);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uSheenColor"), 1, material.sheenColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheenRoughness"), material.sheenRoughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheenDir"), material.sheenDirection);
       SetHairUniforms(mProgram, material);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescence"), material.iridescence);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescenceIor"), material.iridescenceIor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescenceThickness"), material.iridescenceThickness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAnisotropy"), material.anisotropy);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAnisotropyRotation"), material.anisotropyRotation);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uDispersion"), 0.0f);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAlphaCutoff"), material.alphaCutoff);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTextureAlpha"), material.textureAlpha ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uTransmission"), 0.0f);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uTransmissionRoughness"), 0.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescence"), material.iridescence);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescenceIor"), material.iridescenceIor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescenceThickness"), material.iridescenceThickness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAnisotropy"), material.anisotropy);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAnisotropyRotation"), material.anisotropyRotation);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDispersion"), 0.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAlphaCutoff"), material.alphaCutoff);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTextureAlpha"), material.textureAlpha ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uTransmission"), 0.0f);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uTransmissionRoughness"), 0.0f);
 
       glDrawElementsInstanced(GL_TRIANGLES, gpu.indexCount, GL_UNSIGNED_INT,
                               nullptr, (GLsizei)gpu.instanceCount);
@@ -4387,8 +4387,8 @@ void Render3DNode::CookOnce(int frameId)
          useProgram(variant ? mProgramOpaque : mProgramFull);
          sOpaqueVariantDraws += variant ? 1 : 0;
       }
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uIsSprite"), 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uGpuPoints"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uIsSprite"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uGpuPoints"), 0);
 
       const Mesh& mesh = source->GetMesh();
       // HasGeometry(), not Empty(): a vertices-only mesh (Points to
@@ -4514,8 +4514,8 @@ void Render3DNode::CookOnce(int frameId)
       glBindTexture(GL_TEXTURE_2D, surface != 0 ? surface : WhiteTexture());
       if (surface != 0)
          PrepareSurfaceTexture(wrapMode, surface, source->SurfaceTextureRevision());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTexture"), 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTexture"), 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uHasTexture"), surface != 0 ? 1 : 0);
 
       // The remaining material channels. Units 0 and 1 are taken by albedo and
       // the shadow map, so these start at 2, and units 6 & 7 by env and sceneColor.
@@ -4566,27 +4566,27 @@ void Render3DNode::CookOnce(int frameId)
       }
       {
          const Material mat = source->GetMaterial();
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uNormalStrength"), mat.normalStrength);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uNormalBump"), mat.normalBump);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uDetailScale"), mat.detailScale);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uDetailStrength"), mat.detailStrength);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uNormalStrength"), mat.normalStrength);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uNormalBump"), mat.normalBump);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDetailScale"), mat.detailScale);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDetailStrength"), mat.detailStrength);
       }
 
       {
          const MappingTransform mapping = source->GetMappingTransform();
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uMapSpace"), mapping.space);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uMapTranslate"), 1, mapping.translate);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uMapRotate"), 1, mapping.rotate);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uMapScale"), 1, mapping.scale);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uTriplanarBlend"), mapping.triplanarBlend);
-         glUniform1f(GLUtil::UniformLoc(mProgram, "uBreakup"), mapping.breakup);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uMapSpace"), mapping.space);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uMapTranslate"), 1, mapping.translate);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uMapRotate"), 1, mapping.rotate);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uMapScale"), 1, mapping.scale);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uTriplanarBlend"), mapping.triplanarBlend);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uBreakup"), mapping.breakup);
          // Object-space bounds computed at upload time, so Generated coordinates
          // normalise into this mesh's own box rather than a hardcoded -1..1.
          static const float kFallbackLo[3] = { -1.0f, -1.0f, -1.0f };
          static const float kFallbackHi[3] = { 1.0f, 1.0f, 1.0f };
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uObjLo"), 1,
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uObjLo"), 1,
                       gpu.hasBounds ? gpu.lo : kFallbackLo);
-         glUniform3fv(GLUtil::UniformLoc(mProgram, "uObjHi"), 1,
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uObjHi"), 1,
                       gpu.hasBounds ? gpu.hi : kFallbackHi);
       }
 
@@ -4596,8 +4596,8 @@ void Render3DNode::CookOnce(int frameId)
       const GpuPoints* gpuInstances = GpuInstancesFor(source, instancer, material);
       const bool instanced = instancer != nullptr &&
                              (gpuInstances != nullptr || instancer->InstanceCount() > 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uInstanced"), instanced ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uGpuPoints"), gpuInstances != nullptr ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uInstanced"), instanced ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uGpuPoints"), gpuInstances != nullptr ? 1 : 0);
       if (gpuInstances != nullptr)
       {
          // The copies come from the point textures; the per-instance
@@ -4783,51 +4783,51 @@ void Render3DNode::CookOnce(int frameId)
          gpu.instanceAttribsOn = false;
          gpu.instanceColored = false;
       }
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uInstanceColored"),
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uInstanceColored"),
                   (instanced && gpu.instanceColored) ? 1 : 0);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uHasVertexColor"), gpu.hasVertexColor ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uHasVertexColor"), gpu.hasVertexColor ? 1 : 0);
 
-      glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uModel"), 1, GL_FALSE, model.m);
+      glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uModel"), 1, GL_FALSE, model.m);
       if (MotionActive())
-         glUniformMatrix4fv(GLUtil::UniformLoc(mProgram, "uMotionDelta"), 1, GL_FALSE, MotionDelta(source, model).m);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uLightMask"), (int)source->LightMask());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uObjectIndex"), source->PassIndex());
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uDrawSlot"), i + 1);
-      { float oc[3]; source->ObjectColor(oc); glUniform3fv(GLUtil::UniformLoc(mProgram, "uObjectColor"), 1, oc); }
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uDrawRandom"), std::fmod((float)i * 0.618034f, 1.0f));
-      glUniformMatrix3fv(GLUtil::UniformLoc(mProgram, "uNormalMatrix"), 1, GL_FALSE, normalMatrix);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uBaseColor"), 1, material.color);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uFldProgram"), (float)material.fieldProgram);
-      glUniform4fv(GLUtil::UniformLoc(mProgram, "uFldPrm"), 4, material.fieldParams);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uMetallic"), material.metallic);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uRoughness"), material.roughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uOpacity"), material.opacity);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uShading"), material.shading);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uEmissionColor"), 1, material.emissionColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uEmission"), material.emission);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIor"), material.ior);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSpecular"), material.specular);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uClearcoat"), material.clearcoat);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uClearcoatRoughness"), material.clearcoatRoughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSubsurface"), material.subsurface);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uSubsurfaceColor"), 1, material.subsurfaceColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSubsurfaceRadius"), material.subsurfaceRadius);
+         glUniformMatrix4fv(INFINITE_UNIFORM_LOC(mProgram, "uMotionDelta"), 1, GL_FALSE, MotionDelta(source, model).m);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uLightMask"), (int)source->LightMask());
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uObjectIndex"), source->PassIndex());
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uDrawSlot"), i + 1);
+      { float oc[3]; source->ObjectColor(oc); glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uObjectColor"), 1, oc); }
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDrawRandom"), std::fmod((float)i * 0.618034f, 1.0f));
+      glUniformMatrix3fv(INFINITE_UNIFORM_LOC(mProgram, "uNormalMatrix"), 1, GL_FALSE, normalMatrix);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uBaseColor"), 1, material.color);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uFldProgram"), (float)material.fieldProgram);
+      glUniform4fv(INFINITE_UNIFORM_LOC(mProgram, "uFldPrm"), 4, material.fieldParams);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uMetallic"), material.metallic);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uRoughness"), material.roughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uOpacity"), material.opacity);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uShading"), material.shading);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uEmissionColor"), 1, material.emissionColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uEmission"), material.emission);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIor"), material.ior);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSpecular"), material.specular);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uClearcoat"), material.clearcoat);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uClearcoatRoughness"), material.clearcoatRoughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSubsurface"), material.subsurface);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uSubsurfaceColor"), 1, material.subsurfaceColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSubsurfaceRadius"), material.subsurfaceRadius);
       SetSssUniforms(mProgram, material);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheen"), material.sheen);
-      glUniform3fv(GLUtil::UniformLoc(mProgram, "uSheenColor"), 1, material.sheenColor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheenRoughness"), material.sheenRoughness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSheenDir"), material.sheenDirection);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheen"), material.sheen);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgram, "uSheenColor"), 1, material.sheenColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheenRoughness"), material.sheenRoughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSheenDir"), material.sheenDirection);
       SetHairUniforms(mProgram, material);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescence"), material.iridescence);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescenceIor"), material.iridescenceIor);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uIridescenceThickness"), material.iridescenceThickness);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAnisotropy"), material.anisotropy);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAnisotropyRotation"), material.anisotropyRotation);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uDispersion"), material.dispersion);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uAlphaCutoff"), material.alphaCutoff);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTextureAlpha"), material.textureAlpha ? 1 : 0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uTransmission"), material.transmission);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uTransmissionRoughness"), material.transmissionRoughness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescence"), material.iridescence);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescenceIor"), material.iridescenceIor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uIridescenceThickness"), material.iridescenceThickness);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAnisotropy"), material.anisotropy);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAnisotropyRotation"), material.anisotropyRotation);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uDispersion"), material.dispersion);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uAlphaCutoff"), material.alphaCutoff);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTextureAlpha"), material.textureAlpha ? 1 : 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uTransmission"), material.transmission);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uTransmissionRoughness"), material.transmissionRoughness);
 
       // A flat mesh (a Plane) has no inside, so culling its back makes it vanish
       // when the camera passes under it: draw both sides, lit from the side seen.
@@ -4839,12 +4839,12 @@ void Render3DNode::CookOnce(int frameId)
       }
       const bool twoSided = backfaceCull && ((gpu.hasBounds && extentMax > 0.0f && extentMin <= extentMax * 1e-4f) ||
                                              source->GetMesh().twoSided);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uTwoSided"), twoSided ? 1 : 0);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uTwoSided"), twoSided ? 1 : 0);
       {
          const Mesh& ribbonMesh = source->GetMesh();
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uRibbonPrim"),
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uRibbonPrim"),
                      ribbonMesh.twoSided ? (int)(ribbonMesh.ribbonStart / 3) : 0x7fffffff);
-         glUniform1i(GLUtil::UniformLoc(mProgram, "uFurMesh"), ribbonMesh.twoSided ? 1 : 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uFurMesh"), ribbonMesh.twoSided ? 1 : 0);
       }
       if (twoSided)
          glDisable(GL_CULL_FACE);
@@ -4976,10 +4976,10 @@ void Render3DNode::CookOnce(int frameId)
       glUseProgram(mProgram);
       glActiveTexture(GL_TEXTURE7);
       glBindTexture(GL_TEXTURE_2D, mSceneColorTex);
-      glUniform1i(GLUtil::UniformLoc(mProgram, "uSceneColor"), 7);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgram, "uSceneColor"), 7);
       glActiveTexture(GL_TEXTURE0);
-      glUniform1f(GLUtil::UniformLoc(mProgram, "uSceneMaxLod"), mSceneMaxLod);
-      glUniform2f(GLUtil::UniformLoc(mProgram, "uScreenSize"), (float)w, (float)h);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgram, "uSceneMaxLod"), mSceneMaxLod);
+      glUniform2f(INFINITE_UNIFORM_LOC(mProgram, "uScreenSize"), (float)w, (float)h);
 
       // No depth write: two overlapping transmissive surfaces both sample the
       // same pre-transmission snapshot rather than compositing against each

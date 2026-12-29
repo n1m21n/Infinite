@@ -1804,7 +1804,7 @@ bool Render3DPathTrace::StepSamples(int width, int height, int numSamples, bool 
       {
          glActiveTexture(GL_TEXTURE0);
          glBindTexture(GL_TEXTURE_2D, prevTex);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uPrevAccum"), 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uPrevAccum"), 0);
 
          auto bindBuf = [&](int unit, unsigned int tex, const char* name)
          {
@@ -1821,50 +1821,50 @@ bool Render3DPathTrace::StepSamples(int width, int height, int numSamples, bool 
          bindBuf(8, mBlasUvsBuf.tex, "uBlasUvs");
          glActiveTexture(GL_TEXTURE9);
          glBindTexture(GL_TEXTURE_2D, mAtlas.tex);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uAtlas"), 9);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uAtlas"), 9);
 
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uSampleIndex"), curSample);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uFldTime"), mFldTime);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uMaxBounces"), maxBounces);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uHasTlas"), mSceneUploaded ? 1 : 0);
-         glUniform2f(GLUtil::UniformLoc(mProgTrace, "uResolution"), (float)width, (float)height);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uSampleIndex"), curSample);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uFldTime"), mFldTime);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uMaxBounces"), maxBounces);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uHasTlas"), mSceneUploaded ? 1 : 0);
+         glUniform2f(INFINITE_UNIFORM_LOC(mProgTrace, "uResolution"), (float)width, (float)height);
 
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uCamEye"), 1, mCamEye);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uCamForward"), 1, mCamForward);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uCamRight"), 1, mCamRight);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uCamUp"), 1, mCamUp);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uTanHalfFovY"), mTanHalfFovY);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uAspect"), mAspect);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uOrthoHalfH"), mOrthoHalfH);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uLensRadius"), mLensRadius);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uFocusDist"), mFocusDist);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uBokeh"), 1, mBokeh);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uProbeMode"), mProbeMode ? 1 : 0);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uProbeLo"), 1, mProbeLo);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uProbeStep"), 1, mProbeStep);
-         glUniform3iv(GLUtil::UniformLoc(mProgTrace, "uProbeDims"), 1, mProbeDims);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uWorldColor"), 1, mWorldColor);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uCamEye"), 1, mCamEye);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uCamForward"), 1, mCamForward);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uCamRight"), 1, mCamRight);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uCamUp"), 1, mCamUp);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uTanHalfFovY"), mTanHalfFovY);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uAspect"), mAspect);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uOrthoHalfH"), mOrthoHalfH);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uLensRadius"), mLensRadius);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uFocusDist"), mFocusDist);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uBokeh"), 1, mBokeh);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uProbeMode"), mProbeMode ? 1 : 0);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uProbeLo"), 1, mProbeLo);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uProbeStep"), 1, mProbeStep);
+         glUniform3iv(INFINITE_UNIFORM_LOC(mProgTrace, "uProbeDims"), 1, mProbeDims);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uWorldColor"), 1, mWorldColor);
          glActiveTexture(GL_TEXTURE7);
          glBindTexture(GL_TEXTURE_2D, mEnvTex);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uEnvMap"), 7);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uEnvMode"), mEnvTex != 0 ? 2 : mEnvGradient ? 1 : 0);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uEnvRotation"), mEnvRotation);
-         glUniform1f(GLUtil::UniformLoc(mProgTrace, "uEnvIntensity"), mEnvIntensity);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uEnvSky"), 1, mEnvSky);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uEnvHorizon"), 1, mEnvHorizon);
-         glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uEnvGround"), 1, mEnvGround);
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uEnvAsBg"), mEnvAsBg ? 1 : 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvMap"), 7);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvMode"), mEnvTex != 0 ? 2 : mEnvGradient ? 1 : 0);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvRotation"), mEnvRotation);
+         glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvIntensity"), mEnvIntensity);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvSky"), 1, mEnvSky);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvHorizon"), 1, mEnvHorizon);
+         glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvGround"), 1, mEnvGround);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uEnvAsBg"), mEnvAsBg ? 1 : 0);
 
-         glUniform1i(GLUtil::UniformLoc(mProgTrace, "uLightCount"), lightCount);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uLightCount"), lightCount);
          if (lightCount > 0)
          {
-            glUniform1iv(GLUtil::UniformLoc(mProgTrace, "uLightType"), lightCount, lTypes);
-            glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uLightPos"), lightCount, lPos);
-            glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uLightAim"), lightCount, lAim);
-            glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uLightColor"), lightCount, lCol);
-            glUniform2fv(GLUtil::UniformLoc(mProgTrace, "uLightArea"), lightCount, lArea);
-            glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uLightSpot"), lightCount, lSpot);
-            glUniform3fv(GLUtil::UniformLoc(mProgTrace, "uLightTerms"), lightCount, lTerms);
+            glUniform1iv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightType"), lightCount, lTypes);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightPos"), lightCount, lPos);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightAim"), lightCount, lAim);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightColor"), lightCount, lCol);
+            glUniform2fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightArea"), lightCount, lArea);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightSpot"), lightCount, lSpot);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uLightTerms"), lightCount, lTerms);
          }
       });
 
@@ -1960,11 +1960,11 @@ void Render3DPathTrace::ResolveDisplay()
    {
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, accumTex);
-      glUniform1i(GLUtil::UniformLoc(mProgDisplay, "uAccum"), 0);
-      glUniform1f(GLUtil::UniformLoc(mProgDisplay, "uExposure"), exposure);
-      glUniform1i(GLUtil::UniformLoc(mProgDisplay, "uTonemap"), tonemap);
-      glUniform3fv(GLUtil::UniformLoc(mProgDisplay, "uBgColor"), 1, mBgColor);
-      glUniform1f(GLUtil::UniformLoc(mProgDisplay, "uBgOpacity"), mBgOpacity);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgDisplay, "uAccum"), 0);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgDisplay, "uExposure"), exposure);
+      glUniform1i(INFINITE_UNIFORM_LOC(mProgDisplay, "uTonemap"), tonemap);
+      glUniform3fv(INFINITE_UNIFORM_LOC(mProgDisplay, "uBgColor"), 1, mBgColor);
+      glUniform1f(INFINITE_UNIFORM_LOC(mProgDisplay, "uBgOpacity"), mBgOpacity);
    });
    glActiveTexture(GL_TEXTURE0);
    glBindTexture(GL_TEXTURE_2D, 0);

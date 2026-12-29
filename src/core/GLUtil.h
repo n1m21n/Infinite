@@ -46,6 +46,33 @@ namespace GLUtil
    void ForgetUniformLocations();
    unsigned UniformGeneration();
 
+   // One call site's memo, keyed by (program, UniformGeneration()): INFINITE_UNIFORM_LOC.
+   // UniformLoc still hashes the name and probes a map on every call; this skips both.
+   // Four entries, so a helper shared by a few programs keeps hitting.
+   struct UniformSite
+   {
+      unsigned generation = ~0u;
+      unsigned program[4] = {};
+      int loc[4] = {};
+      unsigned next = 0;
+      int Get(unsigned int prog, const char* name)
+      {
+         const unsigned now = UniformGeneration();
+         if (now != generation)
+         {
+            generation = now;
+            for (unsigned& p : program)
+               p = 0;
+         }
+         for (int i = 0; i < 4; i++)
+            if (program[i] == prog && prog != 0)
+               return loc[i];
+         const unsigned at = next++ & 3u;
+         program[at] = prog;
+         return loc[at] = UniformLoc(prog, name);
+      }
+   };
+
    bool EnsureFbo(Fbo& fbo, int w, int h, unsigned int internalFormat = GL_RGBA8,
                   const char* label = "Fbo");
    void DestroyFbo(Fbo& fbo);
@@ -192,3 +219,11 @@ namespace GLUtil
    // objects owned by the main context and are deliberately NOT touched.
    void ReleaseCurrentContextResources();
 }
+
+// GLUtil::UniformLoc for a name known at compile time (the "" rejects anything else: a
+// site caches one name).
+#define INFINITE_UNIFORM_LOC(prog, name)                  \
+   ([](unsigned int prog_) {                              \
+      static thread_local GLUtil::UniformSite site_;      \
+      return site_.Get(prog_, "" name);                   \
+   }(prog))
