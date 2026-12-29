@@ -178,3 +178,10 @@ Registered 2026-12-29, before any line of this round was run in any place.
 | R7 | A line with noise over space means the same in all five places | at least 99 % agree | under 95 % |
 
 **Seen before registering:** the names of the functions in `field.docs`, which says all of them work in "all" places. None was run for this study.
+
+### 9.1 Settled on the practice lines, before any held-out line
+
+- **Delicate** is found with the point place, not the number place: the number place does not run vector lines at all.
+- 200 practice lines, five places: none is accepted everywhere. Sound refuses all 200 (no vector functions, no noise over space) and the number place refuses every line with a vector function, against `field.docs`, which says "all". Where a place does accept, the numbers agree on 199 of 200. Not repaired in this round, as registered.
+- Since "agree" asks that every place accept the line, both bars will almost surely be missed. They stay. Shown beside them, as before: same numbers wherever a line is accepted.
+- **Method locked** here.

@@ -37,10 +37,10 @@ def number(app, line, c):
 
 
 def nudged(app, line, c):
-    """Places of the grid where the number place itself moves when a and b move by one part in ten million (README 9)."""
-    base, moved = number(app, line, c), [False] * 256
+    """Places of the grid where the point place itself moves when a and b move by one part in ten million (README 9)."""
+    base, moved = point(app, line, c), [False] * 256
     for da, db in ((1e-7, 1e-7), (1e-7, -1e-7), (-1e-7, 1e-7), (-1e-7, -1e-7)):
-        other = number(app, lines.re.sub(r"\bb\b", f"(b * {1 + db!r})", lines.re.sub(r"\ba\b", f"(a * {1 + da!r})", line)), c)
+        other = point(app, lines.re.sub(r"\bb\b", f"(b * {1 + db!r})", lines.re.sub(r"\ba\b", f"(a * {1 + da!r})", line)), c)
         for i, (x, y) in enumerate(zip(base, other)):
             if "x" not in (x, y): moved[i] |= not bool(lines.same(lines.np.nan if x is None else x, lines.np.nan if y is None else y))
     return [i for i, m in enumerate(moved) if m]

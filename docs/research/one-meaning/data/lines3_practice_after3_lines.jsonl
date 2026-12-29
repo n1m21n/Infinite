@@ -1,0 +1,200 @@
+{"kind": "vector", "line": "length(normalize(vec3((b + c), (b * b), (3.49 + b))))", "c": 1.03, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, (a * b), (a + 1.11)), (vec3((b + c), (2.7 - 3.9), (c + a)) * a))", "c": -0.82, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((vec3((b - c), b, (b * c)) * a), normalize(normalize(vec3((b * c), b, a))))", "c": -0.49, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((1.4 - 2.47), c, b), vec3(c, (b * b), c))", "c": -1.25, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(cross(vec3(a, (c * c), c), (vec3((c * b), a, b) * b)), vec3((b * 0.97), (b + a), (a * 0.29)))", "c": -1.52, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, a, b), vec3(a, a, (a - a)))", "c": 1.1, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(b, (a - b), a))", "c": -1.5, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(cross(vec3(a, (3.15 + a), a), (vec3(b, b, c) + vec3((a - 2.79), b, (a + 2.2)))), (vec3(a, (b - b), (b * b)) + vec3((b * c), b, a)))", "c": 1.37, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((b * b), b, (b + b)), (normalize(vec3((b * b), b, a)) * (0.66 * a)))", "c": 1.97, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(((vec3((b * b), (c + c), a) * a) + vec3((b * a), a, a)))", "c": -1.5, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3(a, (a - a), (3.8 - 2.1)) + vec3((b - a), 2.28, (2.43 + b))))", "c": 0.82, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((c + a), (b * c), (c - b)))", "c": -0.92, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((2.9 + 2.31), b, (b - a)))", "c": 1.37, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((1.33 - 3.91), a, (b * b)), (vec3((a * b), a, a) * (c - a)))", "c": 1.43, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((cross(vec3((a + a), a, (a - b)), vec3((a * a), (c - b), (c + b))) + vec3(1.7, a, a)), vec3(b, b, b))", "c": -0.67, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((normalize(vec3((c - a), (c + a), (0.1 + a))) + vec3((a - 3.23), a, (a * b))))", "c": 0.72, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((b - b), c, (a + a)), vec3((b * b), (c + a), a))", "c": 1.29, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross((vec3((a + b), (b + a), (a + a)) + vec3(1.7, a, (c * b))), vec3(c, b, (b * a))))", "c": -0.66, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(0.7, 3.51, (b - a)), ((vec3(a, 0.7, c) + vec3(0.25, a, a)) + vec3(a, (b - a), (c - c))))", "c": 1.23, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((0.1 * b), (c - a), c))", "c": 1.34, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((normalize(vec3(a, (a + b), b)) * (c + a)), cross((vec3((c * b), a, (c - b)) + vec3(a, (a - a), a)), vec3(0.23, b, (c + c))))", "c": -0.73, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(a, 0.9, (3.0 + a)), vec3(b, b, (0.79 - a)))", "c": -1.78, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(a, (a + a), c), vec3(b, a, a))", "c": 0.81, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(b, a, b))", "c": 1.03, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross(cross(vec3(c, b, (a * a)), vec3((a - c), a, (b - 2.84))), (vec3(b, 2.05, (a + b)) * (a - a))))", "c": -1.05, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, 0.56, (b - 1.66)), cross(vec3(c, b, a), normalize(vec3((2.18 + b), (b - a), (a + a)))))", "c": -0.04, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(normalize(vec3(a, a, a)), (vec3((2.6 - c), a, (b + b)) * 1.44))", "c": 1.84, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(vec3((b * a), 1.79, b)))", "c": 1.29, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((c + a), b, c), vec3(2.81, b, (b * b)))", "c": 0.74, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize(vec3(a, a, 0.79)), normalize(vec3((b - 3.1), b, c)))", "c": -0.09, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((vec3(b, b, (a * a)) * (a - b)), vec3(c, (b * a), (b - b)))", "c": 0.66, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(vec3(a, b, (a - c))))", "c": 1.85, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(normalize(vec3(c, (3.6 + a), b))))", "c": -1.83, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((vec3((b * a), b, b) + (vec3(2.9, (1.6 * b), a) * b)), vec3((b + a), 0.42, c))", "c": -1.3, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((a - c), a, (1.84 + a)), vec3(a, c, b))", "c": -1.21, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((b * a), c, (a * b)), vec3((a - a), a, (a - a)))", "c": -0.03, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((vec3((a * b), (2.2 + b), (a - a)) * (a - c)), vec3((1.11 - 0.9), a, (2.9 + b)))", "c": -0.39, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((c - a), c, (b + 3.5)), vec3((a - b), a, b))", "c": -0.42, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, (b + a), c), normalize(normalize(vec3(a, b, (b * b)))))", "c": -0.79, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(normalize(vec3(b, (c - c), (a - c)))))", "c": 0.31, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(normalize(normalize(vec3(a, 3.12, (b * c)))), vec3(c, (b - 0.18), a))", "c": -1.52, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((normalize(vec3(a, b, a)) * b))", "c": 1.93, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3((c * c), (a + c), (3.2 - a)) * (b + a)))", "c": 1.2, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(c, (c * 3.8), (b - a)))", "c": 0.08, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize(cross(vec3((a + a), (c - c), 0.82), vec3(b, (b * 1.5), (b - 2.19)))), vec3((a - b), (a + a), (0.56 + a)))", "c": -0.7, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize((vec3((3.2 - c), (b + c), (b + a)) + vec3(a, (a * b), (c * a)))))", "c": 0.68, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize(vec3(c, b, (3.21 + b))), cross((vec3(b, 2.71, b) * c), cross(vec3(0.72, c, b), vec3((a - a), 2.6, (c - 3.38)))))", "c": 0.24, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(cross(normalize(vec3(3.92, 2.95, (b + a))), vec3((b * 3.8), (b * c), (c + 3.24))), vec3((a + b), (a + a), (a - 3.9)))", "c": -0.99, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((c * a), b, b), vec3((b - c), b, b))", "c": 0.89, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((vec3(a, (b * 1.99), 3.49) * b), cross(vec3(b, (2.26 + a), b), vec3((b * a), a, (b - a))))", "c": -1.69, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((vec3(a, (a - a), (b - 0.57)) * (a * c)), vec3((c * b), a, (c + 2.5)))", "c": -1.01, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross(vec3((2.57 + b), 3.9, (2.41 - a)), normalize(vec3((a + b), a, (b + b)))))", "c": 0.84, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross(normalize(vec3(b, (a - b), (a + a))), normalize(vec3(3.4, 2.74, (3.68 + 1.3)))))", "c": 1.37, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(c, (c * 1.95), c))", "c": -0.19, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {"point/pixel": 256, "pixel/graphics": 256}, "apart_inside_0_1": true, "example": {"a": -4.0, "b": -4.0, "point": 0.457679, "pixel": 0.0, "graphics": 0.457679}, "agrees": false}
+{"kind": "vector", "line": "distance(normalize(cross(vec3(a, b, (a + a)), vec3(a, b, (b - a)))), vec3((b - b), b, c))", "c": -0.73, "not_accepted": ["number", "sound"], "delicate": 4, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((3.0 + b), 3.42, a), vec3((c * c), (b - c), (a - 3.91)))", "c": -1.27, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(b, b, c), normalize(vec3((c - a), c, (b + c))))", "c": -0.87, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3(b, (b - b), b) * c))", "c": 0.63, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3(b, (a - b), b) + vec3(b, 2.5, (b - a))))", "c": -0.99, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((b * c), c, 1.8), vec3((a * b), 2.68, (1.16 * b)))", "c": -1.6, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, (c * b), a), (vec3((b + b), c, (b - 1.48)) + normalize(vec3((c + 1.22), 2.44, a))))", "c": 0.69, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot((normalize(vec3(a, (a + c), a)) * (c * 2.54)), normalize(vec3((b * b), (b + 3.73), (b - 3.59))))", "c": -0.49, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, (b - a), (c + a)), cross(cross(vec3(b, a, 0.4), vec3(c, b, (b + a))), vec3(b, b, b)))", "c": -1.38, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((normalize(vec3((b * 0.6), 2.48, (a * a))) * b), (vec3(c, b, c) * b))", "c": -0.5, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross(vec3((a - a), c, (b + b)), cross(vec3((2.06 - a), (c * c), (b - a)), vec3((2.47 - a), 2.8, (b - a)))))", "c": -0.86, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(a, a, a), (cross(vec3(a, 2.59, (a * a)), vec3((b + b), b, 3.6)) + normalize(vec3((a * c), (b - a), (c - c)))))", "c": 1.09, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((vec3(3.8, a, b) + vec3(a, b, (b - a))), normalize(normalize(vec3((a - b), c, a))))", "c": -1.06, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3((a * b), (c * a), (b + a)), cross(vec3((b + b), b, b), vec3(b, (a * 2.8), 2.61)))", "c": 0.63, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(cross(vec3((a * b), (1.4 + b), b), vec3((c - c), (2.8 + a), 2.3)), (vec3((b + a), (0.39 * a), b) * b))", "c": 1.03, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance((vec3((b - 3.27), (a - c), (a * b)) * c), vec3(a, (b * b), (a * b)))", "c": -1.12, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((normalize(vec3((c * 1.2), b, c)) + normalize(vec3((0.45 + b), b, a))))", "c": -0.72, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((c * b), (a - b), (a + a)))", "c": -1.82, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((1.0 - b), (a * 2.4), (2.7 - a)), normalize(vec3((a - b), (a - b), (c + b))))", "c": -1.47, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(((vec3((b - a), b, 1.0) + vec3((b + 3.43), (b + b), b)) + vec3(a, b, 2.1)))", "c": 1.67, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(cross(vec3(b, b, (a - a)), vec3(a, (a - c), (c - 1.5))), vec3(1.8, a, c))", "c": 1.12, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((cross(vec3(b, b, (0.13 + c)), vec3((1.1 * b), c, (1.54 + a))) * (b * a)))", "c": 1.38, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(cross(cross(vec3(0.4, (c - b), b), vec3((a - a), c, b)), vec3((b * a), a, b)))", "c": -1.03, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(3.61, b, a))", "c": -0.76, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(normalize(vec3((b - 2.19), a, (1.5 - a)))))", "c": 0.25, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(vec3(0.1, (b * b), (a * a))))", "c": -1.54, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(a, c, b), vec3((c + a), b, (c * 0.1)))", "c": -0.62, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3((c * a), 2.8, (1.5 + 0.9)) * (b + a)))", "c": 0.67, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(a, a, (0.7 * c)), vec3((2.0 + b), b, (c * b)))", "c": -0.24, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize((vec3((a - b), c, (b - b)) * c)), normalize((vec3((b + b), (a * a), c) + vec3(a, a, (b * a)))))", "c": -1.02, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3(b, b, a))", "c": -0.41, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(a, a, (c + c)), normalize(vec3(b, (b * c), b)))", "c": 0.08, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((c - a), a, b))", "c": 0.12, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize((vec3((a + b), a, (c - a)) * (3.69 + c))), ((vec3(c, (a + a), (b + b)) * (1.4 + b)) + vec3(c, (b * c), b)))", "c": -1.6, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(normalize(vec3((c * 1.5), (b - b), c)))", "c": -0.45, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length((vec3(b, (c + b), (b - a)) + vec3(b, b, (b * b))))", "c": 0.12, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((3.8 - a), b, (a - b)))", "c": -1.2, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(a, a, a), vec3(0.8, (b + b), a))", "c": 0.46, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(normalize((vec3(a, a, c) + vec3((b - b), a, c))), normalize(vec3((c - b), (0.24 * b), 1.3)))", "c": 1.88, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(((vec3(c, c, (a + c)) + vec3(a, (c - 3.4), b)) + (vec3((b * 2.4), (1.9 + b), b) * b)), vec3((3.6 + a), (b * a), 0.2))", "c": -0.65, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "length(vec3((0.6 * 1.19), (b - a), a))", "c": 1.95, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(vec3(a, (b * 1.43), 0.36), cross((vec3(a, b, (b + b)) * (b * a)), vec3((b - a), (c * a), (a + b))))", "c": 1.63, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(b, (a + b), a), vec3((c * a), a, (a - a)))", "c": 1.36, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "distance(normalize((vec3(b, a, 0.21) * b)), (vec3((c * 3.41), (0.1 - a), (b - b)) * (c * b)))", "c": -0.74, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3((a - c), (a + a), (3.99 * a)), (vec3(b, (a - a), b) + cross(vec3(a, b, (a + 0.1)), vec3((b * b), (0.78 - 1.6), (a - a)))))", "c": 1.14, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "vector", "line": "dot(vec3(a, (c * b), (b - b)), vec3((a - 0.4), (b - a), c))", "c": 0.16, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(vec3(a, (a + 0.57), (a - 3.5)))", "c": -1.63, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4((vec3(a, (a * 1.49), (b * b)) * b), 3.47)", "c": 0.89, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(vec3(b, 2.44, c), 2.0, 0.65, 1.9)", "c": -1.96, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(wave((vec3(3.0, c, (a * b)) * (c - b))) + c)", "c": -1.35, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(checker(vec3((a * c), 2.01, b)) * (b + b))", "c": 1.12, "not_accepted": ["sound"], "delicate": 112, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(gradient(vec3((b * c), (c + 1.3), b)) * a)", "c": 0.13, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(white((vec3(c, (c * b), a) + vec3(b, c, b))) + b)", "c": 1.63, "not_accepted": ["sound"], "delicate": 135, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick((vec3(a, a, (a - a)) + vec3((c * c), 0.2, (a + b))), 0.05)", "c": 0.54, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3(vec3((b + a), (c - c), b)), vec3(1.0, 0.5, 0.25))", "c": 0.92, "not_accepted": ["number", "sound"], "delicate": 1, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(normalize(vec3((a - 2.2), b, b)))", "c": 1.79, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4((vec3((c * a), 3.57, (b + a)) + vec3((b - a), b, (b * a))), (a * 1.98))", "c": 0.76, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(vec3(c, (c - b), a), 3.0, 0.4, 1.9)", "c": -1.34, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(vec3((b - a), b, b))", "c": -0.67, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3(0.28, (2.62 + b), (3.21 - a)))", "c": 0.51, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient((vec3((b * a), (0.8 - 1.9), c) + vec3((b * a), 3.7, a)))", "c": 0.96, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white(vec3(c, (1.9 + a), (a + b)))", "c": 1.01, "not_accepted": ["sound"], "delicate": 127, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(brick(vec3(2.4, a, (a + b)), 0.1) + 1.2)", "c": -1.97, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3(cross(vec3((1.33 * c), c, a), vec3(b, b, 3.8))), vec3(1.0, 0.5, 0.25))", "c": -1.59, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(normalize(vec3((b - a), a, (b * a))))", "c": 1.57, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise4((vec3((b + 3.98), 3.4, a) + vec3(c, b, b)), (b * 3.49)) * a)", "c": 1.18, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(normalize(vec3(c, (a + a), a)), 2.0, 0.65, 2.0)", "c": 1.73, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(vec3(b, (a * b), (b + 2.8)))", "c": -1.65, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3((3.5 + a), (c - c), b))", "c": 0.65, "not_accepted": ["sound"], "delicate": 157, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient(vec3(b, (b * b), a))", "c": -1.97, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white(normalize(vec3((c - c), (b * a), (c * a))))", "c": 0.7, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick(vec3(a, (a * b), (b + 1.18)), 0.05)", "c": 0.76, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3((vec3(a, 1.72, c) + vec3(a, (b * 0.71), 0.9))), vec3(1.0, 0.5, 0.25))", "c": -0.94, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(cross(vec3(b, (a * a), a), vec3((a - a), (3.3 * c), (a * a))))", "c": -1.78, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise4(normalize(vec3(c, c, (a + c))), b) + 2.65)", "c": -1.27, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(fbm(vec3(a, (b * a), (c * a)), 3.0, 0.4, 2.0) + (a - c))", "c": 0.82, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(wave(vec3(b, b, 1.5)) * 3.5)", "c": 0.53, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker((vec3(a, (b - a), (c * a)) * 1.4))", "c": 1.82, "not_accepted": ["sound"], "delicate": 27, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient(vec3((2.23 - a), b, b))", "c": -0.88, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(white(normalize(vec3(b, b, b))) + b)", "c": 0.65, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick(vec3(c, c, (a * 1.1)), 0.02)", "c": -0.89, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3((vec3((0.15 * a), b, (a - a)) * (b - a))), vec3(1.0, 0.5, 0.25))", "c": -1.52, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise3(normalize(vec3(a, c, b))) * (a - c))", "c": -1.42, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4(vec3(3.6, a, 1.54), (a * b))", "c": -0.39, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(normalize(vec3((a * b), b, (a - c))), 3.0, 0.4, 1.9)", "c": -1.29, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(vec3(a, (a - b), (a * b)))", "c": -0.76, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3((b * c), 3.2, (c - a)))", "c": 1.69, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient((vec3((c + a), c, (b + b)) * (a * a)))", "c": 0.77, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white(cross(vec3((b - b), c, a), vec3((b * b), (a + a), c)))", "c": -0.39, "not_accepted": ["number", "sound"], "delicate": 81, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick((vec3(b, (a * a), (a + 2.9)) * (a * b)), 0.02)", "c": 1.06, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3(vec3((b + c), a, b)), vec3(1.0, 0.5, 0.25))", "c": 1.71, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(cross(vec3(1.57, b, (a - 1.2)), vec3((3.3 - a), 1.3, b)))", "c": -0.8, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4(vec3((2.3 * 0.8), a, (a * c)), (b * c))", "c": -1.07, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(normalize(vec3((a - b), (c - b), (c * a))), 2.0, 0.5, 1.9)", "c": -1.49, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave((vec3(b, (a - a), b) * 3.7))", "c": -1.62, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(checker(vec3((b - c), a, b)) + (a + a))", "c": -0.27, "not_accepted": ["sound"], "delicate": 175, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(gradient(vec3(0.15, 0.5, (c * 0.6))) + a)", "c": 1.38, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(white((vec3((a - b), (a * b), (b - c)) + vec3(b, c, a))) - (4.0 + b))", "c": -0.83, "not_accepted": ["sound"], "delicate": 111, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick((vec3(c, (c - b), (a - b)) * (a * b)), 0.05)", "c": 1.98, "not_accepted": ["sound"], "delicate": 4, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(dot(voronoi3(normalize(vec3(2.9, (b * b), (b * a)))), vec3(1.0, 0.5, 0.25)) - b)", "c": 1.5, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(vec3((0.25 + c), (b + a), b))", "c": -1.68, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4(vec3(a, a, b), 3.54)", "c": 1.12, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(fbm(vec3(b, b, 0.85), 3.0, 0.65, 1.9) + 2.19)", "c": -0.4, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(wave(cross(vec3(a, 0.93, b), vec3(a, (a + b), (c + a)))) * (b * b))", "c": -0.54, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3((3.3 + a), 1.45, 1.95))", "c": -0.49, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient(cross(vec3(a, (c * a), (a * b)), vec3(a, b, a)))", "c": 1.2, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(white(vec3((1.75 + a), a, b)) * b)", "c": 1.62, "not_accepted": ["sound"], "delicate": 167, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick((vec3(a, a, (b + c)) + vec3((a - a), b, c)), 0.02)", "c": -0.91, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(dot(voronoi3(cross(vec3(b, b, c), vec3((b - 1.85), a, (0.3 * c)))), vec3(1.0, 0.5, 0.25)) + a)", "c": 1.25, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(cross(vec3((a * a), a, (a - a)), vec3(a, b, 1.4)))", "c": -1.58, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise4(cross(vec3((2.47 * a), 0.9, a), vec3((a - a), b, 1.9)), (1.37 + 3.65)) + (a + a))", "c": 0.53, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(cross(vec3((b - 3.37), a, c), vec3((c - a), (c - 1.9), (3.7 + a))), 2.0, 0.65, 2.0)", "c": -0.01, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave((vec3(b, (a + a), b) * (b + b)))", "c": -1.08, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker((vec3(a, (b + c), (a * a)) * (b + a)))", "c": 1.28, "not_accepted": ["sound"], "delicate": 82, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(gradient(vec3((b * c), (0.6 + b), a)) - (c * a))", "c": -1.82, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white(normalize(vec3(a, a, c)))", "c": 1.2, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(brick((vec3(2.45, (a + 2.2), (c + b)) * (2.27 - a)), 0.1) + (b - b))", "c": -0.11, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3((vec3((3.92 - a), b, (a * a)) + vec3((a - a), 3.2, b))), vec3(1.0, 0.5, 0.25))", "c": 0.55, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise3(cross(vec3(b, a, (b - b)), vec3((c + c), a, (c - a)))) - 3.45)", "c": -1.96, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4(vec3(c, (c - a), (a + c)), (a - a))", "c": -0.97, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(vec3((a * a), 1.1, a), 5.0, 0.5, 1.9)", "c": 1.3, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(vec3((b + 1.5), (b * 1.14), (a - a)))", "c": -1.02, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(checker((vec3(a, (a * 3.6), c) * c)) + (a - a))", "c": 1.54, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient((vec3((b - a), (a + a), (c + 2.68)) * a))", "c": -1.98, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white(vec3(c, a, (c + a)))", "c": 1.71, "not_accepted": ["sound"], "delicate": 112, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick(vec3((a + b), (0.51 - c), (0.5 + a)), 0.1)", "c": -1.59, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(dot(voronoi3(vec3(b, 2.3, (c - a))), vec3(1.0, 0.5, 0.25)) + a)", "c": -0.85, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(noise3((vec3(0.82, a, c) + vec3(a, b, 0.6))) + (a + a))", "c": 1.52, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4((vec3(b, (b - b), b) + vec3(2.47, (b * b), 0.1)), a)", "c": -0.51, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(fbm(vec3(a, b, (c * b)), 5.0, 0.5, 1.9) + (b + b))", "c": 0.91, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(cross(vec3(b, (b + c), (a * a)), vec3(c, (b - 0.31), a)))", "c": -1.99, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3(3.9, a, (b - b)))", "c": -0.74, "not_accepted": ["sound"], "delicate": 112, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(gradient(vec3((b * 1.9), a, (c - c))) - (b * a))", "c": -0.27, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(white(normalize(vec3((a * c), 2.81, c))) * b)", "c": -0.29, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick((vec3((c - a), a, a) + vec3((b + b), (b - a), a)), 0.05)", "c": -1.01, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "(dot(voronoi3((vec3((b - c), (b + b), (c - 3.0)) + vec3((b - b), (a * c), (a * b)))), vec3(1.0, 0.5, 0.25)) * (a + a))", "c": 1.54, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3(cross(vec3(b, (c - a), a), vec3((b - b), (c - b), b)))", "c": 1.59, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise4(vec3((1.0 * 2.6), (2.71 * b), (b * b)), a)", "c": -1.1, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "fbm(vec3(b, 2.0, (a + b)), 5.0, 0.5, 1.9)", "c": 1.33, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "wave(vec3((c - a), 1.5, (3.16 * b)))", "c": 1.73, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "checker(vec3((a + a), a, 0.6))", "c": 0.26, "not_accepted": ["sound"], "delicate": 128, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "gradient(vec3((a * a), (b * b), (a * a)))", "c": -1.57, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "white((vec3((a - b), c, b) * a))", "c": -1.08, "not_accepted": ["sound"], "delicate": 136, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "brick(cross(vec3(b, b, (0.6 + b)), vec3((1.0 * a), (a - c), (b + a))), 0.05)", "c": 0.07, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "dot(voronoi3(normalize(vec3((b * a), (a - b), (2.6 + c)))), vec3(1.0, 0.5, 0.25))", "c": -0.51, "not_accepted": ["number", "sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
+{"kind": "noise", "line": "noise3((vec3(a, (c + a), (a + a)) + vec3((b + 2.4), b, a)))", "c": 0.89, "not_accepted": ["sound"], "delicate": 0, "refused": 0, "apart": {}, "agrees": false}
