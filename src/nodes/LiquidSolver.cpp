@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "nodes/SimScatter.h"
+
 #include "nodes/SimSharedBegin.h"
 
 SIM_SHARED(kLiquidBase,
@@ -417,7 +419,12 @@ bool LiquidSolver::Run(int steps, float dt, float time, const Settings& s, float
       simc::Batch b;
       b.Run(kClear, faces * 6, { mSum });
       b.Run(kClear, cells, { mInCell });
-      b.Run(kScatter, mCount, { mPos, mSpeed, mSpin[0], mSpin[1], mSpin[2], mSum, mInCell, c });
+      {
+         // On the processor, slabs of planes replace the atomic adds.
+         void* args[] = { mPos.Data(), mSpeed.Data(), mSpin[0].Data(), mSpin[1].Data(), mSpin[2].Data(), mSum.Data(), mInCell.Data(), (void*)&c };
+         if (simc::OnGpu() || !simc::ScatterInSlabs(kScatter, args, mPos.As<simshared::float4>(), mCount, 0.0f, c.n.z + 1))
+            b.Run(kScatter, mCount, { mPos, mSpeed, mSpin[0], mSpin[1], mSpin[2], mSum, mInCell, c });
+      }
       b.Run(kKinds, cells, { mSolid, mInCell, mKind });
       b.Run(kFaces, faces, { mSum, mKind, mVel[0], mFieldBuf, use, c });
       if (c.thick > 0.0f)
