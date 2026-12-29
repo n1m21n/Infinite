@@ -4051,6 +4051,7 @@ void Scene2DNode::SourceFromText(const std::string& text)
    std::map<int, std::vector<std::string>> then;
    const std::string now = mText;
    mText = text;
+   mTextRev++;
    Layers();
    mSourceAll = false;
    mSourceIds.clear();
@@ -4081,6 +4082,7 @@ void Scene2DNode::SourceFromText(const std::string& text)
       }
    }
    mText = now;
+   mTextRev++;
    Layers();
    for (const Layer& l : mLayers)
    {

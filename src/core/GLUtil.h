@@ -44,6 +44,7 @@ namespace GLUtil
    // relink changes locations and a deleted program's id can be reused.
    int UniformLoc(unsigned int program, const char* name);
    void ForgetUniformLocations();
+   unsigned UniformGeneration();
 
    bool EnsureFbo(Fbo& fbo, int w, int h, unsigned int internalFormat = GL_RGBA8,
                   const char* label = "Fbo");

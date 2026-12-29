@@ -1034,12 +1034,23 @@ bool Scene2DNode::PreviewStyleAttrs(bool para, uint32_t id, const StyleAttrs* pa
    const std::vector<Layer> layersBak = mLayers;
    const Document docBak = mDoc;
    const std::string textBak = mText, parsedBak = mParsedText;
+   const unsigned long long revBak = mTextRev, parsedRevBak = mParsedRev, topRevBak = mTopHashRev;
    const bool ok = SetStyleAttrs(para, id, paraAttrs, charAttrs, err);
    outText = ok ? mText : textBak;
    mLayers = layersBak;
    mDoc = docBak;
    mText = textBak;
    mParsedText = parsedBak;
+   if (mTopHashRev == topRevBak)
+   {
+      mTextRev = revBak;
+      mParsedRev = parsedRevBak;
+   }
+   else
+   {
+      mTextRev++;
+      mParsedRev = mTextRev;
+   }
    return ok;
 }
 
