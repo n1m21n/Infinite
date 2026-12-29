@@ -59,8 +59,9 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
   1920x1080, 4x: about 66 MB less (8-bit), 100 MB (float). Calculated, not measured on a graphics card.
   Passes byte-identical to pass-by-pass in 12 sample/shading combinations; GEOTEST and the cache sweep pass
   (llvmpipe). Applies to Windows, Linux and the Mac's OpenGL 3D path.
-- Nightly hunt also reported a Field reader crash (not reproduced: 40 minutes of fuzzing, no crash) and a leak
-  (leak-checking build under way here).
+- Nightly hunt also reported a Field reader crash (not reproduced: 40 minutes of fuzzing, no crash) and a leak.
+  The same headless tests with leak detection, run here at `596142005`, found only 320 bytes held by the system
+  font library (fontconfig). A suppression entry would quiet it; not added.
 
 ## Next step
 
