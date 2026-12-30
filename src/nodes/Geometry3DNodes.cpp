@@ -513,6 +513,20 @@ namespace
    // discard at all stops a tile GPU (Apple) from removing hidden fragments
    // before shading them, uniform branch or not; the variant draws the same
    // pixels because those draws never take either discard.
+   // The fragment shader samples 17 textures. Apple's OpenGL allows 16, and there the program did not link at
+   // all, so nothing drew: such a chip goes without the specular map (the newest, and the only one optional here).
+   void FitTextureUnits(std::string& frag)
+   {
+      static const bool sShort = []()
+      {
+         GLint units = 0;
+         glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &units);
+         return units > 0 && units < 17;
+      }();
+      if (sShort)
+         frag.insert(frag.find('\n') + 1, "#define INF_NO_SPEC_MAP 1\n");
+   }
+
    const char* kFragSrc =
       "#version 150\n"
       "#ifdef INF_NO_DISCARD\n"
@@ -649,7 +663,9 @@ namespace
       "uniform sampler2D uSheenMap;\n"
       "uniform sampler2D uOpacityMap;\n"
       "uniform sampler2D uTransmissionMap;\n"
+      "#ifndef INF_NO_SPEC_MAP\n"
       "uniform sampler2D uSpecularMap;\n"
+      "#endif\n"
       "uniform int uHasRoughnessMap;\n"
       "uniform int uHasMetallicMap;\n"
       "uniform int uHasNormalMap;\n"
@@ -1310,7 +1326,11 @@ namespace
       "   if (uHasSheenMap == 1) sh *= sampleMap(uSheenMap, n, mapUv).r;\n"
       "   float trans = uTransmission;\n"
       "   if (uHasTransmissionMap == 1) trans *= sampleMap(uTransmissionMap, n, mapUv).r;\n"
+      "#ifdef INF_NO_SPEC_MAP\n"
+      "   float specMap = 1.0;\n"
+      "#else\n"
       "   float specMap = (uHasSpecularMap == 1) ? sampleMap(uSpecularMap, n, mapUv).r : 1.0;\n"
+      "#endif\n"
       "   vec3 emiss = toLinear(uEmissionColor) * uEmission;\n"
       "   if (uHasEmissionMap == 1) emiss *= toLinear(sampleMap(uEmissionMap, n, mapUv).rgb);\n"
       // Field material program (row 1.3): after the maps; it replaces what it writes. Its tangent-space normal goes
@@ -2316,6 +2336,7 @@ bool Render3DNode::EnsureShader()
 
    const unsigned int vert = compile(GL_VERTEX_SHADER, kVertSrc);
    std::string fragSrc = R3dAbGlsl(kFragSrc); // with the active A/B switches (Render3DAb.h)
+   FitTextureUnits(fragSrc);
    if (!mFldGlsl.empty())
    {
       const size_t at = fragSrc.find("//@FLD_MAT_LIB@");
@@ -3071,6 +3092,7 @@ namespace
       };
 
       std::string fragSrc = R3dAbGlsl(kFragSrc);
+      FitTextureUnits(fragSrc);
       fragSrc.insert(fragSrc.find('\n') + 1, "#define INF_MRT_PASSES\n");
       const unsigned int vert = compile(GL_VERTEX_SHADER, kVertSrc);
       const unsigned int frag = compile(GL_FRAGMENT_SHADER, fragSrc.c_str());
@@ -3355,6 +3377,7 @@ namespace
    std::string FragmentErrorWith(const char* frag, const std::string& lib)
    {
       std::string src = R3dAbGlsl(frag);
+      FitTextureUnits(src);
       const size_t at = src.find("//@FLD_MAT_LIB@");
       if (at != std::string::npos) src.insert(at, lib);
       const char* p = src.c_str();
