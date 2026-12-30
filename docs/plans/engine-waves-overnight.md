@@ -80,4 +80,4 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 ## Next step
 
-Read Mac round 2 (run 52644647472).
+At 02:30 UTC round 2 (run 52644647472) was still in its checks; read it next. Merge nothing before that.
