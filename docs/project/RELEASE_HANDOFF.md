@@ -1,6 +1,6 @@
 # Release 2.5.1 handoff, 30 Dec 2026
 
-Nothing is published. The release needs Naman's yes, then the steps below on the Mac (a cloud session gets a 403 when it
+Nothing is published. What went in and what was measured: `docs/release/results-2.5.1.md`. The release needs Naman's yes, then the steps below on the Mac (a cloud session gets a 403 when it
 creates a GitHub release).
 
 ## Before publishing
@@ -9,16 +9,16 @@ creates a GitHub release).
 |---|---|
 | Version 2.5.1 in `CMakeLists.txt`, above every published release | done |
 | Notes: `docs/release/release-notes-2.5.1.md` | done |
-| Build green on the release commit | RELEASE_COMMIT, run BUILD_RUN |
-| macOS installers built from the same commit | run MAC_RUN |
+| Build green on the release commit | 3948680d5cea0a91ca4d46c56ea911d18f1e496d, run 52726565290 |
+| macOS installers built from the same commit | run 52728613135 |
 | Website text on branch `website/v2.5.1` | ready, not merged |
 
 ## Publish, in order
 
 1. Create the release as a draft:
-   `gh release create v2.5.1 --draft --title v2.5.1 --target RELEASE_COMMIT --notes-file docs/release/release-notes-2.5.1.md -R n1m21n/Infinite`
+   `gh release create v2.5.1 --draft --title v2.5.1 --target 3948680d5cea0a91ca4d46c56ea911d18f1e496d --notes-file docs/release/release-notes-2.5.1.md -R n1m21n/Infinite`
 2. Attach the files on GitHub's side:
-   `gh workflow run attach-release-assets.yml -R n1m21n/Infinite -f run_id=BUILD_RUN -f mac_run_id=MAC_RUN -f tag=v2.5.1`
+   `gh workflow run attach-release-assets.yml -R n1m21n/Infinite -f run_id=52726565290 -f mac_run_id=52728613135 -f tag=v2.5.1`
 3. When that run is green, check the draft has the same 10 files as v2.5.0:
    `gh release view v2.5.1 -R n1m21n/Infinite --json assets --jq '.assets[].name'`
 4. Open the Mac app from that draft once and render a 3D scene (the Render 3D fix was only seen on a virtual Mac).
