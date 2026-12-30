@@ -63,6 +63,7 @@
   "frame/StageMenuBar.cpp:Show modulation matrix": "panel modmatrix open",
   "frame/StageMenuBar.cpp:Show viewport panel": "panel viewport open",
   "frame/StageMenuBar.cpp:Template library...": "panel templates",
+  "frame/StageMenuBar.cpp:Sound to Patch...": "sound-to-patch",
   "frame/StageMenuBar.cpp:Terminal": "panel terminal",
   "frame/StageMenuBar.cpp:Ungroup": "ungroup",
   "frame/StageMenuBar.cpp:Viewport panel": "panel viewport",

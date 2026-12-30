@@ -51,6 +51,7 @@ namespace app
             { "history", &gHistoryOpen, nullptr, false },
             { "settings", &gSettingsOpen, nullptr, false },
             { "templates", &gTemplatesOpen, nullptr, false },
+            { "soundpatch", &gSoundPatchOpen, nullptr, false },
             { "help", &gHelpOpen, nullptr, false },
             { "shortcuts", &gShortcutsOpen, nullptr, false },
             { "library", &gNodePanelOpen, nullptr, false },

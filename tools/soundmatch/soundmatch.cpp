@@ -319,11 +319,13 @@ int main(int argc, char** argv)
    Report(r);
    if (r.ok && !outDir.empty())
    {
-      std::filesystem::create_directories(outDir);
-      Save(outDir + "/result.wav", r.audio);
-      std::ofstream(outDir + "/effect.field") << r.code;
-      std::ofstream(outDir + "/match.inf") << PatchText(std::filesystem::absolute(args[1]).string(), r.code);
-      std::printf("wrote %s/result.wav, effect.field, match.inf\n", outDir.c_str());
+      std::string saveError;
+      if (!SaveResult(outDir, args[1], r, saveError))
+      {
+         std::fprintf(stderr, "%s\n", saveError.c_str());
+         return 1;
+      }
+      std::printf("wrote %s: result.wav, target.wav, effect.field, match.inf\n", outDir.c_str());
    }
    return r.ok ? 0 : 1;
 }

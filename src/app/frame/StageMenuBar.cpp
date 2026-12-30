@@ -276,6 +276,8 @@ void DrawMenuBar(FrameCtx& fc)
                SpawnScene3D();
             if (MenuParts::Item(L("Template library...")))
                gTemplatesOpen = true;
+            if (MenuParts::Item(L("Sound to Patch...")))
+               gSoundPatchOpen = true;
             if (MenuParts::Item(L("Open..."), MODKEY "+O"))
                OpenPatchInteractive();
 

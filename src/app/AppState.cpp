@@ -1051,6 +1051,7 @@ bool gHeadlessNeedProbe = false;
 
    bool gSettingsOpen = false;
    bool gTemplatesOpen = false;
+   bool gSoundPatchOpen = false;
 
    bool gShowUpdateCheckModal = false;
    bool gShowAboutModal = false;

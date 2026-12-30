@@ -256,6 +256,7 @@ key\.ZoomOut$ => studio:zoom
 key\.(ZoomInPlus|ZoomInPad|ZoomOutPad|ContextMenu|ContextMenuF10)$ => -
 key\.CopyText$ => clipboard
 menu\.StageMenuBar\.Template library\.\.\.$ => template
+menu\.StageMenuBar\.Sound to Patch\.\.\.$ => panel
 menu\.StageMenuBar\.Save with media\.\.\.$ => patch.media
 menu\.StageMenuBar\.Share Patch\.\.\.$ => patch.share
 menu\.StageMenuBar\.History$ => panel

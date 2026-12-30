@@ -189,6 +189,9 @@ namespace SoundMatch
    // A patch: Audio File (the clean sound) -> Field Effect (the result) -> Audio Out.
    std::string PatchText(const std::string& dryPath, const std::string& code);
 
+   // result.wav, clean.wav, target.wav (as analysed), effect.field and match.inf in `dir`.
+   bool SaveResult(const std::string& dir, const std::string& dryPath, const Result& result, std::string& error);
+
    // The first fenced code block of a reply; "" when there is none.
    std::string CodeBlock(const std::string& reply);
    std::string AgentPrompt(const Probes& p);

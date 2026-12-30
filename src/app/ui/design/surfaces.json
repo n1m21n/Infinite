@@ -2660,6 +2660,12 @@
     "box_im_vec4_scale": 0.05
    }
   },
+  "sound_patch": {
+   "own_size": {
+    "window_x": 520.0,
+    "window_y": 600.0
+   }
+  },
   "templates": {
    "own_size": {
     "card_w": 150.0,

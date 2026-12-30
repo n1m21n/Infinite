@@ -1,6 +1,9 @@
 // The knob search and the outer loop of SoundMatch.h.
 #include "SoundMatch.h"
 
+#include "platform/AppPaths.h"
+#include <filesystem>
+
 #include "core/field/BackendRegister.h"
 #include "core/field/SampleRuntime.h"
 
@@ -353,14 +356,18 @@ namespace
       if (!p.modWhere.empty())
       {
          const double depth = 1.0 - std::pow(10.0, -p.modDepthDb / 20.0);
-         list.push_back({ "tremolo",
-            P("rate", p.modRateHz, 0.2, 15.0) + P("depth", depth, 0.0, 1.0) + P("phase", p.modPhase, 0.0, 1.0) +
-            P("level", gain / std::max(0.2, 1.0 - 0.5 * depth), 0.1, 4.0) + P("tone", lp, 200.0, 20000.0) +
-            "state float ph = 0\n\n"
-            "ph = ph + rate / sr\n"
-            "ph = ph - floor(ph)\n"
-            "amp = 1.0 - depth * (0.5 + 0.5 * sin(6.283185 * (ph + phase)))\n"
-            "out = svf_lp(in, tone, 0.707) * amp * level\n" });
+         // Two forms: a tone filter left wide open still dulls the top, so it
+         // is only there for effects that need it.
+         const std::string knobs = P("rate", p.modRateHz, 0.2, 15.0) + P("depth", depth, 0.0, 1.0) +
+                                   P("phase", p.modPhase, 0.0, 1.0) +
+                                   P("level", gain / std::max(0.2, 1.0 - 0.5 * depth), 0.1, 4.0);
+         const std::string lfo = "state float ph = 0\n\n"
+                                 "ph = ph + rate / sr\n"
+                                 "ph = ph - floor(ph)\n"
+                                 "amp = 1.0 - depth * (0.5 + 0.5 * sin(6.283185 * (ph + phase)))\n";
+         list.push_back({ "tremolo", knobs + lfo + "out = in * amp * level\n" });
+         list.push_back({ "tremolo with tone",
+                          knobs + P("tone", lp, 200.0, 20000.0) + lfo + "out = svf_lp(in, tone, 0.707) * amp * level\n" });
          list.push_back({ "chorus",
             P("rate", p.modRateHz, 0.05, 8.0) + P("depth_ms", 3.0, 0.1, 12.0) + P("delay_ms", 12.0, 1.0, 35.0) +
             P("mix", 0.5, 0.0, 1.0) + P("phase", 0.0, 0.0, 1.0) + P("level", gain, 0.1, 4.0) +
@@ -542,10 +549,8 @@ Result Match(const Clip& dryIn, const Clip& wetIn, const Options& options)
 
    if (!options.agent)
    {
-      // The first four structures, each fitted on its own thread.
+      // Every structure the measurements suggest, each fitted on its own thread.
       std::vector<Structure> list = Structures(res.probes);
-      if (list.size() > 4)
-         list.resize(4);
       std::vector<Kernel> kernels(list.size());
       std::vector<std::string> errors(list.size());
       std::vector<FitResult> fits(list.size());
@@ -648,5 +653,17 @@ std::string PatchText(const std::string& dryPath, const std::string& code)
           "node 3 Utility Audio Out\n  id out\n  pos 780 120\nend\n"
           "aud match 0 clean\n"
           "aud out 0 match\n";
+}
+
+bool SaveResult(const std::string& dir, const std::string& dryPath, const Result& result, std::string& error)
+{
+   std::error_code ec;
+   std::filesystem::create_directories(AppPaths::FsPath(dir), ec);
+   const auto save = [&](const char* name, const std::string& text)
+   { return AppPaths::WriteFileAtomic(dir + "/" + name, text, error); };
+   const std::filesystem::path dry = std::filesystem::absolute(AppPaths::FsPath(dryPath), ec);
+   return WriteWav(dir + "/clean.wav", result.dry, error) && WriteWav(dir + "/target.wav", result.target, error) &&
+          WriteWav(dir + "/result.wav", result.audio, error) && save("effect.field", result.code) &&
+          save("match.inf", PatchText(ec ? dryPath : dry.u8string(), result.code));
 }
 }

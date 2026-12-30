@@ -691,6 +691,8 @@ void DrawLayout(FrameCtx& fc)
                                 gDropPos.y >= gView2DRectMin.y && gDropPos.y < gView2DRectMax.y) ||
                                (gTerminalOpen && gDropPos.x >= gTerminalRectMin.x && gDropPos.x < gTerminalRectMax.x &&
                                 gDropPos.y >= gTerminalRectMin.y && gDropPos.y < gTerminalRectMax.y);
+      if (!gDroppedFiles.empty() && gSoundPatchOpen && SoundPatchTakeDrop(gDroppedFiles, gDropPos))
+         gDroppedFiles.clear();
       // Files dropped on the Terminal become shell words at its prompt.
       if (!gDroppedFiles.empty() && gTerminalOpen && gDropPos.x >= gTerminalRectMin.x && gDropPos.x < gTerminalRectMax.x &&
           gDropPos.y >= gTerminalRectMin.y && gDropPos.y < gTerminalRectMax.y)

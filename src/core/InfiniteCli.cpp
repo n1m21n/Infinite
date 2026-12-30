@@ -8,6 +8,7 @@
 #include "Extensions.h"
 #include "core/chat/FileFinder.h"
 #include "core/chat/NodeFinder.h"
+#include "core/soundmatch/AgentRoute.h"
 #include "core/NodeFactory.h"
 #include "Patch.h"
 #include "PatchReach.h"
@@ -1383,6 +1384,8 @@ Play     play  stop  rewind  seek <seconds>  tempo <bpm>
 Timeline timeline [track|clip|marker|group|loop|snap|render] ...  (times in beats, key=value sets fields)
          session scene|launch|stop|add|insert|send|sceneset|slot ...
          notes get|add|set|delete|move|quantize|transform|export <clip>  notes generate <type> [key=value]  perf ...
+Sound    sound-to-patch <clean> <effected> [--agent claude|codex|antigravity|custom|none] [--out <folder>] [--rounds 1-3]
+         (write the effect as Field code from the same sound before and after it; deep reverbs are weak)
 Make     studio generate <part> [bars=n]  studio status|export [path=]|node <type>|get|set
 Nodes    node <node> rename <name>, params|viewport on|off, panel, window [close|fullscreen|transparent|display <n>], timeline|session [video|audio], preset <name>
          library list|add|remove|refresh samples|media [folder]
@@ -1401,6 +1404,79 @@ Terminal term open|list|read|send|run
 
 <node> is an index, `selected`, or a title or type that only one node has.
 )";
+
+   // `infinite sound-to-patch`: the whole match from a terminal (src/core/soundmatch).
+   int SoundToPatch(const Args& args)
+   {
+      const char* usage = "usage: infinite sound-to-patch <clean> <effected> [--agent claude|codex|antigravity|custom|none] "
+                          "[--out <folder>] [--rounds 1-3]";
+      std::vector<std::string> files;
+      std::string agent, out;
+      SoundMatch::Options options;
+      for (size_t i = 0; i < args.size(); i++)
+      {
+         const std::string& a = args[i];
+         if ((a == "--agent" || a == "--out" || a == "--rounds") && i + 1 < args.size())
+         {
+            const std::string& v = args[++i];
+            if (a == "--agent")
+               agent = v;
+            else if (a == "--out")
+               out = v;
+            else
+               options.rounds = std::clamp(atoi(v.c_str()), 1, 3);
+         }
+         else if (a.rfind("--", 0) == 0)
+            Fail(usage, kExitUsage);
+         else
+            files.push_back(a);
+      }
+      if (files.size() != 2)
+         Fail(usage, kExitUsage);
+      SoundMatch::Clip dry, wet;
+      std::string error;
+      if (!SoundMatch::LoadSound(files[0], dry, error) || !SoundMatch::LoadSound(files[1], wet, error))
+         Fail(error);
+      if (out.empty())
+      {
+         const std::filesystem::path w = AppPaths::FsPath(files[1]);
+         out = (w.parent_path() / (w.stem().u8string() + " match")).u8string();
+      }
+      if (agent != "none")
+      {
+         const SoundMatch::Route route = SoundMatch::PickAgent(agent);
+         if (route.problem.empty())
+         {
+            printf("agent: %s (it uses your own account or key)\n", route.name.c_str());
+            options.agent = SoundMatch::RouteAgent(route);
+         }
+         else if (!agent.empty())
+            Fail(route.problem);
+         else
+            printf("no agent is set up; trying the built-in effect shapes only\n");
+      }
+      options.progress = [](const std::string& line)
+      {
+         printf("  %s\n", line.c_str());
+         fflush(stdout);
+      };
+      const SoundMatch::Result r = SoundMatch::Match(dry, wet, options);
+      for (const SoundMatch::Round& round : r.rounds)
+         if (round.error.empty())
+            printf("%-28s error %.2f (%d tries)\n", round.source.c_str(), round.errors.total, round.tries);
+         else
+            printf("%-28s %s\n", round.source.c_str(), round.error.c_str());
+      if (!r.ok)
+         Fail("no match: " + r.error);
+      printf("error against the effected sound (0 = identical): %.2f before, %.2f after (%s)\n", r.before.total,
+             r.after.total, r.source.c_str());
+      for (const std::string& w : r.probes.warnings)
+         printf("note: %s\n", w.c_str());
+      if (!SoundMatch::SaveResult(out, files[0], r, error))
+         Fail(error);
+      printf("wrote %s: match.inf (open it), effect.field, result.wav, target.wav, clean.wav\n", out.c_str());
+      return 0;
+   }
 
    // `infinite docs`: every manual and table an agent needs, by topic, so it never answers from memory.
    int Docs(const Args& args)
@@ -2339,6 +2415,8 @@ map, and the visual, sound and film crafts.
          return CodeVerb(args);
       if (verb == "patch")
          return PatchVerb(args);
+      if (verb == "sound-to-patch")
+         return SoundToPatch(args);
       if (verb == "context")
          return Context();
       if (verb == "docs")

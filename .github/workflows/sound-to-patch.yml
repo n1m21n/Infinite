@@ -1,0 +1,63 @@
+name: Sound to patch
+
+# The matcher's own checks on all three systems, and an app compile on the two that UI checks
+# (Linux) does not cover. Nothing is packaged, signed or published.
+on:
+  push:
+    branches: ['claude/**', 'feature/**', 'bugfix/**']
+    paths:
+      - 'src/core/soundmatch/**'
+      - 'src/core/field/**'
+      - 'src/app/panels/SoundPatchWindow.cpp'
+      - 'tools/soundmatch/**'
+      - '.github/workflows/sound-to-patch.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sound-to-patch-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  matcher:
+    name: Matcher checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          cmake -S tools/soundmatch -B build-sm -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-sm --config Release
+      - name: Probes, loss, knob search, outer loop, three known effects
+        shell: bash
+        run: |
+          bin=build-sm/soundmatch
+          [ -x "$bin" ] || bin=build-sm/Release/soundmatch.exe
+          "$bin" selftest
+
+  app:
+    name: App compiles (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            configure: -DCMAKE_BUILD_TYPE=Release -DINFINITE_WERROR=ON
+            build: -j3
+          - os: windows-2022
+            configure: -A x64
+            build: --config Release -- /maxcpucount:2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configure
+        shell: bash
+        run: cmake -S . -B build ${{ matrix.configure }}
+      - name: Build
+        shell: bash
+        run: MSYS2_ARG_CONV_EXCL='*' cmake --build build --target Infinite ${{ matrix.build }}

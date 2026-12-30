@@ -1723,6 +1723,7 @@ extern bool gUiStyleEditorOpen;
 
 extern bool gSettingsOpen;
 extern bool gTemplatesOpen;
+extern bool gSoundPatchOpen;
 
 extern bool gShowUpdateCheckModal;
 extern bool gShowAboutModal;
@@ -6498,6 +6499,9 @@ extern bool gShowSaveMediaModal;
 
 // Templates (TemplatesWindow.cpp): the window, the empty-canvas invitation, and the open-as-untitled-copy.
 void DrawTemplatesWindow(bool* open);
+void DrawSoundPatchWindow(bool* open);
+// Files dropped on the Sound to Patch window. False when the drop was not on it.
+bool SoundPatchTakeDrop(const std::vector<std::string>& paths, ImVec2 at);
 bool OpenTemplate(const std::string& path);
 // The template library's cards: slug, group, title, blurb.
 struct TemplateInfo

@@ -4897,3 +4897,25 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Физически смоделированная ударная мембрана и настроенный стальной корпус: tom (точные бесселевы моды мембраны), timpani (литавры с воздушной нагрузкой), tabla (гармонический барабан с пастой syahi), handpan (выкованное тоновое поле 1:2:3 с мерцанием полости Gu) и bayan (басовый барабан с изгибом тона). position сдвигает удар от центра к краю по настоящим радиальным формам мод, tension поднимает высоту при сильных ударах, прежде чем она опустится, tone задаёт жёсткость колотушки или руки, decay — время звучания, damp быстрее приглушает верхние моды, а body подмешивает связанную полость котла или корпуса. 8 голосов, управляется нотами.
 Where across the head you strike: center to rim. Changes which drum modes ring.	В каком месте мембраны вы ударяете: от центра к краю. Меняет, какие моды барабана звучат.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Отмена внутри Infinite возвращает на шаг назад то, что вы делали здесь. Отмена в DAW возвращает весь плагин таким, каким он был, вместе с записями.
+Choose a sound	Выберите звук
+Choose file...	Выбрать файл...
+Clean sound	Чистый звук
+Copy code	Копировать код
+Difference from the effected sound: %s before, %s now. 0 is identical.	Отличие от звука с эффектом: было %s, стало %s. 0 — полное совпадение.
+Field code	Код Field
+Give the same sound twice: clean, and through the effect. You get the effect as Field code 	Дайте один и тот же звук дважды: чистый и через эффект. Вы получите эффект в виде кода Field, который можно править и играть вживую. Нужны оба, а глубокие реверберации получаются плохо. Используется до 12 секунд.
+Listen before you trust the number.	Сначала послушайте, потом доверяйте числу.
+Match	Подобрать
+Measurements of your two sounds are sent to the agent, not the audio. It runs on your own account or key.	Агенту отправляются измерения двух звуков, а не сами записи. Он работает под вашей учётной записью или ключом.
+Measuring	Измерение
+No agent: built-in effect shapes only	Без агента: только встроенные схемы эффектов
+No match.	Совпадение не найдено.
+Only filters with drive, tremolo, chorus, compression and echo are tried.	Пробуются только фильтры с перегрузом, тремоло, хорус, компрессия и эхо.
+Open as patch	Открыть как патч
+Result	Результат
+Same sound through the effect	Тот же звук через эффект
+Sound to Patch	Звук в патч
+Sound to Patch...	Звук в патч...
+Who writes the effect	Кто пишет эффект
+Your own model server	Свой сервер модели
+or drop it on this window	или перетащите в это окно

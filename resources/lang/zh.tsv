@@ -4891,3 +4891,25 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理建模的打击鼓皮与调音钢壳：tom（精确的贝塞尔鼓皮模态）、timpani（受空气负载的定音鼓）、tabla（带 syahi 鼓膏的谐音鼓）、handpan（1:2:3 锤制音区，带 Gu 腔的微光）和 bayan（可弯音的低音鼓）。position 按真实的径向模态形状把敲击点从中心移到边缘，tension 在重击时先把音高拉高再放松，tone 设定鼓槌或手的硬度，decay 设定鸣响时间，damp 让高次模态更快变暗，body 混入耦合的鼓腔或钢壳空腔。8 复音，由音符驱动。
 Where across the head you strike: center to rim. Changes which drum modes ring.	敲在鼓皮的哪个位置：从中心到边缘，会改变哪些鼓模态发声。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	在 Infinite 里撤销，会逐步退回你在这里的操作。在 DAW 里撤销，会把整个插件恢复原样，包括录音。
+Choose a sound	选择声音
+Choose file...	选择文件...
+Clean sound	干声
+Copy code	复制代码
+Difference from the effected sound: %s before, %s now. 0 is identical.	与效果声的差异：之前 %s，现在 %s。0 表示完全相同。
+Field code	Field 代码
+Give the same sound twice: clean, and through the effect. You get the effect as Field code 	请提供同一段声音两次：原声和经过效果器的声音。你将得到可编辑、可实时演奏的 Field 代码。两者缺一不可，深混响的还原效果较差。最多使用 12 秒。
+Listen before you trust the number.	请先试听，再相信这个数值。
+Match	匹配
+Measurements of your two sounds are sent to the agent, not the audio. It runs on your own account or key.	发送给智能体的是两段声音的测量数据，而非音频。它使用你自己的账户或密钥运行。
+Measuring	正在测量
+No agent: built-in effect shapes only	不使用智能体：仅内置效果结构
+No match.	未能匹配。
+Only filters with drive, tremolo, chorus, compression and echo are tried.	仅尝试带驱动的滤波器、颤音、合唱、压缩和回声。
+Open as patch	作为工程打开
+Result	结果
+Same sound through the effect	经过效果器的同一声音
+Sound to Patch	声音转工程
+Sound to Patch...	声音转工程...
+Who writes the effect	由谁编写效果
+Your own model server	你自己的模型服务器
+or drop it on this window	或拖放到此窗口

@@ -4891,3 +4891,25 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理モデリングの打楽器の膜と調律されたスチールの胴：tom（正確なベッセル関数による膜のモード）、timpani（空気の負荷を受けるケトルドラム）、tabla（syahi を塗った倍音の整った太鼓）、handpan（1:2:3 に打ち出した音の面と Gu の空洞の輝き）、bayan（ピッチが曲がる低音の太鼓）。position は実際の放射方向のモードの形に沿って叩く位置を中心から縁へ動かし、tension は強く叩くとピッチを上げてから戻し、tone はマレットや手の硬さ、decay は鳴る長さを決め、damp は高いモードを早く暗くし、body は結合したケトルや胴の空洞を混ぜます。8 ボイス、ノート駆動。
 Where across the head you strike: center to rim. Changes which drum modes ring.	ヘッドのどこを叩くかです。中心から縁まで。鳴るモードが変わります。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Infinite の中で元に戻すと、ここで行った操作をさかのぼります。DAW で元に戻すと、録音も含めてプラグイン全体が元の状態で戻ります。
+Choose a sound	サウンドを選択
+Choose file...	ファイルを選択...
+Clean sound	原音
+Copy code	コードをコピー
+Difference from the effected sound: %s before, %s now. 0 is identical.	エフェクト音との差: 前 %s、現在 %s。0 は完全一致。
+Field code	Field コード
+Give the same sound twice: clean, and through the effect. You get the effect as Field code 	同じ音を2回指定します: 原音と、エフェクトを通した音。編集してライブで鳴らせる Field コードとしてエフェクトが得られます。両方が必要で、深いリバーブはうまく再現できません。使うのは最大12秒です。
+Listen before you trust the number.	数値を信じる前に聴いてください。
+Match	マッチ
+Measurements of your two sounds are sent to the agent, not the audio. It runs on your own account or key.	エージェントに送るのは2つの音の測定値で、音声ではありません。あなた自身のアカウントかキーで動きます。
+Measuring	測定中
+No agent: built-in effect shapes only	エージェントなし: 内蔵のエフェクト型のみ
+No match.	一致なし。
+Only filters with drive, tremolo, chorus, compression and echo are tried.	試すのはドライブ付きフィルター、トレモロ、コーラス、コンプレッション、エコーのみです。
+Open as patch	パッチとして開く
+Result	結果
+Same sound through the effect	エフェクトを通した同じ音
+Sound to Patch	サウンドからパッチ
+Sound to Patch...	サウンドからパッチ...
+Who writes the effect	エフェクトを書くのは
+Your own model server	自分のモデルサーバー
+or drop it on this window	またはこのウィンドウにドロップ

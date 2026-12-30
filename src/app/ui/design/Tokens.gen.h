@@ -2496,6 +2496,8 @@ namespace tok
    constexpr float step_cell_outline_stroke_sm = stroke_rule;
    constexpr float switch_box_im_vec4_offset = 0.1f;
    constexpr float switch_box_im_vec4_scale = 0.05f;
+   constexpr float sound_patch_window_x = 520.0f;
+   constexpr float sound_patch_window_y = 600.0f;
    constexpr float templates_card_w = 150.0f;
    constexpr float templates_window_x = 740.0f;
    constexpr float templates_window_y = 560.0f;

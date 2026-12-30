@@ -95,6 +95,8 @@ int DrawFloating(FrameCtx& fc)
          DrawSettingsWindow(&gSettingsOpen);
       if (gTemplatesOpen)
          DrawTemplatesWindow(&gTemplatesOpen);
+      if (gSoundPatchOpen)
+         DrawSoundPatchWindow(&gSoundPatchOpen);
 
       PollPatchFileWatch();
       if (gPatchChangedOnDisk)

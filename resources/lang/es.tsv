@@ -4890,3 +4890,25 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Membrana de percusión y casco de acero afinado de modelado físico: tom (modos exactos de Bessel del parche), timpani (timbal con carga de aire), tabla (tambor armónico con pasta syahi), handpan (campo tonal martillado 1:2:3 con brillo de la cavidad Gu) y bayan (tambor grave que curva el tono). position mueve el golpe del centro al borde con las formas modales radiales reales, tension sube el tono en los golpes fuertes antes de relajarse, tone fija la dureza de la maza o la mano, decay fija cuánto suena, damp apaga antes los modos altos y body mezcla la cavidad acoplada del timbal o del casco. 8 voces, controlado por notas.
 Where across the head you strike: center to rim. Changes which drum modes ring.	En qué punto del parche golpeas: del centro al borde. Cambia qué modos del tambor suenan.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Deshacer dentro de Infinite retrocede por lo que hiciste aquí. Deshacer en el DAW recupera el plugin entero como estaba, con las grabaciones.
+Choose a sound	Elige un sonido
+Choose file...	Elegir archivo...
+Clean sound	Sonido limpio
+Copy code	Copiar código
+Difference from the effected sound: %s before, %s now. 0 is identical.	Diferencia con el sonido con efecto: %s antes, %s ahora. 0 es idéntico.
+Field code	Código Field
+Give the same sound twice: clean, and through the effect. You get the effect as Field code 	Da el mismo sonido dos veces: limpio y pasado por el efecto. Obtienes el efecto como código Field que puedes editar y tocar en directo. Necesita los dos, y las reverberaciones profundas salen mal. Se usan hasta 12 segundos.
+Listen before you trust the number.	Escucha antes de fiarte del número.
+Match	Igualar
+Measurements of your two sounds are sent to the agent, not the audio. It runs on your own account or key.	Al agente se le envían mediciones de tus dos sonidos, no el audio. Funciona con tu propia cuenta o clave.
+Measuring	Midiendo
+No agent: built-in effect shapes only	Sin agente: solo formas de efecto integradas
+No match.	Sin coincidencia.
+Only filters with drive, tremolo, chorus, compression and echo are tried.	Solo se prueban filtros con saturación, trémolo, chorus, compresión y eco.
+Open as patch	Abrir como patch
+Result	Resultado
+Same sound through the effect	El mismo sonido con el efecto
+Sound to Patch	Sonido a patch
+Sound to Patch...	Sonido a patch...
+Who writes the effect	Quién escribe el efecto
+Your own model server	Tu propio servidor de modelo
+or drop it on this window	o suéltalo en esta ventana

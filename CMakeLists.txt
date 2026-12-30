@@ -592,6 +592,7 @@ set(COMMON_SOURCES
     src/app/panels/TerminalDraw.cpp
     src/app/panels/SampleStudioPanel.cpp
     src/app/panels/TemplatesWindow.cpp
+    src/app/panels/SoundPatchWindow.cpp
     src/app/panels/Diagnostics.cpp
     src/app/panels/ModMatrixPanel.cpp
     src/app/panels/MixerPanel.cpp
@@ -762,6 +763,9 @@ set(COMMON_SOURCES
     src/platform/common/ProcessTree.cpp
     src/platform/common/OffscreenGl.cpp
     src/core/InfiniteCli.cpp
+    src/core/soundmatch/Analysis.cpp
+    src/core/soundmatch/Match.cpp
+    src/core/soundmatch/AgentRoute.cpp
     src/core/InfiniteScript.cpp
     src/core/InfiniteMcp.cpp
     src/app/graph/RpcTerminal.cpp
