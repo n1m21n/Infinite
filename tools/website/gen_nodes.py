@@ -598,7 +598,7 @@ def head(title, desc, url, image, ld, rel="nodes/x.html", bodyclass="blog-page b
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../brand.css?v=6c026477">
-  <link rel="stylesheet" href="../style.css?v=f6cab59f">
+  <link rel="stylesheet" href="../style.css?v=328aa2ea">
   <link rel="stylesheet" href="../glass.css?v=0a46f313">
   <link rel="stylesheet" href="../blog.css?v=a7e0aa74">
   <link rel="stylesheet" href="../nodepage.css?v=4813a1ab">

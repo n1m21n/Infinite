@@ -52,25 +52,25 @@ def render_morph(mesh_src, nodes_src, pic_src, w, h, alt_mesh, alt_nodes, alt_pi
               </div>'''
 
 
-def spider_morph():
-    return render_morph(
-        "assets/v4/post-meet-mesh-1088.webp", "assets/v4/post-meet-nodes-1088.webp", "assets/v4/spider-1488.webp",
-        1488, 836,
-        "Wireframe shapes of the giant spider scene",
-        "Node patch of the giant spider scene",
-        "Giant spider and robot render under a full moon",
-        eager=True,
-    )
+# name, tab title, mesh alt, patch alt, render alt
+SCENES = [
+    ("shore", "Weeping Shore", "the weeping shore", "Weeping lips and an eye over a red dragon, a gate and a checkered shore"),
+    ("eye", "Eye in the Valley", "the eye in the valley", "A striped giant with a television eye above figures walking down a staircase"),
+    ("voice", "Second Voice", "the second voice", "A hooded one-eyed giant working a small silver figure on strings"),
+    ("glass", "Glass Box", "the glass box", "A curled figure made of hands inside a glass case with a rose"),
+    ("giant", "The Giant", "the giant", "A giant with a tree growing from its head under the night sky"),
+    ("clearing", "Clearing", "the clearing", "Strange glowing figures gathered in a dark forest clearing"),
+]
 
 
-def colossus_morph():
+def scene_morph(name, scene, alt, eager=False):
     return render_morph(
-        "assets/v4/colossus-mesh-1328.webp", "assets/v4/colossus-nodes-1328.webp", "assets/v4/colossus-1328.webp",
-        1328, 746,
-        "Wireframe shapes of the colossal spider scene",
-        "Node patch of the colossal spider scene",
-        "Colossal spider and robot render among ruined towers",
-        eager=False,
+        f"assets/v4/{name}-mesh-960.webp", f"assets/v4/{name}-nodes-960.webp", f"assets/v4/{name}-final-960.webp",
+        960, 1200,
+        f"Wireframe shapes of {scene}",
+        f"Node patch of {scene}",
+        alt,
+        eager=eager,
     )
 
 
@@ -97,37 +97,31 @@ def train_morph():
 
 
 def renders():
-    """Shared Agentic Rendering Engine interactive carousel: Spider + Colossus + Watcher + Train garden (Shapes first on the left, Patch toggle)."""
+    """Shared Agentic Rendering Engine interactive carousel: the new scenes, then Watcher and Train garden (Shapes first on the left, Patch toggle)."""
     prev_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
     next_svg = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+    scenes = [(title, scene_morph(n, scene, alt, eager=i == 0)) for i, (n, title, scene, alt) in enumerate(SCENES)]
+    scenes += [("Watcher", watcher_morph()), ("Train garden", train_morph())]
+    slides = "\n".join(f'''            <div class="eng-slide{" active" if i == 0 else ""}" data-title="{title}">
+              {morph}
+            </div>''' for i, (title, morph) in enumerate(scenes))
+    tabs = "\n".join(
+        f'            <button type="button" class="showcase-tab{" is-active" if i == 0 else ""}" role="tab" '
+        f'aria-selected="{"true" if i == 0 else "false"}">{title}</button>' for i, (title, _) in enumerate(scenes))
     return f'''        <div class="app-window eng-win reveal" data-eng-carousel>
           <div class="app-bar">
             <div class="app-bar-left">
               <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="app-title" data-eng-title>Spider</span>
+              <span class="app-title" data-eng-title>{scenes[0][0]}</span>
             </div>
           </div>
           <div class="eng-stage" tabindex="0" aria-roledescription="carousel" aria-label="Rendering engine showcase">
-            <div class="eng-slide active" data-title="Spider">
-              {spider_morph()}
-            </div>
-            <div class="eng-slide" data-title="Colossus">
-              {colossus_morph()}
-            </div>
-            <div class="eng-slide is-portrait" data-title="Watcher">
-              {watcher_morph()}
-            </div>
-            <div class="eng-slide is-portrait" data-title="Train garden">
-              {train_morph()}
-            </div>
+{slides}
             <button type="button" class="showcase-nav-btn showcase-prev" data-eng-prev aria-label="Previous scene">{prev_svg}</button>
             <button type="button" class="showcase-nav-btn showcase-next" data-eng-next aria-label="Next scene">{next_svg}</button>
           </div>
           <div class="showcase-tabs" role="tablist" aria-label="Rendering engine scenes">
-            <button type="button" class="showcase-tab is-active" role="tab" aria-selected="true">Spider</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Colossus</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Watcher</button>
-            <button type="button" class="showcase-tab" role="tab" aria-selected="false">Train garden</button>
+{tabs}
           </div>
         </div>'''
 

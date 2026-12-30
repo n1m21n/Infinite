@@ -145,7 +145,7 @@ def head(title, desc, url, image, extra="", kind="website", depth="../"):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{depth}brand.css?v=6c026477">
-  <link rel="stylesheet" href="{depth}style.css?v=f6cab59f">
+  <link rel="stylesheet" href="{depth}style.css?v=328aa2ea">
   <link rel="stylesheet" href="{depth}glass.css?v=0a46f313">
   <link rel="stylesheet" href="{depth}blog.css?v=a7e0aa74">
   <script>addEventListener('load',function(){{setTimeout(function(){{var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-ZC4TYX1WCL';document.head.appendChild(s)}},2500)}})</script>
