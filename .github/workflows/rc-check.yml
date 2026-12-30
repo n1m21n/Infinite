@@ -1,0 +1,70 @@
+name: Release candidate check
+# Runs the Linux checks that an earlier failed step skipped, on the very app that Build run 52726565290 made.
+on:
+  push:
+    branches: [ci/rc-check]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [field, render, media, groups]
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+      INFINITE_NO_UPDATE_CHECK: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive }
+      - run: sudo tools/linux/deps-apt.sh
+      - name: Take the app from the release build
+        run: |
+          mkdir rc && gh run download 52726565290 -n Infinite-x86_64.AppImage -D rc
+          (cd rc && chmod +x *.AppImage && ./Infinite-x86_64.AppImage --appimage-extract >/dev/null)
+          mkdir -p build-linux
+          printf '#!/bin/bash\nexec "%s/rc/squashfs-root/AppRun" "$@"\n' "$PWD" > build-linux/Infinite
+          chmod +x build-linux/Infinite
+          ls rc/squashfs-root rc/squashfs-root/usr/bin
+      - name: Field, one line one meaning
+        if: matrix.part == 'field'
+        run: INFINITE_BIN=$PWD/build-linux/Infinite xvfb-run -a python3 tests/headless/field/test_one_meaning.py -v
+      - name: The same test on the released 2.5.0 (expected to fail)
+        if: matrix.part == 'field'
+        continue-on-error: true
+        run: |
+          mkdir old && gh release download v2.5.0 -p Infinite-x86_64.AppImage -D old
+          (cd old && chmod +x *.AppImage && ./Infinite-x86_64.AppImage --appimage-extract >/dev/null)
+          INFINITE_BIN=$PWD/old/squashfs-root/AppRun xvfb-run -a python3 tests/headless/field/test_one_meaning.py -v
+      - name: Agent bench
+        if: matrix.part == 'render'
+        env: { INFINITE_BIN: build-linux/Infinite, INFINITE_ORACLE_TIMEOUT_SCALE: "4" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends python3-pil python3-numpy
+          xvfb-run -a python3 tools/ai-engine/c1_bench.py --arm reference --engine app --min-pass 39 --out /tmp/c1-ref.json
+          xvfb-run -a python3 tools/ai-engine/c1_bench.py --replay c1-haiku-dev.json --engine app --min-pass 28 --out /tmp/c1-replay.json
+      - name: Render goldens (report only)
+        if: ${{ !cancelled() && matrix.part == 'render' }}
+        continue-on-error: true
+        run: xvfb-run -a python3 tools/render-check.py --binary build-linux/Infinite
+      - name: 2D benches and gallery
+        if: ${{ !cancelled() && matrix.part == 'render' }}
+        run: |
+          xvfb-run -a python3 scripts/bench/b2d_gate.py --binary build-linux/Infinite
+          xvfb-run -a python3 scripts/bench/b2dfx.py --binary build-linux/Infinite
+          xvfb-run -a python3 tools/design/golden.py --binary build-linux/Infinite --render-out artifacts-linux/ui-golden
+      - name: Media tests
+        if: matrix.part == 'media'
+        run: |
+          tools/linux/test-plugins.sh
+          mkdir -p /tmp/vst3-broken-fixture && tools/linux/build-broken-plugin.sh /tmp/vst3-broken-fixture
+          export INFINITE_VST3_BROKEN_PLUGIN_DIR=/tmp/vst3-broken-fixture
+          tools/linux/xvfb-harness.sh --group media
+      - name: Panels, 3D and compositing
+        if: matrix.part == 'groups'
+        run: tools/linux/xvfb-harness.sh --group ui,3d,compositing
