@@ -3037,7 +3037,6 @@ namespace
       // The multisampled twin, resolved one attachment at a time.
       unsigned int msFbo = 0;
       unsigned int msColor[5] = {};
-      unsigned int msDepth = 0;
       int msW = 0, msH = 0, msSamples = 0;
       GLenum msFormat = 0;
    };
@@ -3156,17 +3155,31 @@ namespace
    {
       for (unsigned int& rb : st.msColor)
          if (rb != 0) { Bench::GpuMem::ReleaseRenderbuffer(rb); glDeleteRenderbuffers(1, &rb); rb = 0; }
-      if (st.msDepth != 0) { Bench::GpuMem::ReleaseRenderbuffer(st.msDepth); glDeleteRenderbuffers(1, &st.msDepth); st.msDepth = 0; }
       if (st.msFbo != 0) { glDeleteFramebuffers(1, &st.msFbo); st.msFbo = 0; }
       st.msW = st.msH = st.msSamples = 0;
       st.msFormat = 0;
    }
 
+   // Borrowed buffers are detached after the draw, so a resized image target is not kept alive by this one.
+   // False leaves nothing attached.
+   bool LendMsBuffers(MrtState& st, unsigned int color, unsigned int depth)
+   {
+      GLint prevFbo = 0;
+      glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+      glBindFramebuffer(GL_FRAMEBUFFER, st.msFbo);
+      glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, color);
+      glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, depth);
+      const bool ok = color == 0 || glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+      glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
+      return ok;
+   }
+
    // Five attachments in the image's own colour format, so each resolves exactly as the one-pass-each path does.
-   // Five times the colour memory of that path: over budget, the caller keeps drawing pass by pass.
+   // The first colour and the depth are the image's own multisampled buffers, lent for the draw (the one-pass-each
+   // path writes over them too); the other four are ours. Over budget, the caller keeps drawing pass by pass.
    bool EnsureMrtMsFbo(MrtState& st, GLUtil::Fbo passFbo[5], int w, int h, int samples, GLenum format)
    {
-      const double bytes = (double)w * (double)h * samples * (5.0 * (format == GL_RGBA16F ? 8.0 : 4.0) + 4.0);
+      const double bytes = (double)w * (double)h * samples * (4.0 * (format == GL_RGBA16F ? 8.0 : 4.0));
       if (samples < 2 || bytes > 512.0 * 1024.0 * 1024.0)
       {
          ReleaseMrtMs(st);
@@ -3194,18 +3207,11 @@ namespace
          glFramebufferRenderbuffer(GL_FRAMEBUFFER, attachment, GL_RENDERBUFFER, rb);
          Bench::GpuMem::RecordRenderbuffer(rb, Bench::GpuMemCategory::RenderTargets, w, h, fmt, samples, "Render3D_MRT_MSAA");
       };
-      for (int k = 0; k < 5; k++)
+      for (int k = 1; k < 5; k++)
          storage(st.msColor[k], format, kBufs[k]);
-      storage(st.msDepth, GL_DEPTH_COMPONENT24, GL_DEPTH_ATTACHMENT);
       glBindRenderbuffer(GL_RENDERBUFFER, 0);
       glDrawBuffers(5, kBufs);
-      const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
       glBindFramebuffer(GL_FRAMEBUFFER, prevFbo);
-      if (!ok)
-      {
-         ReleaseMrtMs(st);
-         return false;
-      }
       st.msW = w;
       st.msH = h;
       st.msSamples = samples;
@@ -3258,7 +3264,15 @@ void Render3DNode::CookPasses(int frameId)
          drawFbo = st.fbo;
       else if (mrtProg != 0 && ms && EnsureResources(w, h, wantSamples) && mMsFbo != 0 &&
                EnsureMrtMsFbo(st, mPassFbo, w, h, mActiveSamples, mFloatTarget ? GL_RGBA16F : GL_RGBA8))
-         drawFbo = st.msFbo;
+      {
+         if (LendMsBuffers(st, mMsColor, mMsDepth))
+            drawFbo = st.msFbo;
+         else
+         {
+            LendMsBuffers(st, 0, 0);
+            ReleaseMrtMs(st);
+         }
+      }
       if (drawFbo != 0)
       {
          const unsigned int keepFull = mProgramFull;
@@ -3294,6 +3308,7 @@ void Render3DNode::CookPasses(int frameId)
             }
             glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
             glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+            LendMsBuffers(st, 0, 0);
             if (prevScissor) glEnable(GL_SCISSOR_TEST);
          }
       }

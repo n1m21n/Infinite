@@ -450,8 +450,18 @@ namespace GltfImport
       for (cgltf_size b = 0; b < data->buffers_count; b++)
       {
          const char* uri = data->buffers[b].uri;
-         if (!uri || std::strncmp(uri, "data:", 5) != 0)
+         if (!uri)
             continue;
+         if (std::strncmp(uri, "data:", 5) != 0)
+         {
+            // With no stated length cgltf sizes the read from the file; an empty name is the folder itself,
+            // which reads as the largest number there is (fuzz).
+            if (data->buffers[b].size != 0)
+               continue;
+            cgltf_free(data);
+            outError = "glTF file is damaged (a buffer states no length)";
+            return nullptr;
+         }
          const char* comma = std::strchr(uri, ',');
          const size_t chars = comma ? std::strlen(comma + 1) : 0;
          if (data->buffers[b].size > chars / 4 * 3 + 3)
