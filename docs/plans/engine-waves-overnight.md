@@ -91,6 +91,9 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 With the fix the program links on the virtual Mac (16 units): all five 3D sweep checks that failed now pass, and
 GEOTEST passes. The sweep takes about 52 minutes there in software. Not seen on a real Mac.
 
-## Next step
+## Next step (handed over 2026-12-30, 09:51 UTC)
 
-Waiting for Naman: what to merge. Nothing is in `main`.
+Naman asked for the rest (merging and preparing v2.5.1) to be done in Claude Duet. `main` has nothing from this work.
+To merge, in order: `feature/wave14` to `wave21`, `bugfix/gltf-empty-buffer`, `bugfix/wav-header-overflow`,
+`bugfix/render3d-mac-texture-limit` - all on GitHub, and they merge cleanly onto `1f40a5bf0`. Merge these, not this
+working branch. Build run 52710163195 (`0848ca5c7`, the same code): check Windows and Linux passed before merging.
