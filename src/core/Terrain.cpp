@@ -5,7 +5,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <queue>
+#include <cstring>
+#ifdef _MSC_VER
+#include <intrin.h>
+#endif
 
 namespace Terrain
 {
@@ -108,6 +111,67 @@ namespace Terrain
          });
       }
 
+      // Which bit is the lowest or highest set; x is never 0.
+#ifdef _MSC_VER
+      int LowBit(uint64_t x) { unsigned long k; _BitScanForward64(&k, x); return (int)k; }
+      int HighBit(uint64_t x) { unsigned long k; _BitScanReverse64(&k, x); return (int)k; }
+#else
+      int LowBit(uint64_t x) { return __builtin_ctzll(x); }
+      int HighBit(uint64_t x) { return 63 - __builtin_clzll(x); }
+#endif
+
+      // The frontier of the flood: lowest first, ties by point index. The levels
+      // taken from it only climb, so a radix heap gives the same order as a
+      // binary heap with far less moving about.
+      class Climb
+      {
+      public:
+         static uint64_t Key(float h, int i)
+         {
+            uint32_t b;
+            const float v = h + 0.0f;   // -0 sorts as 0
+            std::memcpy(&b, &v, sizeof(b));
+            b ^= (b >> 31) ? 0xffffffffu : 0x80000000u;
+            return (uint64_t)b << 32 | (uint32_t)i;
+         }
+         void Clear()
+         {
+            for (auto& b : mBucket)
+               b.clear();
+            mUsed = 0;
+            mLast = 0;
+         }
+         bool Empty() const { return mUsed == 0; }
+         // Always above the last key taken: keys are unique and levels climb.
+         void Push(uint64_t key)
+         {
+            const int k = HighBit(key ^ mLast);
+            if (!(mUsed >> k & 1))
+               mUsed |= 1ull << k, mLow[k] = key;
+            else
+               mLow[k] = std::min(mLow[k], key);
+            mBucket[k].push_back(key);
+         }
+         // The lowest key, left where it is: a later push may still go under it.
+         uint64_t Top() const { return mLow[LowBit(mUsed)]; }
+         void Pop()
+         {
+            const int k = LowBit(mUsed);
+            mUsed &= ~(1ull << k);
+            mLast = mLow[k];
+            mMove.swap(mBucket[k]);
+            for (uint64_t key : mMove)
+               if (key != mLast)
+                  Push(key);
+            mMove.clear();
+         }
+
+      private:
+         std::vector<uint64_t> mBucket[64], mMove;
+         uint64_t mLow[64] = {};
+         uint64_t mUsed = 0, mLast = 0;
+      };
+
       // One map at one size, and the way water leaves every point of it.
       struct Water
       {
@@ -116,6 +180,7 @@ namespace Terrain
          std::vector<int> order, to;     // lowest first; the next point downstream, itself at the edge
          std::vector<float> area;        // cells drained
          std::vector<unsigned char> seen;
+         Climb open;
 
          Water(int side, float size) : n(side), cell(size / (float)(side - 1)), to((size_t)side * side), area((size_t)side * side) {}
 
@@ -125,43 +190,51 @@ namespace Terrain
          // the outlet, and leaves the points in climbing order.
          void Fill(std::vector<float>& h, float hair)
          {
-            struct Item { float h; int i; bool operator<(const Item& o) const { return h > o.h || (h == o.h && i > o.i); } };
-            std::priority_queue<Item> open;
             std::vector<int> pool;        // points inside a hollow need no sorting
             size_t head = 0;
             seen.assign(h.size(), 0);
             order.clear();
             order.reserve(h.size());
+            open.Clear();
             for (int i = 0; i < n; i++)
                for (int e : { i, (n - 1) * n + i, i * n, i * n + n - 1 })
                   if (!seen[e])
-                     seen[e] = 1, open.push({ h[e], e });
-            while (head < pool.size() || !open.empty())
+                     seen[e] = 1, open.Push(Climb::Key(h[e], e));
+            while (head < pool.size() || !open.Empty())
             {
                int i;
-               if (head < pool.size() && (open.empty() || h[pool[head]] <= open.top().h))
+               if (head < pool.size() && (open.Empty() || h[pool[head]] <= h[(uint32_t)open.Top()]))
                   i = pool[head++];
                else
-                  i = open.top().i, open.pop();
+                  i = (int)(uint32_t)open.Top(), open.Pop();
                if (head == pool.size())
                   pool.clear(), head = 0;
                order.push_back(i);
-               const int x = i % n, y = i / n;
-               for (int k = 0; k < 8; k++)
-               {
-                  const int nx = x + kDx[k], ny = y + kDy[k];
-                  if (nx < 0 || ny < 0 || nx >= n || ny >= n)
-                     continue;
-                  const int j = ny * n + nx;
+               // Every edge point starts as seen, so an edge point's missing
+               // neighbours are the only ones that need a bounds test.
+               auto visit = [&](int j) {
                   if (seen[j])
-                     continue;
+                     return;
                   seen[j] = 1;
                   const float brim = h[i] + hair;
                   if (h[j] <= brim)
                      h[j] = brim, pool.push_back(j);
                   else
-                     open.push({ h[j], j });
+                     open.Push(Climb::Key(h[j], j));
+               };
+               const int x = i % n, y = i / n;
+               if (x > 0 && y > 0 && x < n - 1 && y < n - 1)
+               {
+                  for (int k = 0; k < 8; k++)
+                     visit(i + kDy[k] * n + kDx[k]);
                }
+               else
+                  for (int k = 0; k < 8; k++)
+                  {
+                     const int nx = x + kDx[k], ny = y + kDy[k];
+                     if (nx >= 0 && ny >= 0 && nx < n && ny < n)
+                        visit(ny * n + nx);
+                  }
             }
          }
 
