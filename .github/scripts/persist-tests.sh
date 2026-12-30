@@ -5,11 +5,12 @@ set -u
 BIN="$1"
 export HOME="$(mktemp -d)" INFINITE_EXITAFTER=1000000 INFINITE_NO_UPDATE_CHECK=1 LIBGL_ALWAYS_SOFTWARE=1
 failed=0
+# 60 minutes each: PERSISTTEST takes 25 to 36 minutes on most hosted Linux machines and over 40 on the slowest ones.
 
 check() { # NAME VALUE
     local log
     log="$(mktemp)"
-    env "INFINITE_$1=$2" timeout 2400 xvfb-run -a -s "-screen 0 1920x1080x24" "$BIN" >"$log" 2>&1
+    env "INFINITE_$1=$2" timeout 3600 xvfb-run -a -s "-screen 0 1920x1080x24" "$BIN" >"$log" 2>&1
     local code=$?
     if [ "$code" -eq 0 ] && grep -qx "$1 OK" "$log"; then
         echo "OK   $1"

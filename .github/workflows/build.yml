@@ -849,7 +849,7 @@ jobs:
       # Save, load, undo and redo: every node type, every graph edit and every patch in the repo.
       - name: Persistence checks (Xvfb)
         if: ${{ !cancelled() && matrix.compiler == 'clang' }}
-        timeout-minutes: 90
+        timeout-minutes: 130
         run: .github/scripts/persist-tests.sh build-linux/Infinite
 
       - name: Upload Linux test & visual artifacts
