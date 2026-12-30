@@ -1732,8 +1732,7 @@ static DRWAV_INLINE void drwav__bswap_samples(void* pSamples, drwav_uint64 sampl
         } break;
         default:
         {
-            /* Unsupported format. */
-            DRWAV_ASSERT(DRWAV_FALSE);
+            /* A sample size the file made up: leave the bytes (Infinite: was an assert, found by fuzzing). */
         } break;
     }
 }
