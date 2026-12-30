@@ -93,6 +93,73 @@ namespace
    simc::Kernel kSmooth = SIM_KERNEL(gSurface, surfaceSmooth);
    simc::Kernel kCut = SIM_KERNEL(gSurface, surfaceCut);
    constexpr int kEdge = 2;
+
+   // surfaceSplat for the processor, with plain adds: the planes are shared out, and each is written by one
+   // thread only. The sums are whole numbers, so they come out as the kernel's, to the bit.
+   void SplatOnCpu(const float4* pos, size_t count, int* sum, const SurfaceP& c)
+   {
+      const int nz = c.n.z;
+      // The particles in order of the first plane each one reaches.
+      std::vector<int> first(count, -1), start((size_t)nz + 1, 0), list;
+      for (size_t i = 0; i < count; i++)
+      {
+         const float4 q = pos[i];
+         if (!(q.w > 0.0f))
+            continue;
+         const float z = q.z * c.scale + (float)c.n.w;
+         const int lo = std::max(0, (int)std::floor(z - c.reach) + 1);
+         if (lo > std::min(nz - 1, (int)std::floor(z + c.reach)))
+            continue;
+         first[i] = lo;
+         start[(size_t)lo + 1]++;
+      }
+      for (int z = 0; z < nz; z++)
+         start[(size_t)z + 1] += start[(size_t)z];
+      list.resize((size_t)start[(size_t)nz]);
+      std::vector<int> at(start.begin(), start.end());
+      for (size_t i = 0; i < count; i++)
+         if (first[i] >= 0)
+            list[(size_t)at[(size_t)first[i]]++] = (int)i;
+
+      // Slabs of planes with about as many particles each.
+      const int slabs = std::max(1, std::min(nz, SimThreads::Threads() * 4));
+      std::vector<int> edge((size_t)slabs + 1, nz);
+      edge[0] = 0;
+      for (int s = 1, z = 0; s < slabs; s++)
+      {
+         const long long want = (long long)list.size() * s / slabs;
+         while (z < nz && start[(size_t)z] < want)
+            z++;
+         edge[(size_t)s] = z;
+      }
+      const int span = (int)std::floor(2.0f * c.reach) + 1;   // planes one particle can touch
+      SimThreads::ParallelFor((size_t)slabs, 1, [&](size_t a, size_t b) {
+         const int from = edge[a], to = edge[b];
+         if (from >= to)
+            return;
+         for (int n = start[(size_t)std::max(0, from - span)]; n < start[(size_t)to]; n++)
+         {
+            const float3 p = xyz(pos[list[(size_t)n]]) * c.scale + float3((float)c.n.w);
+            const int3 lo = int3(floor(p - float3(c.reach))) + int3(1, 1, 1);
+            const int3 hi = int3(floor(p + float3(c.reach)));
+            for (int z = std::max(from, lo.z); z <= std::min(to - 1, hi.z); z++)
+               for (int y = std::max(0, lo.y); y <= std::min(c.n.y - 1, hi.y); y++)
+                  for (int x = std::max(0, lo.x); x <= std::min(c.n.x - 1, hi.x); x++)
+                  {
+                     const float3 d = (p - float3((float)x, (float)y, (float)z)) / c.reach;
+                     const float t = 1.0f - dot(d, d);
+                     if (t <= 0.0f)
+                        continue;
+                     const float w = t * t * t * 65536.0f;
+                     int* cell = sum + (size_t)surfaceAt(c.n, x, y, z) * 4;
+                     cell[0] += (int)(d.x * w);
+                     cell[1] += (int)(d.y * w);
+                     cell[2] += (int)(d.z * w);
+                     cell[3] += (int)w;
+                  }
+         }
+      });
+   }
 }
 
 bool SimSurface::Build(const simc::Buffer& pos, size_t count, const Settings& s, Mesh& out)
@@ -114,7 +181,11 @@ bool SimSurface::Build(const simc::Buffer& pos, size_t count, const Settings& s,
       return false;
    simc::Batch b;
    b.Run(kClear, points * 4, { mSum });
-   b.Run(kSplat, count, { pos, mSum, c });
+   // A shallow box (a flat one) has too few planes to share out, as a particle reaches most of them.
+   if (simc::OnGpu() || c.n.z < 3 * ((int)std::floor(2.0f * c.reach) + 1))
+      b.Run(kSplat, count, { pos, mSum, c });
+   else
+      SplatOnCpu(pos.As<float4>(), count, mSum.As<int>(), c);
    b.Run(kField, points, { mSum, mField[0], c });
    int at = 0;
    for (int i = 0; i < std::clamp(s.smooth, 0, 20); i++, at ^= 1)
