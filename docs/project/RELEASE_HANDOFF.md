@@ -15,15 +15,23 @@ creates a GitHub release).
 
 ## Publish, in order
 
-1. Create the release as a draft:
+Naman said yes to publishing on 30 December: the GitHub release with its files, the Homebrew update it starts, and the
+website version text. Not npm, other stores, blog or social posts. The cloud session tried step 1 once and GitHub's
+proxy refused it (403), so this runs on the Mac, from an up to date `main`. Nothing is built on the Mac.
+
+1. Create the draft:
    `gh release create v2.5.1 --draft --title v2.5.1 --target 23ffa0ace9349db3c95a11eda808273c3c54b89b --notes-file docs/release/release-notes-2.5.1.md -R n1m21n/Infinite`
-2. Attach the files on GitHub's side:
+2. Attach the files on GitHub's side, then wait until that run is green:
    `gh workflow run attach-release-assets.yml -R n1m21n/Infinite -f run_id=52745229170 -f mac_run_id=52745226460 -f tag=v2.5.1`
-3. When that run is green, check the draft has the same 10 files as v2.5.0:
+   `gh run watch -R n1m21n/Infinite $(gh run list -R n1m21n/Infinite -w attach-release-assets.yml -L 1 --json databaseId --jq '.[0].databaseId')`
+3. The draft must have 10 files: Infinite.dmg, Infinite.pkg, Infinite-windows-x64.zip, Infinite-windows-ARM64.zip,
+   Infinite-Setup-windows-x64.exe, Infinite-Setup-windows-ARM64.exe, Infinite-x86_64.AppImage, Infinite-aarch64.AppImage,
+   Infinite-linux-x86_64.tar.gz, Infinite-linux-aarch64.tar.gz.
    `gh release view v2.5.1 -R n1m21n/Infinite --json assets --jq '.assets[].name'`
-4. Open the Mac app from that draft once and render a 3D scene (the Render 3D fix was only seen on a virtual Mac).
-5. Publish: `gh release edit v2.5.1 --draft=false --latest -R n1m21n/Infinite`. This also starts the Homebrew update.
-6. Merge `website/v2.5.1` into `main` and push. That puts the new version text live.
+4. Download Infinite.dmg from the draft, open the app and add a Render 3D node with a shape. If it draws nothing, stop.
+5. Publish, which also starts the Homebrew update: `gh release edit v2.5.1 --draft=false --latest -R n1m21n/Infinite`
+6. Only then put the version text live: `git merge --no-ff origin/website/v2.5.1 && git push origin main`. If the day is no
+   longer 30 December, change the date in `tools/website/releases.json` and run `python3 tools/website/gen_releases.py`.
 
 ## Still open, not blocking
 
