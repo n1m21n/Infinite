@@ -78,6 +78,14 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 - `bugfix/wav-header-overflow`: two faults in the WAV/AIFF reader found by the audio fuzzer (merged here).
 
+## Mac checks, round 2 (run 52644647472): old and new identical, so none of it is from these waves
+
+- ALIASTEST: one case over its gate on the Mac only, old and new: Cycle Shaper sine at 500 Hz, -90.2 dB (gate -105).
+- VIEW2DTEST: 264 pass, the same 16 failures on both (software renderer), stopped at 90 minutes.
+- 3D cache sweep: Render 3D's program does not link - 17 fragment samplers, Apple's OpenGL allows 16. From the
+  specular map (`0d2b3437a`, in the v2.5.0 tag). Fixed in `bugfix/render3d-mac-texture-limit` (merged here): such a
+  chip builds it without the specular map. Not seen on a real Mac; round 3 (run 52668496241) checks the virtual one.
+
 ## Next step
 
-At 02:30 UTC round 2 (run 52644647472) was still in its checks; read it next. Merge nothing before that.
+Read round 3.
