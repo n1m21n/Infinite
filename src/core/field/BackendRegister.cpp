@@ -329,9 +329,9 @@ namespace Field
          }
          if (c == "allpass")
          {
-            if (call.args.size() != 3)
+            if (call.args.size() != 3 && call.args.size() != 4)
             {
-               ctx.Fail("'allpass' takes exactly 3 arguments (x, delaySamples, g)", call.span);
+               ctx.Fail("'allpass' takes (x, delaySamples, g) or (x, delaySamples, g, maxSamples)", call.span);
                return 0;
             }
             uint8_t x = arg(0);
@@ -351,6 +351,20 @@ namespace Field
                }
                cap = (int)std::ceil(numVal) + 2;
                if (cap < 2) cap = 2;
+            }
+            // A 4th argument reserves a longer line, so a delay time can be a param (echo, long chorus).
+            if (call.args.size() == 4)
+            {
+               const auto& mArg = call.args[3];
+               const double numVal = (mArg && mArg->kind == AstKind::Literal)
+                  ? static_cast<AstLiteral*>(mArg.get())->numberValue : 0.0;
+               if (!(numVal >= 2.0 && numVal <= (double)kSampleMaxDelayCells) || std::floor(numVal) != numVal)
+               {
+                  ctx.Fail("allpass maxSamples must be a whole number literal from 2 to " +
+                           std::to_string(kSampleMaxDelayCells), mArg ? mArg->span : call.span);
+                  return 0;
+               }
+               cap = (int)numVal;
             }
 
             const int delayIdx = (int)ctx.prog.delays.size();
