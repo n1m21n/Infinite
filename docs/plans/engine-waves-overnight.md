@@ -63,6 +63,20 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
   The same headless tests with leak detection, run here at `596142005`, found only 320 bytes held by the system
   font library (fontconfig). A suppression entry would quiet it; not added.
 
+## Mac checks, round 1 (run 52632075235, hosted virtual Mac, old `d31d15e4` against new)
+
+- Metal works there (a virtual Apple GPU runs compute kernels). OpenGL only through Apple's software renderer, so
+  no OpenGL speed or graphics-card claims from it. Both versions build.
+- New code: DSPTEST, SYNTHSIMDTEST, FXAUDIT pass. GEOTEST passes on both.
+- CPU times (one run each, both on the Mac): Terrain 535 -> 418 ms cold, 557 -> 355 forced; Displacement
+  85 -> 9 ms cold, 52 -> 5.5 forced. Liquid unchanged (Metal path).
+- Simulations: cloth, rigid bodies, smoke, liquid hashes identical. Fire, sand, snow differ by rounding (same
+  totals, positions and counts; snow mesh 28200 vs 28140 triangles) - from waves 9 to 13. Times within noise.
+- Not judged yet, so round 2: ALIASTEST fails on the new code (no old result), the 3D cache sweep fails 5 checks on
+  old and new alike and saved no pass pictures, VIEW2DTEST ran out of time.
+
+- `bugfix/wav-header-overflow`: two faults in the WAV/AIFF reader found by the audio fuzzer (merged here).
+
 ## Next step
 
-Read the Mac job, then the leak check.
+Read Mac round 2 and CI run 52628476833.
