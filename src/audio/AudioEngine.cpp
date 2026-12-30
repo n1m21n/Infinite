@@ -11,9 +11,6 @@
 #include "core/Transport.h"
 #include "platform/Platform.h"
 
-#if defined(__x86_64__)
-#include <xmmintrin.h>
-#endif
 
 namespace
 {
@@ -791,28 +788,12 @@ void AudioEngine::ApplyMonitor(AudioBuffer& buffer)
    }
 }
 
-namespace
-{
-   // A decay tail left to go denormal costs ~100x per sample.
-   void FlushDenormalsToZero()
-   {
-#if defined(__x86_64__)
-      _mm_setcsr(_mm_getcsr() | 0x8040); // FTZ (bit 15) | DAZ (bit 6)
-#elif defined(__aarch64__)
-      uint64_t fpcr;
-      __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
-      fpcr |= (1ULL << 24); // FZ bit
-      __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr));
-#endif
-   }
-}
-
 void AudioEngine::ProcessOffline(AudioBuffer& buffer)
 {
    INFINITE_RT_SCOPE();
    // Render as the device callback does, then give the caller its FP mode back.
    const uint64_t callerFp = AudioWorkerPool::ReadFpControl();
-   FlushDenormalsToZero();
+   AudioWorkerPool::FlushDenormalsToZero();
    Transport::Instance().BeginOfflineAudioBlock(buffer.numFrames);
    ProcessList* list = mCurrent.load(std::memory_order_acquire);
    BeginCaptureSum(buffer.numFrames);
@@ -1735,7 +1716,7 @@ void AudioEngine::ProcessForTest(float** buffers, int numChannels, int numFrames
 
 void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 {
-   FlushDenormalsToZero();
+   AudioWorkerPool::FlushDenormalsToZero();
    INFINITE_RT_SCOPE();
 
    const double sampleRate = mSampleRate.load(std::memory_order_relaxed);

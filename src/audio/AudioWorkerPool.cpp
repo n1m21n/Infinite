@@ -146,6 +146,16 @@ void AudioWorkerPool::WriteFpControl(uint64_t v)
 #endif
 }
 
+// MSVC names its targets _M_X64 and _M_ARM64, not __x86_64__ and __aarch64__: both spellings, or Windows is left out.
+void AudioWorkerPool::FlushDenormalsToZero()
+{
+#if defined(__aarch64__) || defined(_M_ARM64)
+   WriteFpControl(ReadFpControl() | (1ull << 24)); // FZ
+#elif defined(__x86_64__) || defined(__i386__) || defined(_M_X64) || defined(_M_IX86)
+   WriteFpControl(ReadFpControl() | 0x8040); // FTZ (bit 15) | DAZ (bit 6)
+#endif
+}
+
 void AudioWorkerPool::Relax()
 {
 #if defined(__aarch64__)

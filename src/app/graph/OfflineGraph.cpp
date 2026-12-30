@@ -3,6 +3,7 @@
 
 #include "audio/AudioEngine.h"
 #include "audio/AudioMod.h"
+#include "audio/AudioWorkerPool.h"
 #include "nodes/AudioEffectNode.h"
 #include "nodes/DrumSequencerNode.h"
 #include "nodes/FieldSynthNode.h"
@@ -26,9 +27,6 @@
 #include <cmath>
 #include <thread>
 #include <unordered_map>
-#if defined(__x86_64__)
-#include <xmmintrin.h>
-#endif
 
 namespace app
 {
@@ -102,19 +100,6 @@ namespace
       return false;
    }
 
-   // The engine's own flush-to-zero setting (AudioEngine::Process): a decay
-   // tail left to go denormal costs 100x per sample on the worker too.
-   void SetFlushToZero()
-   {
-#if defined(__x86_64__)
-      _mm_setcsr(_mm_getcsr() | 0x8040);
-#elif defined(__aarch64__)
-      uint64_t fpcr;
-      __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
-      fpcr |= (1ULL << 24);
-      __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr));
-#endif
-   }
 }
 
 struct OfflineGraph::Owned
@@ -547,7 +532,7 @@ bool OfflineGraph::Render(int frames, std::vector<float>& left, std::vector<floa
    right.assign((size_t)std::max(0, frames), 0.0f);
    if (mOrder.empty())
       return true;
-   SetFlushToZero();
+   AudioWorkerPool::FlushDenormalsToZero();
    ScopedTransport clock(mClock);
 
    // An offline render outruns real time: wait for background builds, or
