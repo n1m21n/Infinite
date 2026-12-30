@@ -9,7 +9,7 @@
 | Presets | 764 presets on 88 kinds of node, from 142 on 15 | Counted in the code. Tests render or play each one. Nobody has listened to them yet |
 | Sample generator | New kick, snare, hat, clap and acid bass voices, cleaner mix | In the code. No listening test yet |
 | Stereo, bass mono | The middle of the sound stays untouched | In the code |
-| Field Pixel repair | Lines that depend only on time or a control no longer read as 0 when they use other functions | Found by the one meaning study: 2 of 45 shipped pixel programs were drawing wrongly |
+| Field Pixel repair | Lines that depend only on time or a control no longer read as 0 when they use other functions | 2 of 45 shipped pixel programs were drawing wrongly. The same test passes on the 2.5.1 app and fails on 2.5.0. Older kernels that compiled still compile: checked by comparing the shader text of every pixel kernel in the repo from both versions |
 | Waves 1 to 8 | Less work per sample in filters, drives and other effects, and in 2D and 3D drawing | In the code. No numbers kept |
 | Waves 9, 10, 12 | Smaller savings in sand, 3D and 2D drawing, compressor, transient shaper and smoke | No clear gain measured |
 | Wave 11, 3D passes | All passes of a Render 3D node drawn in one go with anti-aliasing on | 21 to 15 ms, as the engine session reported |
@@ -29,13 +29,13 @@
 |---|---|---|
 | `0848ca5c7` | Waves 14 to 21 and the fixes together | run 52710163195, every job passed |
 | `bb0705b16` | The same code in `main` | run 52728568449 |
-| `3948680d5` | Release candidate 2.5.1 | run 52726565290 |
+| `3948680d5` | First candidate, not used: the Field repair stopped some older kernels from compiling, found by the agent bench | run 52726565290 |
+| `23ffa0ace` | Release candidate 2.5.1 | run 52745229170 |
 
 ## Why main's Linux build was red
 
 The save and undo test for every node hit its own 40 minute limit. It takes 25 to 36 minutes on most of GitHub's Linux
-machines and longer on the slowest ones. The new code finished in 25 minutes in one run and passed in the next, so it
-is not slower. The limit is now 60 minutes. The picture and sound references that differ are report only, and differ by
+machines and longer on the slowest ones. The new code finished in 25 and 28 minutes, so it is not slower. The limit is now 60 minutes. The picture and sound references that differ are report only, and differ by
 the same amounts in builds from before 2.5.0.
 
 ## Not in 2.5.1

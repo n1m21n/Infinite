@@ -9,16 +9,16 @@ creates a GitHub release).
 |---|---|
 | Version 2.5.1 in `CMakeLists.txt`, above every published release | done |
 | Notes: `docs/release/release-notes-2.5.1.md` | done |
-| Build green on the release commit | 3948680d5cea0a91ca4d46c56ea911d18f1e496d, run 52726565290 |
-| macOS installers built from the same commit | run 52728613135 |
+| Build green on the release commit | 23ffa0ace9349db3c95a11eda808273c3c54b89b, run 52745229170 |
+| macOS installers built from the same commit | run 52745226460 |
 | Website text on branch `website/v2.5.1` | ready, not merged |
 
 ## Publish, in order
 
 1. Create the release as a draft:
-   `gh release create v2.5.1 --draft --title v2.5.1 --target 3948680d5cea0a91ca4d46c56ea911d18f1e496d --notes-file docs/release/release-notes-2.5.1.md -R n1m21n/Infinite`
+   `gh release create v2.5.1 --draft --title v2.5.1 --target 23ffa0ace9349db3c95a11eda808273c3c54b89b --notes-file docs/release/release-notes-2.5.1.md -R n1m21n/Infinite`
 2. Attach the files on GitHub's side:
-   `gh workflow run attach-release-assets.yml -R n1m21n/Infinite -f run_id=52726565290 -f mac_run_id=52728613135 -f tag=v2.5.1`
+   `gh workflow run attach-release-assets.yml -R n1m21n/Infinite -f run_id=52745229170 -f mac_run_id=52745226460 -f tag=v2.5.1`
 3. When that run is green, check the draft has the same 10 files as v2.5.0:
    `gh release view v2.5.1 -R n1m21n/Infinite --json assets --jq '.assets[].name'`
 4. Open the Mac app from that draft once and render a 3D scene (the Render 3D fix was only seen on a virtual Mac).
