@@ -88,7 +88,7 @@ The lines above hold plain numbers. A third round used 300 made-up lines that bu
 
 The one differing line in each set of the third round gave 0 as a pixel. Both lines use only c, which is the same for every pixel. Field computes such a line once per frame on the processor, and that calculator knew about twenty functions, answered 0 for every other one and never ran an `if`, with no error shown. Two of the 45 pixel programs that ship were drawing wrongly because of it: one never drew its lens flare and one ignored its speed control. All earlier lines read a or b, so this path had never run.
 
-**Infinite 2.5.0 still has this fault.** It is [repaired in the study's code](https://github.com/n1m21n/Infinite/commit/40291b5fb), as is the documentation's list of where each function runs, and neither is in a release yet. The numbers in this report were taken before that repair. A test of "the same line everywhere" must also vary the things that decide where a line is run.
+**Infinite 2.5.0 has this fault.** It is [repaired](https://github.com/n1m21n/Infinite/commit/40291b5fb) in Infinite 2.5.1, as is the documentation's list of where each function runs. The numbers in this report were taken before that repair. A test of "the same line everywhere" must also vary the things that decide where a line is run.
 
 ## Limits
 
