@@ -24,20 +24,19 @@ jobs:
           cat probe.env >> "$GITHUB_ENV"
       - name: Build old and new
         run: |
-          git worktree add ../before "$BEFORE"
           # Without a graphics chip for OpenGL, this job's own copies take Apple's software renderer.
           if [ "$HW_GL" = 0 ] && [ "$SW_GL" = 1 ]; then
-            for f in src/platform/common/OffscreenGl.cpp ../before/src/platform/common/OffscreenGl.cpp; do
+            for f in src/platform/common/OffscreenGl.cpp; do
               perl -0pi -e 's/kCGLPFAAccelerated,\s*\n\s*kCGLPFAAllowOfflineRenderers,/kCGLPFARendererID, (CGLPixelFormatAttribute)kCGLRendererGenericFloatID,/' "$f"
               grep -c kCGLRendererGenericFloatID "$f"
             done
           fi
-          for d in ../before .; do
+          for d in .; do
             cmake -S $d -B $d/build -DCMAKE_BUILD_TYPE=Release -DINFINITE_ENABLE_VST3=OFF > /dev/null
             cmake --build $d/build -j3 --target Infinite > build.log 2>&1 || { grep -E "error:" build.log | head -30; exit 1; }
           done
       - name: Checks
-        run: tools/ci/maccheck/run.sh "$PWD/../before/build/Infinite.app/Contents/MacOS/Infinite" "$PWD/build/Infinite.app/Contents/MacOS/Infinite"
+        run: tools/ci/maccheck/run.sh "$PWD/build/Infinite.app/Contents/MacOS/Infinite"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

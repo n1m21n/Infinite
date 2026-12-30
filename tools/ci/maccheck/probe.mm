@@ -23,6 +23,9 @@ static bool Gl(const char* what, const CGLPixelFormatAttribute* want)
       return false;
    }
    printf("PROBE gl %s: %s / %s\n", what, glGetString(GL_RENDERER), glGetString(GL_VERSION));
+   GLint units = 0;
+   glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &units);
+   printf("PROBE gl %s: %d texture units per fragment shader\n", what, units);
    CGLSetCurrentContext(nullptr);
    return true;
 }
