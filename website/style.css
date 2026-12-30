@@ -1095,7 +1095,9 @@ p.mono { font-size: 0.84375rem; }
    Uses the exact .app-window / .showcase-* tokens from above.
    -------------------------------------------------------------------------- */
 .eng-win { max-width: 940px; margin-inline: auto; }
-.eng-win:has(.eng-morph) .eng-stage { aspect-ratio: 16 / 9; }
+/* Render slides are tall (4:5): the window is sized so a whole picture fits on screen. */
+.eng-win:has(.eng-morph) { max-width: clamp(340px, calc((100svh - 220px) * 0.8), 600px); }
+.eng-win:has(.eng-morph) .eng-stage { aspect-ratio: 4 / 5; }
 .eng-stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--midnight-950); }
 .eng-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transform: scale(1.015); transition: opacity var(--dur-medium) var(--ease-out), transform var(--dur-large) var(--ease-out); }
 .eng-slide.active { opacity: 1; pointer-events: auto; transform: scale(1); z-index: 2; }

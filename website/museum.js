@@ -11,6 +11,15 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 // Pieces. Edit titles / years here. `file` is the number of the file in assets/museum.
 // ---------------------------------------------------------------------------------------------
 const WORKS = [
+  { file: '13', kind: 'still', w: 1.2, h: 1.5, title: 'Clearing', meta: 'Infinite, 2026 · still' },
+  { file: '14', kind: 'still', w: 1.2, h: 1.5, title: 'The Giant', meta: 'Infinite, 2026 · still' },
+  { file: '15', kind: 'still', w: 1.2, h: 1.5, title: 'Bone Ritual', meta: 'Infinite, 2026 · still' },
+  { file: '16', kind: 'still', w: 1.2, h: 1.5, title: 'Serpent Room', meta: 'Infinite, 2026 · still' },
+  { file: '17', kind: 'still', w: 1.2, h: 1.5, title: 'Second Voice', meta: 'Infinite, 2026 · still' },
+  { file: '18', kind: 'still', w: 1.2, h: 1.5, title: 'Glass Box', meta: 'Infinite, 2026 · still' },
+  { file: '19', kind: 'still', w: 1.2, h: 1.5, title: 'Deep End', meta: 'Infinite, 2026 · still' },
+  { file: '20', kind: 'still', w: 1.2, h: 1.5, title: 'Eye in the Valley', meta: 'Infinite, 2026 · still' },
+  { file: '21', kind: 'still', w: 1.2, h: 1.5, title: 'Weeping Shore', meta: 'Infinite, 2026 · still' },
   { file: '01', kind: 'video', w: 1.2, h: 1.6, title: 'Reservoir',  meta: 'Infinite, 2026 · 4 s loop' },
   { file: '02', kind: 'video', w: 1.2, h: 1.6, title: 'Mirror',     meta: 'Infinite, 2026 · 10 s loop' },
   { file: '06', kind: 'video', w: 1.2, h: 1.6, title: 'Spore',      meta: 'Infinite, 2026 · 10 s loop' },
