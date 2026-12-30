@@ -10,6 +10,7 @@ bool View2DPanelSelfCheckPart3(Scene2DNode*& doc, int& fails)
 {
    auto expect = [&](const char* what, bool pass) {
       printf("  [%s] panel: %s\n", pass ? "pass" : "FAIL", what);
+      SelfTestFreeRetiredNodes();
       fails += pass ? 0 : 1;
    };
    // A check for a feature this platform does not have yet: a fail prints [gap] with why, and does not count, so the
