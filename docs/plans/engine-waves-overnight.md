@@ -86,6 +86,11 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
   specular map (`0d2b3437a`, in the v2.5.0 tag). Fixed in `bugfix/render3d-mac-texture-limit` (merged here): such a
   chip builds it without the specular map. Not seen on a real Mac; round 3 (run 52668496241) checks the virtual one.
 
+## Mac round 3 (run 52676966472)
+
+With the fix the program links on the virtual Mac (16 units): all five 3D sweep checks that failed now pass, and
+GEOTEST passes. The sweep takes about 52 minutes there in software. Not seen on a real Mac.
+
 ## Next step
 
-Read round 3.
+Waiting for Naman: what to merge. Nothing is in `main`.
