@@ -79,8 +79,8 @@ class OneMeaning(unittest.TestCase):
 
     def test_a_line_worked_out_once_a_frame_is_the_same_line(self):
         """A pixel kernel's line that does not depend on the pixel runs on the processor. It once gave 0 there for most functions."""
-        app = measure.Session()
-        self.addCleanup(app.proc.kill)
+        app = Session()
+        self.addCleanup(app.close)
         head = "param float c = 0.5 [-8.0, 8.0];\n"
         def value(body):
             return app.call("field.probe", kind="pixel", code=head + body + "\ncol = vec3(v);", width=4, height=4, at=[[0.5, 0.5]], time=0.3)["values"][0][0]
