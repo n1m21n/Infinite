@@ -50,6 +50,7 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 ## Second part of the night (from 22:30 UTC)
 
 - CI for waves 14 to 20 together was started by hand (run 52628476833). macOS never got a machine there.
+  Every Windows (x64, ARM64) and Linux job passed, including sanitizers and the realtime check.
 - Mac checks on hosted virtual Macs: branch `ci/mac-checks`, `tools/ci/maccheck/` (probe, then old `d31d15e4`
   against new). Results to be added.
 - `bugfix/gltf-empty-buffer`: a model file with a buffer of no length and an empty file name crashed the app.
@@ -79,4 +80,4 @@ Not built: macOS and Windows (CI runs when the feature branches are pushed).
 
 ## Next step
 
-Read Mac round 2 and CI run 52628476833.
+Read Mac round 2 (run 52644647472).
