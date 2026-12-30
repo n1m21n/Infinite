@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "nodes/SimScatter.h"
+
 #include "nodes/SimSharedBegin.h"
 
 SIM_SHARED(kGranularSource,
@@ -397,7 +399,12 @@ bool GranularSolver::Run(int steps, float dt, float time, const Settings& s, con
       for (int i = 0; i < subs; i++)
       {
          b.Run(kClear, points * 4, { mSum });
-         b.Run(kScatter, mCount, { mPos, mSpeed, mSpin[0], mSpin[1], mSpin[2], mShape[0], mShape[1], mSum, c });
+         {
+            // On the processor, slabs of planes replace the atomic adds.
+            void* args[] = { mPos.Data(), mSpeed.Data(), mSpin[0].Data(), mSpin[1].Data(), mSpin[2].Data(), mShape[0].Data(), mShape[1].Data(), mSum.Data(), (void*)&c };
+            if (simc::OnGpu() || !simc::ScatterInSlabs(kScatter, args, mPos.As<simshared::float4>(), mCount, 3.0f, c.n.z))
+               b.Run(kScatter, mCount, { mPos, mSpeed, mSpin[0], mSpin[1], mSpin[2], mShape[0], mShape[1], mSum, c });
+         }
          b.Run(kPoints, points, { mSum, mVel, mFieldBuf, use, hit ? mCollider.Tris() : mEmpty, hit ? mCollider.GridTri() : mEmpty,
                                   hit ? mCollider.GridDist() : mEmpty, mCollider.Params(), c });
          b.Run(kMove, mCount, { mPos, mSpeed, mSpin[0], mSpin[1], mSpin[2], mVel, c });
