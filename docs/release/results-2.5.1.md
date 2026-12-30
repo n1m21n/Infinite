@@ -30,7 +30,7 @@
 | `0848ca5c7` | Waves 14 to 21 and the fixes together | run 52710163195, every job passed |
 | `bb0705b16` | The same code in `main` | run 52728568449 |
 | `3948680d5` | First candidate, not used: the Field repair stopped some older kernels from compiling, found by the agent bench | run 52726565290 |
-| `23ffa0ace` | Release candidate 2.5.1 | run 52745229170 |
+| `23ffa0ace` | Release candidate 2.5.1 | run 52745229170, Mac tests in run 52761120683, every job passed |
 
 ## Why main's Linux build was red
 

@@ -9,7 +9,7 @@ creates a GitHub release).
 |---|---|
 | Version 2.5.1 in `CMakeLists.txt`, above every published release | done |
 | Notes: `docs/release/release-notes-2.5.1.md` | done |
-| Build green on the release commit | 23ffa0ace9349db3c95a11eda808273c3c54b89b, run 52745229170 |
+| Build green on the release commit | 23ffa0ace9349db3c95a11eda808273c3c54b89b: Windows and Linux in run 52745229170, Mac in run 52761120683 |
 | macOS installers built from the same commit | run 52745226460 |
 | Website text on branch `website/v2.5.1` | ready, not merged |
 
