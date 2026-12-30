@@ -68,6 +68,10 @@ namespace Field
       // have no FieldType - `type` is left at its default and unused.
       bool isHandle = false;
 
+      // True for a name no scope knew when its line was read (only where undeclared names are allowed: signals and
+      // pixels). It reads as 0.
+      bool isUndeclared = false;
+
       // Bugfix (reduce-local-variable-storage): true for a reduce() IRNode
       // (transferKind == TransferKind::Reduce) whose bare-variable argument is
       // Element-domain and NOT one of the four reserved mesh attributes

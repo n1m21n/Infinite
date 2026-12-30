@@ -323,7 +323,10 @@ namespace Field
                   if (id->name == "t" || id->name == "dt" || id->name == "frame")
                      ir->domain = Domain::Frame;
                   else
+                  {
                      ir->domain = Domain::Graph;
+                     ir->isUndeclared = id->name.rfind("brain.", 0) != 0;
+                  }
                   return ir;
                }
             }
@@ -4142,8 +4145,52 @@ namespace Field
             if (inShader.size() == before)
                break;
          }
+
+         // A name nobody has declared by that line reads as 0 on the processor (`float h = 1.0` leaves one behind: the
+         // word `float`). In the shader it would be a compile error, so a line that runs there only because of the
+         // rules above keeps the 0. A line of the pixel's own still reports the name.
+         int randoms = 0;
+         auto zeroUnknown = [&](const IRNodePtr& n, auto& self) -> void {
+            if (!n) return;
+            if (n->isUndeclared)
+            {
+               n->kind = IRKind::Literal;
+               n->numberValue = 0.0;
+               for (double& v : n->vecValues) v = 0.0;
+               return;
+            }
+            // The shader has no random functions of time: the call alone goes to the processor, under a name of its own.
+            if (n->kind == IRKind::Call && (n->callee == "rand" || n->callee == "noise" || n->callee == "sh") && cpuCan(n, cpuCan))
+            {
+               auto call = std::make_shared<IRNode>(*n);
+               auto line = std::make_shared<IRStmt>(IRStmtKind::Assign, n->span);
+               line->domain = n->domain;
+               line->assignTarget = "fld_random" + std::to_string(randoms++);
+               line->assignOp = "=";
+               line->rvalueExpr = call;
+               outProgram.prologue.push_back(line);
+               n->kind = IRKind::Variable;
+               n->varName = line->assignTarget;
+               n->callee.clear();
+               n->children.clear();
+               return;
+            }
+            for (const auto& c : n->children) self(c, self);
+         };
+         auto zeroIn = [&](const IRStmtPtr& s, auto& self) -> void {
+            if (!s) return;
+            zeroUnknown(s->rvalueExpr, zeroUnknown);
+            zeroUnknown(s->ifCond, zeroUnknown);
+            for (const auto& x : s->thenStmts) self(x, self);
+            for (const auto& x : s->elseStmts) self(x, self);
+         };
          for (size_t i = 0; i < irStmts.size(); i++)
-            (up[i] ? outProgram.prologue : outProgram.pixelBody).push_back(irStmts[i]);
+         {
+            const auto& s = irStmts[i];
+            if (!material && !up[i] && (s->domain == Domain::Graph || s->domain == Domain::Frame))
+               zeroIn(s, zeroIn);
+            (up[i] ? outProgram.prologue : outProgram.pixelBody).push_back(s);
+         }
       }
 
       // Check time dependency

@@ -92,6 +92,13 @@ class OneMeaning(unittest.TestCase):
             self.assertAlmostEqual(value("v = 0.25;\nif (c > 0.0) { v = 0.75; }"), 0.75, delta=0.003)
         with self.subTest("a name the shader changes later"):
             self.assertAlmostEqual(value("v = fract(c + 0.25);\nw = v * 0.5;\nv = w + 0.1;"), 0.475, delta=0.003)
+        # Pieces that opened before lines moved into the shader still open, and read the same.
+        with self.subTest("a type word before a name"):
+            self.assertAlmostEqual(value("float h = c * 1.5;\nfloat v = fract(h);"), 0.75, delta=0.003)
+        with self.subTest("a name nobody declares is 0"):
+            self.assertAlmostEqual(value("v = fract(c + 0.25) + nobody;"), 0.75, delta=0.003)
+        with self.subTest("a random beside a shader function"):
+            self.assertTrue(0.399 <= value("v = rand(0.4, 0.6, 1.0, 0.0) + fract(c * 0.0);") <= 0.601)
         for fn in ("rand", "noise", "sh"):
             with self.subTest(fn):
                 self.assertTrue(0.399 <= value(f"v = {fn}(0.4, 0.6, 1.0, 0.0);") <= 0.601)   # a picture holds half floats
