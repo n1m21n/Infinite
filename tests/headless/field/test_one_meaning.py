@@ -77,6 +77,25 @@ class OneMeaning(unittest.TestCase):
                             places.setdefault("apart", []).append((i, A[i], B[i], x))
                     self.assertLess(len(places.get("apart", [])), 4, places.get("apart", [])[:5])
 
+    def test_a_line_worked_out_once_a_frame_is_the_same_line(self):
+        """A pixel kernel's line that does not depend on the pixel runs on the processor. It once gave 0 there for most functions."""
+        app = measure.Session()
+        self.addCleanup(app.proc.kill)
+        head = "param float c = 0.5 [-8.0, 8.0];\n"
+        def value(body):
+            return app.call("field.probe", kind="pixel", code=head + body + "\ncol = vec3(v);", width=4, height=4, at=[[0.5, 0.5]], time=0.3)["values"][0][0]
+        for line in ["fract(K + 0.25)", "tanh(K)", "atan2(K, 1.0)", "step(0.1, K)", "smoothstep(0.0, 1.0, K)", "noise3(vec3(K, K, K))", "length(vec3(K, 0.2, K))",
+                     "dot(vec2(K, K), vec2(1.0, 1.0))", "fmod(K, 0.3)", "checker(vec3(K, K, K)) + 0.25", "bend(K, 0.5)", "log(K - K) + 21.0"]:
+            with self.subTest(line):
+                self.assertAlmostEqual(value("v = " + line.replace("K", "c") + ";"), value("v = " + line.replace("K", "(c + uv.x * 0.0)") + ";"), delta=0.003)
+        with self.subTest("an if block"):
+            self.assertAlmostEqual(value("v = 0.25;\nif (c > 0.0) { v = 0.75; }"), 0.75, delta=0.003)
+        with self.subTest("a name the shader changes later"):
+            self.assertAlmostEqual(value("v = fract(c + 0.25);\nw = v * 0.5;\nv = w + 0.1;"), 0.475, delta=0.003)
+        for fn in ("rand", "noise", "sh"):
+            with self.subTest(fn):
+                self.assertTrue(0.399 <= value(f"v = {fn}(0.4, 0.6, 1.0, 0.0);") <= 0.601)   # a picture holds half floats
+
 
 if __name__ == "__main__":
     unittest.main()

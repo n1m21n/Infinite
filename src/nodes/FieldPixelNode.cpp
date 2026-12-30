@@ -1,5 +1,7 @@
 #include "FieldPixelNode.h"
 #include "core/bci/BciTypes.h"
+#include "core/field/FieldRandom.h"
+#include "core/field/FieldRules.h"
 #include "field/MaterialRegistry.h"
 #include "field/FieldLex.h"
 #include "field/FieldParse.h"
@@ -12,6 +14,7 @@
 
 namespace
 {
+   // FieldIR.cpp hoists a line only if every call in it is in this function: add to both or to neither.
    double EvalPrologueNode(const Field::IRNodePtr& node, double t, double dt, int frame,
                            const Field::ParamTable& params,
                            const std::unordered_map<std::string, double>& env)
@@ -53,7 +56,7 @@ namespace
             if (node->op == "*") return a * b;
             if (node->op == "/") return b != 0.0 ? a / b : 0.0;
             if (node->op == "%") return b != 0.0 ? std::fmod(a, b) : 0.0;
-            if (node->op == "^") return std::pow(a, b);
+            if (node->op == "^") return Field::Rule::Pow(a, b);
             if (node->op == "<") return a < b ? 1.0 : 0.0;
             if (node->op == "<=") return a <= b ? 1.0 : 0.0;
             if (node->op == ">") return a > b ? 1.0 : 0.0;
@@ -78,17 +81,25 @@ namespace
             if (fn == "ceil" && !args.empty()) return std::ceil(args[0]);
             if (fn == "round" && !args.empty()) return std::floor(args[0] + 0.5);
             if (fn == "sign" && !args.empty()) return args[0] > 0.0 ? 1.0 : (args[0] < 0.0 ? -1.0 : 0.0);
-            if (fn == "sqrt" && !args.empty()) return args[0] >= 0.0 ? std::sqrt(args[0]) : 0.0;
-            if (fn == "exp" && !args.empty()) return std::exp(args[0]);
-            if (fn == "log" && !args.empty()) return args[0] > 0.0 ? std::log(args[0]) : 0.0;
+            if (fn == "sqrt" && !args.empty()) return Field::Rule::Sqrt(args[0]);
+            if (fn == "exp" && !args.empty()) return Field::Rule::Exp(args[0]);
+            if (fn == "log" && !args.empty()) return Field::Rule::Log(args[0]);
             if (fn == "min" && args.size() >= 2) return std::min(args[0], args[1]);
             if (fn == "max" && args.size() >= 2) return std::max(args[0], args[1]);
             if (fn == "mod" && args.size() >= 2) return args[1] != 0.0 ? std::fmod(args[0], args[1]) : 0.0;
-            if (fn == "pow" && args.size() >= 2) return std::pow(args[0], args[1]);
+            if (fn == "pow" && args.size() >= 2) return Field::Rule::Pow(args[0], args[1]);
             if (fn == "clamp" && args.size() >= 3) return std::min(std::max(args[0], args[1]), args[2]);
             if (fn == "lerp" && args.size() >= 3) return args[0] + (args[1] - args[0]) * args[2];
             if (fn == "mix" && args.size() >= 3) return args[0] + (args[1] - args[0]) * args[2];
             if (fn == "if" && args.size() >= 3) return args[0] != 0.0 ? args[1] : args[2];
+            if (fn == "rand" || fn == "noise" || fn == "sh")
+            {
+               // one argument is the speed, two are the range; then speed and seed, as in FieldVM.cpp
+               const size_t n = args.size();
+               const double lo = n >= 2 ? args[0] : 0.0, hi = n >= 2 ? args[1] : 1.0;
+               const double speed = n == 1 ? args[0] : n >= 3 ? args[2] : 1.0, seed = n >= 4 ? args[3] : 0.0;
+               return fn == "sh" ? Field::Sh(lo, hi, speed, seed, t) : Field::Rand(lo, hi, speed, seed, t);
+            }
             return 0.0;
          }
          default:
