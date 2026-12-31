@@ -4,6 +4,7 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2026-12-31 Agent (the owner's Crumble brief): solid-to-sand shapes are one frozen realization of the ReCache-GPIS surface (arXiv 2612.25430), as a pass-through node that Render 3D's GL path trace reads; not the paper's per-sample tiles, not a new engine. Details and limits: `docs/research/crumble/README.md`.
 - 2026-12-29 Owner: ship as many useful factory presets as we can across user-facing nodes, because presets get used far more than hand tuning. Preset names use the words producers use.
 - 2026-12-23 Agent (inside the product film brief): the AI cleaner stays Open Image Denoise loaded at run time; it now keeps its device, buffers and one filter per half picture between frames (`INFINITE_ENGINE_CLEAN_THREADS`, `INFINITE_ENGINE_CLEAN_KEEP=0` for the old way). Metal device speed is not measured yet.
 - 2026-12-23 Agent (inside the product film brief): tone map "Brand true" (5) bends brightness only, so #2B00F3 and #CDFA3E keep their hue from dim to 12x too bright. Glare, contrast, vignette and grain run after it in `Render3DFinish.cpp`; all are neutral by default.
