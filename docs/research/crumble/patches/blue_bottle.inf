@@ -1,0 +1,85 @@
+infinite-patch 1
+node 1 3D Klein Bottle
+  id klein
+  f scale 1.1
+  f rotZ 12
+  f roughness 0.3
+  f metallic 0.0
+  f clearcoat 1.0
+  f clearcoatRoughness 0.04
+  i detail 96
+  c color 0.03 0.09 0.55
+end
+node 2 3D Crumble
+  id sand
+  f grain 0.009
+  f crumble 0.55
+  f edge 0.5
+  f scatter 0.06
+  f thin 1.2
+  f fall 0.2
+  f rough 0.001
+  f fine 0.6
+  f patchy 0.35
+  f tint 0.9
+  f speckle 0.3
+  f grainRough 0.8
+  i from 0
+  i seed 1
+  c grainColor 0.93 0.91 0.86
+end
+node 3 3D Plane
+  id floor
+  f posY -1.35
+  f scale 14.0
+  f roughness 0.85
+  f metallic 0.0
+  c color 0.8 0.7 0.62
+end
+node 4 3D Render 3D
+  id render
+  f width 1280
+  f height 960
+  f envIntensity 1.0
+  f exposure 1.0
+  i engine 1
+  i ptSamples 160
+  i ptBounces 6
+  i tonemap 1
+  b envAsBackground 0
+  c bg 0.62 0.55 0.5
+  c envSky 0.45 0.52 0.65
+  c envHorizon 0.75 0.72 0.68
+  c envGround 0.2 0.18 0.16
+end
+node 5 3D Camera
+  id cam
+  f azimuth 38
+  f elevation 14
+  f distance 4.3
+  f fov 36
+end
+node 6 3D Light
+  id light1
+  f azimuth 45
+  f elevation 55
+  f intensity 2.4
+  i type 2
+  c color 1.0 0.97 0.92
+end
+node 7 3D HDRI
+  id env
+  f intensity 1.1
+  i source 2
+  i boxes 3
+end
+node 8 Utility Output
+  id out
+end
+geo sand geo klein
+geo render geo_a sand
+geo render geo_b floor
+geo render camera cam
+geo render light_1 light1
+cable render env env
+cable out 0 render

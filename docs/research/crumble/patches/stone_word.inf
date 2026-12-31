@@ -1,0 +1,86 @@
+infinite-patch 1
+node 1 3D Text 3D
+  id word
+  f depth 0.45
+  f bevel 0.03
+  f scale 1.15
+  f roughness 0.55
+  f metallic 0.0
+  c color 0.9 0.88 0.84
+  s text SAND
+end
+node 2 3D Crumble
+  id sand
+  f grain 0.009
+  f crumble 0.5
+  f edge 0.45
+  f scatter 0.04
+  f thin 1.2
+  f fall 0.16
+  f rough 0.001
+  f fine 0.3
+  f patchy 0.35
+  f tint 0.7
+  f speckle 0.3
+  f grainRough 0.8
+  i from 2
+  i seed 1
+  c grainColor 0.7 0.45 0.24
+end
+node 3 3D Plane
+  id floor
+  f posY -0.62
+  f scale 14.0
+  f roughness 0.9
+  f metallic 0.0
+  c color 0.42 0.3 0.2
+end
+node 4 3D Render 3D
+  id render
+  f width 1280
+  f height 960
+  f envIntensity 1.0
+  f exposure 1.0
+  i engine 1
+  i ptSamples 160
+  i ptBounces 6
+  i tonemap 1
+  b envAsBackground 1
+  c bg 0.02 0.022 0.028
+  c envSky 0.45 0.52 0.65
+  c envHorizon 0.75 0.72 0.68
+  c envGround 0.2 0.18 0.16
+end
+node 5 3D Camera
+  id cam
+  f azimuth -16
+  f elevation 14
+  f distance 4.4
+  f fov 36
+end
+node 6 3D Light
+  id light1
+  f azimuth -70
+  f elevation 16
+  f intensity 3.0
+  i type 2
+  c color 1.0 0.72 0.45
+end
+node 7 3D HDRI
+  id env
+  f skyElevation 9.0
+  f skyAzimuth 250.0
+  f turbidity 3.5
+  f intensity 1.0
+  i source 1
+end
+node 8 Utility Output
+  id out
+end
+geo sand geo word
+geo render geo_a sand
+geo render geo_b floor
+geo render camera cam
+geo render light_1 light1
+cable render env env
+cable out 0 render

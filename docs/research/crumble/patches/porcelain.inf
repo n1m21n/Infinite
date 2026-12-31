@@ -1,0 +1,86 @@
+infinite-patch 1
+node 1 3D Supershape
+  id shell
+  f scale 1.15
+  f rotX 18
+  f superN2 1.7
+  f superN3 1.7
+  f roughness 0.18
+  f metallic 0.0
+  f clearcoat 0.5
+  i detail 128
+  c color 0.93 0.9 0.88
+end
+node 2 3D Crumble
+  id sand
+  f grain 0.008
+  f crumble 0.5
+  f edge 0.4
+  f scatter 0.05
+  f thin 1.2
+  f fall 0.0
+  f rough 0.001
+  f fine 0.5
+  f patchy 0.6
+  f tint 0.9
+  f speckle 0.8
+  f grainRough 0.8
+  i from 6
+  i seed 1
+  c grainColor 0.9 0.3 0.34
+end
+node 3 3D Plane
+  id floor
+  f posY -1.35
+  f scale 14.0
+  f roughness 0.7
+  f metallic 0.0
+  c color 0.14 0.28 0.3
+end
+node 4 3D Render 3D
+  id render
+  f width 1280
+  f height 960
+  f envIntensity 1.0
+  f exposure 1.0
+  i engine 1
+  i ptSamples 160
+  i ptBounces 6
+  i tonemap 1
+  b envAsBackground 0
+  c bg 0.1 0.2 0.22
+  c envSky 0.45 0.52 0.65
+  c envHorizon 0.75 0.72 0.68
+  c envGround 0.2 0.18 0.16
+end
+node 5 3D Camera
+  id cam
+  f azimuth 25
+  f elevation 30
+  f distance 4.4
+  f fov 36
+end
+node 6 3D Light
+  id light1
+  f azimuth -30
+  f elevation 50
+  f intensity 2.2
+  i type 2
+  c color 1.0 0.95 0.9
+end
+node 7 3D HDRI
+  id env
+  f intensity 1.0
+  i source 2
+  i boxes 3
+end
+node 8 Utility Output
+  id out
+end
+geo sand geo shell
+geo render geo_a sand
+geo render geo_b floor
+geo render camera cam
+geo render light_1 light1
+cable render env env
+cable out 0 render

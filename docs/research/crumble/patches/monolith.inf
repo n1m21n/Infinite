@@ -1,0 +1,89 @@
+infinite-patch 1
+node 1 3D Rounded Cube
+  id block
+  f posY 0.45
+  f scaleY 1.35
+  f scale 0.85
+  f rotY 32
+  f rotZ 6
+  f roughness 0.35
+  f metallic 0.0
+  i detail 48
+  c color 0.06 0.055 0.06
+end
+node 2 3D Crumble
+  id sand
+  f grain 0.008
+  f crumble 0.6
+  f edge 0.55
+  f scatter 0.035
+  f thin 1.0
+  f fall 0.42
+  f rough 0.001
+  f fine 0.3
+  f patchy 0.35
+  f tint 1.0
+  f speckle 0.4
+  f grainRough 0.8
+  i from 1
+  i seed 1
+  c grainColor 0.72 0.42 0.2
+end
+node 3 3D Plane
+  id floor
+  f posY -1.15
+  f scale 14.0
+  f roughness 0.95
+  f metallic 0.0
+  c color 0.55 0.33 0.18
+end
+node 4 3D Render 3D
+  id render
+  f width 1280
+  f height 960
+  f envIntensity 1.0
+  f exposure 1.0
+  i engine 1
+  i ptSamples 160
+  i ptBounces 6
+  i tonemap 1
+  b envAsBackground 1
+  c bg 0.02 0.022 0.028
+  c envSky 0.45 0.52 0.65
+  c envHorizon 0.75 0.72 0.68
+  c envGround 0.2 0.18 0.16
+end
+node 5 3D Camera
+  id cam
+  f azimuth 8
+  f elevation 7
+  f distance 5.2
+  f fov 36
+  f targetY 0.1
+end
+node 6 3D Light
+  id light1
+  f azimuth 65
+  f elevation 12
+  f intensity 3.2
+  i type 2
+  c color 1.0 0.62 0.34
+end
+node 7 3D HDRI
+  id env
+  f skyElevation 6.0
+  f skyAzimuth 300.0
+  f turbidity 4.0
+  f intensity 1.0
+  i source 1
+end
+node 8 Utility Output
+  id out
+end
+geo sand geo block
+geo render geo_a sand
+geo render geo_b floor
+geo render camera cam
+geo render light_1 light1
+cable render env env
+cable out 0 render
