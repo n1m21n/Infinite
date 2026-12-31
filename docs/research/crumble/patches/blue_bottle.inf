@@ -2,7 +2,7 @@ infinite-patch 1
 node 1 3D Klein Bottle
   id klein
   f scale 1.1
-  f rotZ 12
+  f rotZ 0.20944
   f roughness 0.3
   f metallic 0.0
   f clearcoat 1.0
@@ -31,7 +31,7 @@ end
 node 3 3D Plane
   id floor
   f posY -1.35
-  f rotX -90.0
+  f rotX -1.5708
   f scale 200.0
   f roughness 0.85
   f metallic 0.0

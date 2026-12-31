@@ -30,7 +30,7 @@ end
 node 3 3D Plane
   id floor
   f posY -1.25
-  f rotX -90.0
+  f rotX -1.5708
   f scale 200.0
   f roughness 0.6
   f metallic 0.0

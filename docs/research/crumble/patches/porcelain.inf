@@ -2,7 +2,7 @@ infinite-patch 1
 node 1 3D Supershape
   id shell
   f scale 1.15
-  f rotX 18
+  f rotX 0.31416
   f superN2 1.7
   f superN3 1.7
   f roughness 0.18
@@ -32,7 +32,7 @@ end
 node 3 3D Plane
   id floor
   f posY -1.35
-  f rotX -90.0
+  f rotX -1.5708
   f scale 200.0
   f roughness 0.7
   f metallic 0.0

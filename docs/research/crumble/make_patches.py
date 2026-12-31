@@ -51,7 +51,7 @@ def stage(p, shapes, *, camera, lights=(), sky=None, studio=None, bg=(0.02, 0.02
     """Render 3D (path trace) with a camera, lights, optional softbox studio or sky, and an Output."""
     if floor is not None:
         colour, y, rough = floor
-        p.node("3D", "Plane", "floor", f=dict(posY=y, rotX=-90.0, scale=200.0, roughness=rough, metallic=0.0), c={"color": colour})
+        p.node("3D", "Plane", "floor", f=dict(posY=y, rotX=-1.57080, scale=200.0, roughness=rough, metallic=0.0), c={"color": colour})
         shapes = shapes + ["floor"]
     r = p.node("3D", "Render 3D", "render",
                f=dict(width=W, height=H, envIntensity=env_intensity, exposure=exposure),
@@ -93,10 +93,10 @@ def gilded_knot(p):
 
 def stone_word(p):
     p.node("3D", "Text 3D", "word", s=dict(text="SAND"),
-           f=dict(depth=0.45, bevel=0.03, scale=0.45, roughness=0.55, metallic=0.0), c=dict(color=(0.90, 0.88, 0.84)))
-    crumble(p, "sand", "word", crumble=0.42, start=2, grain=0.009, scatter=0.04, fall=0.16, tint=0.55,
+           f=dict(depth=0.45, bevel=0.03, scale=0.75, roughness=0.55, metallic=0.0), c=dict(color=(0.90, 0.88, 0.84)))
+    crumble(p, "sand", "word", crumble=0.36, start=2, grain=0.009, scatter=0.04, fall=0.16, tint=0.55,
             colour=(0.70, 0.45, 0.24), edge=0.45)
-    stage(p, ["sand"], camera=dict(azimuth=-16, elevation=14, distance=4.4, fov=36),
+    stage(p, ["sand"], camera=dict(azimuth=-10, elevation=14, distance=4.4, fov=36),
           sky=(9.0, 250.0, 3.5, 1.0),
           lights=[(SUN, dict(azimuth=-70, elevation=16, intensity=3.0), (1.0, 0.72, 0.45))],
           floor=((0.42, 0.30, 0.20), -0.62, 0.9))
@@ -105,7 +105,7 @@ def stone_word(p):
 def amber_glass(p):
     p.node("3D", "Metaballs", "blob", i=dict(ballCount=7, resolution=72), f=dict(radius=0.42, spread=0.75, scale=0.6, threshold=1.0,
            transmission=0.95, ior=1.45, roughness=0.04, metallic=0.0), c=dict(color=(0.93, 0.97, 1.0)))
-    crumble(p, "sand", "blob", crumble=0.42, start=2, grain=0.016, scatter=0.045, tint=0.8, speckle=0.6,
+    crumble(p, "sand", "blob", crumble=0.33, start=2, grain=0.016, scatter=0.045, tint=0.75, speckle=0.6,
             grainRough=0.45, colour=(0.95, 0.52, 0.12), fine=0.45)
     stage(p, ["sand"], camera=dict(azimuth=30, elevation=16, distance=4.2, fov=36),
           lights=[(AREA, dict(azimuth=-60, elevation=55, distance=3.5, intensity=2.5, areaWidth=1.5, areaHeight=1.5), (1.0, 0.96, 0.9)),
@@ -114,7 +114,7 @@ def amber_glass(p):
 
 
 def blue_bottle(p):
-    p.node("3D", "Klein Bottle", "klein", i=dict(detail=96), f=dict(scale=1.1, rotZ=12, roughness=0.3, metallic=0.0,
+    p.node("3D", "Klein Bottle", "klein", i=dict(detail=96), f=dict(scale=1.1, rotZ=0.20944, roughness=0.3, metallic=0.0,
            clearcoat=1.0, clearcoatRoughness=0.04), c=dict(color=(0.03, 0.09, 0.55)))
     crumble(p, "sand", "klein", crumble=0.4, start=2, grain=0.009, scatter=0.035, tint=0.35, fine=0.6,
             colour=(0.93, 0.91, 0.86), fall=0.15, thin=1.0)
@@ -124,7 +124,7 @@ def blue_bottle(p):
 
 
 def monolith(p):
-    p.node("3D", "Rounded Cube", "block", i=dict(detail=48), f=dict(posY=0.45, scaleY=1.35, scale=0.85, rotY=32, rotZ=6,
+    p.node("3D", "Rounded Cube", "block", i=dict(detail=48), f=dict(posY=0.45, scaleY=1.35, scale=0.85, rotY=0.55851, rotZ=0.10472,
            roughness=0.35, metallic=0.0), c=dict(color=(0.06, 0.055, 0.06)))
     crumble(p, "sand", "block", crumble=0.48, start=1, grain=0.008, scatter=0.035, fall=0.42, tint=1.0, speckle=0.4,
             colour=(0.72, 0.42, 0.20), edge=0.55, thin=1.0)
@@ -135,10 +135,10 @@ def monolith(p):
 
 
 def star_core(p):
-    p.node("3D", "Dodecahedron", "gem", f=dict(scale=1.25, rotY=20, rotX=12, roughness=0.08, metallic=1.0),
+    p.node("3D", "Dodecahedron", "gem", f=dict(scale=1.25, rotY=0.34907, rotX=0.20944, roughness=0.08, metallic=1.0),
            c=dict(color=(0.72, 0.74, 0.80)))
     p.node("3D", "Icosphere", "heart", i=dict(detail=4), f=dict(scale=0.34, emission=9.0), c=dict(emissionColor=(1.0, 0.45, 0.12)))
-    crumble(p, "sand", "gem", crumble=0.5, start=2, grain=0.012, scatter=0.045, tint=0.55, speckle=0.7,
+    crumble(p, "sand", "gem", crumble=0.36, start=2, grain=0.012, scatter=0.045, tint=0.55, speckle=0.7,
             colour=(0.10, 0.11, 0.13), grainRough=0.3, edge=0.6, thin=1.3)
     stage(p, ["sand", "heart"], camera=dict(azimuth=14, elevation=12, distance=4.6, fov=36),
           lights=[(SUN, dict(azimuth=-40, elevation=45, intensity=3.0), (0.7, 0.8, 1.0))],
@@ -146,7 +146,7 @@ def star_core(p):
 
 
 def porcelain(p):
-    p.node("3D", "Supershape", "shell", i=dict(detail=128), f=dict(scale=1.15, rotX=18, superN2=1.7, superN3=1.7,
+    p.node("3D", "Supershape", "shell", i=dict(detail=128), f=dict(scale=1.15, rotX=0.31416, superN2=1.7, superN3=1.7,
            roughness=0.18, metallic=0.0, clearcoat=0.5), c=dict(color=(0.93, 0.90, 0.88)))
     crumble(p, "sand", "shell", crumble=0.42, start=2, grain=0.008, scatter=0.04, tint=0.6, speckle=0.8,
             colour=(0.90, 0.30, 0.34), edge=0.4, patchy=0.6, fine=0.5)

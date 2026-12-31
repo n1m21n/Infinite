@@ -4,8 +4,8 @@ node 1 3D Rounded Cube
   f posY 0.45
   f scaleY 1.35
   f scale 0.85
-  f rotY 32
-  f rotZ 6
+  f rotY 0.55851
+  f rotZ 0.10472
   f roughness 0.35
   f metallic 0.0
   i detail 48
@@ -32,7 +32,7 @@ end
 node 3 3D Plane
   id floor
   f posY -1.15
-  f rotX -90.0
+  f rotX -1.5708
   f scale 200.0
   f roughness 0.95
   f metallic 0.0
