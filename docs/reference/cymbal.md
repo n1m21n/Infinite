@@ -26,8 +26,8 @@ by two times (low and high), not by their two loss constants.
 
 `cmake -S tools/plate -B build-plate && cmake --build build-plate && build-plate/plate check`
 (energy, soft-hit linearity, upward spread, psi drift); `plate bench` for CPU cost. One plate at
-120 modes, measured on GitHub runners: about 19 % of one core on Apple Silicon, 22 % on Linux,
-41 % on Windows. It costs nothing once it has rung down. The node's own checks are in
+120 modes, measured on GitHub runners: about 26 % of one core on Apple Silicon, 34 % on Linux,
+51 % on Windows (one run each; the runners vary). It costs nothing once it has rung down. The node's own checks are in
 `INFINITE_PHYSMODELTEST`.
 
 ## Limits
