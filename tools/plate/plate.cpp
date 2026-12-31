@@ -241,6 +241,35 @@ int Check()
    std::printf("      strongest low tone: soft %.2f -> %.2f Hz, hard %.2f -> %.2f Hz\n", softEarly, softLate, early, late);
    check(std::fabs(softEarly - softLate) < 0.6, "a soft hit holds its pitch (Hz)", softEarly - softLate);
    check(drift < 0.2, "psi stays with sqrt(2V) (largest relative gap)", drift);
+
+   {
+      // No pitch, rate or strength, struck five times in a row, may leave the plate stuck (psi far
+      // below sqrt(2V) and the sound gone while the energy stays in).
+      int stuck = 0;
+      auto p = std::make_unique<Plate>();
+      std::vector<float> pl((size_t)kMaxModes);
+      for (double rate : { 44100.0, 48000.0 })
+         for (int note = 28; note <= 76; note += 2) // the node stops at 600 Hz
+            for (float force : { 2.0f, 8.0f, 60.0f })
+            {
+               Config at;
+               at.sampleRate = rate, at.maxModes = kNodeModes, at.topHz = 20000.0, at.baseHz = 40.0;
+               p->Setup(at);
+               p->Pickup(pl.data(), kPickLx, kPickLy);
+               p->Tune(std::min(kMaxBaseHz, 440.0 * std::exp2((note - 69) / 12.0)), 6.0, NodeT60High(6.0f, 0.2f));
+               p->Reset();
+               float l, r;
+               for (int hit = 0; hit < 5; hit++)
+               {
+                  p->Hit(Strike { force, hit % 2 ? 0.11f : 1.0f });
+                  for (int i = 0; i < (int)(rate * (hit == 4 ? 0.6 : 0.08)); i++)
+                     p->Step(pl.data(), pl.data(), l, r);
+               }
+               if (p->Drift() < -0.75)
+                  stuck++;
+            }
+      check(stuck == 0, "no pitch or strength leaves the plate stuck (cases)", stuck);
+   }
    std::printf(failed ? "%d checks FAILED\n" : "all checks passed\n", failed);
    return failed ? 1 : 0;
 }

@@ -159,6 +159,14 @@ inline Strike NodeStrike(float position, float hardness, float crash, float velo
    return s;
 }
 
+// What one step a sample can resolve. A mode above kMaxModeRate of the sample rate, or a hit harder
+// than MaxResolvedForce, leaves the plate stuck in a sample-to-sample zigzag: the energy stays in but
+// is no longer heard. Both limits come from sweeping pitch and strength (`plate check`), and
+// hold for a lowest mode up to kMaxBaseHz.
+constexpr double kMaxBaseHz = 600.0;
+constexpr double kMaxModeRate = 0.2;
+inline double MaxResolvedForce(double baseHz, double sampleRate) { return 2.5 * std::pow(0.01 * sampleRate / baseHz, 1.5); }
+
 constexpr float kRadiationCorner = 2.5f; // the air roll-off's corner, in lowest-mode frequencies
 
 inline float NodeT60High(float decay, float damp) { return decay * 0.7f * std::pow(0.05f, damp); }
@@ -282,7 +290,7 @@ public:
       for (int i = 0; i < mMx * mStride; i++)
       {
          const double w = mKappa * (double)(mLx[i] + mLy[i]);
-         const bool on = mInside[i] && w <= 2.0 * pi * top;
+         const bool on = mInside[i] && w <= 2.0 * pi * std::min(top, kMaxModeRate * mCfg.sampleRate);
          const double sig = sLow + (sHigh - sLow) * std::min(1.0, w / (2.0 * pi * top));
          const double r = on ? std::exp(-sig * k) : 0.0;
          const double wd = std::sqrt(std::max(0.0, w * w - sig * sig));
@@ -320,7 +328,7 @@ public:
       mStrikePos = 0;
       // Scaled by the pitch, so the same force bends and breaks a high plate as much as a low one.
       const double w11 = 2.0 * pi * mCfg.baseHz;
-      mStrikeForce = (float)(s.force * w11 * w11 * kForceScale * (0.001 * mCfg.sampleRate) / (0.5 * mStrikeLen));
+      mStrikeForce = (float)(std::min((double)s.force, MaxResolvedForce(mCfg.baseHz, mCfg.sampleRate)) * w11 * w11 * kForceScale * (0.001 * mCfg.sampleRate) / (0.5 * mStrikeLen));
       Shape(mStrikeShape, s.x, s.y);
    }
 

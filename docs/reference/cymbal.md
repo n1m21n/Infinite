@@ -22,6 +22,13 @@ were passed on by a coordinating session that had read it, and the solver was no
 authors' results or code. Differences: 120 modes instead of their 127 to 1027, and the decay is set
 by two times (low and high), not by their two loss constants.
 
+When one step a sample cannot resolve a hit (too hard for its pitch), the plate locks into a
+sample-to-sample zigzag and goes quiet while still holding the energy. So modes stop at a fifth of
+the sample rate (9.6 kHz at 48 kHz), the strike is limited more the higher the pitch (from about
+E3 up, the hardest hits crash less), and the lowest mode stops at 600 Hz. `plate check` sweeps
+pitches, strengths and repeated hits for this. Retuning or bending a ringing plate far upward is
+not covered by the sweep.
+
 ## Checks and cost
 
 `cmake -S tools/plate -B build-plate && cmake --build build-plate && build-plate/plate check`
@@ -33,5 +40,5 @@ by two times (low and high), not by their two loss constants.
 ## Limits
 
 A flat rectangular plate is not a domed disc: its mode layout differs from a real cymbal's or
-gong's. At cymbal sizes 120 modes end around 8-9 kHz, so the top shimmer of a real cymbal is
+gong's. At cymbal sizes 120 modes end around 7-9 kHz, so the top shimmer of a real cymbal is
 missing. Gongs that swell after the strike do not.

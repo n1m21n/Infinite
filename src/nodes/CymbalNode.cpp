@@ -63,7 +63,7 @@ public:
 
    void PushParams(const CymbalNode& n)
    {
-      mMailbox.Push(kParamVolume, n.volume);
+      mMailbox.Push(kParamVolume, std::clamp(n.volume, 0.0f, 1.0f));
       mPosition.store(std::clamp(n.position, 0.0f, 1.0f), std::memory_order_relaxed);
       mHardness.store(std::clamp(n.hardness, 0.0f, 1.0f), std::memory_order_relaxed);
       mCrash.store(std::clamp(n.crash, 0.0f, 1.0f), std::memory_order_relaxed);
@@ -116,7 +116,7 @@ private:
    void Retune()
    {
       const float semis = (float)(mNote - 69) + mBend + mClipPitch.load(std::memory_order_relaxed) + mTune.load(std::memory_order_relaxed);
-      const float hz = std::clamp(440.0f * std::exp2(semis / 12.0f), 30.0f, 2000.0f);
+      const float hz = std::clamp(440.0f * std::exp2(semis / 12.0f), 30.0f, (float)PlateDsp::kMaxBaseHz);
       const float decay = mDecay.load(std::memory_order_relaxed);
       const float damp = mDamp.load(std::memory_order_relaxed);
       if (hz == mTunedHz && decay == mTunedDecay && damp == mTunedDamp)
