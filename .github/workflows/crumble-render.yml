@@ -55,7 +55,8 @@ jobs:
           rm -f out/build.log
       - name: Commit logs
         if: always()
-        run: .github/scripts/crumble-commit.sh out docs/research/crumble/ci "Crumble: CI logs"
+        run: |
+          .github/scripts/crumble-commit.sh out docs/research/crumble/ci "Crumble: CI logs"
       - uses: actions/upload-artifact@v4
         with:
           name: build
@@ -85,4 +86,5 @@ jobs:
         run: .github/scripts/crumble-render.sh "${{ matrix.patch }}"
       - name: Commit pictures
         if: always()
-        run: .github/scripts/crumble-commit.sh out docs/research/crumble/pictures "Crumble: render ${{ matrix.patch }}"
+        run: |
+          .github/scripts/crumble-commit.sh out docs/research/crumble/pictures "Crumble: render ${{ matrix.patch }}"
