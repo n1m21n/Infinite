@@ -1,2 +1,2 @@
 4
-Model name:                              AMD EPYC 9V74 80-Core Processor
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
