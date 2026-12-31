@@ -997,6 +997,7 @@ set(COMMON_SOURCES
     src/nodes/TimeMachineNode.cpp
     src/nodes/FluidNode.cpp
     src/nodes/VolumeNode.cpp
+    src/core/GrainSurface.cpp
     src/nodes/SwitcherNode.cpp
     src/nodes/Switcher3DNode.cpp
     src/nodes/CurveNode.cpp
@@ -1303,6 +1304,12 @@ target_link_libraries(sketch-check PRIVATE sketch_deps lunasvg_lib)
 # The muscle walker on its own: flat, slopes, stairs, pushes (docs/plans/3d-goals, G1).
 add_executable(walker-check src/core/WalkerCheck.cpp src/core/Walker.cpp)
 target_include_directories(walker-check PRIVATE src)
+
+# The grain surface (Crumble) against a brute-force trace of the same shape.
+find_package(Threads REQUIRED)
+add_executable(grain-check src/core/GrainSurfaceCheck.cpp src/core/GrainSurface.cpp)
+target_include_directories(grain-check PRIVATE src)
+target_link_libraries(grain-check PRIVATE Threads::Threads)
 
 # Headless checks for the Sample Studio's slice document and render (docs/plans/sample-studio/SLICE-EDITOR.md).
 add_executable(slice-check src/audio/SliceCheck.cpp src/audio/SliceSet.cpp src/audio/SliceRender.cpp)
