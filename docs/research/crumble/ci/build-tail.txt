@@ -1,30 +1,30 @@
-[869/899] Building CXX object _deps/flac-build/src/test_libFLAC++/CMakeFiles/test_libFLAC++.dir/metadata_manip.cpp.o
-[870/899] Building CXX object _deps/flac-build/src/test_libFLAC++/CMakeFiles/test_libFLAC++.dir/metadata_object.cpp.o
-[871/899] Building C object _deps/flac-build/src/test_grabbag/picture/CMakeFiles/test_picture.dir/main.c.o
-[872/899] Building C object _deps/flac-build/src/test_streams/CMakeFiles/test_streams.dir/main.c.o
-[873/899] Building C object _deps/flac-build/src/test_seeking/CMakeFiles/test_seeking.dir/main.c.o
-[874/899] Linking CXX static library libinfinite_plugin_ipc.a
+[869/899] Building C object _deps/flac-build/src/test_grabbag/picture/CMakeFiles/test_picture.dir/main.c.o
+[870/899] Building C object _deps/flac-build/src/test_seeking/CMakeFiles/test_seeking.dir/main.c.o
+[871/899] Linking C static library _deps/glfw-build/src/libglfw3.a
+[872/899] Linking CXX static library _deps/flac-build/src/libFLAC++/libFLAC++.a
+[873/899] Building C object _deps/flac-build/src/test_streams/CMakeFiles/test_streams.dir/main.c.o
+[874/899] Linking C static library _deps/flac-build/src/test_libs_common/libtest_libs_common.a
 [875/899] Linking C static library _deps/flac-build/src/share/grabbag/libgrabbag.a
-[876/899] Linking CXX executable sketch-check
+[876/899] Linking CXX executable walker-check
 [877/899] Linking CXX executable field-preset-check
-[878/899] Linking CXX executable walker-check
-[879/899] Linking CXX executable grain-check
-[880/899] Linking CXX executable slice-check
-[881/899] Linking CXX executable field-patcher-check
-[882/899] Linking CXX executable pianoroll-check
-[883/899] Linking CXX executable ipc-check
-[884/899] Linking CXX executable ipc_bench
-[885/899] Linking CXX executable find-eval
+[878/899] Linking CXX executable grain-check
+[879/899] Linking CXX executable slice-check
+[880/899] Linking CXX executable field-patcher-check
+[881/899] Linking CXX executable pianoroll-check
+[882/899] Linking CXX executable ipc-check
+[883/899] Linking CXX executable sketch-check
+[884/899] Linking CXX executable find-eval
+[885/899] Linking CXX executable ipc_bench
 [886/899] Linking CXX executable sketch3d-check
 [887/899] Linking CXX executable plugin_engine_check
 [888/899] Linking CXX executable terminal-check
 [889/899] Linking C static library _deps/flac-build/src/share/getopt/libgetopt.a
-[890/899] Linking C static library _deps/flac-build/src/share/replaygain_synthesis/libreplaygain_synthesis.a
-[891/899] Linking C executable _deps/flac-build/src/test_libFLAC/test_libFLAC
-[892/899] Linking C executable _deps/flac-build/src/test_grabbag/cuesheet/test_cuesheet
+[890/899] Linking C executable _deps/flac-build/src/test_libFLAC/test_libFLAC
+[891/899] Linking C static library _deps/flac-build/src/share/utf8/libutf8.a
+[892/899] Linking C static library _deps/flac-build/src/share/replaygain_synthesis/libreplaygain_synthesis.a
 [893/899] Linking C executable _deps/flac-build/src/test_grabbag/picture/test_picture
-[894/899] Linking CXX executable _deps/flac-build/src/test_libFLAC++/test_libFLAC++
+[894/899] Linking C executable _deps/flac-build/src/test_grabbag/cuesheet/test_cuesheet
 [895/899] Linking C executable _deps/flac-build/src/test_seeking/test_seeking
 [896/899] Linking C executable _deps/flac-build/src/test_streams/test_streams
-[897/899] Linking C static library _deps/flac-build/src/share/utf8/libutf8.a
+[897/899] Linking CXX executable _deps/flac-build/src/test_libFLAC++/test_libFLAC++
 [898/899] Linking CXX executable Infinite
