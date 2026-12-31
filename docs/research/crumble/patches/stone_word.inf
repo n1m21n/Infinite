@@ -3,7 +3,7 @@ node 1 3D Text 3D
   id word
   f depth 0.45
   f bevel 0.03
-  f scale 1.15
+  f scale 0.45
   f roughness 0.55
   f metallic 0.0
   c color 0.9 0.88 0.84
@@ -12,7 +12,7 @@ end
 node 2 3D Crumble
   id sand
   f grain 0.009
-  f crumble 0.5
+  f crumble 0.42
   f edge 0.45
   f scatter 0.04
   f thin 1.2
@@ -20,7 +20,7 @@ node 2 3D Crumble
   f rough 0.001
   f fine 0.3
   f patchy 0.35
-  f tint 0.7
+  f tint 0.55
   f speckle 0.3
   f grainRough 0.8
   i from 2
@@ -31,7 +31,7 @@ node 3 3D Plane
   id floor
   f posY -0.62
   f rotX -90.0
-  f scale 14.0
+  f scale 200.0
   f roughness 0.9
   f metallic 0.0
   c color 0.42 0.3 0.2

@@ -18,10 +18,10 @@ end
 node 3 3D Crumble
   id sand
   f grain 0.012
-  f crumble 0.62
+  f crumble 0.5
   f edge 0.6
-  f scatter 0.075
-  f thin 1.45
+  f scatter 0.045
+  f thin 1.3
   f fall 0.0
   f rough 0.001
   f fine 0.3
@@ -29,7 +29,7 @@ node 3 3D Crumble
   f tint 0.55
   f speckle 0.7
   f grainRough 0.3
-  i from 4
+  i from 2
   i seed 1
   c grainColor 0.1 0.11 0.13
 end
@@ -37,7 +37,7 @@ node 4 3D Plane
   id floor
   f posY -1.45
   f rotX -90.0
-  f scale 14.0
+  f scale 200.0
   f roughness 0.18
   f metallic 0.0
   c color 0.03 0.03 0.035
@@ -53,7 +53,7 @@ node 5 3D Render 3D
   i ptBounces 6
   i tonemap 1
   b envAsBackground 0
-  c bg 0.006 0.008 0.014
+  c bg 0.02 0.028 0.05
   c envSky 0.45 0.52 0.65
   c envHorizon 0.75 0.72 0.68
   c envGround 0.2 0.18 0.16
@@ -69,13 +69,13 @@ node 7 3D Light
   id light1
   f azimuth -40
   f elevation 45
-  f intensity 1.8
+  f intensity 3.0
   i type 2
   c color 0.7 0.8 1.0
 end
 node 8 3D HDRI
   id env
-  f intensity 0.8
+  f intensity 1.6
   i source 2
   i boxes 3
 end

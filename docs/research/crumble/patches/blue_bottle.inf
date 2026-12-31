@@ -13,18 +13,18 @@ end
 node 2 3D Crumble
   id sand
   f grain 0.009
-  f crumble 0.55
+  f crumble 0.4
   f edge 0.5
-  f scatter 0.06
-  f thin 1.2
-  f fall 0.2
+  f scatter 0.035
+  f thin 1.0
+  f fall 0.15
   f rough 0.001
   f fine 0.6
   f patchy 0.35
-  f tint 0.9
+  f tint 0.35
   f speckle 0.3
   f grainRough 0.8
-  i from 0
+  i from 2
   i seed 1
   c grainColor 0.93 0.91 0.86
 end
@@ -32,7 +32,7 @@ node 3 3D Plane
   id floor
   f posY -1.35
   f rotX -90.0
-  f scale 14.0
+  f scale 200.0
   f roughness 0.85
   f metallic 0.0
   c color 0.8 0.7 0.62

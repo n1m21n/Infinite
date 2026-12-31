@@ -9,10 +9,11 @@ bin=build-linux/Infinite
 mkdir -p out work
 python3 tools/patch-layout.py "$patch" >/dev/null 2>&1 || true
 start=$(date +%s)
+[[ ${2:-} != preview ]] && grep -q preview "$dir/trigger" && exit 0
 if [[ ${2:-} == preview ]]; then
   # a tiny quick render of a still, so a wrong scene shows in minutes and not after an hour
   [[ $name == *.strip ]] && exit 0
-  sed -e 's/^  f width 1280$/  f width 400/' -e 's/^  f height 960$/  f height 300/' -e 's/^  i ptSamples 96$/  i ptSamples 12/' "$patch" > work/preview.inf
+  sed -e 's/^  f width 1280$/  f width 480/' -e 's/^  f height 960$/  f height 360/' -e 's/^  i ptSamples 96$/  i ptSamples 16/' "$patch" > work/preview.inf
   timeout 3000 xvfb-run -a $bin --frame work/preview.inf 0 work/prev/ > work/log.txt 2>&1
   f=$(ls work/prev/*.png 2>/dev/null | head -1)
   if [ -n "$f" ]; then cp "$f" "out/$name.preview.png"; else tail -c 3000 work/log.txt > "out/$name.preview.log.txt"; fi
