@@ -67,4 +67,4 @@ knob costs no rebuild.
 
 ## Numbers
 
-Measured values are in `ci/` (written by the CI run that made the pictures) and summed up in `RESULTS.md`.
+Measured values and the pictures are summed up in `RESULTS.md`; the raw check output is in `ci/`.
