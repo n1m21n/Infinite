@@ -472,6 +472,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "16 steps · sine sub · saw warp",
         "visual": "speed_garage",
     },
+    "make-a-hard-techno-rumble-kick-in-infinite": {
+        "kicker": "CREATIVE · SOUND DESIGN",
+        "headline": "Hard techno rumble",
+        "hand": None,
+        "spec": "16 steps · pitch drop · drive",
+        "visual": "hard_techno_rumble",
+    },
 }
 
 
@@ -1089,6 +1096,37 @@ function renderVisual(vis, spec) {
     for (let x = 0; x <= W - 96; x++) {
       const t = x / (W - 96);
       const y = 424 + Math.sin(t * Math.PI * 8 + Math.sin(t * Math.PI * 2) * 1.6) * 34 + Math.sin(t * Math.PI * 36) * 6;
+      x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+
+  else if (vis === 'hard_techno_rumble') {
+    graticule(ctx, W, H, 48);
+    // 16-step rumble kick: low roots, higher answers, end-of-bar climb, one Ember hit
+    const notes = [0,0,12,0, 3,0,7,10, 0,0,12,0, 3,5,7,10];
+    pill(ctx, 28, 54, W - 56, 250, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('RUMBLE KICK · 16 STEPS', 48, 84);
+    const x0 = 48, bw = (W - 96) / 16;
+    notes.forEach((n, i) => {
+      const x = x0 + i * bw;
+      ctx.beginPath(); ctx.arc(x + bw / 2, 272, 3, 0, Math.PI * 2);
+      ctx.fillStyle = C.s3; ctx.fill();
+      const h = 44 + n * 9, y = 252 - h;
+      pill(ctx, x + 3, y, bw - 6, h, 7, i === 2 ? C.ember : C.signal);
+    });
+    // Rumble tail: saturated decay rolling between hits
+    pill(ctx, 28, 336, W - 56, 140, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('PITCH DROP · DRIVE · LONG DECAY', 48, 366);
+    ctx.beginPath();
+    for (let x = 0; x <= W - 96; x++) {
+      const t = x / (W - 96);
+      const decay = Math.exp(-((t * 4) % 1) * 2.4);
+      const y = 424 + Math.sin(t * Math.PI * 16) * 38 * decay + Math.sin(t * Math.PI * 48) * 5 * decay;
       x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
     }
     ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
