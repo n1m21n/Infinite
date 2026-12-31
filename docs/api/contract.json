@@ -1476,6 +1476,10 @@
 "required": true,
 "type": "node"
 },
+"partials": {
+"required": false,
+"type": "bool"
+},
 "reference": {
 "required": true,
 "type": "text"

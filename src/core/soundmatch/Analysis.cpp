@@ -1323,6 +1323,70 @@ namespace
    }
 }
 
+std::vector<Partial> Partials(const Clip& sound, int most)
+{
+   constexpr int n = 8192, hop = 1024, half = n / 2;
+   std::vector<float> x = Mid(sound);
+   const double sr = sound.sampleRate;
+   if (x.empty() || sr <= 0.0)
+      return {};
+   x.resize(std::min(x.size(), (size_t)(kMaxSeconds * sr)));
+   x.resize(x.size() + n, 0.0f);
+   const std::vector<double> win = Hann(n);
+   const Fft fft(n);
+   std::vector<std::vector<float>> frames;
+   std::vector<Cpx> a(n);
+   for (size_t at = 0; at + n <= x.size(); at += hop)
+   {
+      for (int i = 0; i < n; i++)
+         a[i] = Cpx(x[at + i] * win[i], 0.0);
+      fft.Run(a);
+      std::vector<float> db(half);
+      for (int k = 0; k < half; k++)
+         db[k] = (float)Db(std::norm(a[k]) * 16.0 / ((double)n * n));
+      frames.push_back(std::move(db));
+   }
+   // Peaks of each bin's loudest moment, so a short partial is not averaged away.
+   std::vector<float> top(half, -200.0f);
+   for (const std::vector<float>& f : frames)
+      for (int k = 0; k < half; k++)
+         top[k] = std::max(top[k], f[k]);
+   const float loudest = *std::max_element(top.begin(), top.end());
+   std::vector<Partial> found;
+   for (int k = 4; k < half - 4; k++)
+   {
+      if (top[k] < loudest - 50.0f || top[k] < -90.0f)
+         continue;
+      bool peak = true;
+      for (int j = -3; j <= 3 && peak; j++)
+         peak = top[k] >= top[k + j];
+      if (!peak)
+         continue;
+      const double d = top[k - 1] - 2.0 * top[k] + top[k + 1];
+      const double shift = std::fabs(d) > 1e-9 ? 0.5 * (top[k - 1] - top[k + 1]) / d : 0.0;
+      Partial p;
+      p.hz = (k + shift) * sr / n;
+      p.db = top[k];
+      size_t from = 0;
+      for (size_t i = 1; i < frames.size(); i++)
+         if (frames[i][k] > frames[from][k])
+            from = i;
+      p.fall = -1.0;
+      for (size_t i = from + 1; i + n / hop < frames.size(); i++)
+         if (frames[i][k] < frames[from][k] - 20.0f)
+         {
+            p.fall = (double)(i - from) * hop / sr;
+            break;
+         }
+      found.push_back(p);
+   }
+   std::sort(found.begin(), found.end(), [](const Partial& a, const Partial& b) { return a.db > b.db; });
+   if ((int)found.size() > most)
+      found.resize(std::max(0, most));
+   std::sort(found.begin(), found.end(), [](const Partial& a, const Partial& b) { return a.hz < b.hz; });
+   return found;
+}
+
 Comparison CompareSounds(const Clip& reference, const Clip& yours)
 {
    Clip a = reference, b = Resample(yours, reference.sampleRate);

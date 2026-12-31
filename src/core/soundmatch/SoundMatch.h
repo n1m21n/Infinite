@@ -72,6 +72,17 @@ namespace SoundMatch
       double weight = 0.0; // larger first
    };
 
+   // One steady tone inside a sound: what an additive or modal patch needs.
+   struct Partial
+   {
+      double hz = 0.0;
+      double db = 0.0;   // its loudest, 0 = a full-scale sine
+      double fall = 0.0; // seconds from there to 20 dB down; -1 = still within 20 dB at the end
+   };
+
+   // The strongest partials, lowest first. Noise gives a few meaningless ones.
+   std::vector<Partial> Partials(const Clip& sound, int most = 24);
+
    struct Comparison
    {
       double error = 0.0; // the matcher's loss; 0 = identical

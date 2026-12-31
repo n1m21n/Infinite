@@ -1386,8 +1386,9 @@ Timeline timeline [track|clip|marker|group|loop|snap|render] ...  (times in beat
          notes get|add|set|delete|move|quantize|transform|export <clip>  notes generate <type> [key=value]  perf ...
 Sound    sound-to-patch <clean> <effected> [--agent claude|codex|antigravity|custom|none] [--out <folder>] [--rounds 1-3]
          (write the effect as Field code from the same sound before and after it; deep reverbs are weak)
-         compare <reference> <yours|p.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]
-         (what differs between two sounds; with --keep, one round of adjust-and-compare: keeps the best, says when to stop)
+         compare <reference> <yours|p.inf|p.field> [--keep <folder>] [--seconds n] [--rounds n] [--tune] [--partials] [--in <sound>] [--out <wav>] [--json]
+         (what differs between two sounds; with --keep, one round of adjust-and-compare: keeps the best, says when to
+         stop; --tune first searches the knobs of a Field code file and writes the best values into it)
 Make     studio generate <part> [bars=n]  studio status|export [path=]|node <type>|get|set
 Nodes    node <node> rename <name>, params|viewport on|off, panel, window [close|fullscreen|transparent|display <n>], timeline|session [video|audio], preset <name>
          library list|add|remove|refresh samples|media [folder]
@@ -1483,22 +1484,33 @@ Terminal term open|list|read|send|run
    // `infinite compare`: what differs between a reference sound and yours (a file, or a patch rendered here).
    int CompareVerb(const Args& args)
    {
-      const char* usage = "usage: infinite compare <reference> <yours|patch.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]";
+      const char* usage = "usage: infinite compare <reference> <yours|patch.inf|code.field> [--keep <folder>] [--seconds n] "
+                          "[--rounds n] [--tune [--budget n]] [--partials] [--in <sound>] [--out <wav>] [--json]";
       std::vector<std::string> files;
-      std::string keep;
+      std::string keep, inFile, outFile;
       double seconds = 0.0;
-      int rounds = 8;
-      bool asJson = false;
+      int rounds = 8, budget = 600;
+      bool asJson = false, tune = false, partials = false;
       for (size_t i = 0; i < args.size(); i++)
       {
          const std::string& a = args[i];
          if (a == "--json")
             asJson = true;
-         else if ((a == "--keep" || a == "--seconds" || a == "--rounds") && i + 1 < args.size())
+         else if (a == "--partials")
+            partials = true;
+         else if (a == "--in" && i + 1 < args.size())
+            inFile = args[++i];
+         else if (a == "--out" && i + 1 < args.size())
+            outFile = args[++i];
+         else if (a == "--tune")
+            tune = true;
+         else if ((a == "--keep" || a == "--seconds" || a == "--rounds" || a == "--budget") && i + 1 < args.size())
          {
             const std::string& v = args[++i];
             if (a == "--keep")
                keep = v;
+            else if (a == "--budget")
+               budget = std::clamp(atoi(v.c_str()), 10, 20000);
             else if (a == "--seconds")
                seconds = atof(v.c_str());
             else
@@ -1516,7 +1528,53 @@ Terminal term open|list|read|send|run
       if (!SoundMatch::LoadSound(files[0], want, error))
          Fail(error);
       std::string patch, sound = files[1];
-      if (IsPatchFile(files[1]))
+      const bool code = files[1].size() > 6 && files[1].compare(files[1].size() - 6, 6, ".field") == 0;
+      if ((tune || !inFile.empty()) && !code)
+         Fail("--tune and --in need a Field code file (.field)", kExitUsage);
+      if (code)
+      {
+         // The code alone, run the way a Field Effect node runs it. Its input is --in (the stage before it in a
+         // chain) or the reference. No app, so fast.
+         SoundMatch::Clip input = want;
+         if (!inFile.empty())
+         {
+            if (!SoundMatch::LoadSound(inFile, input, error))
+               Fail(error);
+            input = SoundMatch::Resample(input, want.sampleRate);
+            input.l.resize(want.l.size(), 0.0f);
+            input.r.resize(want.r.size(), 0.0f);
+         }
+         std::string text;
+         std::ifstream in(AppPaths::FsPath(files[1]));
+         if (!in)
+            Fail("could not read " + files[1]);
+         text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+         SoundMatch::Kernel kernel;
+         if (!kernel.Compile(text, error))
+            Fail(files[1] + " does not compile: " + error);
+         std::vector<double> values;
+         for (const SoundMatch::Knob& k : kernel.Knobs())
+            values.push_back(k.value);
+         if (tune && !values.empty())
+         {
+            const SoundMatch::Target target(input, want);
+            // Three searches, each from the best so far with its own random steps.
+            for (unsigned seed = 1; seed <= 3; seed++)
+            {
+               const SoundMatch::FitResult fit = SoundMatch::Fit(kernel, target, budget / 3, seed);
+               text = SoundMatch::WithDefaults(text, fit.knobs);
+               for (size_t i = 0; i < values.size(); i++)
+                  values[i] = fit.knobs[i].value;
+               if (!kernel.Compile(text, error))
+                  Fail("tuning broke the code: " + error);
+            }
+            if (!AppPaths::WriteFileAtomic(files[1], text, error))
+               Fail(error);
+         }
+         if (!kernel.Render(input, values, got))
+            Fail(files[1] + " makes a sound that is not finite");
+      }
+      else if (IsPatchFile(files[1]))
       {
          patch = files[1];
          sound = TempPath("compare.wav");
@@ -1530,7 +1588,9 @@ Terminal term open|list|read|send|run
          if (run.code != 0 || !std::filesystem::exists(AppPaths::FsPath(sound), ec))
             Fail("could not render " + patch + ": " + LastJson(run.out).value("errors", json::array()).dump());
       }
-      if (!SoundMatch::LoadSound(sound, got, error))
+      if (!code && !SoundMatch::LoadSound(sound, got, error))
+         Fail(error);
+      if (!outFile.empty() && !SoundMatch::WriteWav(outFile, got, error))
          Fail(error);
       const SoundMatch::Comparison c = SoundMatch::CompareSounds(want, got);
       SoundMatch::LoopState state;
@@ -1545,8 +1605,17 @@ Terminal term open|list|read|send|run
             out["loop"] = { { "round", state.round }, { "first", state.first }, { "best", state.best },
                             { "best_round", state.bestRound }, { "improved", state.improved }, { "stop", state.stop },
                             { "why", state.why } };
+         if (partials)
+            for (const SoundMatch::Partial& p : SoundMatch::Partials(want))
+               out["reference_partials"].push_back({ { "hz", p.hz }, { "db", p.db }, { "fall_s", p.fall } });
          printf("%s\n", out.dump().c_str());
          return 0;
+      }
+      if (partials)
+      {
+         printf("reference partials (Hz, loudest dB, seconds to fall 20 dB; -1 = it does not):\n");
+         for (const SoundMatch::Partial& p : SoundMatch::Partials(want))
+            printf("  %8.1f %6.1f %5.2f\n", p.hz, p.db, p.fall);
       }
       printf("error %.2f (0 = identical)\n", c.error);
       if (c.differences.empty())

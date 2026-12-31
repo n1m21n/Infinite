@@ -38,7 +38,8 @@ so the delay time can be a knob.
 Compares any two sounds, not only the same performance, and says what differs.
 
 ```
-infinite compare <reference> <yours|patch.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]
+infinite compare <reference> <yours|patch.inf|code.field> [--keep <folder>] [--seconds n] [--rounds n] [--json]
+infinite compare <reference> <code.field> --tune [--budget n]
 ```
 
 Agents connected to a session (MCP or `api`) use `measure.compare node=<node> reference=<file> keep=<folder>`.
@@ -50,5 +51,15 @@ Agents connected to a session (MCP or `api`) use `measure.compare node=<node> re
   and `rounds.txt`. It says to stop when the error is under 0.5, at the round limit (8 unless said), or
   after three rounds with no real gain.
 
-The agent makes the changes; `compare` only measures. Limits: the words describe level, spectrum, pitch and
+`--partials` (`partials=true`) lists the reference's strongest steady tones: frequency, level, and how long each
+takes to fall 20 dB. That is what an additive or modal patch is built from.
+
+A `.field` file is run as a Field Effect with the reference as its input, without starting the app. With
+`--tune`, its `param` knobs are searched to lower the error and the found values are written back as the
+defaults; the structure stays the agent's.
+
+A kernel has a size limit (about ten separate tones). For more, chain Field Effect nodes, each `out = in + ...`:
+tune the first, save its sound with `--out stage1.wav`, then tune the next with `--in stage1.wav`.
+
+The agent makes the changes to the structure. Limits: the words describe level, spectrum, pitch and
 timing, not timbre or space in general. Chords get no pitch. The first 12 s are compared.

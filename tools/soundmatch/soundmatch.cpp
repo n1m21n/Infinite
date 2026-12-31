@@ -220,6 +220,9 @@ namespace
       Check(says(tone(220.0, 0.5, 0.35, 1.5, 1.0), "timing", "250 ms late"), "compare: starts late");
       Check(says(tone(220.0, 0.5, 0.1, 1.5, 0.1), "shape", "fall 20 dB"), "compare: dies too fast");
       Check(says(Tremolo(ref), "movement", "5.3 Hz"), "compare: a missing wobble");
+      const std::vector<Partial> found = Partials(tone(440.0, 0.5, 0.0, 1.5, 0.2));
+      Check(found.size() >= 1 && std::fabs(found[0].hz - 440.0) < 1.0 && found[0].fall > 0.35 && found[0].fall < 0.6,
+            "partials: one tone, its pitch and how fast it dies");
       const Clip dry = CleanSound();
       Check(says(tone(3000.0, 0.5, 0.1, 1.5, 1.0), "tone", "brighter"), "compare: too bright");
 

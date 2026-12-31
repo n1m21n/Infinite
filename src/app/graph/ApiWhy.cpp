@@ -690,6 +690,9 @@ namespace app::api
          out = { { "error", c.error }, { "differences", json::array() } };
          for (const SoundMatch::Difference& d : c.differences)
             out["differences"].push_back({ { "what", d.what }, { "text", d.text } });
+         if (p.value("partials", false))
+            for (const SoundMatch::Partial& q : SoundMatch::Partials(want))
+               out["reference_partials"].push_back({ { "hz", q.hz }, { "db", q.db }, { "fall_s", q.fall } });
          const std::string keep = p.value("keep", std::string());
          if (keep.empty())
             return true;
@@ -733,7 +736,7 @@ namespace app::api
       add("measure.audio", "analysis", "Listen to any node without playing it: level, pitch, tone balance, width, level over time",
           "node:node! seconds:number[0.2,30]=1", "peak_db, rms_db, pitch_hz, balance, brightness_hz", R"j({"node":"o","seconds":1})j", Cost::Cook, MeasureAudio);
       add("measure.compare", "analysis", "Compare a node's sound with a reference sound file: an error and what differs (loudness, tone, pitch, timing, shape). With keep, one round of adjust-and-compare: the best patch is kept and it says when to stop",
-          "node:node! reference:text! seconds:number[0.1,12] keep:text {folder for the rounds} rounds:int[1,40]=8",
+          "node:node! reference:text! seconds:number[0.1,12] keep:text {folder for the rounds} rounds:int[1,40]=8 partials:bool=false {also list the reference's partials: hz, db, seconds to fall 20 dB}",
           "error, differences: what, text; loop: round, first, best, best_round, stop, why", R"j({"node":"o","reference":"reference.wav","keep":"match-rounds"})j", Cost::Cook, CompareSound);
       add("measure.picture", "analysis", "Look at any node as numbers: colour, brightness, contrast, where the content sits, or a small grid of colours",
           "node:node! grid:int[0,32]=0 {also give the picture as this many squares a side}", "color, brightness, contrast, content, grid",

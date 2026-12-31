@@ -92,6 +92,7 @@ Compare a node's sound with a reference sound file: an error and what differs (l
 | `seconds` | number 0.1 to 12 |  |
 | `keep` | text | folder for the rounds |
 | `rounds` | int 1 to 40 | default 8 |
+| `partials` | bool | default false; also list the reference's partials: hz, db, seconds to fall 20 dB |
 
 Answers: error, differences: what, text; loop: round, first, best, best_round, stop, why
 
