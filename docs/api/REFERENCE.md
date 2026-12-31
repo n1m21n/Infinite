@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 211 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -79,6 +79,24 @@ Answers: still, change_a_frame, flicker, cuts_at, longest_freeze, brightness_ove
 
 ```json
 {"node": "out", "seconds": 2}
+```
+
+### measure.compare
+
+Compare a node's sound with a reference sound file: an error and what differs (loudness, tone, pitch, timing, shape). With keep, one round of adjust-and-compare: the best patch is kept and it says when to stop (cooks the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `reference` | text | needed |
+| `seconds` | number 0.1 to 12 |  |
+| `keep` | text | folder for the rounds |
+| `rounds` | int 1 to 40 | default 8 |
+
+Answers: error, differences: what, text; loop: round, first, best, best_round, stop, why
+
+```json
+{"keep": "match-rounds", "node": "o", "reference": "reference.wav"}
 ```
 
 ### measure.motion

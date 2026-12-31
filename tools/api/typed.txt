@@ -111,7 +111,7 @@ analysis | Loudness and peaks of a sound | measure.audio
 analysis | Spectrum of a sound | picture.sound
 analysis | Find beats and tempo |
 analysis | Find the key and notes |
-analysis | Compare two sounds |
+analysis | Compare two sounds | measure.compare
 analysis | Split a song into stems |
 curves | Read a curve's points | curve.get
 curves | Set a curve's points | curve.set

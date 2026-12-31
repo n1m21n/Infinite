@@ -1386,6 +1386,8 @@ Timeline timeline [track|clip|marker|group|loop|snap|render] ...  (times in beat
          notes get|add|set|delete|move|quantize|transform|export <clip>  notes generate <type> [key=value]  perf ...
 Sound    sound-to-patch <clean> <effected> [--agent claude|codex|antigravity|custom|none] [--out <folder>] [--rounds 1-3]
          (write the effect as Field code from the same sound before and after it; deep reverbs are weak)
+         compare <reference> <yours|p.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]
+         (what differs between two sounds; with --keep, one round of adjust-and-compare: keeps the best, says when to stop)
 Make     studio generate <part> [bars=n]  studio status|export [path=]|node <type>|get|set
 Nodes    node <node> rename <name>, params|viewport on|off, panel, window [close|fullscreen|transparent|display <n>], timeline|session [video|audio], preset <name>
          library list|add|remove|refresh samples|media [folder]
@@ -1475,6 +1477,91 @@ Terminal term open|list|read|send|run
       if (!SoundMatch::SaveResult(out, files[0], r, error))
          Fail(error);
       printf("wrote %s: match.inf (open it), effect.field, result.wav, target.wav, clean.wav\n", out.c_str());
+      return 0;
+   }
+
+   // `infinite compare`: what differs between a reference sound and yours (a file, or a patch rendered here).
+   int CompareVerb(const Args& args)
+   {
+      const char* usage = "usage: infinite compare <reference> <yours|patch.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]";
+      std::vector<std::string> files;
+      std::string keep;
+      double seconds = 0.0;
+      int rounds = 8;
+      bool asJson = false;
+      for (size_t i = 0; i < args.size(); i++)
+      {
+         const std::string& a = args[i];
+         if (a == "--json")
+            asJson = true;
+         else if ((a == "--keep" || a == "--seconds" || a == "--rounds") && i + 1 < args.size())
+         {
+            const std::string& v = args[++i];
+            if (a == "--keep")
+               keep = v;
+            else if (a == "--seconds")
+               seconds = atof(v.c_str());
+            else
+               rounds = std::clamp(atoi(v.c_str()), 1, 40);
+         }
+         else if (a.rfind("--", 0) == 0)
+            Fail(usage, kExitUsage);
+         else
+            files.push_back(a);
+      }
+      if (files.size() != 2)
+         Fail(usage, kExitUsage);
+      SoundMatch::Clip want, got;
+      std::string error;
+      if (!SoundMatch::LoadSound(files[0], want, error))
+         Fail(error);
+      std::string patch, sound = files[1];
+      if (IsPatchFile(files[1]))
+      {
+         patch = files[1];
+         sound = TempPath("compare.wav");
+         const std::string report = TempPath("compare.json");
+         const double length = seconds > 0.0 ? seconds : want.Frames() / want.sampleRate;
+         std::error_code ec;
+         std::filesystem::remove(AppPaths::FsPath(sound), ec);
+         const Run run = RunSelf({ "--audio-summary", patch, report, "--wav", sound, "--duration",
+                                   std::to_string(std::clamp(length, 0.1, SoundMatch::kMaxSeconds)) },
+                                 true);
+         if (run.code != 0 || !std::filesystem::exists(AppPaths::FsPath(sound), ec))
+            Fail("could not render " + patch + ": " + LastJson(run.out).value("errors", json::array()).dump());
+      }
+      if (!SoundMatch::LoadSound(sound, got, error))
+         Fail(error);
+      const SoundMatch::Comparison c = SoundMatch::CompareSounds(want, got);
+      SoundMatch::LoopState state;
+      if (!keep.empty() && !SoundMatch::KeepRound(keep, want, got, patch, c.error, rounds, state, error))
+         Fail(error);
+      if (asJson)
+      {
+         json out = { { "error", c.error }, { "differences", json::array() } };
+         for (const SoundMatch::Difference& d : c.differences)
+            out["differences"].push_back({ { "what", d.what }, { "text", d.text } });
+         if (!keep.empty())
+            out["loop"] = { { "round", state.round }, { "first", state.first }, { "best", state.best },
+                            { "best_round", state.bestRound }, { "improved", state.improved }, { "stop", state.stop },
+                            { "why", state.why } };
+         printf("%s\n", out.dump().c_str());
+         return 0;
+      }
+      printf("error %.2f (0 = identical)\n", c.error);
+      if (c.differences.empty())
+         printf("  nothing stands out\n");
+      for (const SoundMatch::Difference& d : c.differences)
+         printf("  %-9s %s\n", d.what.c_str(), d.text.c_str());
+      if (!keep.empty())
+      {
+         printf("round %d: %s. Best %.2f (round %d), first %.2f.\n", state.round,
+                state.improved ? "new best, kept" : "not better than the best", state.best, state.bestRound, state.first);
+         if (state.stop)
+            printf("stop: %s. The best version is in %s.\n", state.why.c_str(), keep.c_str());
+         else
+            printf("change the patch for the largest difference above, then compare again.\n");
+      }
       return 0;
    }
 
@@ -2415,6 +2502,8 @@ map, and the visual, sound and film crafts.
          return CodeVerb(args);
       if (verb == "patch")
          return PatchVerb(args);
+      if (verb == "compare")
+         return CompareVerb(args);
       if (verb == "sound-to-patch")
          return SoundToPatch(args);
       if (verb == "context")

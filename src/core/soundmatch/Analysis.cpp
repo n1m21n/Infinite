@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <cstdlib>
 #include <complex>
 #include <cstdint>
 #include <cstdio>
@@ -957,5 +959,465 @@ std::string Describe(const Probes& p)
    for (const std::string& w : p.warnings)
       add(("warning: " + w).c_str());
    return out;
+}
+
+// ----------------------------------------------------------------- compare
+namespace
+{
+   std::string Fixed(double v, int decimals)
+   {
+      char b[48];
+      std::snprintf(b, sizeof b, "%.*f", decimals, v);
+      return b;
+   }
+
+   std::string HzText(double hz)
+   {
+      return hz >= 1000.0 ? Fixed(hz / 1000.0, hz >= 10000.0 ? 0 : 1) + " kHz" : Fixed(hz, 0) + " Hz";
+   }
+
+   // What one sound is like on its own.
+   struct Portrait
+   {
+      double rmsDb = -200.0, peakDb = -200.0;
+      double band[10] = {}; // energy per octave from 31 Hz, dB
+      double brightnessHz = 0.0, pitchHz = 0.0;
+      std::vector<double> notes; // pitch after each onset, 0 = none
+      std::vector<double> env;    // dB per 10 ms
+      std::vector<double> onsets; // seconds
+      double start = 0.0, end = 0.0, attackMs = 0.0, fallMs = 0.0;
+      double movementHz = 0.0, movementDb = 0.0;
+   };
+
+   double PitchOf(const std::vector<float>& x, double sr)
+   {
+      const int n = 4096, m = 8192, hop = (int)(0.05 * sr);
+      const int lowLag = std::max(2, (int)(sr / 2000.0)), highLag = std::min(n / 2, (int)(sr / 30.0));
+      const Fft fft(m);
+      std::vector<Cpx> a(m);
+      std::vector<double> found, energy(n + 1);
+      for (size_t at = 0; at + n <= x.size(); at += (size_t)std::max(1, hop))
+      {
+         if (Db(Power(x.data() + at, n)) < -50.0)
+            continue;
+         for (int i = 0; i < m; i++)
+            a[i] = i < n ? Cpx(x[at + i], 0.0) : Cpx();
+         fft.Run(a);
+         for (int i = 0; i < m; i++)
+            a[i] = Cpx(std::norm(a[i]), 0.0);
+         fft.Run(a, true);
+         energy[0] = 0.0;
+         for (int i = 0; i < n; i++)
+            energy[i + 1] = energy[i] + (double)x[at + i] * x[at + i];
+         const auto clarity = [&](int lag)
+         {
+            const double norm = std::sqrt(energy[n - lag] * (energy[n] - energy[lag]));
+            return norm > 1e-12 ? a[lag].real() / a[0].real() * energy[n] / norm : 0.0;
+         };
+         // The first lag that is nearly as good as the best one, so a period is not read as two.
+         std::vector<double> c(highLag + 2, 0.0);
+         double top = 0.0;
+         bool dipped = false;
+         for (int lag = lowLag; lag <= highLag; lag++)
+         {
+            c[lag] = clarity(lag);
+            dipped = dipped || c[lag] < 0.5;
+            if (dipped)
+               top = std::max(top, c[lag]);
+         }
+         if (top < 0.8)
+            continue;
+         dipped = false;
+         for (int lag = lowLag; lag < highLag; lag++)
+         {
+            dipped = dipped || c[lag] < 0.5;
+            if (dipped && c[lag] >= 0.93 * top && c[lag] >= c[lag - 1] && c[lag] >= c[lag + 1])
+            {
+               const double d = c[lag - 1] - 2.0 * c[lag] + c[lag + 1];
+               const double shift = std::fabs(d) > 1e-9 ? 0.5 * (c[lag - 1] - c[lag + 1]) / d : 0.0;
+               found.push_back(sr / (lag + shift));
+               break;
+            }
+         }
+      }
+      if (found.empty())
+         return 0.0;
+      std::sort(found.begin(), found.end());
+      return found[found.size() / 2];
+   }
+
+   Portrait Look(const Clip& c)
+   {
+      Portrait p;
+      const std::vector<float> x = Mid(c);
+      const double sr = c.sampleRate;
+      const int hop = std::max(1, (int)std::lround(sr * 0.01));
+      double peak = 1e-10;
+      for (float v : x)
+         peak = std::max(peak, (double)std::fabs(v));
+      p.peakDb = 20.0 * std::log10(peak);
+      p.env = Envelope(x, hop);
+
+      // Level while it is playing, so silence does not count.
+      double sum = 0.0;
+      int playing = 0;
+      for (double db : p.env)
+         if (db > -60.0)
+            sum += std::pow(10.0, db / 10.0), playing++;
+      p.rmsDb = playing > 0 ? Db(sum / playing) : -200.0;
+
+      const Welch w = Cross(x, x);
+      double weighted = 0.0, total = 1e-30;
+      for (int k = 1; k < (int)w.xx.size(); k++)
+      {
+         const double hz = k * sr / Welch::kSize;
+         weighted += hz * w.xx[k];
+         total += w.xx[k];
+      }
+      p.brightnessHz = weighted / total;
+      for (int b = 0; b < 10; b++)
+      {
+         const double centre = 31.25 * std::pow(2.0, b);
+         double e = 1e-30;
+         for (int k = std::max(1, (int)(centre / std::sqrt(2.0) / sr * Welch::kSize));
+              k < std::min((int)w.xx.size(), (int)(centre * std::sqrt(2.0) / sr * Welch::kSize) + 1); k++)
+            e += w.xx[k];
+         p.band[b] = Db(e);
+      }
+      p.pitchHz = PitchOf(x, sr);
+
+      const int frames = (int)p.env.size();
+      double loudest = -200.0;
+      for (double db : p.env)
+         loudest = std::max(loudest, db);
+      const double floor = std::max(-60.0, loudest - 45.0);
+      int first = -1, last = -1;
+      for (int i = 0; i < frames; i++)
+         if (p.env[i] > floor)
+         {
+            if (first < 0)
+               first = i;
+            last = i;
+         }
+      if (first < 0)
+         return p;
+      p.start = first * 0.01;
+      p.end = (last + 1) * 0.01;
+      // A new note or hit: 8 dB up on the last few frames.
+      for (int i = first; i <= last; i++)
+      {
+         double before = i == 0 ? -200.0 : 0.0;
+         if (i > 0)
+         {
+            before = p.env[i - 1];
+            for (int j = std::max(0, i - 4); j < i; j++)
+               before = std::min(before, p.env[j]);
+         }
+         if (p.env[i] > std::max(floor, loudest - 30.0) && p.env[i] - before > 8.0 &&
+             (p.onsets.empty() || i * 0.01 - p.onsets.back() > 0.08))
+            p.onsets.push_back(i * 0.01);
+      }
+      for (size_t i = 0; i < p.onsets.size() && i < 32; i++)
+      {
+         const size_t a = (size_t)(p.onsets[i] * sr);
+         const size_t b = std::min(x.size(), (size_t)((i + 1 < p.onsets.size() ? p.onsets[i + 1] : p.end) * sr));
+         p.notes.push_back(b > a ? PitchOf(std::vector<float>(x.begin() + a, x.begin() + b), sr) : 0.0);
+      }
+      // The first note's rise to its peak, and its fall of 20 dB.
+      const int from = p.onsets.empty() ? first : (int)std::lround(p.onsets.front() * 100.0);
+      const int until = p.onsets.size() > 1 ? (int)std::lround(p.onsets[1] * 100.0) : last + 1;
+      int top = from;
+      for (int i = from; i < std::min(until, frames); i++)
+         if (p.env[i] > p.env[top])
+            top = i;
+      int near = from;
+      while (near < top && p.env[near] < p.env[top] - 1.0)
+         near++;
+      p.attackMs = (near - from) * 10.0;
+      int down = top;
+      while (down < std::min(until, frames) - 1 && p.env[down] > p.env[top] - 20.0)
+         down++;
+      p.fallMs = (down - top) * 10.0;
+
+      // A regular wobble in level.
+      Series s;
+      for (int i = first; i <= last; i++)
+      {
+         double mean = 0.0;
+         int count = 0;
+         for (int j = std::max(first, i - 50); j <= std::min(last, i + 50); j++)
+            mean += std::max(-60.0, p.env[j]), count++;
+         s.t.push_back(i * 0.01);
+         s.v.push_back(std::max(-60.0, p.env[i]) - mean / count);
+      }
+      double best = 0.0;
+      for (double hz = 1.0; hz <= 12.0001; hz += 0.1)
+      {
+         const Sine f = FitSine(s, hz);
+         if (f.explained > best)
+         {
+            best = f.explained;
+            p.movementHz = hz;
+            p.movementDb = 2.0 * f.amplitude;
+         }
+      }
+      if (best < 0.25 || p.movementDb < 2.0)
+         p.movementHz = p.movementDb = 0.0;
+      return p;
+   }
+}
+
+namespace
+{
+   // The differences bigger than the usual thresholds times `k`.
+   void Differences(const Clip& a, const Clip& b, const Portrait& want, const Portrait& got, double k,
+                    std::vector<Difference>& out)
+   {
+      const auto add = [&](const char* what, double weight, const std::string& text) { out.push_back({ what, text, weight }); };
+      const double level = got.rmsDb - want.rmsDb;
+      if (std::fabs(level) > 1.5 * k)
+         add("loudness", std::fabs(level) / 2.0,
+             std::string("Yours is ") + Fixed(std::fabs(level), 1) + " dB " + (level < 0 ? "quieter." : "louder.") +
+                " Change the output level by " + (level < 0 ? "+" : "-") + Fixed(std::fabs(level), 1) + " dB.");
+      if (got.peakDb > -0.1)
+         add("loudness", 3.0, "Yours reaches full scale and may be clipping.");
+
+      // Tone: the balance between octaves, with the overall level taken out.
+      double wantTop = -300.0, gotTop = -300.0;
+      for (int i = 0; i < 10; i++)
+         wantTop = std::max(wantTop, want.band[i]), gotTop = std::max(gotTop, got.band[i]);
+      double gap[10];
+      for (int i = 0; i < 10; i++)
+      {
+         const double w = std::max(-48.0, want.band[i] - wantTop), g = std::max(-48.0, got.band[i] - gotTop);
+         gap[i] = g - w;
+      }
+      double middle[10];
+      int counted = 0;
+      for (int i = 0; i < 10; i++)
+         if (want.band[i] - wantTop > -36.0 || got.band[i] - gotTop > -36.0)
+            middle[counted++] = gap[i];
+      std::sort(middle, middle + counted);
+      const double offset = counted > 0 ? middle[counted / 2] : 0.0;
+      for (int i = 0; i < 10;)
+      {
+         const double d = gap[i] - offset;
+         if (std::fabs(d) <= 4.0 * k || (want.band[i] - wantTop < -36.0 && got.band[i] - gotTop < -36.0))
+         {
+            i++;
+            continue;
+         }
+         int j = i;
+         double total = 0.0;
+         while (j < 10 && (gap[j] - offset) * d > 0 && std::fabs(gap[j] - offset) > 4.0 * k)
+            total += gap[j++] - offset;
+         const double mean = total / (j - i);
+         const double lo = 31.25 * std::pow(2.0, i) / std::sqrt(2.0), hi = 31.25 * std::pow(2.0, j - 1) * std::sqrt(2.0);
+         add("tone", std::fabs(mean) / 4.0 * std::sqrt((double)(j - i)),
+             std::string(mean > 0 ? "Too much" : "Too little") + " from " + HzText(lo) + " to " + HzText(hi) + " (" +
+                (std::fabs(mean) > 30.0 ? std::string("over 30 dB") : (mean > 0 ? "+" : "") + Fixed(mean, 0) + " dB") + ").");
+         i = j;
+      }
+      if (std::fabs(std::log2((got.brightnessHz + 1.0) / (want.brightnessHz + 1.0))) > 0.33 * k)
+         add("tone", std::fabs(std::log2(got.brightnessHz / std::max(1.0, want.brightnessHz))),
+             std::string("Yours is ") + (got.brightnessHz > want.brightnessHz ? "brighter" : "darker") + ": its centre is " +
+                HzText(got.brightnessHz) + ", the reference's " + HzText(want.brightnessHz) + ".");
+
+      const bool melody = want.notes.size() >= 3;
+      if (melody)
+      {
+         std::string wanted, mine;
+         int off = 0;
+         for (size_t i = 0; i < want.notes.size(); i++)
+         {
+            const double w = want.notes[i], g = i < got.notes.size() ? got.notes[i] : 0.0;
+            wanted += (i ? ", " : "") + (w > 0.0 ? Fixed(w, 0) : std::string("-"));
+            mine += (i ? ", " : "") + (g > 0.0 ? Fixed(g, 0) : std::string("-"));
+            off += w > 0.0 && (g <= 0.0 || std::fabs(12.0 * std::log2(g / w)) > std::max(0.3, k)) ? 1 : 0;
+         }
+         if (off > 0)
+            add("pitch", 3.0 + off / 4.0, std::to_string(off) + " notes are off. Pitch of each note in Hz should be " + wanted +
+                                               "; yours is " + mine + ".");
+      }
+      else if (want.pitchHz > 0.0 && got.pitchHz > 0.0)
+      {
+         const double st = 12.0 * std::log2(got.pitchHz / want.pitchHz);
+         if (std::fabs(st) > 0.3 * k)
+            add("pitch", 3.0 + std::fabs(st) / 6.0,
+                "Pitch is " + HzText(got.pitchHz) + " and should be " + HzText(want.pitchHz) + " (" + (st > 0 ? "down " : "up ") +
+                   Fixed(std::fabs(st), 1) + " semitones).");
+      }
+      else if (want.pitchHz > 0.0)
+         add("pitch", 2.0, "The reference has a clear pitch of " + HzText(want.pitchHz) + "; yours has none (noise, or several notes).");
+      else if (got.pitchHz > 0.0)
+         add("pitch", 1.0, "Yours has a clear pitch of " + HzText(got.pitchHz) + "; the reference has none (noise, or several notes).");
+
+      if (std::fabs(got.start - want.start) > 0.03)
+         add("timing", 2.0 + std::fabs(got.start - want.start),
+             "Yours starts " + Fixed(std::fabs(got.start - want.start) * 1000.0, 0) + " ms " +
+                (got.start > want.start ? "late." : "early."));
+      if (got.onsets.size() != want.onsets.size())
+      {
+         std::string at;
+         for (size_t i = 0; i < want.onsets.size() && i < 16; i++)
+            at += (i ? ", " : "") + Fixed(want.onsets[i], 2);
+         add("timing", 2.5, "The reference has " + std::to_string(want.onsets.size()) + " notes or hits (at " + at +
+                                " s); yours has " + std::to_string(got.onsets.size()) + ".");
+      }
+      else
+         for (size_t i = 0; i < want.onsets.size(); i++)
+            if (std::fabs(got.onsets[i] - want.onsets[i]) > 0.03)
+            {
+               add("timing", 2.0, "Note " + std::to_string(i + 1) + " is at " + Fixed(got.onsets[i], 2) + " s and should be at " +
+                                      Fixed(want.onsets[i], 2) + " s.");
+               break;
+            }
+      const double wantLength = want.end - want.start, gotLength = got.end - got.start;
+      if (std::fabs(gotLength - wantLength) > k * std::max(0.08, 0.15 * wantLength))
+         add("timing", 1.5 + std::fabs(std::log2((gotLength + 0.05) / (wantLength + 0.05))),
+             "Yours sounds for " + Fixed(gotLength, 2) + " s, the reference for " + Fixed(wantLength, 2) + " s.");
+
+      const auto uneven = [k](double x, double y) { return std::fabs(x - y) > k * std::max(20.0, 0.35 * std::max(x, y)); };
+      if (uneven(got.attackMs, want.attackMs))
+         add("shape", 1.5, "Attack is " + Fixed(got.attackMs, 0) + " ms and should be " + Fixed(want.attackMs, 0) + " ms.");
+      if (want.movementHz <= 0.0 && uneven(got.fallMs, want.fallMs))
+         add("shape", 1.5, "The first note takes " + Fixed(got.fallMs, 0) + " ms to fall 20 dB; the reference takes " +
+                               Fixed(want.fallMs, 0) + " ms.");
+
+      // Where in time the level differs most, with the overall difference taken out.
+      const int parts = 8, per = (int)want.env.size() / parts;
+      int worst = -1;
+      double worstDb = 6.0 * k;
+      for (int s = 0; s < parts && per > 0; s++)
+      {
+         double x = 0.0, y = 0.0;
+         for (int i = s * per; i < (s + 1) * per; i++)
+         {
+            x += std::max(-60.0, want.env[i]);
+            y += std::max(-60.0, got.env[i]);
+         }
+         const double d = (y - x) / per - level;
+         if (std::fabs(d) > std::fabs(worstDb))
+            worst = s, worstDb = d;
+      }
+      if (worst >= 0)
+         add("shape", std::fabs(worstDb) / 8.0,
+             "Between " + Fixed(worst * per * 0.01, 1) + " and " + Fixed((worst + 1) * per * 0.01, 1) + " s yours is " +
+                Fixed(std::fabs(worstDb), 0) + " dB " + (worstDb > 0 ? "louder" : "quieter") + " than the rest would suggest.");
+
+      if (melody || got.notes.size() >= 3)
+         ;
+      else if (want.movementHz > 0.0 && got.movementHz <= 0.0)
+         add("movement", 1.5, "The level wobbles at " + Fixed(want.movementHz, 1) + " Hz (" + Fixed(want.movementDb, 0) +
+                                  " dB) in the reference and not in yours.");
+      else if (got.movementHz > 0.0 && want.movementHz <= 0.0)
+         add("movement", 1.0, "Yours wobbles at " + Fixed(got.movementHz, 1) + " Hz; the reference does not.");
+      else if (want.movementHz > 0.0 &&
+               (std::fabs(got.movementHz - want.movementHz) > 0.3 * k || std::fabs(got.movementDb - want.movementDb) > 3.0 * k))
+         add("movement", 1.2, "Wobble is " + Fixed(got.movementHz, 1) + " Hz, " + Fixed(got.movementDb, 0) + " dB; it should be " +
+                                  Fixed(want.movementHz, 1) + " Hz, " + Fixed(want.movementDb, 0) + " dB.");
+
+      const double wantWidth = Width(a), gotWidth = Width(b);
+      if (std::max(wantWidth, gotWidth) > -30.0 && std::fabs(wantWidth - gotWidth) > 6.0)
+         add("width", 1.0, std::string("Yours is ") + (gotWidth > wantWidth ? "wider" : "narrower") + " in stereo.");
+   }
+}
+
+Comparison CompareSounds(const Clip& reference, const Clip& yours)
+{
+   Clip a = reference, b = Resample(yours, reference.sampleRate);
+   const int frames = std::min((int)(kMaxSeconds * a.sampleRate), std::max(a.Frames(), b.Frames()));
+   for (Clip* c : { &a, &b })
+   {
+      c->l.resize(frames, 0.0f);
+      c->r.resize(frames, 0.0f);
+   }
+
+   Comparison out;
+   out.error = Target(a, a).Compare(b).total;
+
+   const Portrait want = Look(a), got = Look(b);
+   if (want.rmsDb < -60.0)
+      out.differences.push_back({ "loudness", "The reference is almost silent.", 100.0 });
+   if (got.rmsDb < -60.0)
+   {
+      out.differences.push_back({ "loudness", "Yours is silent. Check that something plays and is connected to Audio Out.", 100.0 });
+      return out;
+   }
+   Differences(a, b, want, got, 1.0, out.differences);
+   // Close but not there: say the smaller things too.
+   if (out.differences.empty() && out.error > 1.0)
+      Differences(a, b, want, got, 0.3, out.differences);
+   std::stable_sort(out.differences.begin(), out.differences.end(),
+                    [](const Difference& x, const Difference& y) { return x.weight > y.weight; });
+   return out;
+}
+
+bool KeepRound(const std::string& dir, const Clip& reference, const Clip& yours, const std::string& patch, double error,
+               int limit, LoopState& state, std::string& failure)
+{
+   std::error_code ec;
+   std::filesystem::create_directories(AppPaths::FsPath(dir), ec);
+   // The reference is told apart by its length and energy.
+   double energy = 0.0;
+   for (float v : reference.l)
+      energy += (double)v * v;
+   const std::string key = std::to_string(reference.Frames()) + " " + Fixed(energy, 3);
+
+   std::vector<double> past;
+   std::string log;
+   {
+      std::ifstream in(AppPaths::FsPath(dir + "/rounds.txt"));
+      std::string line;
+      if (std::getline(in, line) && line == key)
+         while (std::getline(in, line))
+         {
+            past.push_back(std::atof(line.c_str()));
+            log += line + "\n";
+         }
+   }
+   state = LoopState();
+   state.limit = std::max(1, limit);
+   state.round = (int)past.size() + 1;
+   state.error = error;
+   past.push_back(error);
+   state.first = past.front();
+   state.best = past.front();
+   state.bestRound = 1;
+   for (size_t i = 1; i < past.size(); i++)
+      if (past[i] < state.best)
+         state.best = past[i], state.bestRound = (int)i + 1;
+   state.improved = state.bestRound == state.round;
+
+   // The last three rounds together must beat the best before them by 2%.
+   bool stuck = false;
+   if (past.size() > 3)
+   {
+      const double before = *std::min_element(past.begin(), past.end() - 3);
+      stuck = *std::min_element(past.end() - 3, past.end()) > before * 0.98;
+   }
+   if (state.best < 0.5)
+      state.why = "it is very close";
+   else if (state.round >= state.limit)
+      state.why = "the round limit is reached";
+   else if (stuck)
+      state.why = "three rounds in a row did not improve it";
+   state.stop = !state.why.empty();
+
+   if (state.round == 1 && !(WriteWav(dir + "/reference.wav", reference, failure) && WriteWav(dir + "/first.wav", yours, failure)))
+      return false;
+   if (state.improved)
+   {
+      if (!WriteWav(dir + "/best.wav", yours, failure))
+         return false;
+      if (!patch.empty())
+      {
+         std::filesystem::copy_file(AppPaths::FsPath(patch), AppPaths::FsPath(dir + "/best.inf"),
+                                    std::filesystem::copy_options::overwrite_existing, ec);
+         if (ec)
+            return failure = "could not keep the patch in " + dir, false;
+      }
+   }
+   return AppPaths::WriteFileAtomic(dir + "/rounds.txt", key + "\n" + log + Fixed(error, 4) + "\n", failure);
 }
 }

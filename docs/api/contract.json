@@ -1467,6 +1467,28 @@
 "type": "number"
 }
 },
+"measure.compare": {
+"keep": {
+"required": false,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"reference": {
+"required": true,
+"type": "text"
+},
+"rounds": {
+"required": false,
+"type": "int"
+},
+"seconds": {
+"required": false,
+"type": "number"
+}
+},
 "measure.motion": {
 "from": {
 "required": false,

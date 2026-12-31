@@ -17,6 +17,7 @@
 #include "app/graph/OfflineGraph.h"
 #include "platform/AppPaths.h"
 #include "core/NodeFactory.h"
+#include "core/soundmatch/AgentRoute.h"
 #include "nodes/Geometry3DNodes.h"
 #include "nodes/SceneNodes.h"
 
@@ -666,6 +667,46 @@ namespace app::api
       }
    }
 
+   namespace
+   {
+      // What differs between a node's sound and a reference file; with `keep`, one round of the loop.
+      bool CompareSound(const json& p, json& out, std::string& error)
+      {
+         const int index = ResolveNode(p.value("node", json("selected")), error);
+         GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index);
+         if (gn == nullptr)
+            return false;
+         SoundMatch::Clip want, got;
+         if (!SoundMatch::LoadSound(p.value("reference", std::string()), want, error))
+            return false;
+         const double seconds = p.value("seconds", want.Frames() / want.sampleRate);
+         got.sampleRate = kRate;
+         if (!HearNode(gn->index, std::clamp(seconds, 0.1, SoundMatch::kMaxSeconds), got.l, got.r) || got.l.empty())
+         {
+            error = "could not play " + NodeTitle(*gn);
+            return false;
+         }
+         const SoundMatch::Comparison c = SoundMatch::CompareSounds(want, got);
+         out = { { "error", c.error }, { "differences", json::array() } };
+         for (const SoundMatch::Difference& d : c.differences)
+            out["differences"].push_back({ { "what", d.what }, { "text", d.text } });
+         const std::string keep = p.value("keep", std::string());
+         if (keep.empty())
+            return true;
+         std::error_code ec;
+         std::filesystem::create_directories(AppPaths::FsPath(keep), ec);
+         const std::string now = keep + "/now.inf";
+         SoundMatch::LoopState state;
+         if (!Patch::Write(now, BuildPatchData(), error) ||
+             !SoundMatch::KeepRound(keep, want, got, now, c.error, p.value("rounds", 8), state, error))
+            return false;
+         out["loop"] = { { "round", state.round }, { "first", state.first }, { "best", state.best },
+                         { "best_round", state.bestRound }, { "improved", state.improved }, { "stop", state.stop },
+                         { "why", state.why } };
+         return true;
+      }
+   }
+
    std::vector<int> ChainTo(int index)
    {
       ReadWiring();
@@ -691,6 +732,9 @@ namespace app::api
           "node:node! {where you noticed it: the output, or any node}", "causes, first one first: id, code, why, fix", R"j({"node":"out"})j", Cost::Cook, Why);
       add("measure.audio", "analysis", "Listen to any node without playing it: level, pitch, tone balance, width, level over time",
           "node:node! seconds:number[0.2,30]=1", "peak_db, rms_db, pitch_hz, balance, brightness_hz", R"j({"node":"o","seconds":1})j", Cost::Cook, MeasureAudio);
+      add("measure.compare", "analysis", "Compare a node's sound with a reference sound file: an error and what differs (loudness, tone, pitch, timing, shape). With keep, one round of adjust-and-compare: the best patch is kept and it says when to stop",
+          "node:node! reference:text! seconds:number[0.1,12] keep:text {folder for the rounds} rounds:int[1,40]=8",
+          "error, differences: what, text; loop: round, first, best, best_round, stop, why", R"j({"node":"o","reference":"reference.wav","keep":"match-rounds"})j", Cost::Cook, CompareSound);
       add("measure.picture", "analysis", "Look at any node as numbers: colour, brightness, contrast, where the content sits, or a small grid of colours",
           "node:node! grid:int[0,32]=0 {also give the picture as this many squares a side}", "color, brightness, contrast, content, grid",
           R"j({"node":"out","grid":8})j", Cost::Cook, MeasurePicture);

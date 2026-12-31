@@ -62,6 +62,40 @@ namespace SoundMatch
    // than silence, more negative is closer. Sensitive to phase and timing.
    double ResidualDb(const Clip& wet, const Clip& candidate);
 
+   // -------------------------------------------------------------- compare
+   // Any two sounds, not only the same performance: what differs, in words an
+   // agent or a person can act on.
+   struct Difference
+   {
+      std::string what; // "loudness", "tone", "pitch", "timing", "shape", "movement", "width"
+      std::string text;
+      double weight = 0.0; // larger first
+   };
+
+   struct Comparison
+   {
+      double error = 0.0; // the matcher's loss; 0 = identical
+      std::vector<Difference> differences;
+   };
+
+   // `yours` is resampled to the reference's rate; the shorter one is padded with silence.
+   Comparison CompareSounds(const Clip& reference, const Clip& yours);
+
+   // One try in a compare-and-adjust loop, kept in a folder.
+   struct LoopState
+   {
+      int round = 0, bestRound = 0, limit = 0;
+      double error = 0.0, best = 0.0, first = 0.0;
+      bool improved = false, stop = false;
+      std::string why; // why to stop; "" = go on
+   };
+
+   // Writes reference.wav, first.wav, best.wav (and best.inf when `patch` is
+   // given) and adds a line to rounds.txt. A different reference in the same
+   // folder starts again.
+   bool KeepRound(const std::string& dir, const Clip& reference, const Clip& yours, const std::string& patch,
+                  double error, int limit, LoopState& state, std::string& failure);
+
    // --------------------------------------------------------------- probes
    struct Peak
    {

@@ -32,3 +32,23 @@ so the delay time can be a knob.
 - Deep reverbs come out poorly.
 - A Field Effect runs the same code on each channel, so stereo width cannot be reproduced.
 - On Windows the prompt goes on the command line, where line breaks become spaces.
+
+## Compare and adjust (for agents)
+
+Compares any two sounds, not only the same performance, and says what differs.
+
+```
+infinite compare <reference> <yours|patch.inf> [--keep <folder>] [--seconds n] [--rounds n] [--json]
+```
+
+Agents connected to a session (MCP or `api`) use `measure.compare node=<node> reference=<file> keep=<folder>`.
+
+- `error`: the matcher's loss, 0 = identical.
+- Differences, largest first: loudness, tone (by octave band), pitch (note by note for a melody), timing
+  (start, notes, length), shape (attack, fall, uneven stretches), movement (level wobble), stereo width.
+- With `keep`, each call is one round. The folder holds `reference.wav`, `first.wav`, `best.wav`, `best.inf`
+  and `rounds.txt`. It says to stop when the error is under 0.5, at the round limit (8 unless said), or
+  after three rounds with no real gain.
+
+The agent makes the changes; `compare` only measures. Limits: the words describe level, spectrum, pitch and
+timing, not timbre or space in general. Chords get no pitch. The first 12 s are compared.

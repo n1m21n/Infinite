@@ -5,6 +5,7 @@
 //   soundmatch fit <dry> <wet> <effect.field>  tune that effect's knobs to match
 //   soundmatch match <dry> <wet> --out <dir>   write the effect from built-in structures
 //   soundmatch prompt <dry> <wet>              the text an agent would be given
+//   soundmatch compare <reference> <yours> what differs between any two sounds
 //   soundmatch selftest                        checks (CI runs this)
 //
 // The three demo effects are plain C++ written apart from Field, so the matcher
@@ -180,8 +181,63 @@ namespace
       Failures += ok ? 0 : 1;
    }
 
+   void Print(const Comparison& c)
+   {
+      std::printf("error %.2f (0 = identical)\n", c.error);
+      for (const Difference& d : c.differences)
+         std::printf("  %-9s %s\n", d.what.c_str(), d.text.c_str());
+   }
+
+   // Sounds that differ in one known way each, so the words can be checked.
+   void CompareTest()
+   {
+      const auto tone = [](double hz, double level, double start, double length, double decay)
+      {
+         Clip c;
+         c.sampleRate = kRate;
+         c.l.assign((size_t)(2.0 * kRate), 0.0f);
+         for (size_t i = 0; i < c.l.size(); i++)
+         {
+            const double t = i / kRate - start;
+            if (t >= 0.0 && t < length)
+               c.l[i] = (float)(level * std::min(1.0, t / 0.002) * std::exp(-t / decay) * std::sin(2.0 * kPi * hz * t));
+         }
+         c.r = c.l;
+         return c;
+      };
+      const Clip ref = tone(220.0, 0.5, 0.1, 1.5, 1.0);
+      const auto says = [&](const Clip& mine, const char* what, const char* words)
+      {
+         for (const Difference& d : CompareSounds(ref, mine).differences)
+            if (d.what == what && d.text.find(words) != std::string::npos)
+               return true;
+         Print(CompareSounds(ref, mine));
+         return false;
+      };
+      Check(CompareSounds(ref, ref).error < 1e-9 && CompareSounds(ref, ref).differences.empty(), "compare: the same sound has no differences");
+      Check(says(tone(220.0, 0.25, 0.1, 1.5, 1.0), "loudness", "6.0 dB quieter"), "compare: half as loud");
+      Check(says(tone(440.0, 0.5, 0.1, 1.5, 1.0), "pitch", "down 12.0 semitones"), "compare: an octave high");
+      Check(says(tone(220.0, 0.5, 0.35, 1.5, 1.0), "timing", "250 ms late"), "compare: starts late");
+      Check(says(tone(220.0, 0.5, 0.1, 1.5, 0.1), "shape", "fall 20 dB"), "compare: dies too fast");
+      Check(says(Tremolo(ref), "movement", "5.3 Hz"), "compare: a missing wobble");
+      const Clip dry = CleanSound();
+      Check(says(tone(3000.0, 0.5, 0.1, 1.5, 1.0), "tone", "brighter"), "compare: too bright");
+
+      const std::string dir = (std::filesystem::temp_directory_path() / "soundmatch-loop").string();
+      std::filesystem::remove_all(dir);
+      LoopState state;
+      std::string failure;
+      const double errors[] = { 8.0, 5.0, 6.0, 5.0, 4.99 };
+      bool ok = true;
+      for (double e : errors)
+         ok = ok && KeepRound(dir, ref, dry, "", e, 8, state, failure);
+      Check(ok && state.round == 5 && state.best == 4.99 && state.first == 8.0 && state.stop, "loop: keeps the best and stops when stuck");
+      std::filesystem::remove_all(dir);
+   }
+
    int SelfTest()
    {
+      CompareTest();
       const Clip dry = CleanSound();
       Kernel k;
       std::string error;
@@ -312,6 +368,11 @@ int main(int argc, char** argv)
          reply = "```\n" + code.str() + "\n```";
          return true;
       };
+   }
+   else if (verb == "compare")
+   {
+      Print(CompareSounds(dry, wet));
+      return 0;
    }
    else if (verb != "match")
       return 2;

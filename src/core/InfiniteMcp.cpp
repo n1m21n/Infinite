@@ -28,7 +28,8 @@ namespace
       "These tools edit the window that is open, or a session of their own when none is.\n"
       "Work like this: infinite_discover to find the command and its arguments, infinite_read to look at the patch, infinite_change to edit it "
       "(all calls of one change are one undo step, and a failure puts everything back), infinite_see to look at a node, infinite_verify to learn "
-      "what is wrong and which call fixes it. For loops, arithmetic or many edits, write one infinite_run script instead of many calls. "
+      "what is wrong and which call fixes it. To make a sound like a reference file: build it, call measure.compare with keep, change what "
+      "it says differs most, and repeat until loop.stop; the best patch is best.inf in that folder. For loops, arithmetic or many edits, write one infinite_run script instead of many calls. "
       "infinite_discover with query 'recipes' lists worked examples. Save with infinite_change save_patch.";
 
    json Prop(const char* type, const char* about) { return { { "type", type }, { "description", about } }; }
