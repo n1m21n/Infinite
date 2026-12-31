@@ -1,31 +1,30 @@
-/usr/bin/../lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unique_ptr.h:91:16: error: invalid application of 'sizeof' to an incomplete type 'Grain::Distance'
-[447/899] Building CXX object CMakeFiles/Infinite.dir/src/core/Sculpt.cpp.o
-[448/899] Building CXX object CMakeFiles/Infinite.dir/src/core/BevelInset.cpp.o
-[449/899] Building CXX object CMakeFiles/Infinite.dir/src/core/Transport.cpp.o
-[450/899] Building CXX object CMakeFiles/Infinite.dir/src/core/Modulation.cpp.o
-[451/899] Building CXX object CMakeFiles/Infinite.dir/src/core/NodeViewport.cpp.o
-FAILED: [code=1] CMakeFiles/Infinite.dir/src/core/NodeViewport.cpp.o 
-ccache /usr/bin/clang++ -DFLAC__NO_DLL -DGLFW_INCLUDE_NONE="" -DIMGUI_DEFINE_MATH_OPERATORS -DIMGUI_DISABLE_OBSOLETE_KEYIO -DINFINITE_ENABLE_GPL_CODECS=1 -DINFINITE_ENABLE_VST3=1 -DINFINITE_LICENSE_PUBKEY_HEX=\"6cbfedcc7d99cacd08c91d8af567051caafc9f84fc42e75d809c0596ad77d7f4\" -DINFINITE_VERSION_STRING=\"2.5.1\" -DLUNASVG_BUILD_STATIC -DPLUTOVG_BUILD_STATIC -I/usr/include/freetype2 -I/usr/include/libpng16 -I/home/runner/work/Infinite/Infinite/external/miniaudio -I/home/runner/work/Infinite/Infinite/src -I/home/runner/work/Infinite/Infinite/src/core -I/home/runner/work/Infinite/Infinite/src/nodes -I/home/runner/work/Infinite/Infinite/src/platform -I/home/runner/work/Infinite/Infinite/src/audio -I/home/runner/work/Infinite/Infinite/external/imgui -I/home/runner/work/Infinite/Infinite/external/imgui/backends -I/home/runner/work/Infinite/Infinite/external/imgui/misc/cpp -I/home/runner/work/Infinite/Infinite/external/imgui-node-editor -I/home/runner/work/Infinite/Infinite/external/cgltf -I/home/runner/work/Infinite/Infinite/external -I/home/runner/work/Infinite/Infinite/external/json -I/home/runner/work/Infinite/Infinite/external/shine -I/home/runner/work/Infinite/Infinite/external/tinyfiledialogs -I/home/runner/work/Infinite/Infinite/external/glad/include -I/home/runner/work/Infinite/Infinite/external/ndi/include -I/home/runner/work/Infinite/Infinite/src/platform/ndi -I/home/runner/work/Infinite/Infinite/build-linux/_deps/onnxruntime_linux-src/build/native/include -I/home/runner/work/Infinite/Infinite/build-linux/_deps/ffmpeg_linux-src/include -I/home/runner/work/Infinite/Infinite/external/vst3sdk -I/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces -I/home/runner/work/Infinite/Infinite/external/vst3sdk/public.sdk -I/home/runner/work/Infinite/Infinite/build-linux/_deps/glfw-src/include -I/home/runner/work/Infinite/Infinite/external/quickjs-ng -I/home/runner/work/Infinite/Infinite/external/plutovg/include -I/home/runner/work/Infinite/Infinite/external/lunasvg/include -I/home/runner/work/Infinite/Infinite/external/libvterm/include -I/home/runner/work/Infinite/Infinite/build-linux/_deps/flac-src/include -isystem /home/runner/work/Infinite/Infinite/external/stb -O3 -DNDEBUG -std=gnu++17 -Wall -Werror -MD -MT CMakeFiles/Infinite.dir/src/core/NodeViewport.cpp.o -MF CMakeFiles/Infinite.dir/src/core/NodeViewport.cpp.o.d -o CMakeFiles/Infinite.dir/src/core/NodeViewport.cpp.o -c /home/runner/work/Infinite/Infinite/src/core/NodeViewport.cpp
-In file included from /home/runner/work/Infinite/Infinite/src/core/NodeViewport.cpp:1:
-In file included from /home/runner/work/Infinite/Infinite/src/core/NodeViewport.h:3:
-In file included from /home/runner/work/Infinite/Infinite/src/nodes/Geometry3DNodes.h:3:
-In file included from /usr/bin/../lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/memory:78:
-/usr/bin/../lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unique_ptr.h:91:16: error: invalid application of 'sizeof' to an incomplete type 'Grain::Distance'
-   91 |         static_assert(sizeof(_Tp)>0,
-      |                       ^~~~~~~~~~~
-/usr/bin/../lib/gcc/x86_64-linux-gnu/14/../../../../include/c++/14/bits/unique_ptr.h:398:4: note: in instantiation of member function 'std::default_delete<Grain::Distance>::operator()' requested here
-  398 |           get_deleter()(std::move(__ptr));
-      |           ^
-/home/runner/work/Infinite/Infinite/src/nodes/Geometry3DNodes.h:629:7: note: in instantiation of member function 'std::unique_ptr<Grain::Distance>::~unique_ptr' requested here
-  629 | class Render3DNode : public INode
-      |       ^
-/home/runner/work/Infinite/Infinite/src/nodes/Geometry3DNodes.h:243:8: note: forward declaration of 'Grain::Distance'
-  243 | struct Distance;
-      |        ^
-1 error generated.
-[452/899] Building CXX object CMakeFiles/Infinite.dir/src/core/ColorStats.cpp.o
-[453/899] Building CXX object CMakeFiles/Infinite.dir/src/core/AudioSummary.cpp.o
-[454/899] Building CXX object CMakeFiles/Infinite.dir/src/core/MovementLog.cpp.o
-[455/899] Building CXX object CMakeFiles/Infinite.dir/src/core/Mesh.cpp.o
-[456/899] Building CXX object CMakeFiles/Infinite.dir/src/core/MovementStats.cpp.o
-ninja: build stopped: subcommand failed.
+In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:79:
+In file included from /home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivsthostapplication.h:19:
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstmessage.h:22:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   22 | #include "pluginterfaces/base/falignpush.h"
+      |          ^
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/base/falignpush.h:41:11: note: previous '#pragma pack' directive that modifies alignment is here
+   41 |                 #pragma pack(push, 16)
+      |                         ^
+In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:79:
+In file included from /home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivsthostapplication.h:19:
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstmessage.h:100:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  100 | #include "pluginterfaces/base/falignpop.h"
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:81:
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstparameterchanges.h:23:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+   23 | #include "pluginterfaces/base/falignpush.h"
+      |          ^
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/base/falignpush.h:41:11: note: previous '#pragma pack' directive that modifies alignment is here
+   41 |                 #pragma pack(push, 16)
+      |                         ^
+In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:81:
+/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstparameterchanges.h:147:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+  147 | #include "pluginterfaces/base/falignpop.h"
+      |          ^
+note: previous '#pragma pack' directive that modifies alignment is here
+20 warnings generated.
+[896/899] Building CXX object CMakeFiles/Infinite.dir/src/platform/linux/MiniaudioImpl.cpp.o
+[897/899] Building CXX object CMakeFiles/Infinite.dir/src/platform/common/MediaDecodePortable.cpp.o
+[898/899] Linking CXX executable Infinite

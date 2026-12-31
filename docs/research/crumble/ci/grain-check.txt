@@ -1,0 +1,38 @@
+GRAINCHECK build: noise 128^3 in 606 ms (116508 impulses), distance 160x71x160 of 25600 triangles in 1762 ms
+GRAINCHECK PASS noise mean: -0.0024
+GRAINCHECK PASS noise variance: 0.9482 (want 1)
+GRAINCHECK PASS noise correlation: at 0.5 grain lengths 0.880 (Gaussian 0.882)
+GRAINCHECK PASS noise correlation: at 1.0 grain lengths 0.597 (Gaussian 0.607)
+GRAINCHECK PASS noise correlation: at 2.0 grain lengths 0.121 (Gaussian 0.135)
+GRAINCHECK PASS noise cache vs direct sum: rms 0.038, worst 0.134 (noise deviation 1)
+GRAINCHECK PASS distance field, sphere: worst 0.0029, voxel 0.0176
+GRAINCHECK PASS distance field sign and bound: 0 wrong of 20000
+GRAINCHECK PASS no crumble is the shape: missed 0, worst depth 0.0008 (voxel 0.0176)
+GRAINCHECK case whole, rough              : 2000 rays, 1625 hit, steps 118 against 849
+GRAINCHECK PASS rays reach the shape: 1625 hits of 2000
+GRAINCHECK PASS hit or miss agrees with brute force: 0.05% differ
+GRAINCHECK PASS depth agrees with brute force: median 0.0002 grains, 0.06% off by over half a grain
+GRAINCHECK speed whole, rough              : 19.60 us per camera ray on one CPU core
+GRAINCHECK case half crumbled             : 2000 rays, 1656 hit, steps 139 against 972
+GRAINCHECK PASS rays reach the shape: 1656 hits of 2000
+GRAINCHECK PASS hit or miss agrees with brute force: 0.30% differ
+GRAINCHECK PASS depth agrees with brute force: median 0.0002 grains, 0.12% off by over half a grain
+GRAINCHECK speed half crumbled             : 23.84 us per camera ray on one CPU core
+GRAINCHECK case all loose                 : 2000 rays, 1178 hit, steps 185 against 1274
+GRAINCHECK PASS rays reach the shape: 1178 hits of 2000
+GRAINCHECK PASS hit or miss agrees with brute force: 0.55% differ
+GRAINCHECK PASS depth agrees with brute force: median 0.0002 grains, 0.85% off by over half a grain
+GRAINCHECK speed all loose                 : 31.12 us per camera ray on one CPU core
+GRAINCHECK case fine grains, sag          : 2000 rays, 1702 hit, steps 205 against 1055
+GRAINCHECK PASS rays reach the shape: 1702 hits of 2000
+GRAINCHECK PASS hit or miss agrees with brute force: 0.20% differ
+GRAINCHECK PASS depth agrees with brute force: median 0.0001 grains, 0.29% off by over half a grain
+GRAINCHECK speed fine grains, sag          : 46.32 us per camera ray on one CPU core
+GRAINCHECK case from outside, small grain : 2000 rays, 1813 hit, steps 160 against 1281
+GRAINCHECK PASS rays reach the shape: 1813 hits of 2000
+GRAINCHECK PASS hit or miss agrees with brute force: 0.25% differ
+GRAINCHECK PASS depth agrees with brute force: median 0.0002 grains, 0.94% off by over half a grain
+GRAINCHECK speed from outside, small grain : 26.00 us per camera ray on one CPU core
+GRAINCHECK direct: 40 rays, 35 both hit, 0 hit/miss differ, median 0.009 grains, p99 0.071
+GRAINCHECK PASS cached surface against the uncached one: 0 of 40 differ, median 0.009 grains
+GRAINCHECK OK (0 failed)
