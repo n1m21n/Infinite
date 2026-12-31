@@ -12,7 +12,14 @@ start=$(date +%s)
 [[ ${2:-} != preview ]] && grep -q preview "$dir/trigger" && exit 0
 if [[ ${2:-} == preview ]]; then
   # a tiny quick render of a still, so a wrong scene shows in minutes and not after an hour
-  [[ $name == *.strip ]] && exit 0
+  if [[ $name == *.strip ]]; then
+    # the strip at thumbnail size: shows whether the sound really drives the knobs
+    python3 "$dir/patches/make_sound.py" "$dir/patches/${name%.strip}.wav"
+    sed -e 's/^  f width 800$/  f width 240/' -e 's/^  f height 600$/  f height 180/' -e 's/^  i ptSamples 64$/  i ptSamples 8/' "$patch" > work/preview.inf
+    timeout 3000 xvfb-run -a $bin --render work/preview.inf work/prev.mp4 --duration 6 --fps 2 > work/log.txt 2>&1
+    ffmpeg -loglevel error -y -i work/prev.mp4 -vf "scale=240:-1,tile=4x3:padding=4:color=0x101014" -frames:v 1 "out/$name.preview.png" || tail -c 3000 work/log.txt > "out/$name.preview.log.txt"
+    exit 0
+  fi
   sed -e 's/^  f width 1280$/  f width 480/' -e 's/^  f height 960$/  f height 360/' -e 's/^  i ptSamples 96$/  i ptSamples 16/' "$patch" > work/preview.inf
   timeout 3000 xvfb-run -a $bin --frame work/preview.inf 0 work/prev/ > work/log.txt 2>&1
   f=$(ls work/prev/*.png 2>/dev/null | head -1)

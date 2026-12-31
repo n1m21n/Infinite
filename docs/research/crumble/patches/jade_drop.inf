@@ -5,13 +5,13 @@ node 1 3D Metaballs
   f spread 0.75
   f scale 0.6
   f threshold 1.0
-  f transmission 0.95
-  f ior 1.45
-  f roughness 0.04
+  f roughness 0.12
   f metallic 0.0
+  f clearcoat 1.0
+  f clearcoatRoughness 0.03
   i ballCount 7
   i resolution 72
-  c color 0.93 0.97 1.0
+  c color 0.015 0.3 0.19
 end
 node 2 3D Crumble
   id sand
@@ -26,7 +26,7 @@ node 2 3D Crumble
   f patchy 0.35
   f tint 0.75
   f speckle 0.6
-  f grainRough 0.45
+  f grainRough 0.5
   i from 2
   i seed 1
   c grainColor 0.95 0.52 0.12

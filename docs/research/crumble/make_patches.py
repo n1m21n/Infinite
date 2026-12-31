@@ -103,11 +103,11 @@ def stone_word(p):
           floor=((0.42, 0.30, 0.20), -0.62, 0.9))
 
 
-def amber_glass(p):
+def jade_drop(p):
     p.node("3D", "Metaballs", "blob", i=dict(ballCount=7, resolution=72), f=dict(radius=0.42, spread=0.75, scale=0.6, threshold=1.0,
-           transmission=0.95, ior=1.45, roughness=0.04, metallic=0.0), c=dict(color=(0.93, 0.97, 1.0)))
+           roughness=0.12, metallic=0.0, clearcoat=1.0, clearcoatRoughness=0.03), c=dict(color=(0.015, 0.30, 0.19)))
     crumble(p, "sand", "blob", crumble=0.5, start=2, grain=0.016, scatter=0.045, tint=0.75, speckle=0.6,
-            grainRough=0.45, colour=(0.95, 0.52, 0.12), fine=0.45)
+            grainRough=0.5, colour=(0.95, 0.52, 0.12), fine=0.45)
     stage(p, ["sand"], camera=dict(azimuth=30, elevation=20, distance=3.7, fov=36),
           lights=[(AREA, dict(azimuth=-60, elevation=55, distance=3.5, intensity=2.5, areaWidth=1.5, areaHeight=1.5), (1.0, 0.96, 0.9)),
                   (SUN, dict(azimuth=150, elevation=25, intensity=2.0), (0.5, 0.75, 1.0))],
@@ -168,7 +168,7 @@ def knot_strip(p):
     p.wire("mod", "sand", "scatter", "ears", "high", 0, 1, 0.5, 0.03, 0.14)
 
 
-SCENES = dict(gilded_knot=gilded_knot, stone_word=stone_word, amber_glass=amber_glass, blue_bottle=blue_bottle,
+SCENES = dict(gilded_knot=gilded_knot, stone_word=stone_word, jade_drop=jade_drop, blue_bottle=blue_bottle,
               monolith=monolith, star_core=star_core, porcelain=porcelain)
 
 if __name__ == "__main__":
