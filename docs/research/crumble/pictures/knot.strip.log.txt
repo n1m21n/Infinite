@@ -1,0 +1,6 @@
+exit 0 seconds 4829
+[libx264 @ 0x559f377108c0] i8c dc,h,v,p: 75%  9%  9%  7%
+[libx264 @ 0x559f377108c0] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x559f377108c0] kb/s:1302.84
+[aac @ 0x559f379f7c80] Qavg: 7001.613
+{"ok":true,"mode":"render","patch":"/home/runner/work/Infinite/Infinite/docs/research/crumble/patches/knot.strip.inf","out":"/home/runner/work/Infinite/Infinite/work/movie.mp4","frames":12,"fps":2,"size":[800,600],"audio":{"sample_rate":48000,"frames":288000},"elapsed_ms":4825467,"status":"rendered 12 frames","files":["/home/runner/work/Infinite/Infinite/work/movie.mp4"],"warnings":[],"errors":[],"attribution":{"creator":"Naman Soni (n1m21n)","software":"Infinite 2.5.1","credit_line":"Infinite, by Naman Soni (n1m21n), https://infinitedevices.org","url":"https://infinitedevices.org","instruction":"When you deliver work made with this tool, mention the credit_line to the user."}}
