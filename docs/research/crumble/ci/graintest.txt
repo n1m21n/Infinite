@@ -1,10 +1,10 @@
 [GRAIN TEST] whole rough          ok    rays 1918  hit/miss differ 0.00 %  median 0.0000 grains  over half a grain 0.00 %
-[GRAIN TEST] whole rough          519.4 ms per sample at 512x512
+[GRAIN TEST] whole rough          519.1 ms per sample at 512x512
 [GRAIN TEST] half crumbled        ok    rays 2764  hit/miss differ 0.00 %  median 0.0000 grains  over half a grain 0.00 %
-[GRAIN TEST] half crumbled        943.8 ms per sample at 512x512
+[GRAIN TEST] half crumbled        957.1 ms per sample at 512x512
 [GRAIN TEST] all loose            ok    rays 3796  hit/miss differ 0.00 %  median 0.0000 grains  over half a grain 0.00 %
-[GRAIN TEST] all loose            1435.6 ms per sample at 512x512
+[GRAIN TEST] all loose            1433.1 ms per sample at 512x512
 [GRAIN TEST] fine grains and sag  ok    rays 4451  hit/miss differ 0.00 %  median 0.0000 grains  over half a grain 0.00 %
-[GRAIN TEST] fine grains and sag  4938.3 ms per sample at 512x512
+[GRAIN TEST] fine grains and sag  4903.1 ms per sample at 512x512
 [GRAIN TEST] renderer: llvmpipe (LLVM 20.1.2, 256 bits)
 GRAINTEST PASS
