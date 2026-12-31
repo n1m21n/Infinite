@@ -58,14 +58,14 @@ node 4 3D Render 3D
 end
 node 5 3D Camera
   id cam
-  f azimuth 30
+  f azimuth 120
   f elevation 16
   f distance 4.2
   f fov 36
 end
 node 6 3D Light
   id light1
-  f azimuth -60
+  f azimuth 30
   f elevation 55
   f distance 3.5
   f intensity 2.5
@@ -76,7 +76,7 @@ node 6 3D Light
 end
 node 7 3D Light
   id light2
-  f azimuth 150
+  f azimuth 240
   f elevation 25
   f intensity 2.0
   i type 2

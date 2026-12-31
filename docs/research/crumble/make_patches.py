@@ -60,12 +60,13 @@ def stage(p, shapes, *, camera, lights=(), sky=None, studio=None, bg=(0.02, 0.02
                c=dict(bg=bg, envSky=sky_env, envHorizon=horizon_env, envGround=ground_env))
     for slot, shape in zip(("geo_a", "geo_b", "geo_c", "geo_d"), shapes):
         p.wire("geo", r, slot, shape)
-    p.node("3D", "Camera", "cam", f=camera)
+    # the app's camera and lights count from +X; scenes here count from the front (+Z)
+    p.node("3D", "Camera", "cam", f=dict(camera, azimuth=camera["azimuth"] + 90))
     p.wire("geo", r, "camera", "cam")
     for n, light in enumerate(lights):
         kind, f, colour = light
         name = f"light{n + 1}"
-        p.node("3D", "Light", name, f=f, i=dict(type=kind), c=dict(color=colour))
+        p.node("3D", "Light", name, f=dict(f, azimuth=f["azimuth"] + 90), i=dict(type=kind), c=dict(color=colour))
         p.wire("geo", r, f"light_{n + 1}", name)
     if sky is not None:
         p.node("3D", "HDRI", "env", f=dict(skyElevation=sky[0], skyAzimuth=sky[1], turbidity=sky[2], intensity=sky[3]),
