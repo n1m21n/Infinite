@@ -1349,7 +1349,7 @@ private:
    bool mPtSceneBuilt = false;
    bool mPtStill = false;
    // The Crumble body's mean distance field, rebuilt only when the mesh itself changes.
-   std::unique_ptr<Grain::Distance> mGrainSdf;
+   std::shared_ptr<Grain::Distance> mGrainSdf;
    unsigned long long mGrainSdfKey = 0;
    // Raster GI probes (Render3DPathTraceCook.cpp): a grid over the scene, traced by a second path
    // tracer and kept as one ambient cube per probe in mProbeTex (six face slabs along z, alpha =
