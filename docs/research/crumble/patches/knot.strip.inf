@@ -106,5 +106,6 @@ geo render light_2 light2
 cable render env env
 cable out 0 render
 aud ears audio song
+aud out 1 song
 mod sand crumble ears level 0 1 0.5 0.05 1.0
 mod sand scatter ears high 0 1 0.5 0.03 0.14

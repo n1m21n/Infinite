@@ -164,6 +164,8 @@ def knot_strip(p):
            b=dict(loop=0, followTransport=1, monitor=1))
     p.node("Modulators", "Audio Analyze", "ears", f=dict(gain=1.0, attack=0.6, release=0.25))
     p.wire("aud", "ears", "audio", "song")
+    # a headless movie only runs the sound when the Output carries it
+    p.wire("aud", "out", 1, "song")
     p.wire("mod", "sand", "crumble", "ears", "level", 0, 1, 0.5, 0.05, 1.0)
     p.wire("mod", "sand", "scatter", "ears", "high", 0, 1, 0.5, 0.03, 0.14)
 
