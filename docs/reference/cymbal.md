@@ -1,0 +1,35 @@
+# Cymbal (cymbals and gongs)
+
+A thin plate that bends nonlinearly (Foppl-von Karman). A note strikes it and sets its size: the
+lowest mode is the note's pitch. Soft hits ring like a linear plate; hard hits glide in pitch and
+push energy up into a crash. One plate per node: hits pile up on what is still ringing.
+
+Knobs: position (centre to edge), hardness, crash (how far a full-velocity hit bends it), tune,
+decay, damp, volume. Factory presets: Crash Cymbal, Ride Cymbal, Gong, Small Gong, Choked Splash.
+
+## The solver (`src/audio/dsp/PlateKernel.h`)
+
+Rectangular, simply supported plate (sides 1.37:1), 120 sine modes. The products in the plate
+equations are formed on a grid and projected back (pseudospectral). Time stepping uses a scalar
+auxiliary variable: each step is explicit, the discrete energy cannot grow however hard the hit,
+and a small correction keeps the auxiliary variable from drifting. The linear part of each mode is
+exact. The output passes a fixed two-pole high-pass at 2.5 times the lowest mode, since a disc
+radiates its low modes weakly.
+
+It follows the published plate equations and the standard scalar-auxiliary-variable method. The
+paper that prompted it (Zheleznov and Bilbao, arXiv 2608.06139) could not be read while building,
+so nothing here is checked against it.
+
+## Checks and cost
+
+`cmake -S tools/plate -B build-plate && cmake --build build-plate && build-plate/plate check`
+(energy, soft-hit linearity, upward spread, psi drift); `plate bench` for CPU cost. One plate at
+120 modes, measured on GitHub runners: about 19 % of one core on Apple Silicon, 22 % on Linux,
+41 % on Windows. It costs nothing once it has rung down. The node's own checks are in
+`INFINITE_PHYSMODELTEST`.
+
+## Limits
+
+A flat rectangular plate is not a domed disc: its mode layout differs from a real cymbal's or
+gong's. At cymbal sizes 120 modes end around 8-9 kHz, so the top shimmer of a real cymbal is
+missing. Gongs that swell after the strike do not.

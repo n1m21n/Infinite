@@ -115,11 +115,11 @@ void Wav(const std::string& path, const std::vector<float>& x, int sr, bool norm
 
 // A hit of the Cymbal node, as the node plays it (left pickup). `hz` is the note's frequency.
 int Node(const std::string& path, float hz, float position, float hardness, float crash, float decay, float damp,
-         float velocity, double seconds)
+         float velocity, double seconds, float corner, int modes)
 {
    auto p = std::make_unique<Plate>();
    Config c;
-   c.maxModes = kNodeModes;
+   c.maxModes = modes;
    c.topHz = 20000.0;
    c.baseHz = 40.0;
    p->Setup(c);
@@ -129,11 +129,13 @@ int Node(const std::string& path, float hz, float position, float hardness, floa
    p->Hit(NodeStrike(position, hardness, crash, velocity));
    std::vector<float> out((size_t)(seconds * c.sampleRate));
    const float gain = OutputGain(MaxForce(crash)) * 0.8f;
+   Radiation rad;
+   rad.Tune(corner * hz, c.sampleRate);
    for (float& v : out)
    {
       float l, r;
       p->Step(pl, pl, l, r);
-      v = l * gain;
+      v = (corner > 0.0f ? rad.Process(l) : l) * gain;
    }
    Wav(path, out, 48000, false);
    return 0;
@@ -263,7 +265,8 @@ int main(int argc, char** argv)
    }
    if (mode == "node" && argc > 10)
       return Node(argv[2], (float)std::atof(argv[3]), (float)std::atof(argv[4]), (float)std::atof(argv[5]), (float)std::atof(argv[6]),
-                  (float)std::atof(argv[7]), (float)std::atof(argv[8]), (float)std::atof(argv[9]), std::atof(argv[10]));
+                  (float)std::atof(argv[7]), (float)std::atof(argv[8]), (float)std::atof(argv[9]), std::atof(argv[10]),
+                  argc > 11 ? (float)std::atof(argv[11]) : 0.0f, argc > 12 ? std::atoi(argv[12]) : kNodeModes);
    std::printf("plate node OUT.wav HZ POSITION HARDNESS CRASH DECAY DAMP VELOCITY SECONDS\n");
    std::printf("plate bench | check | render OUT.wav FORCE [MODES] [BASEHZ]\n");
    return 2;

@@ -156,7 +156,27 @@ inline Strike NodeStrike(float position, float hardness, float crash, float velo
    return s;
 }
 
+constexpr float kRadiationCorner = 2.5f; // the air roll-off's corner, in lowest-mode frequencies
+
 inline float NodeT60High(float decay, float damp) { return decay * 0.7f * std::pow(0.05f, damp); }
+
+// How a disc sends its motion into the air: far less of the low modes than of the high ones.
+// Two one-pole high-passes at a corner that follows the plate's pitch.
+struct Radiation
+{
+   float a = 0.0f, x1 = 0.0f, y1 = 0.0f, y2 = 0.0f;
+   void Tune(double cornerHz, double sampleRate) { a = (float)std::exp(-6.283185307179586 * std::min(cornerHz, 0.4 * sampleRate) / sampleRate); }
+   void Reset() { x1 = y1 = y2 = 0.0f; }
+   float Process(float x)
+   {
+      const float one = a * (y1 + x - x1);
+      const float two = a * (y2 + one - y1);
+      x1 = x;
+      y1 = std::fabs(one) < 1e-20f ? 0.0f : one;
+      y2 = std::fabs(two) < 1e-20f ? 0.0f : two;
+      return y2;
+   }
+};
 
 class Plate
 {

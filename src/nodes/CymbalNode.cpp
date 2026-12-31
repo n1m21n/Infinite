@@ -37,12 +37,15 @@ public:
       mPlate.Pickup(mPickL, PlateDsp::kPickLx, PlateDsp::kPickLy);
       mPlate.Pickup(mPickR, PlateDsp::kPickRx, PlateDsp::kPickRy);
       mTunedHz = mTunedDecay = mTunedDamp = -1.0f;
+      Retune();
       Reset();
    }
 
    void Reset() override
    {
       mPlate.Reset();
+      mAirL.Reset();
+      mAirR.Reset();
       mDcL.Reset();
       mDcR.Reset();
       mRinging.store(false, std::memory_order_relaxed);
@@ -92,8 +95,8 @@ public:
          mPlate.Step(mPickL, mPickR, l, r);
          mGain += (mGainTarget - mGain) * 0.002f;
          const float volume = mMailbox.SmoothedValue(kParamVolume);
-         float yL = DspMath::SoftCeiling(mDcL.Process(l * mGain)) * volume;
-         float yR = DspMath::SoftCeiling(mDcR.Process(r * mGain)) * volume;
+         float yL = DspMath::SoftCeiling(mDcL.Process(mAirL.Process(l) * mGain)) * volume;
+         float yR = DspMath::SoftCeiling(mDcR.Process(mAirR.Process(r) * mGain)) * volume;
          if (!std::isfinite(yL) || !std::isfinite(yR))
          {
             yL = yR = 0.0f;
@@ -121,6 +124,8 @@ private:
       mTunedHz = hz;
       mTunedDecay = decay;
       mTunedDamp = damp;
+      mAirL.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
+      mAirR.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
       mPlate.Tune(hz, decay, PlateDsp::NodeT60High(decay, damp));
    }
 
@@ -155,6 +160,7 @@ private:
 
    double mSampleRate = 48000.0;
    PlateDsp::Plate mPlate;
+   PlateDsp::Radiation mAirL, mAirR;
    float mPickL[PlateDsp::kMaxModes] = {}, mPickR[PlateDsp::kMaxModes] = {};
    DspMath::DcBlocker mDcL, mDcR;
    float mGain = 0.0f, mGainTarget = 0.0f;
