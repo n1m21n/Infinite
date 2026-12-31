@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include <cstring>
 #include <map>
 #include <string>
@@ -234,6 +236,11 @@ inline const Mesh& EmptyMesh()
 {
    static const Mesh kEmpty;
    return kEmpty;
+}
+
+namespace Grain
+{
+struct Distance;
 }
 
 class IGeometrySource : public ICookWarningSource
@@ -1178,6 +1185,7 @@ private:
       std::vector<unsigned long long> instanceRev;
       std::vector<size_t> instanceCount;
       std::vector<int> rayHide;      // path tracer ray visibility bits per source
+      std::vector<unsigned long long> grain; // Crumble settings per source, 0 none
       std::vector<Mat4> instanceGroupMatrix;
       bool envConnected = false;
       unsigned long long rigRevision = 0;
@@ -1340,6 +1348,9 @@ private:
    bool mPtHasLastSig = false;
    bool mPtSceneBuilt = false;
    bool mPtStill = false;
+   // The Crumble body's mean distance field, rebuilt only when the mesh itself changes.
+   std::unique_ptr<Grain::Distance> mGrainSdf;
+   unsigned long long mGrainSdfKey = 0;
    // Raster GI probes (Render3DPathTraceCook.cpp): a grid over the scene, traced by a second path
    // tracer and kept as one ambient cube per probe in mProbeTex (six face slabs along z, alpha =
    // validity) with each face's mean hit distance and its square in mProbeDepthTex. Rebuilt when

@@ -204,6 +204,7 @@ inline std::string TmpPath(const std::string& name)
 #include "nodes/BrainSculptNode.h"
 #include "nodes/Geometry3DNodes.h"
 #include "nodes/GeometryOpNodes.h"
+#include "nodes/CrumbleNode.h"
 #include "nodes/FieldElementNode.h"
 #include "nodes/FieldPrimitiveNode.h"
 #include "nodes/FieldGraphNode.h"

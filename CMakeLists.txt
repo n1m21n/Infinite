@@ -655,6 +655,7 @@ set(COMMON_SOURCES
     src/app/selftest/BakeTests.cpp
     src/app/selftest/BvhTests.cpp
     src/app/selftest/PathTraceTests.cpp
+    src/app/selftest/GrainTests.cpp
     src/app/selftest/SculptTests.cpp
     src/app/selftest/ModelAbTests.cpp
     src/app/selftest/ThreeDBench.cpp
@@ -922,6 +923,7 @@ set(COMMON_SOURCES
     src/nodes/ModelParts.cpp
     src/nodes/Text3DNode.cpp
     src/nodes/UtilityNodes.cpp
+    src/nodes/CrumbleNode.cpp
     src/nodes/PathNode.cpp
     src/nodes/ScreenPointNode.cpp
     src/nodes/GeometryTableNode.cpp

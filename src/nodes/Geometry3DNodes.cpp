@@ -1,4 +1,5 @@
 #include "Geometry3DNodes.h"
+#include "CrumbleNode.h"
 #include "CameraFit.h"
 #include "ModelParts.h"
 #include "engine/Ies.h"
@@ -2882,6 +2883,7 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
    sig.instanceRev.assign(drawCount, 0);
    sig.instanceCount.assign(drawCount, 0);
    sig.rayHide.assign(drawCount, 0);
+   sig.grain.assign(drawCount, 0);
    sig.instanceGroupMatrix.assign(drawCount, Mat4::Identity());
 
    for (int i = 0; i < (int)drawCount; i++)
@@ -2899,6 +2901,8 @@ Render3DNode::SceneSignature Render3DNode::BuildSceneSignature()
       sig.surfaceTexRev[i] = source->SurfaceTextureRevision();
       sig.material[i] = source->GetMaterial();
       sig.rayHide[i] = source->RayHide() | (source->CastsShadow() ? 0 : 1);
+      if (const CrumbleNode* crumble = CrumbleNode::Find(source))
+         sig.grain[i] = crumble->GrainStamp();
       sig.mapping[i] = source->GetMappingTransform();
       sig.modelMatrix[i] = source->GetModelMatrix();
       // A Transform over GPU points moves them by pointMatrix, not by a new

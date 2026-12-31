@@ -3,6 +3,7 @@
 // in mColorTex. Raster keeps the frame while anything moves; the tracer refines once the view is still.
 #include "Geometry3DNodes.h"
 #include "Render3DPathTrace.h"
+#include "CrumbleNode.h"
 #include "ColorSpace.h"
 
 #include "gl3.h"
@@ -61,6 +62,37 @@ namespace
       }
       return m;
    }
+
+   // The box [lo, hi] as a mesh: what the grain body puts in the BVH, so the TLAS covers every grain.
+   Mesh BoxMesh(const float lo[3], const float hi[3])
+   {
+      Mesh m;
+      for (int c = 0; c < 8; c++)
+      {
+         Vertex v {};
+         v.px = (c & 1) ? hi[0] : lo[0];
+         v.py = (c & 2) ? hi[1] : lo[1];
+         v.pz = (c & 4) ? hi[2] : lo[2];
+         v.ny = 1.0f;
+         m.vertices.push_back(v);
+      }
+      static const unsigned int kTris[36] = { 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6, 0, 1, 5, 0, 5, 4,
+                                              2, 6, 7, 2, 7, 3, 0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5 };
+      m.indices.assign(kTris, kTris + 36);
+      return m;
+   }
+
+   unsigned long long HashShape(const std::vector<float>& tris)
+   {
+      unsigned long long h = 1469598103934665603ull;
+      for (float v : tris)
+      {
+         unsigned int bits;
+         std::memcpy(&bits, &v, sizeof(bits));
+         h = (h ^ bits) * 1099511628211ull;
+      }
+      return h | 1ull;
+   }
 }
 
 // What the BVH is built from: the drawn sources, their meshes, placement and materials.
@@ -76,7 +108,7 @@ bool Render3DNode::PtSameGeometry(const SceneSignature& a, const SceneSignature&
          return false;
       if (!a.hasGeom[i])
          continue;
-      if (a.surfaceTexRev[i] != b.surfaceTexRev[i] ||
+      if (a.surfaceTexRev[i] != b.surfaceTexRev[i] || a.grain[i] != b.grain[i] ||
           std::memcmp(&a.mapping[i], &b.mapping[i], sizeof(MappingTransform)) != 0)
          return false;
       if (std::memcmp(&a.material[i], &b.material[i], sizeof(Material)) != 0 ||
@@ -144,6 +176,7 @@ void Render3DNode::UploadPtScene(Render3DPathTrace& pt)
    std::vector<Mesh> meshes;
    std::vector<Bvh::Instance> instances;
    std::vector<Render3DPathTrace::PtMaterial> materials;
+   Render3DPathTrace::PtGrain grain;   // the first Crumble body; a second one draws as its plain mesh
    for (IGeometrySource* source : mDraw)
    {
       if (source == nullptr || source->GetGpuPoints() != nullptr || source->GetPointCloud() != nullptr)
@@ -156,6 +189,37 @@ void Render3DNode::UploadPtScene(Render3DPathTrace& pt)
       meshes.push_back(mesh);
       materials.push_back(PtMaterialWithMaps(source, mesh));
       materials.back().rayHide = source->RayHide() | (source->CastsShadow() ? 0 : 1);
+      CrumbleNode* crumble = grain.material < 0 ? CrumbleNode::Find(source) : nullptr;
+      if (crumble != nullptr)
+      {
+         std::vector<float> tris;
+         tris.reserve(mesh.indices.size() * 3);
+         for (unsigned int index : mesh.indices)
+         {
+            const Vertex& v = mesh.vertices[index];
+            tris.insert(tris.end(), { v.px, v.py, v.pz });
+         }
+         const unsigned long long key = HashShape(tris);
+         if (mGrainSdf == nullptr || mGrainSdfKey != key)
+         {
+            mGrainSdf = std::make_unique<Grain::Distance>();
+            mGrainSdf->Build(tris, 160);
+            mGrainSdfKey = key;
+         }
+         if (!mGrainSdf->data.empty())
+         {
+            grain.material = mat;
+            grain.sdfKey = key;
+            grain.field = Grain::MakeField(crumble->Knobs(), *mGrainSdf, Render3DPathTrace::GrainNoise());
+            Grain::Bounds(grain.field, *mGrainSdf, grain.lo, grain.hi);
+            for (int k = 0; k < 3; k++)
+               grain.color[k] = ColorSpace::SrgbToLinear(std::clamp(crumble->grainColor[k], 0.0f, 1.0f));
+            grain.tint = std::clamp(crumble->tint, 0.0f, 1.0f);
+            grain.speckle = std::clamp(crumble->speckle, 0.0f, 1.0f);
+            grain.roughness = std::clamp(crumble->grainRough, 0.05f, 1.0f);
+            meshes.back() = BoxMesh(grain.lo, grain.hi);
+         }
+      }
       Bvh::Instance inst;
       inst.blasIndex = blas;
       inst.materialId = mat;
@@ -176,6 +240,7 @@ void Render3DNode::UploadPtScene(Render3DPathTrace& pt)
    }
    pt.SetFieldTime((float)Transport::Instance().Seconds());
    pt.UploadScene(meshes, instances, materials);
+   pt.SetGrain(grain, grain.material >= 0 ? mGrainSdf.get() : nullptr);
 }
 
 void Render3DNode::SetPtWorld(Render3DPathTrace& pt)
@@ -241,10 +306,16 @@ bool Render3DNode::CookPathTrace(int frameId)
    const bool moved = !mPtHasLastSig || !PtSameView(sig, mPtLastSig) || !PtSameGeometry(sig, mPtLastSig);
    mPtLastSig = sig;
    mPtHasLastSig = true;
-   if (offline)
+   // Raster draws a Crumble body as its plain shape, so with one in the scene the tracer keeps the
+   // picture while things move too: one whole (noisy) sample per frame.
+   const bool grains = std::any_of(sig.grain.begin(), sig.grain.end(), [](unsigned long long g) { return g != 0; });
+   const bool movingGrains = grains && moved && !offline;
+   if (offline || movingGrains)
    {
       // An export frame is traced in full. The raster cook first sets this frame's camera and lights.
       CookOnce(frameId);
+      if (movingGrains)
+         mPtStill = false;
    }
    else if (moved)
    {
@@ -294,6 +365,8 @@ bool Render3DNode::CookPathTrace(int frameId)
    const int target = PathTraceSampleCount();
    if (offline)
       pt.RenderToSpp(w, h, target);
+   else if (movingGrains)
+      pt.StepSamples(w, h, 1);
    else
    {
       pt.sampleBudgetPerFrame = 4;   // a small view fits several whole samples in the budget

@@ -494,6 +494,7 @@ void DrawNodeBodies(FrameCtx& fc)
                   dynamic_cast<LSystemNode*>(gn.node.get()) != nullptr ||
                   dynamic_cast<JoinGeometryNode*>(gn.node.get()) != nullptr ||
                   dynamic_cast<WrapNode*>(gn.node.get()) != nullptr ||
+                  dynamic_cast<CrumbleNode*>(gn.node.get()) != nullptr ||
                   dynamic_cast<Switcher3DNode*>(gn.node.get()) != nullptr ||
                   dynamic_cast<Group3DNode*>(gn.node.get()) != nullptr ||
                   dynamic_cast<MetaBallNode*>(gn.node.get()) != nullptr ||
@@ -573,6 +574,8 @@ void DrawNodeBodies(FrameCtx& fc)
                snprintf(line, sizeof(line), T("%zu balls, %zu tris"), mb->BallCount(), mb->TriangleCount());
             else if (auto* jn = dynamic_cast<JoinGeometryNode*>(gn.node.get()))
                snprintf(line, sizeof(line), T("%d inputs, %zu tris"), jn->ConnectedCount(), jn->TriangleCount());
+            else if (auto* cr = dynamic_cast<CrumbleNode*>(gn.node.get()))
+               snprintf(line, sizeof(line), T("%zu triangles"), cr->TriangleCount());
             else if (auto* wr = dynamic_cast<WrapNode*>(gn.node.get()))
                snprintf(line, sizeof(line), T("%zu tris"), wr->TriangleCount());
             else if (auto* sw3 = dynamic_cast<Switcher3DNode*>(gn.node.get()))
@@ -1097,6 +1100,8 @@ void DrawNodeBodies(FrameCtx& fc)
                   DrawInstanceParams(n);
                else if (auto* n = dynamic_cast<WrapNode*>(gn.node.get()))
                   DrawWrapParams(n);
+               else if (auto* n = dynamic_cast<CrumbleNode*>(gn.node.get()))
+                  DrawCrumbleParams(n);
                else if (auto* n = dynamic_cast<DistributePointsOnFacesNode*>(gn.node.get()))
                   DrawDistributePointsOnFacesParams(n);
                else if (auto* n = dynamic_cast<PointsToVerticesNode*>(gn.node.get()))

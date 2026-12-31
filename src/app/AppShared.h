@@ -4338,6 +4338,7 @@ void DrawSwitcher3DParams(Switcher3DNode* n);
 void DrawGroup3DParams(Group3DNode* n);
 
 void DrawWrapParams(WrapNode* n);
+void DrawCrumbleParams(CrumbleNode* n);
 
 void DrawClothParams(ClothNode* n);
 void DrawWindFieldParams(WindFieldNode* n);
@@ -6492,6 +6493,7 @@ bool RunBrainLightGpuTest(); // selftest/BciTests.cpp
 bool RunThreeDFlowTest();
 bool RunBvhTest();
 bool RunPathTraceTest();
+bool RunGrainTest();
 bool RunArmatureTest();
 bool RunGroupPowerTest();
 extern bool gShowSaveMediaModal;

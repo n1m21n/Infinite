@@ -416,6 +416,8 @@ namespace app
          return 1; // also covers Viewport, which derives from it
       if (dynamic_cast<Null3DNode*>(gn.node.get()) != nullptr)
          return 1;
+      if (dynamic_cast<CrumbleNode*>(gn.node.get()) != nullptr)
+         return 1;
       if (dynamic_cast<GeometryFeedbackNode*>(gn.node.get()) != nullptr)
          return 2; // seed, loop
       if (dynamic_cast<MappingNode*>(gn.node.get()) != nullptr)

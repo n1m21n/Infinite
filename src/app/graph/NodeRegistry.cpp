@@ -170,6 +170,7 @@ namespace app
       REGISTER_NODE(InstanceOnPointsNode, Instance on Points, "3D");
       REGISTER_NODE(SetColorNode, Set Vertex Color, "3D");
       REGISTER_NODE(WrapNode, Wrap, "3D");
+      REGISTER_NODE(CrumbleNode, Crumble, "3D");
       REGISTER_NODE(FieldElementNode, Field Modifier, "3D");
       REGISTER_NODE(FieldPrimitiveNode, Field Primitive, "3D");
       REGISTER_NODE(Sketch3DNode, Sketch 3D, "3D");

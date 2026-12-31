@@ -134,6 +134,9 @@ void FrameTest_TRANSFORMSWEEPTEST(int frameId, GLFWwindow* window)
          wrapNode.blend = 0.0f;
          checkGeneric("WrapNode", &wrapNode);
 
+         CrumbleNode crumbleNode; crumbleNode.input = &probe;
+         checkGeneric("CrumbleNode", &crumbleNode);
+
          ClothNode clothNode;
          clothNode.input = &probe;
          clothNode.pinMode = ClothNode::kPinNone;
@@ -389,6 +392,9 @@ void FrameTest_MAPPINGSWEEPTEST(int frameId, GLFWwindow* window)
          WrapNode wrapNode; wrapNode.sourceInput = &probe; wrapNode.targetInput = &probe2; wrapNode.blend = 0.0f;
          checkForwarding("WrapNode", &wrapNode);
 
+         CrumbleNode crumbleNode; crumbleNode.input = &probe;
+         checkForwarding("CrumbleNode", &crumbleNode);
+
          ClothNode clothNode;
          clothNode.input = &probe;
          clothNode.pinMode = ClothNode::kPinNone;
@@ -580,6 +586,9 @@ void FrameTest_MATERIALSWEEPTEST(int frameId, GLFWwindow* window)
          WrapNode wrapNode; wrapNode.sourceInput = &probe; wrapNode.targetInput = &probe2; wrapNode.blend = 0.0f;
          checkForwarding("WrapNode", &wrapNode);
 
+         CrumbleNode crumbleNode; crumbleNode.input = &probe;
+         checkForwarding("CrumbleNode", &crumbleNode);
+
          ClothNode clothNode;
          clothNode.input = &probe;
          clothNode.pinMode = ClothNode::kPinNone;
@@ -704,6 +713,9 @@ void FrameTest_TEXTURESWEEPTEST(int frameId, GLFWwindow* window)
          probe2.detail = 4;
          WrapNode wrapNode; wrapNode.sourceInput = &probe; wrapNode.targetInput = &probe2; wrapNode.blend = 0.0f;
          checkForwarding("WrapNode", &wrapNode);
+
+         CrumbleNode crumbleNode; crumbleNode.input = &probe;
+         checkForwarding("CrumbleNode", &crumbleNode);
 
          ClothNode clothNode;
          clothNode.input = &probe;
@@ -1216,6 +1228,9 @@ void FrameTest_COLOURSWEEPTEST(int frameId, GLFWwindow* window)
          WrapNode wrapNode; wrapNode.sourceInput = &meshProbe; wrapNode.targetInput = &probe2; wrapNode.blend = 0.0f;
          checkMeshForwarding("WrapNode", &wrapNode);
 
+         CrumbleNode crumbleNode; crumbleNode.input = &meshProbe;
+         checkMeshForwarding("CrumbleNode", &crumbleNode);
+
          // ClothNode deliberately skips a full rebuild when the input's mesh
          // *topology* (vertex/index count) hasn't changed, to keep the
          // simulation draping instead of snapping to rest on every re-cook -
@@ -1509,6 +1524,9 @@ void FrameTest_INSTANCESWEEPTEST(int frameId, GLFWwindow* window)
          WrapNode wrapNode; wrapNode.sourceInput = &groupXform; wrapNode.targetInput = &wrapTarget;
          wrapNode.blend = 0.0f;
          checkPassthrough("WrapNode", &wrapNode);
+
+         CrumbleNode crumbleNode; crumbleNode.input = &groupXform;
+         checkPassthrough("CrumbleNode", &crumbleNode);
 
          Switcher3DNode sw3Node;
          sw3Node.inputs[0] = &groupXform;

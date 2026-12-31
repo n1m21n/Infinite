@@ -10,6 +10,7 @@
 #include <cstring>
 
 #include "BenchReport.h"
+#include "Render3DGrain.h"
 #include "ColorSpace.h"
 #include "Render3DSheen.h"
 
@@ -56,6 +57,7 @@ namespace
       "vec4 fldImg(int slot, vec2 uv) { return vec4(0.5, 0.5, 0.5, 1.0); }\n" // this tracer's atlas holds no field images
       "#endif\n"
       "uniform float uFldTime;\n"
+      "uniform int uGrainDebug;\n"
       "\n"
       "uniform int uSampleIndex;\n"
       "uniform int uMaxBounces;\n"
@@ -159,6 +161,8 @@ namespace
       "   return true;\n"
       "}\n"
       "\n"
+      "//@GRAIN@\n"
+      "\n"
       "struct HitInfo {\n"
       "   float t;\n"
       "   int triSlot;\n"
@@ -166,6 +170,7 @@ namespace
       "   int matId;\n"
       "   float u;\n"
       "   float v;\n"
+      "   int grain;\n"
       "};\n"
       "\n"
       "void intersectBlas(vec3 o, vec3 d, float tMin, int blasNodeBase, int blasTriBase, int instIdx, int instMatId,\n"
@@ -199,6 +204,7 @@ namespace
       "               hit.matId = (instMatId >= 0) ? instMatId : floatBitsToInt(t2.w);\n"
       "               hit.u = u;\n"
       "               hit.v = v;\n"
+      "               hit.grain = 0;\n"
       "            }\n"
       "         }\n"
       "         if (top == 0) break;\n"
@@ -300,6 +306,7 @@ namespace
       "   hit.matId = 0;\n"
       "   hit.u = 0.0;\n"
       "   hit.v = 0.0;\n"
+      "   hit.grain = 0;\n"
       "   if (uHasTlas == 0) return hit;\n"
       "\n"
       "   vec3 invD = safeInvDir(worldD);\n"
@@ -332,7 +339,21 @@ namespace
       "         int blasNodeBase = floatBitsToInt(meta.x);\n"
       "         int blasTriBase = floatBitsToInt(meta.y);\n"
       "         int instMatId = floatBitsToInt(meta.z);\n"
-      "         intersectBlas(localO, localD, tMin, blasNodeBase, blasTriBase, instIdx, instMatId, hit);\n"
+      // The grain body's BLAS is only its bounding box (for the TLAS); the surface itself is marched.
+      "         if (uGrainMat >= 0 && instMatId == uGrainMat) {\n"
+      "            float len = length(localD);\n"
+      "            float tg;\n"
+      "            if (gTrace(localO, localD / len, tMin * len, hit.t * len, tg)) {\n"
+      "               hit.t = tg / len;\n"
+      "               hit.triSlot = blasTriBase;\n"
+      "               hit.instIdx = instIdx;\n"
+      "               hit.matId = instMatId;\n"
+      "               hit.u = 0.0;\n"
+      "               hit.v = 0.0;\n"
+      "               hit.grain = 1;\n"
+      "            }\n"
+      "         } else\n"
+      "            intersectBlas(localO, localD, tMin, blasNodeBase, blasTriBase, instIdx, instMatId, hit);\n"
       "         if (top == 0) break;\n"
       "         cur = stack[--top];\n"
       "      } else {\n"
@@ -399,7 +420,12 @@ namespace
       "         int blasTriBase = floatBitsToInt(meta.y);\n"
       "         int occMat = floatBitsToInt(meta.z);\n"
       "         bool noShadow = occMat >= 0 && (int(texelFetch(uMaterials, occMat * 24 + 10).w) & 1) != 0;\n"
-      "         if (!noShadow && occludedBlas(localO, localD, tMin, tMax, blasNodeBase, blasTriBase))\n"
+      "         if (!noShadow && uGrainMat >= 0 && occMat == uGrainMat) {\n"
+      "            float len = length(localD);\n"
+      "            float tg;\n"
+      "            if (gTrace(localO, localD / len, tMin * len, tMax * len, tg))\n"
+      "               return true;\n"
+      "         } else if (!noShadow && occludedBlas(localO, localD, tMin, tMax, blasNodeBase, blasTriBase))\n"
       "            return true;\n"
       "         if (top == 0) break;\n"
       "         cur = stack[--top];\n"
@@ -639,6 +665,14 @@ namespace
       "      rayOrigin += (off.x * uCamRight + off.y * uCamUp) * uLensRadius;\n"
       "      rayDir = normalize(focusPt - rayOrigin);\n"
       "   }\n"
+      // GRAINTEST: the first hit's distance through the pixel centre, nothing else.
+      "   if (uGrainDebug == 1) {\n"
+      "      vec2 c = gl_FragCoord.xy / uResolution * 2.0 - 1.0;\n"
+      "      vec3 cd = normalize(uCamForward + c.x * uAspect * uTanHalfFovY * uCamRight + c.y * uTanHalfFovY * uCamUp);\n"
+      "      HitInfo dh = traceClosest(uCamEye, cd, 1e-4, 1e30);\n"
+      "      fragColor = vec4(dh.triSlot < 0 ? -1.0 : dh.t, float(dh.grain), 0.0, 1.0);\n"
+      "      return;\n"
+      "   }\n"
       "   float coverage = 1.0;\n"
       "   float probeBack = 0.0;\n"
       "   float probeT = 1000.0;\n"
@@ -712,6 +746,19 @@ namespace
       "      vec4 m0 = texelFetch(uTlasInstances, hit.instIdx * 4 + 0);\n"
       "      vec4 m1 = texelFetch(uTlasInstances, hit.instIdx * 4 + 1);\n"
       "      vec4 m2 = texelFetch(uTlasInstances, hit.instIdx * 4 + 2);\n"
+      // A grain hit: its own normal from the field, and a self-hit offset in step with the grain size.
+      "      vec3 gP = vec3(0.0);\n"
+      "      float gM = 0.0;\n"
+      "      float eps = 1e-4;\n"
+      "      if (hit.grain == 1) {\n"
+      "         gP = vec3(dot(m0.xyz, hitPos) + m0.w, dot(m1.xyz, hitPos) + m1.w, dot(m2.xyz, hitPos) + m2.w);\n"
+      "         vec3 gg = gGradient(gP);\n"
+      "         if (dot(gg, gg) < 1e-20) gg = -vec3(dot(m0.xyz, rayDir), dot(m1.xyz, rayDir), dot(m2.xyz, rayDir));\n"
+      "         localNg = gg;\n"
+      "         localN = gg;\n"
+      "         gM = gEval(gP).y;\n"
+      "         eps = max(1e-4, uGA.x * 0.04 / max(length(m0.xyz), 1e-6));\n"
+      "      }\n"
       "      vec3 Ng = normalize(m0.xyz * localNg.x + m1.xyz * localNg.y + m2.xyz * localNg.z);\n"
       "      vec3 N = normalize(m0.xyz * localN.x + m1.xyz * localN.y + m2.xyz * localN.z);\n"
       "      bool entering = dot(Ng, -rayDir) >= 0.0;\n"
@@ -727,7 +774,7 @@ namespace
       // Ray visibility: a bounce of a kind the item hides from passes straight through it.
       "      if (rayKind > 0 && passes < 16 && ((int(texelFetch(uMaterials, mb + 10).w) >> rayKind) & 1) != 0) {\n"
       "         passes++;\n"
-      "         rayOrigin = hit.t * rayDir + rayOrigin;\n"
+      "         rayOrigin = hit.t * rayDir + rayOrigin + rayDir * eps;\n"
       "         bounce--;\n"
       "         continue;\n"
       "      }\n"
@@ -764,10 +811,11 @@ namespace
       "         float bw = 1.0 - hit.u - hit.v;\n"
       "         vec3 mapBase;\n"
       "         int space = int(mt5.x + 0.5);\n"
+      "         if (hit.grain == 1 && space == 0) space = 2;\n"   // the grains have no UVs
       "         if (space == 0) {\n"
       "            mapBase = vec3(bw * uvA.xy + hit.u * uvA.zw + hit.v * uvB.xy, 0.0);\n"
       "         } else {\n"
-      "            vec3 lp = t0.xyz + hit.u * t1.xyz + hit.v * t2.xyz;\n"
+      "            vec3 lp = hit.grain == 1 ? gP : t0.xyz + hit.u * t1.xyz + hit.v * t2.xyz;\n"
       "            if (space == 1) {\n"
       "               vec3 lo = texelFetch(uMaterials, mb + 9).xyz;\n"
       "               mapBase = (lp - lo) / max(texelFetch(uMaterials, mb + 10).xyz - lo, vec3(1e-5));\n"
@@ -850,6 +898,7 @@ namespace
       "         float fw = 1.0 - hit.u - hit.v;\n"
       "         vec3 fP = ft0.xyz + hit.u * t1.xyz + hit.v * t2.xyz;\n"
       "         vec2 fUV = fw * fuA.xy + hit.u * fuA.zw + hit.v * fuB.xy;\n"
+      "         if (hit.grain == 1) { fP = gP; fUV = gP.xz; fuA = vec4(0.0); fuB = vec4(0.0); }\n"
       "         float transIn = s.metal < 1.0 ? s.trans / (1.0 - s.metal) : clamp(mt2.z, 0.0, 1.0);\n"
       "         FldMat o;\n"
       "         o.base = s.base; o.roughness = s.rough; o.metallic = s.metal; o.normal = vec3(0.0, 0.0, 1.0); o.height = 0.0;\n"
@@ -885,10 +934,21 @@ namespace
       "#endif\n"
       // See-through as raster blends: pass on with chance 1 - alpha (always under the cutoff),
       // without spending a bounce, up to 16 layers.
+      // The loose grains' own look: colour, roughness and grain to grain differences, by how loose it is.
+      "      if (hit.grain == 1) {\n"
+      "         float w = gM * uGColor.a;\n"
+      "         s.base = mix(s.base, uGColor.rgb, w);\n"
+      "         s.metal *= 1.0 - w;\n"
+      "         s.rough = clamp(mix(s.rough, uGLook.y, w), 0.045, 1.0);\n"
+      "         float sp = clamp(gNoise(gP * (0.8 * kGKappa / uGA.x) + uGOff.zxy + vec3(11.0, 3.0, 29.0)), -2.0, 2.0);\n"
+      "         s.base = clamp(s.base * (1.0 + 0.45 * uGLook.x * gM * sp), vec3(0.0), vec3(1.0));\n"
+      "         s.trans *= 1.0 - w;\n"
+      "         s.f0 = mix(vec3(clamp(iorF0 * iorF0 * 2.0 * mt2.y, 0.0, 1.0)), s.base, s.metal);\n"
+      "      }\n"
       "      float cut = texelFetch(uMaterials, mb + 7).w;\n"
       "      if (alpha < 1.0 && passes < 16 && ((cut > 0.0 && alpha < cut) || rand(rng) >= alpha)) {\n"
       "         passes++;\n"
-      "         rayOrigin = hitPos;\n"
+      "         rayOrigin = hitPos + rayDir * (eps - 1e-4);\n"
       "         bounce--;\n"
       "         continue;\n"
       "      }\n"
@@ -896,7 +956,7 @@ namespace
       "      radiance += throughput * emission;\n"
       "\n"
       "      vec3 V = -rayDir;\n"
-      "      vec3 shadowOrigin = hitPos + Ng * 1e-4;\n"
+      "      vec3 shadowOrigin = hitPos + Ng * eps;\n"
       "\n"
       "      // Next-Event Estimation (NEE) across scene lights.\n"
       "      for (int li = 0; li < 8; li++) {\n"
@@ -1031,7 +1091,7 @@ namespace
       "         throughput /= pSurvive;\n"
       "      }\n"
       "\n"
-      "      rayOrigin = hitPos + (dot(L, Ng) > 0.0 ? Ng : -Ng) * 1e-4;\n"
+      "      rayOrigin = hitPos + (dot(L, Ng) > 0.0 ? Ng : -Ng) * eps;\n"
       "      rayDir = L;\n"
       "   }\n"
       "\n"
@@ -1289,6 +1349,13 @@ void Render3DPathTrace::UploadBufferTex(BufferTex& bt, const std::vector<float>&
 
 void Render3DPathTrace::Release()
 {
+   if (mGrainSdfTex != 0)
+      glDeleteTextures(1, &mGrainSdfTex);
+   if (mGrainNoiseTex != 0)
+      glDeleteTextures(1, &mGrainNoiseTex);
+   mGrainSdfTex = mGrainNoiseTex = 0;
+   mGrainSdfKey = 0;
+   mGrain.material = -1;
    DestroyBufferTex(mTlasNodesBuf);
    DestroyBufferTex(mTlasInstBuf);
    DestroyBufferTex(mBlasNodesBuf);
@@ -1324,16 +1391,18 @@ void Render3DPathTrace::Release()
 
 unsigned int Render3DPathTrace::CompileTrace()
 {
+   std::string base = kTraceFrag330;
+   base.insert(base.find("//@GRAIN@"), kPtGrainGlsl);
    if (mFldGlsl.empty())
-      return CompileProgram330(kTraceFrag330);
-   std::string src = kTraceFrag330;
+      return CompileProgram330(base.c_str());
+   std::string src = base;
    const size_t at = src.find("//@FLD_MAT_LIB@");
    if (at != std::string::npos) src.insert(at, mFldGlsl);
    unsigned int prog = CompileProgram330(src.c_str());
    if (prog == 0 && !mFldIds.empty()) // row 1.5: mark the programs that fail alone, trace the rest
    {
-      Field::IsolateFailingPrograms(mFldIds, Field::MaterialLang::Glsl, [](const std::string& one) -> std::string {
-         std::string s1 = kTraceFrag330;
+      Field::IsolateFailingPrograms(mFldIds, Field::MaterialLang::Glsl, [&base](const std::string& one) -> std::string {
+         std::string s1 = base;
          const size_t a1 = s1.find("//@FLD_MAT_LIB@");
          if (a1 != std::string::npos) s1.insert(a1, one);
          const unsigned int p1 = CompileProgram330(s1.c_str());
@@ -1341,7 +1410,7 @@ unsigned int Render3DPathTrace::CompileTrace()
          return "GLSL: does not compile in the GL path tracer";
       });
       mFldGlsl = Field::BuildMaterialLibrary(mFldIds, Field::MaterialLang::Glsl, mFldKey);
-      src = kTraceFrag330;
+      src = base;
       const size_t a2 = src.find("//@FLD_MAT_LIB@");
       if (a2 != std::string::npos) src.insert(a2, mFldGlsl);
       prog = mFldGlsl.empty() ? 0u : CompileProgram330(src.c_str());
@@ -1349,7 +1418,7 @@ unsigned int Render3DPathTrace::CompileTrace()
    if (prog == 0) // a library that does not build here: trace with the knobs rather than not at all
    {
       mFldGlsl.clear();
-      prog = CompileProgram330(kTraceFrag330);
+      prog = CompileProgram330(base.c_str());
    }
    return prog;
 }
@@ -1645,6 +1714,86 @@ bool Render3DPathTrace::UploadScene(const std::vector<Mesh>& meshes,
    return true;
 }
 
+namespace
+{
+   unsigned int UploadVolume(unsigned int tex, int nx, int ny, int nz, const float* data, GLint wrap)
+   {
+      if (tex == 0)
+         glGenTextures(1, &tex);
+      GLint prev = 0;
+      glGetIntegerv(GL_TEXTURE_BINDING_3D, &prev);
+      glBindTexture(GL_TEXTURE_3D, tex);
+      glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, wrap);
+      glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, wrap);
+      glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, wrap);
+      glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+      glTexImage3D(GL_TEXTURE_3D, 0, GL_R32F, nx, ny, nz, 0, GL_RED, GL_FLOAT, data);
+      glBindTexture(GL_TEXTURE_3D, (GLuint)prev);
+      return tex;
+   }
+}
+
+const Grain::Noise& Render3DPathTrace::GrainNoise()
+{
+   static const Grain::Noise noise = []() {
+      Grain::Noise n;
+      n.Build(1);
+      return n;
+   }();
+   return noise;
+}
+
+void Render3DPathTrace::SetGrain(const PtGrain& grain, const Grain::Distance* sdf)
+{
+   mGrain = grain;
+   if (grain.material < 0 || sdf == nullptr || sdf->data.empty())
+   {
+      mGrain.material = -1;
+      return;
+   }
+   if (mGrainNoiseTex == 0)
+      mGrainNoiseTex = UploadVolume(0, Grain::kNoiseSide, Grain::kNoiseSide, Grain::kNoiseSide,
+                                    GrainNoise().data.data(), GL_REPEAT);
+   if (mGrainSdfTex == 0 || mGrainSdfKey != grain.sdfKey)
+   {
+      mGrainSdfTex = UploadVolume(mGrainSdfTex, sdf->nx, sdf->ny, sdf->nz, sdf->data.data(), GL_CLAMP_TO_EDGE);
+      mGrainSdfKey = grain.sdfKey;
+   }
+   for (int a = 0; a < 3; a++)
+      mGrainSdfLo[a] = sdf->lo[a];
+   mGrainSdfDims[0] = (float)sdf->nx;
+   mGrainSdfDims[1] = (float)sdf->ny;
+   mGrainSdfDims[2] = (float)sdf->nz;
+   mGrainSdfH = sdf->h;
+}
+
+bool Render3DPathTrace::DebugGrainDepth(int width, int height, std::vector<float>& outTGrain)
+{
+   mGrainDebug = true;
+   ResetAccumulation();
+   const bool ok = StepSamples(width, height, 1, false);
+   mGrainDebug = false;
+   if (!ok)
+      return false;
+   std::vector<float> raw((size_t)width * height * 4u);
+   GLint prevFbo = 0;
+   glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
+   glBindFramebuffer(GL_FRAMEBUFFER, mAccum[mAccumReadIdx].fbo);
+   glPixelStorei(GL_PACK_ALIGNMENT, 1);
+   glReadPixels(0, 0, width, height, GL_RGBA, GL_FLOAT, raw.data());
+   glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)prevFbo);
+   outTGrain.resize((size_t)width * height * 2u);
+   for (size_t i = 0; i < (size_t)width * height; i++)
+   {
+      outTGrain[i * 2] = raw[i * 4];
+      outTGrain[i * 2 + 1] = raw[i * 4 + 1];
+   }
+   ResetAccumulation();
+   return true;
+}
+
 void Render3DPathTrace::SetLights(const std::vector<PtLight>& lights)
 {
    mLights = lights;
@@ -1819,6 +1968,33 @@ bool Render3DPathTrace::StepSamples(int width, int height, int numSamples, bool 
          bindBuf(5, mBlasNormalsBuf.tex, "uBlasNormals");
          bindBuf(6, mMaterialsBuf.tex, "uMaterials");
          bindBuf(8, mBlasUvsBuf.tex, "uBlasUvs");
+         // The grain body (Crumble): units 10 and 11.
+         const bool grain = mGrain.material >= 0 && mGrainSdfTex != 0 && mGrainNoiseTex != 0;
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uGrainMat"), grain ? mGrain.material : -1);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uGrainDebug"), mGrainDebug ? 1 : 0);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uGrainSdf"), 10);
+         glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uGrainNoise"), 11);
+         if (grain)
+         {
+            glActiveTexture(GL_TEXTURE10);
+            glBindTexture(GL_TEXTURE_3D, mGrainSdfTex);
+            glActiveTexture(GL_TEXTURE11);
+            glBindTexture(GL_TEXTURE_3D, mGrainNoiseTex);
+            const Grain::Field& f = mGrain.field;
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGSdfLo"), 1, mGrainSdfLo);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGSdfDims"), 1, mGrainSdfDims);
+            glUniform1f(INFINITE_UNIFORM_LOC(mProgTrace, "uGSdfH"), mGrainSdfH);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGBoundsLo"), 1, mGrain.lo);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGBoundsHi"), 1, mGrain.hi);
+            glUniform4f(INFINITE_UNIFORM_LOC(mProgTrace, "uGA"), f.ell, f.sigRough, f.sigLoose, f.thin);
+            glUniform4f(INFINITE_UNIFORM_LOC(mProgTrace, "uGB"), f.fine, f.fall, f.start, f.width);
+            glUniform4f(INFINITE_UNIFORM_LOC(mProgTrace, "uGC"), f.patch, (float)f.radial, f.maxGrad, f.thickness);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGCentre"), 1, f.centre);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGDir"), 1, f.dir);
+            glUniform3fv(INFINITE_UNIFORM_LOC(mProgTrace, "uGOff"), 1, f.off);
+            glUniform4f(INFINITE_UNIFORM_LOC(mProgTrace, "uGColor"), mGrain.color[0], mGrain.color[1], mGrain.color[2], mGrain.tint);
+            glUniform2f(INFINITE_UNIFORM_LOC(mProgTrace, "uGLook"), mGrain.speckle, mGrain.roughness);
+         }
          glActiveTexture(GL_TEXTURE9);
          glBindTexture(GL_TEXTURE_2D, mAtlas.tex);
          glUniform1i(INFINITE_UNIFORM_LOC(mProgTrace, "uAtlas"), 9);
@@ -1888,6 +2064,10 @@ bool Render3DPathTrace::StepSamples(int width, int height, int numSamples, bool 
    if (strip)
       glDisable(GL_SCISSOR_TEST);
 
+   glActiveTexture(GL_TEXTURE11);
+   glBindTexture(GL_TEXTURE_3D, 0);
+   glActiveTexture(GL_TEXTURE10);
+   glBindTexture(GL_TEXTURE_3D, 0);
    glActiveTexture(GL_TEXTURE9);
    glBindTexture(GL_TEXTURE_2D, 0);
    glActiveTexture(GL_TEXTURE8);

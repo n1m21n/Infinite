@@ -6,6 +6,7 @@
 
 #include "Bvh.h"
 #include "GLUtil.h"
+#include "GrainSurface.h"
 #include "Geometry3DNodes.h"
 #include "Mesh.h"
 #include "SceneNodes.h"
@@ -83,6 +84,22 @@ public:
                                float powerWatts, const float linearRgb[3] = nullptr);
       static PtLight PointWatts(const float pos[3], float powerWatts, const float linearRgb[3] = nullptr);
    };
+
+   // One Crumble body: the instance whose material id is `material` is marched as a grain surface
+   // (core/GrainSurface.h) in place of its triangles, which are then only its bounding box.
+   struct PtGrain
+   {
+      int material = -1;                 // -1: no grain body
+      unsigned long long sdfKey = 0;     // changes when the distance field does
+      Grain::Field field;
+      float lo[3] = {}, hi[3] = {};      // Grain::Bounds
+      float color[3] = { 0.5f, 0.4f, 0.3f }; // linear
+      float tint = 0.0f, speckle = 0.0f, roughness = 0.8f;
+   };
+   void SetGrain(const PtGrain& grain, const Grain::Distance* sdf);
+   static const Grain::Noise& GrainNoise(); // the one noise volume, built on first use
+   // GRAINTEST: (hit distance or -1, 1 if the grain body) per pixel centre, bottom row first.
+   bool DebugGrainDepth(int width, int height, std::vector<float>& outTGrain);
 
    Render3DPathTrace() = default;
    ~Render3DPathTrace();
@@ -239,4 +256,12 @@ private:
    float mBgOpacity = 1.0f;
 
    std::vector<PtLight> mLights;
+
+   PtGrain mGrain;
+   unsigned int mGrainSdfTex = 0, mGrainNoiseTex = 0;
+   unsigned long long mGrainSdfKey = 0;
+   float mGrainSdfLo[3] = {};
+   float mGrainSdfDims[3] = {};
+   float mGrainSdfH = 1.0f;
+   bool mGrainDebug = false;
 };

@@ -695,6 +695,47 @@ namespace app
 
    namespace
    {
+      using CrumbleParamsRow = params::Row<CrumbleNode>;
+      const CrumbleParamsRow kCrumbleParamsRows1[] = {
+         CrumbleParamsRow::Slider<&CrumbleNode::grain>("grain size", 0.004f, 0.08f),
+         CrumbleParamsRow::Slider<&CrumbleNode::crumble>("crumble", 0.0f, 1.0f),
+         CrumbleParamsRow::Choice<&CrumbleNode::from>("from", &CrumbleNode::FromNames),
+      };
+      const CrumbleParamsRow kCrumbleParamsRows2[] = {
+         CrumbleParamsRow::Slider<&CrumbleNode::edge>("front width", 0.02f, 1.5f),
+         CrumbleParamsRow::Slider<&CrumbleNode::patchy>("ragged", 0.0f, 1.0f),
+         CrumbleParamsRow::Slider<&CrumbleNode::scatter>("scatter", 0.0f, 0.3f),
+         CrumbleParamsRow::Slider<&CrumbleNode::thin>("thinning", 0.0f, 2.0f),
+         CrumbleParamsRow::Slider<&CrumbleNode::fall>("sag", 0.0f, 0.6f),
+         CrumbleParamsRow::Slider<&CrumbleNode::fine>("fine grains", 0.0f, 1.0f),
+         CrumbleParamsRow::Slider<&CrumbleNode::rough>("surface rough", 0.0f, 0.06f),
+         CrumbleParamsRow::SliderInt<&CrumbleNode::seed>("seed", 0, 100),
+      };
+      const CrumbleParamsRow kCrumbleParamsRows3[] = {
+         CrumbleParamsRow::Colour<&CrumbleNode::grainColor>("sand colour"),
+         CrumbleParamsRow::Slider<&CrumbleNode::tint>("sand amount", 0.0f, 1.0f),
+         CrumbleParamsRow::Slider<&CrumbleNode::speckle>("speckle", 0.0f, 1.0f),
+         CrumbleParamsRow::Slider<&CrumbleNode::grainRough>("sand roughness", 0.05f, 1.0f),
+      };
+   }
+
+   void DrawCrumbleParams(CrumbleNode* n)
+   {
+      ImGui::TextDisabled("%s", T("shows in Render 3D, engine Path trace"));
+      Ui::DrawParams(n, kCrumbleParamsRows1);
+      {
+         Ui::Section s("front", app::kParamWidth, true);
+         Ui::DrawParams(n, kCrumbleParamsRows2);
+      }
+      {
+         Ui::Section s("grains look", app::kParamWidth, true);
+         Ui::DrawParams(n, kCrumbleParamsRows3);
+      }
+   }
+
+
+   namespace
+   {
       using WrapParamsRow = params::Row<WrapNode>;
       const WrapParamsRow kWrapParamsRows[] = {
          WrapParamsRow::Slider<&WrapNode::offset>("offset", params::Wrap::offset_lo, params::Wrap::offset_hi),
