@@ -39,6 +39,7 @@ namespace Field
          SampleProgram& prog;
          FieldError& err;
          bool notesHost = false; // true only when compiling for a Field Notes node
+         bool noiseHost = false; // Field Effect: rand() is allowed (white noise)
          // Spectral Field host: the kernel runs once per STFT bin and sees
          // mag/phase/freq instead of in/out (docs/plans/spectral-field).
          bool spectralHost = false;
@@ -536,10 +537,10 @@ namespace Field
          }
          if (c == "rand")
          {
-            if (!ctx.notesHost && !ctx.spectralHost)
+            if (!ctx.notesHost && !ctx.spectralHost && !ctx.noiseHost)
             {
-               ctx.Fail("rand() needs a Field Notes node", call.span,
-                        "the sample domain has no random source outside Field Notes");
+               ctx.Fail("rand() needs a Field Effect or Field Notes node", call.span,
+                        "Field Synth has no random source");
                return 0;
             }
             if (!call.args.empty())
@@ -1538,7 +1539,8 @@ namespace Field
                                SampleProgram& outProgram,
                                FieldError& outError,
                                bool notesHost,
-                               bool spectralHost)
+                               bool spectralHost,
+                               bool noiseHost)
    {
       outProgram = SampleProgram{};
       outError.Clear();
@@ -1559,6 +1561,7 @@ namespace Field
 
       Ctx ctx { outProgram, outError };
       ctx.notesHost = notesHost;
+      ctx.noiseHost = noiseHost;
       ctx.spectralHost = spectralHost;
       Scope scope;
       TableScope tableScope;
@@ -1699,9 +1702,10 @@ namespace Field
                               const SampleProgram* previous,
                               SampleProgram& outProgram,
                               FieldError& outError,
-                              bool notesHost)
+                              bool notesHost,
+                              bool noiseHost)
    {
-      return CompileRegisterProgram(code, previous, outProgram, outError, notesHost, false);
+      return CompileRegisterProgram(code, previous, outProgram, outError, notesHost, false, noiseHost);
    }
 
    bool CompileSpectralProgram(const std::string& code,
@@ -1709,6 +1713,6 @@ namespace Field
                                 SampleProgram& outProgram,
                                 FieldError& outError)
    {
-      return CompileRegisterProgram(code, previous, outProgram, outError, false, true);
+      return CompileRegisterProgram(code, previous, outProgram, outError, false, true, false);
    }
 }

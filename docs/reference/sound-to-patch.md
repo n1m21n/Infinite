@@ -58,6 +58,11 @@ A `.field` file is run as a Field Effect with the reference as its input, withou
 `--tune`, its `param` knobs are searched to lower the error and the found values are written back as the
 defaults; the structure stays the agent's.
 
+Noise is `rand()`: a new number from 0 to 1 every sample, so `rand() * 2.0 - 1.0` is white noise. Shape it with
+`svf_lp`, `svf_hp`, `svf_bp` or `onepole` and an `exp` envelope for snares, breath or a beater's click. It is the
+same every time the patch plays. Two takes of the same noisy sound already score about 7, so a score near that is
+as close as noise can be measured.
+
 A kernel has a size limit (about ten separate tones). For more, chain Field Effect nodes, each `out = in + ...`:
 tune the first, save its sound with `--out stage1.wav`, then tune the next with `--in stage1.wav`.
 

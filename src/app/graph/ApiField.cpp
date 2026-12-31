@@ -124,7 +124,7 @@ namespace app::api
          if (IsSample(k.kind))
          {
             const bool ok = k.kind == "spectral" ? CompileSpectralProgram(k.code, nullptr, k.sample, k.error)
-                                                 : CompileSampleProgram(k.code, nullptr, k.sample, k.error, k.kind == "notes");
+                                                 : CompileSampleProgram(k.code, nullptr, k.sample, k.error, k.kind == "notes", k.kind == "effect");
             if (!ok)
                return false;
             for (const auto& p : k.sample.params)

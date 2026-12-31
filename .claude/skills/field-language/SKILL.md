@@ -357,6 +357,10 @@ will look different after step 2. It goes in the release notes. See
 [`field-testing`](../field-testing/SKILL.md) §4 for how the golden-value corpus
 is re-baselined across that break without losing its value as a regression net.
 
+**The sample domain's `rand()`** is a different thing: a per-sample generator (xorshift32), allowed in Field
+Notes and Field Effect (`noiseHost` in `CompileSampleProgram`), not in Field Synth. In Field Effect each
+channel starts from `kSampleNoiseSeed`, so the noise is the same left and right and the same on every load.
+
 ## 13. Worked examples
 
 **Frame — a value that follows the transport.**

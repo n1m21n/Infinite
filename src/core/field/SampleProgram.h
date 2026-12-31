@@ -20,6 +20,7 @@ namespace Field
    static constexpr int kSampleMaxRegs = 128;
    static constexpr int kSampleMaxStateCells = 128;
    static constexpr int kSampleMaxParams = 128; // mirrors ParamMailbox::kMaxParams
+   static constexpr uint32_t kSampleNoiseSeed = 0x2545F491u; // where every rand() stream starts
    static constexpr int kSampleMaxUnroll = 64;  // for/map-style unroll cap, matches step 8's convention
 
    // Fixed per-voice/per-channel DSP intrinsic state pool: 32 slots * 4 floats

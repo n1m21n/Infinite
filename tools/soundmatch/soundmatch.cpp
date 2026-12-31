@@ -254,6 +254,18 @@ namespace
       Check(k.Render(click, { 0.5 }, out) && std::fabs(out.l[100 + 24000] - 1.0f) < 1e-4f, "0.5 s delay lands on sample 24000");
       Check(!k.Compile("out = allpass(in, 10, 0.0, 100000)\n", error), "a line over the cap is refused");
 
+      // Noise: rand() is there, sounds the same every run, and is one stream on both sides.
+      Check(k.Compile("out = rand() * 2.0 - 1.0\n", error), "rand() compiles in a Field Effect");
+      Clip stereo = click, again2;
+      stereo.r[100] = 0.0f;
+      const bool ran = k.Render(stereo, {}, out) && k.Render(stereo, {}, again2);
+      double sum = 0.0, power = 0.0;
+      for (float v : out.l)
+         sum += v, power += (double)v * v;
+      const double frames = std::max<size_t>(1, out.l.size());
+      Check(ran && out.l == again2.l && out.l == out.r, "noise repeats and is the same left and right");
+      Check(std::fabs(sum / frames) < 0.02 && std::fabs(std::sqrt(power / frames) - 0.577) < 0.02, "noise is white's level");
+
       // The loss: nothing for the same sound, something for a different one.
       const Target same(dry, dry);
       Check(same.Compare(dry).total < 1e-9, "identical sounds score 0");

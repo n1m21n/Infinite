@@ -401,7 +401,7 @@ env = if(noteOn > 0.5, noteVel, env * 0.999) // jump to the velocity, then decay
 | `noteNum` | MIDI note number of the incoming note (reads 0.0 with no note input) |
 | `tick(div)` | 1.0 for the one sample where the beat crosses a multiple of `div` (in beats, for example `1/16`), else 0.0 |
 | `deg(d)` | MIDI note for scale degree `d` under the node's Root and Scale; degree 0 at root C is middle C (60) |
-| `rand()` | a random number from 0 to 1; only valid in a Field Notes node |
+| `rand()` | a random number from 0 to 1, a new one each sample in Field Effect (white noise: `rand() * 2 - 1`); Field Notes and Field Effect only |
 | `note(pitch, vel, len)` | inside an `if`, sends a note out; `len` is in beats, 0 holds as long as the incoming note |
 
 These names are reserved, so you cannot declare a param, state cell or assignment with them.

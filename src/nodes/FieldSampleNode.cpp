@@ -36,6 +36,8 @@ public:
       std::memset(mTableBuffer, 0, sizeof(mTableBuffer));
       std::memset(mTableSwapBuffer, 0, sizeof(mTableSwapBuffer));
       std::memset(mDspState, 0, sizeof(mDspState));
+      for (uint32_t& r : mRng)
+         r = Field::kSampleNoiseSeed;
    }
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
@@ -221,6 +223,7 @@ public:
             rin.delayCursors = mDelayCursors[ch];
             rin.tableBuf = mTableBuffer[ch];
             rin.dspState = mDspState[ch];
+            rin.rng = &mRng[ch];
 
             float sampleAcc = Field::RunSampleProgram(*mActiveProgram, rin, regs);
             std::memcpy(mStateCur[ch], mStateNext[ch], sizeof(mStateCur[ch]));
@@ -378,6 +381,8 @@ private:
 
    double mSampleRate = 44100.0;
    double mAbsSampleCounter = 0.0;
+   // rand(): the same stream on both channels, so noise sits in the centre.
+   uint32_t mRng[kMaxChannels];
 };
 
 // -------------------------------------------------------------- presets
@@ -921,7 +926,7 @@ bool FieldSampleNode::Apply()
    auto newProgram = std::make_unique<Field::SampleProgram>();
    Field::FieldError err;
    const Field::SampleProgram* prevForTransplant = mLastCompiled.valid ? &mLastCompiled : nullptr;
-   if (!Field::CompileSampleProgram(code, prevForTransplant, *newProgram, err))
+   if (!Field::CompileSampleProgram(code, prevForTransplant, *newProgram, err, /*notesHost*/ false, /*noiseHost*/ true))
    {
       mLastError = err.message + " at line " + std::to_string(err.span.line) + ", col " + std::to_string(err.span.col);
       return false;

@@ -82,7 +82,7 @@ bool Kernel::Compile(const std::string& code, std::string& error)
    mImpl->program = Field::SampleProgram{};
    mImpl->knobs.clear();
    Field::FieldError err;
-   if (!Field::CompileSampleProgram(code, nullptr, mImpl->program, err))
+   if (!Field::CompileSampleProgram(code, nullptr, mImpl->program, err, false, /*noiseHost*/ true))
    {
       error = "line " + std::to_string(err.span.line) + ": " + err.message;
       if (!err.hint.empty())
@@ -129,6 +129,8 @@ bool Kernel::Render(const Clip& in, const std::vector<double>& values, Clip& out
       int cursors[Field::kSampleMaxDelayLines] = {};
 
       Field::SampleRuntimeInput rin;
+      uint32_t rng = Field::kSampleNoiseSeed;
+      rin.rng = &rng;
       rin.sr = (float)in.sampleRate;
       rin.paramVals = params;
       rin.stateCur = cur;
@@ -463,6 +465,8 @@ std::string AgentPrompt(const Probes& p)
       "Delay: allpass(x, delaySamples, g) is a Schroeder allpass with a fractional, modulatable delay (up to 4096 "
       "samples); with g = 0.0 it is a plain delay. allpass(x, delaySamples, g, maxSamples) reserves a longer line "
       "(all lines together at most 65000). For feedback, keep the value in a state and add it to the next input.\n"
+      "Noise: rand() is white noise from 0 to 1 (use rand() * 2.0 - 1.0 for a signal around zero), a new value "
+      "every sample. Shape it with the filters and an exp(-n / sr * rate) envelope.\n"
       "Reserved names: in out sr n freq gate beat noteOn notePitch noteVel noteNum. No `for` over samples, no "
       "arrays needed, no `;`. Comments start with //.\n\n"
       "Example (a tremolo):\n```\nparam float rate = 4.0 [0.2, 15.0]\nparam float depth = 0.5 [0.0, 1.0]\n"
