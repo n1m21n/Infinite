@@ -15,8 +15,8 @@ if [[ ${2:-} == preview ]]; then
   if [[ $name == *.strip ]]; then
     # the strip at thumbnail size: shows whether the sound really drives the knobs
     python3 "$dir/patches/make_sound.py" "$dir/patches/${name%.strip}.wav"
-    sed -e 's/^  f width 800$/  f width 240/' -e 's/^  f height 600$/  f height 180/' -e 's/^  i ptSamples 64$/  i ptSamples 8/' "$patch" > work/preview.inf
-    timeout 3000 xvfb-run -a $bin --render work/preview.inf work/prev.mp4 --duration 6 --fps 2 > work/log.txt 2>&1
+    sed -e 's/^  f width 800$/  f width 240/' -e 's/^  f height 600$/  f height 180/' -e 's/^  i ptSamples 64$/  i ptSamples 8/' "$patch" > "$dir/patches/zz_preview.inf"
+    timeout 3000 xvfb-run -a $bin --render "$dir/patches/zz_preview.inf" work/prev.mp4 --duration 6 --fps 2 > work/log.txt 2>&1
     ffmpeg -loglevel error -y -i work/prev.mp4 -vf "scale=240:-1,tile=4x3:padding=4:color=0x101014" -frames:v 1 "out/$name.preview.png" || tail -c 3000 work/log.txt > "out/$name.preview.log.txt"
     exit 0
   fi

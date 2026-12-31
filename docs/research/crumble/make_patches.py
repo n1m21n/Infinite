@@ -160,7 +160,7 @@ def porcelain(p):
 def knot_strip(p):
     """The gilded knot with a sound driving how far it has crumbled and how far the grains fly."""
     gilded_knot(p)
-    p.node("Modulators", "Audio File", "song", s=dict(path="docs/research/crumble/patches/knot.wav"),
+    p.node("Modulators", "Audio File", "song", s=dict(path="knot.wav"),
            b=dict(loop=0, followTransport=1, monitor=1))
     p.node("Modulators", "Audio Analyze", "ears", f=dict(gain=1.0, attack=0.6, release=0.25))
     p.wire("aud", "ears", "audio", "song")

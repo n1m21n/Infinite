@@ -9,7 +9,7 @@ on:
     paths: ['.github/workflows/crumble-render.yml', 'docs/research/crumble/trigger']
 
 concurrency:
-  group: crumble-render
+  group: crumble-render-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -64,6 +64,7 @@ jobs:
           retention-days: 1
       - id: list
         run: |
+          if grep -q strip docs/research/crumble/trigger; then echo 'patches=["knot.strip"]' >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "patches=$(cd docs/research/crumble/patches && ls *.inf 2>/dev/null | sed 's/\.inf$//' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
   render:

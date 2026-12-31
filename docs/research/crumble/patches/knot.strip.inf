@@ -89,7 +89,7 @@ node 10 Modulators Audio File
   b loop 0
   b followTransport 1
   b monitor 1
-  s path docs/research/crumble/patches/knot.wav
+  s path knot.wav
 end
 node 11 Modulators Audio Analyze
   id ears
