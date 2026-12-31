@@ -1,0 +1,239 @@
+// The plate kernel on its own: cost, stability, and what a harder hit does.
+//
+//   g++ -std=c++17 -O3 -I src tools/plate/plate.cpp -o plate
+//   ./plate bench            CPU per voice against mode count, at 48 kHz
+//   ./plate check            energy, stability and hit-strength checks (exit 1 on failure)
+//   ./plate render OUT.wav FORCE [MODES] [BASEHZ]
+
+#include "audio/dsp/PlateKernel.h"
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+#include <string>
+#include <vector>
+
+using namespace PlateDsp;
+
+namespace
+{
+std::vector<float> Run(const Config& c, const Strike& s, double seconds, bool linear = false, double* maxDrift = nullptr)
+{
+   auto p = std::make_unique<Plate>();
+   p->Setup(c);
+   p->SetLinear(linear);
+   static float pl[kMaxModes], pr[kMaxModes];
+   p->Pickup(pl, 0.57f, 0.64f);
+   p->Pickup(pr, 0.71f, 0.38f);
+   p->Hit(s);
+   std::vector<float> out((size_t)(seconds * c.sampleRate));
+   for (size_t i = 0; i < out.size(); i++)
+   {
+      float l, r;
+      p->Step(pl, pr, l, r);
+      out[i] = l;
+      if (maxDrift && i > 480)
+         *maxDrift = std::max(*maxDrift, std::fabs(p->Drift()));
+   }
+   return out;
+}
+
+// Share of the energy above `hz` in a slice (plain DFT bins, Hann window).
+double ShareAbove(const std::vector<float>& x, size_t from, size_t n, double sr, double hz)
+{
+   double hi = 0.0, all = 0.0;
+   for (size_t k = 1; k < n / 2; k++)
+   {
+      double re = 0.0, im = 0.0;
+      const double w = 6.283185307179586 * k / n;
+      for (size_t i = 0; i < n; i++)
+      {
+         const double v = x[from + i] * (0.5 - 0.5 * std::cos(6.283185307179586 * i / n));
+         re += v * std::cos(w * i);
+         im += v * std::sin(w * i);
+      }
+      const double e = re * re + im * im;
+      all += e;
+      if (k * sr / n > hz)
+         hi += e;
+   }
+   return all > 0.0 ? hi / all : 0.0;
+}
+
+// Strongest frequency near `near` Hz in a slice.
+double PeakHz(const std::vector<float>& x, size_t from, size_t n, double sr, double lo, double hi)
+{
+   double best = 0.0, at = lo;
+   for (double f = lo; f <= hi; f += 0.25)
+   {
+      double re = 0.0, im = 0.0;
+      const double w = 6.283185307179586 * f / sr;
+      for (size_t i = 0; i < n; i++)
+      {
+         const double v = x[from + i] * (0.5 - 0.5 * std::cos(6.283185307179586 * i / n));
+         re += v * std::cos(w * i);
+         im += v * std::sin(w * i);
+      }
+      if (re * re + im * im > best)
+         best = re * re + im * im, at = f;
+   }
+   return at;
+}
+
+void Wav(const std::string& path, const std::vector<float>& x, int sr)
+{
+   float peak = 1e-9f;
+   for (float v : x)
+      peak = std::max(peak, std::fabs(v));
+   FILE* f = std::fopen(path.c_str(), "wb");
+   if (!f)
+      return;
+   const uint32_t bytes = (uint32_t)(x.size() * 2), riff = 36 + bytes, fmt = 16, rate = (uint32_t)sr, br = rate * 2;
+   const uint16_t pcm = 1, ch = 1, align = 2, bits = 16;
+   std::fwrite("RIFF", 1, 4, f);
+   std::fwrite(&riff, 4, 1, f);
+   std::fwrite("WAVEfmt ", 1, 8, f);
+   std::fwrite(&fmt, 4, 1, f);
+   std::fwrite(&pcm, 2, 1, f);
+   std::fwrite(&ch, 2, 1, f);
+   std::fwrite(&rate, 4, 1, f);
+   std::fwrite(&br, 4, 1, f);
+   std::fwrite(&align, 2, 1, f);
+   std::fwrite(&bits, 2, 1, f);
+   std::fwrite("data", 1, 4, f);
+   std::fwrite(&bytes, 4, 1, f);
+   for (float v : x)
+   {
+      const int16_t s = (int16_t)std::lrint(v / peak * 29000.0f);
+      std::fwrite(&s, 2, 1, f);
+   }
+   std::fclose(f);
+   std::printf("%s peak %.4g\n", path.c_str(), peak);
+}
+
+int Bench()
+{
+   std::printf("modes  side    grid    top Hz   linear %%core   nonlinear %%core\n");
+   for (int want : { 30, 60, 90, 120, 180, 240, 320 })
+   {
+      Config c;
+      c.maxModes = want;
+      c.topHz = 21000.0;
+      auto p = std::make_unique<Plate>();
+      p->Setup(c);
+      double load[2];
+      for (int mode = 0; mode < 2; mode++)
+      {
+         const auto t0 = std::chrono::steady_clock::now();
+         const auto x = Run(c, Strike { 4.0f, 0.5f }, 2.0, mode == 0);
+         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+         load[mode] = 100.0 * sec / 2.0;
+         if (!std::isfinite(x.back()))
+            return 1;
+      }
+      std::printf("%5d  %2dx%-2d  %2dx%-2d  %7.0f   %8.2f       %8.2f\n", p->Modes(), p->SideX(), p->SideY(), p->GridX(),
+                  p->GridY(), p->HighestHz(), load[0], load[1]);
+   }
+   return 0;
+}
+
+int Check()
+{
+   int failed = 0;
+   auto check = [&](bool ok, const char* what, double value)
+   {
+      std::printf("%s  %-52s %g\n", ok ? "ok  " : "FAIL", what, value);
+      failed += !ok;
+   };
+
+   // Lossless: the discrete energy must stay put after the strike, however hard.
+   for (float force : { 0.05f, 1.0f, 8.0f, 60.0f })
+   {
+      Config c;
+      c.t60Low = c.t60High = 1e9;
+      auto p = std::make_unique<Plate>();
+      p->Setup(c);
+      static float pl[kMaxModes];
+      p->Pickup(pl, 0.57f, 0.64f);
+      p->Hit(Strike { force, 0.6f });
+      float l, r;
+      for (int i = 0; i < 960; i++)
+         p->Step(pl, pl, l, r);
+      const double e0 = p->Energy();
+      double worst = 0.0;
+      bool finite = true;
+      for (int i = 0; i < 96000; i++)
+      {
+         p->Step(pl, pl, l, r);
+         finite = finite && std::isfinite(l);
+         if (i % 100 == 0)
+            worst = std::max(worst, std::fabs(p->Energy() - e0) / e0);
+      }
+      std::printf("      force %g, energy %g\n", force, e0);
+      check(finite && worst < 0.02, "lossless energy drifts by less than 2 %", worst);
+   }
+
+   {
+      Config c;
+      c.t60Low = 0.3;
+      c.t60High = 0.1;
+      auto p = std::make_unique<Plate>();
+      p->Setup(c);
+      static float pl[kMaxModes];
+      p->Pickup(pl, 0.57f, 0.64f);
+      p->Hit(Strike { 8.0f, 0.6f });
+      float l, r;
+      for (int i = 0; i < 48000 * 3; i++)
+         p->Step(pl, pl, l, r);
+      check(p->Quiet() && l == 0.0f, "a rung-down plate stops and costs nothing", p->Quiet());
+      p->Hit(Strike { 1.0f, 0.6f });
+      p->Tune(140.0, 4.0, 1.0);
+      for (int i = 0; i < 4800; i++)
+         p->Step(pl, pl, l, r);
+      check(!p->Quiet() && std::isfinite(l), "and wakes, retuned, on the next hit", l);
+   }
+
+   Config c;
+   c.t60Low = 4.0;
+   double drift = 0.0;
+   const auto soft = Run(c, Strike { 0.02f, 1.0f }, 2.0);
+   const auto softLin = Run(c, Strike { 0.02f, 1.0f }, 2.0, true);
+   const auto hard = Run(c, Strike { 20.0f, 1.0f }, 2.0, false, &drift);
+   double diff = 0.0, ref = 0.0;
+   for (size_t i = 0; i < 24000; i++)
+      diff += std::pow(soft[i] - softLin[i], 2), ref += std::pow(softLin[i], 2);
+   check(diff / ref < 0.05, "a soft hit rings like the linear plate (error share)", diff / ref);
+   const double softHi = ShareAbove(soft, 4800, 4096, 48000, 1500), hardHi = ShareAbove(hard, 4800, 4096, 48000, 1500);
+   std::printf("      energy above 1.5 kHz at 100 ms: soft %.3g, hard %.3g\n", softHi, hardHi);
+   check(hardHi > 3.0 * softHi, "a hard hit throws energy upward (times soft)", hardHi / std::max(1e-12, softHi));
+   const double early = PeakHz(hard, 9600, 8192, 48000, 70, 260), late = PeakHz(hard, 81000, 8192, 48000, 70, 260);
+   const double softEarly = PeakHz(soft, 9600, 8192, 48000, 70, 260), softLate = PeakHz(soft, 81000, 8192, 48000, 70, 260);
+   std::printf("      strongest low tone: soft %.2f -> %.2f Hz, hard %.2f -> %.2f Hz\n", softEarly, softLate, early, late);
+   check(std::fabs(softEarly - softLate) < 0.6, "a soft hit holds its pitch (Hz)", softEarly - softLate);
+   check(drift < 0.2, "psi stays with sqrt(2V) (largest relative gap)", drift);
+   std::printf(failed ? "%d checks FAILED\n" : "all checks passed\n", failed);
+   return failed ? 1 : 0;
+}
+} // namespace
+
+int main(int argc, char** argv)
+{
+   const std::string mode = argc > 1 ? argv[1] : "";
+   if (mode == "bench")
+      return Bench();
+   if (mode == "check")
+      return Check();
+   if (mode == "render" && argc > 3)
+   {
+      Config c;
+      if (argc > 4)
+         c.maxModes = std::atoi(argv[4]);
+      if (argc > 5)
+         c.baseHz = std::atof(argv[5]);
+      Wav(argv[2], Run(c, Strike { (float)std::atof(argv[3]), 0.8f }, 4.0), 48000);
+      return 0;
+   }
+   std::printf("plate bench | check | render OUT.wav FORCE [MODES] [BASEHZ]\n");
+   return 2;
+}
