@@ -93,7 +93,7 @@ node 10 Modulators Audio File
 end
 node 11 Modulators Audio Analyze
   id ears
-  f gain 1.0
+  f gain 1.6
   f attack 0.6
   f release 0.25
 end

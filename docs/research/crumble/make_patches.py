@@ -162,7 +162,7 @@ def knot_strip(p):
     gilded_knot(p)
     p.node("Modulators", "Audio File", "song", s=dict(path="knot.wav"),
            b=dict(loop=0, followTransport=1, monitor=1))
-    p.node("Modulators", "Audio Analyze", "ears", f=dict(gain=1.0, attack=0.6, release=0.25))
+    p.node("Modulators", "Audio Analyze", "ears", f=dict(gain=1.6, attack=0.6, release=0.25))
     p.wire("aud", "ears", "audio", "song")
     # a headless movie only runs the sound when the Output carries it
     p.wire("aud", "out", 1, "song")
