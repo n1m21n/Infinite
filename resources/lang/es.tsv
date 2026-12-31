@@ -4912,3 +4912,11 @@ Sound to Patch...	Sonido a patch...
 Who writes the effect	Quién escribe el efecto
 Your own model server	Tu propio servidor de modelo
 or drop it on this window	o suéltalo en esta ventana
+How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	Cuánto dobla el metal un golpe a máxima velocidad: poco y resuena, mucho y el tono se desliza hasta romper en un estallido.
+How long the low ring lasts.	Cuánto dura la resonancia grave.
+How much sooner the high shimmer dies than the low ring.	Cuánto antes se apaga el brillo agudo que la resonancia grave.
+Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	Platillo y gong modelados físicamente: una placa fina de metal que se dobla de forma no lineal. Una nota la golpea y fija su tamaño. Los golpes suaves resuenan; los fuertes deslizan el tono y rompen en un estallido. crash fija hasta dónde llega un golpe a máxima velocidad, position y hardness cómo golpeas, decay y damp cómo resuena. Una sola placa: los golpes se suman a lo que aún suena.
+Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	Platillos y gongs modelados físicamente: los golpes suaves resuenan, los fuertes deslizan el tono y estallan.
+Semitones added to the note that strikes it.	Semitonos que se suman a la nota que la golpea.
+What you strike with: a soft mallet up to a stick tip.	Con qué golpeas: de una maza blanda a la punta de una baqueta.
+Where you strike: centre to edge. The edge wakes more of the plate.	Dónde golpeas: del centro al borde. El borde despierta más placa.

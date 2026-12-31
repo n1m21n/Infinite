@@ -135,6 +135,29 @@ struct Strike
    float x = 0.31f, y = 0.23f; // where, as a fraction of each side
 };
 
+// ---- what the Cymbal node's knobs mean (shared with tools/plate, so a fit carries over)
+
+constexpr int kNodeModes = 120; // about a third of one core on a 2.1 GHz x86; see tools/plate
+constexpr float kPickLx = 0.57f, kPickLy = 0.64f, kPickRx = 0.71f, kPickRy = 0.38f;
+
+// The strike force a full-velocity hit reaches. Around 1 the plate starts to bend.
+inline float MaxForce(float crash) { return 0.2f * std::pow(150.0f, crash); }
+
+// Level matching across `crash`: the plate's peak grows with force, then flattens as it breaks up.
+inline float OutputGain(float maxForce) { return 0.7f * std::pow(1.0f + maxForce / 6.0f, 0.6f) / (9.0f * maxForce); }
+
+inline Strike NodeStrike(float position, float hardness, float crash, float velocity)
+{
+   Strike s;
+   s.force = MaxForce(crash) * (0.03f + 0.97f * velocity * velocity);
+   s.ms = 4.0f * std::pow(0.04f, hardness) * (1.3f - 0.6f * velocity);
+   s.x = 0.5f - 0.42f * position;
+   s.y = 0.5f - 0.37f * position;
+   return s;
+}
+
+inline float NodeT60High(float decay, float damp) { return decay * 0.7f * std::pow(0.05f, damp); }
+
 class Plate
 {
    using Grid = float[kMaxGrid][kMaxGrid];

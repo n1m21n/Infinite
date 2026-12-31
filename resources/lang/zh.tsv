@@ -4913,3 +4913,11 @@ Sound to Patch...	声音转工程...
 Who writes the effect	由谁编写效果
 Your own model server	你自己的模型服务器
 or drop it on this window	或拖放到此窗口
+How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	满力度敲击让金属弯曲多少：低则余音清响，高则音高滑动并破开成镲响。
+How long the low ring lasts.	低频余音持续多久。
+How much sooner the high shimmer dies than the low ring.	高频闪烁比低频余音早多少消失。
+Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理建模的镲和锣：一块发生非线性弯曲的薄金属板。音符敲击它并决定其大小。轻敲清响；重敲时音高滑动并破响。crash 决定满力度敲击的程度，position 和 hardness 决定敲法，decay 和 damp 决定余音。只有一块板：新的敲击叠加在仍在振动的声音上。
+Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	物理建模的镲和锣：轻敲清响，重敲时音高滑动并破响。
+Semitones added to the note that strikes it.	在敲击音符上增加的半音数。
+What you strike with: a soft mallet up to a stick tip.	用什么敲：从软槌到鼓棒尖。
+Where you strike: centre to edge. The edge wakes more of the plate.	敲在哪里：从中心到边缘。边缘能让板的更多部分振动。

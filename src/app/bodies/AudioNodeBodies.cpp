@@ -681,6 +681,8 @@ namespace app
          DrawPianoBody(gn, n);
       else if (auto* n = dynamic_cast<MembraneNode*>(gn.node.get()))
          DrawMembraneBody(gn, n);
+      else if (auto* n = dynamic_cast<CymbalNode*>(gn.node.get()))
+         DrawCymbalBody(gn, n);
       else if (auto* n = dynamic_cast<AudioPluginNode*>(gn.node.get()))
          DrawPluginBody(gn, n);
       else if (auto* n = dynamic_cast<GenerateSamplesNode*>(gn.node.get()))

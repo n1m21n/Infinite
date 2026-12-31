@@ -2,6 +2,7 @@
 // speak at every setting, stop when let go, sound the same at every sample rate, and start on their own sample.
 // Each check is a fault that was found by measuring the instruments on 2026-12-26.
 #include "app/AppShared.h"
+#include "nodes/CymbalNode.h"
 #include "nodes/MembraneNode.h"
 #include "nodes/MetallicNode.h"
 #include "nodes/PianoNode.h"
@@ -323,6 +324,46 @@ bool RunPhysModelFixture()
       for (size_t i = (size_t)sr - 8; i < (size_t)sr + 64; i++)
          step = std::max(step, (double)std::fabs(y[i] - 3.0f * y[i - 1] + 3.0f * y[i - 2] - y[i - 3]));
       report(step < 0.004, "ninth handpan note over eight ringing: step %.5f (< 0.004)", step);
+   }
+
+   // 7. Cymbal: the note sets the size, soft hits ring clean, hard hits throw energy upward.
+   {
+      auto bright = [](const std::vector<float>& y, double rate, double from, double to)
+      {
+         // How fast the wave moves for its size: rises with the share of high frequencies.
+         double d = 0.0, e = 0.0;
+         for (size_t i = (size_t)(from * rate) + 1; i < (size_t)(to * rate) && i < y.size(); i++)
+         {
+            d += std::pow((double)y[i] - y[i - 1], 2);
+            e += std::pow((double)y[i], 2);
+         }
+         return e > 0.0 ? std::sqrt(d / e) : 0.0;
+      };
+      CymbalNode n;
+      n.crash = 0.8f;
+      const std::vector<float> soft = PlayPhys(n, sr, 1.0, { { 0.0, 48, 0.15f } });
+      CymbalNode h;
+      h.crash = 0.8f;
+      const std::vector<float> hard = PlayPhys(h, sr, 1.0, { { 0.0, 48, 1.0f } });
+      const double up = bright(hard, sr, 0.05, 0.4) / std::max(1e-9, bright(soft, sr, 0.05, 0.4));
+      report(up > 2.0, "cymbal hard hit against soft: %.1f times brighter (> 2)", up);
+      const double soft_dB = PhysLevel(soft, sr, 0.0, 0.5), hard_dB = PhysLevel(hard, sr, 0.0, 0.5);
+      report(soft_dB > -50.0 && hard_dB > soft_dB + 6.0 && hard_dB < 0.0, "cymbal levels soft %.1f, hard %.1f dB", soft_dB, hard_dB);
+      CymbalNode t;
+      t.crash = 0.1f;
+      const std::vector<float> ring = PlayPhys(t, sr, 1.5, { { 0.0, 48, 0.3f } });
+      const double cents = PhysCents(ring, sr, PhysNoteHz(48), 0.3, 1.3);
+      report(std::fabs(cents) <= 5.0, "cymbal lowest mode sits on the note: %+.1f c (<= 5)", cents);
+      CymbalNode q;
+      q.decay = 0.3f;
+      const std::vector<float> gone = PlayPhys(q, sr, 4.0, { { 0.0, 60 } });
+      const double tail = PhysLevel(gone, sr, 3.0, 4.0);
+      report(tail < -120.0 && !q.Ringing(), "cymbal rings out and stops: %.1f dB (< -120)", tail);
+      double worst = 0.0;
+      CymbalNode a, b;
+      worst = std::fabs(PhysLevel(PlayPhys(a, 48000.0, 0.5, { { 0.0, 48 } }), 48000.0, 0.0, 0.5) -
+                        PhysLevel(PlayPhys(b, 96000.0, 0.5, { { 0.0, 48 } }), 96000.0, 0.0, 0.5));
+      report(worst <= 2.5, "cymbal at 96 kHz against 48 kHz: %.1f dB apart (<= 2.5)", worst);
    }
 
    printf("PHYSMODELTEST %s\n", ok ? "OK" : "FAIL");

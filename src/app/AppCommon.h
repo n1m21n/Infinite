@@ -297,6 +297,7 @@ inline std::string TmpPath(const std::string& name)
 #include "nodes/WindNode.h"
 #include "nodes/PianoNode.h"
 #include "nodes/MembraneNode.h"
+#include "nodes/CymbalNode.h"
 #include "audio/Wavetable.h"
 #include "audio/AudioFileWriter.h"
 #include "nodes/NoteNodes.h"

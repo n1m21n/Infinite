@@ -4913,3 +4913,11 @@ Sound to Patch...	サウンドからパッチ...
 Who writes the effect	エフェクトを書くのは
 Your own model server	自分のモデルサーバー
 or drop it on this window	またはこのウィンドウにドロップ
+How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	最大ベロシティの打撃が金属をどれだけ曲げるか：小さいときれいに響き、大きいと音程が滑り、クラッシュに砕けます。
+How long the low ring lasts.	低い響きが続く長さ。
+How much sooner the high shimmer dies than the low ring.	高い輝きが低い響きよりどれだけ早く消えるか。
+Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理モデリングのシンバルとゴング：非線形にたわむ薄い金属板。ノートがそれを打ち、大きさを決めます。弱い打撃は響き、強い打撃は音程が滑ってクラッシュになります。crash は最大の打撃がどこまで行くか、position と hardness は打ち方、decay と damp は響き方を決めます。板は一枚：鳴っている音の上に打撃が重なります。
+Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	物理モデリングのシンバルとゴング：弱い打撃は響き、強い打撃は音程が滑ってクラッシュします。
+Semitones added to the note that strikes it.	打つノートに加える半音数。
+What you strike with: a soft mallet up to a stick tip.	何で打つか：柔らかいマレットからスティックの先まで。
+Where you strike: centre to edge. The edge wakes more of the plate.	どこを打つか：中心から縁まで。縁ほど板の多くが目を覚まします。

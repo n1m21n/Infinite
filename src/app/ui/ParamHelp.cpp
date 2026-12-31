@@ -12,7 +12,7 @@ namespace ParamHelp
       // Families, by type name (a node's category string differs between the palette, presets and
       // tests, so it is not used here).
       const char* const kSynths[] = {
-         "Analog", "Drum Sequencer", "Equation Synth", "FM", "Field Synth", "Generate Samples", "Grain Molder",
+         "Analog", "Cymbal", "Drum Sequencer", "Equation Synth", "FM", "Field Synth", "Generate Samples", "Grain Molder",
          "Granular", "Looper", "MPC", "Membrane", "Metallic", "Molder", "Oscillator", "Partials", "PaulStretch", "Piano",
          "Sampler", "Slicer", "Spectral Synth", "String", "Wave Terrain", "Wavetable", "Wind",
       };
@@ -116,6 +116,12 @@ namespace ParamHelp
       { "Piano", "hardness", I18N_KEY("How hard the hammer felt is: soft and round up to hard and bright.") },
       { "Piano", "decay", I18N_KEY("How long a held note sings.") },
       { "Piano", "tremolo", I18N_KEY("On the electric pianos, a wobble in volume or stereo position.") },
+      { "Cymbal", "position", I18N_KEY("Where you strike: centre to edge. The edge wakes more of the plate.") },
+      { "Cymbal", "hardness", I18N_KEY("What you strike with: a soft mallet up to a stick tip.") },
+      { "Cymbal", "crash", I18N_KEY("How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.") },
+      { "Cymbal", "tune", I18N_KEY("Semitones added to the note that strikes it.") },
+      { "Cymbal", "decay", I18N_KEY("How long the low ring lasts.") },
+      { "Cymbal", "damp", I18N_KEY("How much sooner the high shimmer dies than the low ring.") },
       { "Membrane", "position", I18N_KEY("Where across the head you strike: center to rim. Changes which drum modes ring.") },
       { "Membrane", "tension", I18N_KEY("How much a hard hit stretches the head sharp before settling back to pitch.") },
       { "Membrane", "tone", I18N_KEY("How hard the mallet or hand is: soft and warm up to sharp and bright.") },

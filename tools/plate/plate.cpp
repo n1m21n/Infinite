@@ -81,11 +81,12 @@ double PeakHz(const std::vector<float>& x, size_t from, size_t n, double sr, dou
    return at;
 }
 
-void Wav(const std::string& path, const std::vector<float>& x, int sr)
+void Wav(const std::string& path, const std::vector<float>& x, int sr, bool normalise = true)
 {
    float peak = 1e-9f;
    for (float v : x)
       peak = std::max(peak, std::fabs(v));
+   const float scale = normalise ? 29000.0f / peak : 32000.0f;
    FILE* f = std::fopen(path.c_str(), "wb");
    if (!f)
       return;
@@ -105,11 +106,37 @@ void Wav(const std::string& path, const std::vector<float>& x, int sr)
    std::fwrite(&bytes, 4, 1, f);
    for (float v : x)
    {
-      const int16_t s = (int16_t)std::lrint(v / peak * 29000.0f);
+      const int16_t s = (int16_t)std::lrint(std::clamp(v * scale, -32767.0f, 32767.0f));
       std::fwrite(&s, 2, 1, f);
    }
    std::fclose(f);
    std::printf("%s peak %.4g\n", path.c_str(), peak);
+}
+
+// A hit of the Cymbal node, as the node plays it (left pickup). `hz` is the note's frequency.
+int Node(const std::string& path, float hz, float position, float hardness, float crash, float decay, float damp,
+         float velocity, double seconds)
+{
+   auto p = std::make_unique<Plate>();
+   Config c;
+   c.maxModes = kNodeModes;
+   c.topHz = 20000.0;
+   c.baseHz = 40.0;
+   p->Setup(c);
+   static float pl[kMaxModes];
+   p->Pickup(pl, kPickLx, kPickLy);
+   p->Tune(hz, decay, NodeT60High(decay, damp));
+   p->Hit(NodeStrike(position, hardness, crash, velocity));
+   std::vector<float> out((size_t)(seconds * c.sampleRate));
+   const float gain = OutputGain(MaxForce(crash)) * 0.8f;
+   for (float& v : out)
+   {
+      float l, r;
+      p->Step(pl, pl, l, r);
+      v = l * gain;
+   }
+   Wav(path, out, 48000, false);
+   return 0;
 }
 
 int Bench()
@@ -234,6 +261,10 @@ int main(int argc, char** argv)
       Wav(argv[2], Run(c, Strike { (float)std::atof(argv[3]), 0.8f }, 4.0), 48000);
       return 0;
    }
+   if (mode == "node" && argc > 10)
+      return Node(argv[2], (float)std::atof(argv[3]), (float)std::atof(argv[4]), (float)std::atof(argv[5]), (float)std::atof(argv[6]),
+                  (float)std::atof(argv[7]), (float)std::atof(argv[8]), (float)std::atof(argv[9]), std::atof(argv[10]));
+   std::printf("plate node OUT.wav HZ POSITION HARDNESS CRASH DECAY DAMP VELOCITY SECONDS\n");
    std::printf("plate bench | check | render OUT.wav FORCE [MODES] [BASEHZ]\n");
    return 2;
 }

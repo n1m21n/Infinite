@@ -2099,6 +2099,15 @@ namespace params
       constexpr float decay_hi = 8.0f;
    }
 
+   // Cymbal (REGISTER_NODE CymbalNode)
+   namespace Cymbal
+   {
+      constexpr float decay_lo = 0.3f;
+      constexpr float decay_hi = 20.0f;
+      constexpr float tune_lo = -24.0f;
+      constexpr float tune_hi = 24.0f;
+   }
+
    // Wave Terrain (REGISTER_NODE WaveTerrainNode)
    namespace WaveTerrain
    {

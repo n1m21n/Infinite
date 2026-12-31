@@ -4919,3 +4919,11 @@ Sound to Patch...	Звук в патч...
 Who writes the effect	Кто пишет эффект
 Your own model server	Свой сервер модели
 or drop it on this window	или перетащите в это окно
+How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	Насколько удар в полную силу изгибает металл: мало — звенит, много — высота скользит и звук взрывается крэшем.
+How long the low ring lasts.	Сколько длится низкий звон.
+How much sooner the high shimmer dies than the low ring.	Насколько раньше гаснет высокое мерцание, чем низкий звон.
+Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	Физическая модель тарелки и гонга: тонкая металлическая пластина с нелинейным изгибом. Нота ударяет по ней и задаёт её размер. Тихие удары звенят; сильные скользят по высоте и взрываются крэшем. crash задаёт, как далеко заходит удар в полную силу, position и hardness — как вы бьёте, decay и damp — как она звенит. Пластина одна: удары накладываются на то, что ещё звучит.
+Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	Физические модели тарелок и гонгов: тихие удары звенят, сильные скользят по высоте и взрываются.
+Semitones added to the note that strikes it.	Полутоны, добавляемые к ударяющей ноте.
+What you strike with: a soft mallet up to a stick tip.	Чем бьёте: от мягкой колотушки до кончика палочки.
+Where you strike: centre to edge. The edge wakes more of the plate.	Куда бьёте: от центра к краю. Край будит больше пластины.

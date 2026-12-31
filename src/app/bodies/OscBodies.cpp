@@ -2386,6 +2386,39 @@ namespace app
    }
 
 
+   namespace
+   {
+      using CymbalBodyRow = params::Row<CymbalNode>;
+      const CymbalBodyRow kCymbalBodyRows1[] = {
+         CymbalBodyRow::Knob<&CymbalNode::position>("position", 0.0f, 1.0f).Fmt("%.2f"),
+         CymbalBodyRow::Knob<&CymbalNode::hardness>("hardness", 0.0f, 1.0f).Fmt("%.2f"),
+         CymbalBodyRow::Knob<&CymbalNode::crash>("crash", 0.0f, 1.0f).Fmt("%.2f"),
+         CymbalBodyRow::Knob<&CymbalNode::tune>("tune", params::Cymbal::tune_lo, params::Cymbal::tune_hi).Fmt("%.0f"),
+      };
+      const CymbalBodyRow kCymbalBodyRows2[] = {
+         CymbalBodyRow::Knob<&CymbalNode::decay>("decay", params::Cymbal::decay_lo, params::Cymbal::decay_hi).Fmt("%.2f s"),
+         CymbalBodyRow::Knob<&CymbalNode::damp>("damp", 0.0f, 1.0f).Fmt("%.2f"),
+      };
+   }
+
+   void DrawCymbalBody(GraphNode& gn, CymbalNode* n)
+   {
+      BeginAudioBody(gn.index, gn.category, kAudioNodeWidth, n->Ringing() ? "ringing" : "still");
+      {
+         AudioKnobRow row(tok::osc_wind_body_audio_knob_row_layout);
+         Ui::DrawKnobs(row, n, kCymbalBodyRows1);
+         row.End();
+      }
+      {
+         AudioKnobRow row(tok::osc_wind_body_audio_knob_row_layout);
+         Ui::DrawKnobs(row, n, kCymbalBodyRows2);
+         Ui::DrawKnob(row, n, CymbalBodyRow::Knob<&CymbalNode::volume>("volume", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
+         row.End();
+      }
+      EndAudioBody();
+   }
+
+
    // Three unison strings from the bridge pin (left) and the hammer under
    // them at an eighth of their length, lifted while a note is sounding.
    // ui-content-begin: instrument picture: keys/strings drawn as the instrument

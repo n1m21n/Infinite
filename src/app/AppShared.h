@@ -3906,6 +3906,7 @@ void DrawStringBody(GraphNode& gn, StringNode* n);
 void DrawWindBody(GraphNode& gn, WindNode* n);
 void DrawPianoBody(GraphNode& gn, PianoNode* n);
 void DrawMembraneBody(GraphNode& gn, MembraneNode* n);
+void DrawCymbalBody(GraphNode& gn, CymbalNode* n);
 
 void DrawWaveTerrainBody(GraphNode& gn, WaveTerrainNode* n);
 
