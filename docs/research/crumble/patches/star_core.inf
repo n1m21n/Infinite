@@ -36,6 +36,7 @@ end
 node 4 3D Plane
   id floor
   f posY -1.45
+  f rotX -90.0
   f scale 14.0
   f roughness 0.18
   f metallic 0.0
@@ -48,7 +49,7 @@ node 5 3D Render 3D
   f envIntensity 1.0
   f exposure 1.0
   i engine 1
-  i ptSamples 160
+  i ptSamples 96
   i ptBounces 6
   i tonemap 1
   b envAsBackground 0

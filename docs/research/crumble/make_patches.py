@@ -3,7 +3,7 @@
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-W, H, SPP = 1280, 960, 160
+W, H, SPP = 1280, 960, 96
 
 
 class Patch:
@@ -51,7 +51,7 @@ def stage(p, shapes, *, camera, lights=(), sky=None, studio=None, bg=(0.02, 0.02
     """Render 3D (path trace) with a camera, lights, optional softbox studio or sky, and an Output."""
     if floor is not None:
         colour, y, rough = floor
-        p.node("3D", "Plane", "floor", f=dict(posY=y, scale=14.0, roughness=rough, metallic=0.0), c={"color": colour})
+        p.node("3D", "Plane", "floor", f=dict(posY=y, rotX=-90.0, scale=14.0, roughness=rough, metallic=0.0), c={"color": colour})
         shapes = shapes + ["floor"]
     r = p.node("3D", "Render 3D", "render",
                f=dict(width=W, height=H, envIntensity=env_intensity, exposure=exposure),

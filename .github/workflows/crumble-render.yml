@@ -82,6 +82,13 @@ jobs:
         with:
           name: build
       - run: tar -xzf build.tgz
+      - name: Preview
+        run: |
+          .github/scripts/crumble-render.sh "${{ matrix.patch }}" preview
+      - name: Commit preview
+        run: |
+          .github/scripts/crumble-commit.sh out docs/research/crumble/preview "Crumble: preview ${{ matrix.patch }}"
+          rm -rf out
       - name: Render
         run: .github/scripts/crumble-render.sh "${{ matrix.patch }}"
       - name: Commit pictures

@@ -9,6 +9,15 @@ bin=build-linux/Infinite
 mkdir -p out work
 python3 tools/patch-layout.py "$patch" >/dev/null 2>&1 || true
 start=$(date +%s)
+if [[ ${2:-} == preview ]]; then
+  # a tiny quick render of a still, so a wrong scene shows in minutes and not after an hour
+  [[ $name == *.strip ]] && exit 0
+  sed -e 's/^  f width 1280$/  f width 400/' -e 's/^  f height 960$/  f height 300/' -e 's/^  i ptSamples 96$/  i ptSamples 12/' "$patch" > work/preview.inf
+  timeout 3000 xvfb-run -a $bin --frame work/preview.inf 0 work/prev/ > work/log.txt 2>&1
+  f=$(ls work/prev/*.png 2>/dev/null | head -1)
+  if [ -n "$f" ]; then cp "$f" "out/$name.preview.png"; else tail -c 3000 work/log.txt > "out/$name.preview.log.txt"; fi
+  exit 0
+fi
 if [[ $name == *.strip ]]; then
   base=${name%.strip}
   python3 "$dir/patches/make_sound.py" "$dir/patches/$base.wav"
