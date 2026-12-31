@@ -16,9 +16,11 @@ and a small correction keeps the auxiliary variable from drifting. The linear pa
 exact. The output passes a fixed two-pole high-pass at 2.5 times the lowest mode, since a disc
 radiates its low modes weakly.
 
-It follows the published plate equations and the standard scalar-auxiliary-variable method. The
-paper that prompted it (Zheleznov and Bilbao, arXiv 2608.06139) could not be read while building,
-so nothing here is checked against it.
+The equations, boundary conditions, grid rule and time stepping follow Zheleznov and Bilbao,
+arXiv 2608.06139 (CC BY 3.0). The paper's hosts were not reachable while building; its equations
+were passed on by a coordinating session that had read it, and the solver was not compared with the
+authors' results or code. Differences: 120 modes instead of their 127 to 1027, and the decay is set
+by two times (low and high), not by their two loss constants.
 
 ## Checks and cost
 

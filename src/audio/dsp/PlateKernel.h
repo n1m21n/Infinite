@@ -8,8 +8,9 @@
 //    w_tt + kappa^2 lap^2 w = kappa^2 L(w, F) + force - loss
 //    lap^2 F = -L(w, w),      L(a, b) = a_xx b_yy + a_yy b_xx - 2 a_xy b_xy
 //
-// w and F are sums of sine modes. The products are formed on a midpoint grid and projected back
-// (pseudospectral). The nonlinear energy is kappa^2 / 4 * |lap F|^2 >= 0, and the force is the
+// w is a sum of sine modes and F of cosine modes (zero normal slope of F and of lap F at the
+// edges, as in Zheleznov and Bilbao, arXiv 2608.06139, CC BY 3.0). The products are formed on a
+// midpoint grid and projected back (pseudospectral). The nonlinear energy is kappa^2 / 4 * |lap F|^2 >= 0, and the force is the
 // exact gradient of that discrete energy. Time stepping keeps psi = sqrt(2 V) as its own variable
 // (scalar auxiliary variable), which makes each step an explicit rank-one solve with a conserved,
 // non-negative discrete energy. A correction along the velocity stops psi drifting from sqrt(2 V).
@@ -116,6 +117,8 @@ inline void Mul(float* out, int outStride, const float* a, int aStride, int aSte
 constexpr int kMaxSide = 24;                             // modes along one side
 constexpr int kMaxGrid = 40;                             // grid points along one side
 constexpr int kMaxModes = kMaxSide * kMaxSide;
+constexpr int kRow = kMaxSide + 4;                       // the stress field has one more shape a side
+constexpr int kMaxStress = kRow * kRow;
 
 struct Config
 {
@@ -229,7 +232,8 @@ public:
       mStride = (mMy + 3) & ~3;
 
       // Both ways round: [mode][point] and [point][mode]. Unused modes of a side are zero.
-      for (int m = 0; m < kMaxSide; m++)
+      mFStride = (mMy + 1 + 3) & ~3;
+      for (int m = 0; m < kRow; m++)
          for (int i = 0; i < kMaxGrid; i++)
          {
             const bool liveX = m < mMx && i < mNx, liveY = m < mMy && i < mNy;
@@ -239,6 +243,17 @@ public:
             mCx[m][i] = mCxT[i][m] = liveX ? (float)(std::sqrt(2.0 / a) * kx * std::cos(kx * x)) : 0.0f;
             mSy[m][i] = mSyT[i][m] = liveY ? (float)(std::sqrt(2.0 / b) * std::sin(ky * y)) : 0.0f;
             mCy[m][i] = mCyT[i][m] = liveY ? (float)(std::sqrt(2.0 / b) * ky * std::cos(ky * y)) : 0.0f;
+            const double norm = m == 0 ? std::sqrt(0.5) : 1.0;
+            const double fx = m <= mMx && i < mNx ? std::sqrt(2.0 / a) * norm * std::cos(m * pi / a * x) : 0.0;
+            const double fy = m <= mMy && i < mNy ? std::sqrt(2.0 / b) * norm * std::cos(m * pi / b * y) : 0.0;
+            mFx[m][i] = mFxT[i][m] = (float)fx;
+            mFy[m][i] = mFyT[i][m] = (float)fy;
+         }
+      for (int m = 0; m <= mMx; m++)
+         for (int n = 0; n < mFStride; n++)
+         {
+            const double lam = sq(m * pi / a) + sq(n * pi / b);
+            mInvStress[m * mFStride + n] = n <= mMy && (m || n) ? (float)(1.0 / (lam * lam)) : 0.0f;
          }
       for (int m = 0; m < mMx; m++)
          for (int n = 0; n < mStride; n++)
@@ -247,7 +262,6 @@ public:
             const double lx = sq((m + 1) * pi / a), ly = sq((n + 1) * pi / b), lam = lx + ly;
             mLx[id] = (float)lx;
             mLy[id] = (float)ly;
-            mInvLam2[id] = (float)(1.0 / (lam * lam));
             mInside[id] = n < mMy && lam <= mLimit;
          }
       Tune(c.baseHz, c.t60Low, c.t60High);
@@ -275,7 +289,7 @@ public:
          mOn[i] = on ? 1.0f : 0.0f;
          mA1[i] = on ? (float)(2.0 * r * std::cos(wd * k)) : 0.0f;
          mA2[i] = (float)(r * r);
-         mStep[i] = (float)(k * k * r);
+         mStep[i] = (float)(k * k * 0.5 * (1.0 + r * r));
          if (!on)
             mQ[i] = mQPrev[i] = mStrikeShape[i] = 0.0f;
       }
@@ -326,15 +340,13 @@ public:
          v2 = Gradient(); // fills mG with dV/dq, returns 2 V
 
       const double root = std::sqrt(v2 + 1e-12);
-      // g = grad V / sqrt(2V), plus a push along the velocity that brings psi back to sqrt(2V).
-      double vv = 0.0;
+      // g = grad V / sqrt(2V), plus a push along the signs of the velocity that brings psi back to
+      // sqrt(2V).
+      double sum = 0.0;
       for (int i = 0; i < total; i++)
-      {
-         const double v = mQ[i] - mQPrev[i];
-         vv += v * v;
-      }
+         sum += std::fabs((double)mQ[i] - mQPrev[i]);
       const double gain = linear ? 0.0 : 1.0 / root;
-      const double fix = (!linear && vv > 1e-20) ? kDriftRate * mK * (root - mPsi) / vv : 0.0;
+      const double fix = (!linear && sum > 1e-12) ? kDriftRate * mK * (root - mPsi) / sum : 0.0;
       mDrift = linear ? 0.0 : (mPsi - root) / (root + 1e-9);
 
       float force = 0.0f;
@@ -348,7 +360,8 @@ public:
       double gr = 0.0, gq = 0.0, gg = 0.0;
       for (int i = 0; i < total; i++)
       {
-         const float g = (float)(mG[i] * gain + (mQ[i] - mQPrev[i]) * fix) * mOn[i];
+         const float v = mQ[i] - mQPrev[i];
+         const float g = (float)(mG[i] * gain + (v > 0.0f ? fix : v < 0.0f ? -fix : 0.0)) * mOn[i];
          mG[i] = g;
          const float r = mA1[i] * mQ[i] - mA2[i] * mQPrev[i] + mStep[i] * force * mStrikeShape[i];
          mNext[i] = r;
@@ -418,7 +431,7 @@ public:
 private:
    static double sq(double v) { return v * v; }
    static constexpr double kForceScale = 1.0;
-   static constexpr double kDriftRate = 2000.0; // per second
+   static constexpr double kDriftRate = 1000.0; // per second
 
    void Shape(float* out, float x, float y) const
    {
@@ -435,22 +448,23 @@ private:
    // so each pass works on half the points and mirrors the rest. Grids are stored [y][x].
 
    // grid[j][i] = sum_m sum_n coef[m][n] * X_m(x_i) * Y_n(y_j)
-   void ToGrid(const float* coef, const float (*xT)[kMaxSide], const float (*yT)[kMaxSide], bool cosine, Grid grid)
+   void ToGrid(const float* coef, const float (*xT)[kRow], const float (*yT)[kRow], bool cosine, Grid grid, int mx, int my,
+               int stride)
    {
       const int hx = mNx / 2, hy = mNy / 2;
       const float sign = cosine ? -1.0f : 1.0f;
-      float even[kMaxGrid / 2][kMaxSide], odd[kMaxGrid / 2][kMaxSide], tr[kMaxSide][kMaxGrid];
-      Mul(even[0], kMaxSide, xT[0], kMaxSide, 2, coef, 2 * mStride, (mMx + 1) / 2, hx, mStride);
-      Mul(odd[0], kMaxSide, xT[0] + 1, kMaxSide, 2, coef + mStride, 2 * mStride, mMx / 2, hx, mStride);
+      float even[kMaxGrid / 2][kRow], odd[kMaxGrid / 2][kRow], tr[kRow][kMaxGrid];
+      Mul(even[0], kRow, xT[0], kRow, 2, coef, 2 * stride, (mx + 1) / 2, hx, stride);
+      Mul(odd[0], kRow, xT[0] + 1, kRow, 2, coef + stride, 2 * stride, mx / 2, hx, stride);
       for (int i = 0; i < hx; i++)
-         for (int n = 0; n < mStride; n++)
+         for (int n = 0; n < stride; n++)
          {
             tr[n][i] = even[i][n] + odd[i][n];
             tr[n][mNx - 1 - i] = sign * (even[i][n] - odd[i][n]);
          }
       float ev[kMaxGrid / 2][kMaxGrid], od[kMaxGrid / 2][kMaxGrid];
-      Mul(ev[0], kMaxGrid, yT[0], kMaxSide, 2, tr[0], 2 * kMaxGrid, (mMy + 1) / 2, hy, mNx);
-      Mul(od[0], kMaxGrid, yT[0] + 1, kMaxSide, 2, tr[1], 2 * kMaxGrid, mMy / 2, hy, mNx);
+      Mul(ev[0], kMaxGrid, yT[0], kRow, 2, tr[0], 2 * kMaxGrid, (my + 1) / 2, hy, mNx);
+      Mul(od[0], kMaxGrid, yT[0] + 1, kRow, 2, tr[1], 2 * kMaxGrid, my / 2, hy, mNx);
       for (int j = 0; j < hy; j++)
          for (int i = 0; i < mNx; i++)
          {
@@ -460,11 +474,12 @@ private:
    }
 
    // coef[m][n] = sum_i sum_j grid[j][i] * X_m(x_i) * Y_n(y_j)   (the transpose of ToGrid)
-   void FromGrid(const Grid grid, const float (*x)[kMaxGrid], const float (*y)[kMaxGrid], bool cosine, float* coef)
+   void FromGrid(const Grid grid, const float (*x)[kMaxGrid], const float (*y)[kMaxGrid], bool cosine, float* coef, int mx, int my,
+                 int stride)
    {
       const int hx = mNx / 2, hy = mNy / 2;
       const float sign = cosine ? -1.0f : 1.0f;
-      float sum[kMaxGrid / 2][kMaxGrid], dif[kMaxGrid / 2][kMaxGrid], r[kMaxSide][kMaxGrid];
+      float sum[kMaxGrid / 2][kMaxGrid], dif[kMaxGrid / 2][kMaxGrid], r[kRow][kMaxGrid];
       for (int j = 0; j < hy; j++)
          for (int i = 0; i < mNx; i++)
          {
@@ -472,48 +487,52 @@ private:
             sum[j][i] = a + b;
             dif[j][i] = a - b;
          }
-      for (int n = mMy; n < mStride; n++)
+      for (int n = my; n < stride; n++)
          std::memset(r[n], 0, sizeof(float) * mNx);
-      Mul(r[0], 2 * kMaxGrid, y[0], 2 * kMaxGrid, 1, sum[0], kMaxGrid, hy, (mMy + 1) / 2, mNx);
-      Mul(r[1], 2 * kMaxGrid, y[1], 2 * kMaxGrid, 1, dif[0], kMaxGrid, hy, mMy / 2, mNx);
-      float sum2[kMaxGrid / 2][kMaxSide], dif2[kMaxGrid / 2][kMaxSide];
+      Mul(r[0], 2 * kMaxGrid, y[0], 2 * kMaxGrid, 1, sum[0], kMaxGrid, hy, (my + 1) / 2, mNx);
+      Mul(r[1], 2 * kMaxGrid, y[1], 2 * kMaxGrid, 1, dif[0], kMaxGrid, hy, my / 2, mNx);
+      float sum2[kMaxGrid / 2][kRow], dif2[kMaxGrid / 2][kRow];
       for (int i = 0; i < hx; i++)
-         for (int n = 0; n < mStride; n++)
+         for (int n = 0; n < stride; n++)
          {
             const float a = r[n][i], b = sign * r[n][mNx - 1 - i];
             sum2[i][n] = a + b;
             dif2[i][n] = a - b;
          }
-      Mul(coef, 2 * mStride, x[0], 2 * kMaxGrid, 1, sum2[0], kMaxSide, hx, (mMx + 1) / 2, mStride);
-      Mul(coef + mStride, 2 * mStride, x[1], 2 * kMaxGrid, 1, dif2[0], kMaxSide, hx, mMx / 2, mStride);
+      Mul(coef, 2 * stride, x[0], 2 * kMaxGrid, 1, sum2[0], kRow, hx, (mx + 1) / 2, stride);
+      Mul(coef + stride, 2 * stride, x[1], 2 * kMaxGrid, 1, dif2[0], kRow, hx, mx / 2, stride);
    }
 
    double Gradient()
    {
-      const int total = mMx * mStride;
+      const int total = mMx * mStride, stress = (mMx + 1) * mFStride;
       const float weight = (float)(1.0 / (mNx * mNy)); // area 1
+      auto to = [&](const float* c, const float (*xT)[kRow], const float (*yT)[kRow], bool cosine, Grid g)
+      { ToGrid(c, xT, yT, cosine, g, mMx, mMy, mStride); };
+      auto from = [&](const Grid g, const float (*x)[kMaxGrid], const float (*y)[kMaxGrid], bool cosine)
+      { FromGrid(g, x, y, cosine, mTmp, mMx, mMy, mStride); };
 
       for (int i = 0; i < total; i++)
          mTmp[i] = -mQ[i] * mLx[i];
-      ToGrid(mTmp, mSxT, mSyT, false, mWxx);
+      to(mTmp, mSxT, mSyT, false, mWxx);
       for (int i = 0; i < total; i++)
          mTmp[i] = -mQ[i] * mLy[i];
-      ToGrid(mTmp, mSxT, mSyT, false, mWyy);
-      ToGrid(mQ, mCxT, mCyT, true, mWxy);
+      to(mTmp, mSxT, mSyT, false, mWyy);
+      to(mQ, mCxT, mCyT, true, mWxy);
 
       for (int i = 0; i < mNy; i++)
          for (int j = 0; j < mNx; j++)
             mH[i][j] = 2.0f * (mWxx[i][j] * mWyy[i][j] - mWxy[i][j] * mWxy[i][j]) * weight;
-      FromGrid(mH, mSx, mSy, false, mTmp); // L(w, w) in modes
+      FromGrid(mH, mFx, mFy, false, mF, mMx + 1, mMy + 1, mFStride); // L(w, w) in the stress shapes
       double energy = 0.0;
       const float k2 = (float)(mKappa * mKappa);
-      for (int i = 0; i < total; i++)
+      for (int i = 0; i < stress; i++)
       {
-         const float p = -mTmp[i] * mInvLam2[i]; // F in modes
-         energy += -(double)p * mTmp[i];
-         mTmp[i] = p;
+         const float p = -mF[i] * mInvStress[i]; // F
+         energy += -(double)p * mF[i];
+         mF[i] = p;
       }
-      ToGrid(mTmp, mSxT, mSyT, false, mH);
+      ToGrid(mF, mFxT, mFyT, false, mH, mMx + 1, mMy + 1, mFStride);
       for (int i = 0; i < mNy; i++)
          for (int j = 0; j < mNx; j++)
          {
@@ -522,13 +541,13 @@ private:
             mWyy[i][j] *= f;
             mWxy[i][j] *= -2.0f * f;
          }
-      FromGrid(mWxx, mSx, mSy, false, mTmp);
+      from(mWxx, mSx, mSy, false);
       for (int i = 0; i < total; i++)
          mG[i] = -mTmp[i] * mLy[i];
-      FromGrid(mWyy, mSx, mSy, false, mTmp);
+      from(mWyy, mSx, mSy, false);
       for (int i = 0; i < total; i++)
          mG[i] -= mTmp[i] * mLx[i];
-      FromGrid(mWxy, mCx, mCy, true, mTmp);
+      from(mWxy, mCx, mCy, true);
       for (int i = 0; i < total; i++)
          mG[i] += mTmp[i];
       return 0.5 * mKappa * mKappa * energy; // 2 V
@@ -536,7 +555,7 @@ private:
 
    Config mCfg;
    double mA = 1.0, mB = 1.0, mKappa = 1.0, mK = 1.0 / 48000.0, mPsi = 0.0, mDrift = 0.0;
-   int mMx = 1, mMy = 1, mNx = 4, mNy = 4, mStride = 4, mModes = 0;
+   int mMx = 1, mMy = 1, mNx = 4, mNy = 4, mStride = 4, mFStride = 4, mModes = 0;
    bool mLinear = false, mQuiet = true;
    bool mInside[kMaxModes] = {};
    double mLimit = 0.0;
@@ -547,11 +566,12 @@ private:
    float mQ[kMaxModes] = {}, mQPrev[kMaxModes] = {}, mNext[kMaxModes] = {}, mG[kMaxModes] = {}, mTmp[kMaxModes] = {};
    float mStrikeShape[kMaxModes] = {};
    float mOn[kMaxModes] = {}, mA1[kMaxModes] = {}, mA2[kMaxModes] = {}, mStep[kMaxModes] = {};
-   float mLx[kMaxModes] = {}, mLy[kMaxModes] = {}, mInvLam2[kMaxModes] = {};
-   float mSx[kMaxSide][kMaxGrid] = {}, mCx[kMaxSide][kMaxGrid] = {};
-   float mSy[kMaxSide][kMaxGrid] = {}, mCy[kMaxSide][kMaxGrid] = {};
-   float mSxT[kMaxGrid][kMaxSide] = {}, mCxT[kMaxGrid][kMaxSide] = {};
-   float mSyT[kMaxGrid][kMaxSide] = {}, mCyT[kMaxGrid][kMaxSide] = {};
+   float mLx[kMaxModes] = {}, mLy[kMaxModes] = {};
+   float mF[kMaxStress] = {}, mInvStress[kMaxStress] = {};
+   float mSx[kRow][kMaxGrid] = {}, mCx[kRow][kMaxGrid] = {}, mFx[kRow][kMaxGrid] = {};
+   float mSy[kRow][kMaxGrid] = {}, mCy[kRow][kMaxGrid] = {}, mFy[kRow][kMaxGrid] = {};
+   float mSxT[kMaxGrid][kRow] = {}, mCxT[kMaxGrid][kRow] = {}, mFxT[kMaxGrid][kRow] = {};
+   float mSyT[kMaxGrid][kRow] = {}, mCyT[kMaxGrid][kRow] = {}, mFyT[kMaxGrid][kRow] = {};
    Grid mWxx = {}, mWyy = {}, mWxy = {}, mH = {};
 };
 } // namespace PlateDsp
