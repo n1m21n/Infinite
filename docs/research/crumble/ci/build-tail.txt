@@ -1,30 +1,30 @@
-In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:79:
-In file included from /home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivsthostapplication.h:19:
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstmessage.h:22:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
-   22 | #include "pluginterfaces/base/falignpush.h"
-      |          ^
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/base/falignpush.h:41:11: note: previous '#pragma pack' directive that modifies alignment is here
-   41 |                 #pragma pack(push, 16)
-      |                         ^
-In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:79:
-In file included from /home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivsthostapplication.h:19:
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstmessage.h:100:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
-  100 | #include "pluginterfaces/base/falignpop.h"
-      |          ^
-note: previous '#pragma pack' directive that modifies alignment is here
-In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:81:
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstparameterchanges.h:23:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
-   23 | #include "pluginterfaces/base/falignpush.h"
-      |          ^
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/base/falignpush.h:41:11: note: previous '#pragma pack' directive that modifies alignment is here
-   41 |                 #pragma pack(push, 16)
-      |                         ^
-In file included from /home/runner/work/Infinite/Infinite/src/platform/linux/PluginVST3Linux.cpp:81:
-/home/runner/work/Infinite/Infinite/external/vst3sdk/pluginterfaces/vst/ivstparameterchanges.h:147:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
-  147 | #include "pluginterfaces/base/falignpop.h"
-      |          ^
-note: previous '#pragma pack' directive that modifies alignment is here
-20 warnings generated.
-[896/899] Building CXX object CMakeFiles/Infinite.dir/src/platform/linux/MiniaudioImpl.cpp.o
-[897/899] Building CXX object CMakeFiles/Infinite.dir/src/platform/common/MediaDecodePortable.cpp.o
+[869/899] Building CXX object _deps/flac-build/src/test_libFLAC++/CMakeFiles/test_libFLAC++.dir/metadata_manip.cpp.o
+[870/899] Building CXX object _deps/flac-build/src/test_libFLAC++/CMakeFiles/test_libFLAC++.dir/metadata_object.cpp.o
+[871/899] Building C object _deps/flac-build/src/test_grabbag/picture/CMakeFiles/test_picture.dir/main.c.o
+[872/899] Building C object _deps/flac-build/src/test_streams/CMakeFiles/test_streams.dir/main.c.o
+[873/899] Building C object _deps/flac-build/src/test_seeking/CMakeFiles/test_seeking.dir/main.c.o
+[874/899] Linking CXX static library libinfinite_plugin_ipc.a
+[875/899] Linking C static library _deps/flac-build/src/share/grabbag/libgrabbag.a
+[876/899] Linking CXX executable sketch-check
+[877/899] Linking CXX executable field-preset-check
+[878/899] Linking CXX executable walker-check
+[879/899] Linking CXX executable grain-check
+[880/899] Linking CXX executable slice-check
+[881/899] Linking CXX executable field-patcher-check
+[882/899] Linking CXX executable pianoroll-check
+[883/899] Linking CXX executable ipc-check
+[884/899] Linking CXX executable ipc_bench
+[885/899] Linking CXX executable find-eval
+[886/899] Linking CXX executable sketch3d-check
+[887/899] Linking CXX executable plugin_engine_check
+[888/899] Linking CXX executable terminal-check
+[889/899] Linking C static library _deps/flac-build/src/share/getopt/libgetopt.a
+[890/899] Linking C static library _deps/flac-build/src/share/replaygain_synthesis/libreplaygain_synthesis.a
+[891/899] Linking C executable _deps/flac-build/src/test_libFLAC/test_libFLAC
+[892/899] Linking C executable _deps/flac-build/src/test_grabbag/cuesheet/test_cuesheet
+[893/899] Linking C executable _deps/flac-build/src/test_grabbag/picture/test_picture
+[894/899] Linking CXX executable _deps/flac-build/src/test_libFLAC++/test_libFLAC++
+[895/899] Linking C executable _deps/flac-build/src/test_seeking/test_seeking
+[896/899] Linking C executable _deps/flac-build/src/test_streams/test_streams
+[897/899] Linking C static library _deps/flac-build/src/share/utf8/libutf8.a
 [898/899] Linking CXX executable Infinite
