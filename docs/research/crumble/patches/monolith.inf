@@ -58,7 +58,7 @@ node 5 3D Camera
   id cam
   f azimuth 98
   f elevation 7
-  f distance 5.2
+  f distance 4.5
   f fov 36
   f targetY 0.1
 end

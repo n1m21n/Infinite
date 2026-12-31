@@ -3,6 +3,7 @@ node 1 3D Klein Bottle
   id klein
   f scale 1.1
   f rotZ 0.20944
+  f rotX -1.0
   f roughness 0.3
   f metallic 0.0
   f clearcoat 1.0
@@ -13,7 +14,7 @@ end
 node 2 3D Crumble
   id sand
   f grain 0.009
-  f crumble 0.4
+  f crumble 0.55
   f edge 0.5
   f scatter 0.035
   f thin 1.0
@@ -56,8 +57,8 @@ end
 node 5 3D Camera
   id cam
   f azimuth 128
-  f elevation 14
-  f distance 4.3
+  f elevation 20
+  f distance 3.6
   f fov 36
 end
 node 6 3D Light

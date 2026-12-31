@@ -16,7 +16,7 @@ end
 node 2 3D Crumble
   id sand
   f grain 0.016
-  f crumble 0.33
+  f crumble 0.5
   f edge 0.5
   f scatter 0.045
   f thin 1.2
@@ -59,8 +59,8 @@ end
 node 5 3D Camera
   id cam
   f azimuth 120
-  f elevation 16
-  f distance 4.2
+  f elevation 20
+  f distance 3.7
   f fov 36
 end
 node 6 3D Light
