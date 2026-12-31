@@ -62,7 +62,8 @@ jobs:
           path: build.tgz
           retention-days: 1
       - id: list
-        run: echo "patches=$(cd docs/research/crumble/patches && ls *.inf 2>/dev/null | sed 's/\.inf$//' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "patches=$(cd docs/research/crumble/patches && ls *.inf 2>/dev/null | sed 's/\.inf$//' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
 
   render:
     needs: build
