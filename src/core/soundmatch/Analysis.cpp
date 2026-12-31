@@ -1192,13 +1192,12 @@ namespace
          const double w = std::max(-48.0, want.band[i] - wantTop), g = std::max(-48.0, got.band[i] - gotTop);
          gap[i] = g - w;
       }
-      double middle[10];
-      int counted = 0;
+      std::vector<double> middle;
       for (int i = 0; i < 10; i++)
          if (want.band[i] - wantTop > -36.0 || got.band[i] - gotTop > -36.0)
-            middle[counted++] = gap[i];
-      std::sort(middle, middle + counted);
-      const double offset = counted > 0 ? middle[counted / 2] : 0.0;
+            middle.push_back(gap[i]);
+      std::sort(middle.begin(), middle.end());
+      const double offset = middle.empty() ? 0.0 : middle[middle.size() / 2];
       for (int i = 0; i < 10;)
       {
          const double d = gap[i] - offset;
