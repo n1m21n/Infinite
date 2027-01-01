@@ -188,7 +188,13 @@ struct Shell
    struct Quad
    {
       uint8_t ac, as, bc, bs;
+   };
+
+   // A run of quads with the same two stress orders, so their sums stay in registers.
+   struct Block
+   {
       uint8_t sum, dif; // the stress group of the cosine; the sine's follows it
+      uint16_t count;
    };
 
    int modes = 0, groups = 0;
@@ -199,6 +205,7 @@ struct Shell
    std::vector<Lin> lin;
    std::vector<float> linear;  // b, kRadial values per entry of lin
    std::vector<Quad> quads;
+   std::vector<Block> blocks;
    std::vector<float> h;       // per quad: kRadial values to order a + b, then to a - b
    size_t Couplings() const { return quads.size(); }
 
@@ -471,6 +478,7 @@ struct Shell
       struct Entry
       {
          Quad q;
+         uint8_t sum, dif;
          float h[2 * kRadial];
          double most;
       };
@@ -482,12 +490,12 @@ struct Shell
             const Slot &x = slots[a], &y = slots[b];
             const int m[2] = { x.n + y.n, x.n - y.n };
             const Shape &p = shapes[x.shape], &q = shapes[y.shape];
-            Entry e { { (uint8_t)x.cosine, (uint8_t)x.sine, (uint8_t)y.cosine, (uint8_t)y.sine, 0, 0 }, {}, 0.0 };
+            Entry e { { (uint8_t)x.cosine, (uint8_t)x.sine, (uint8_t)y.cosine, (uint8_t)y.sine }, 0, 0, {}, 0.0 };
             for (int side = 0; side < 2; side++)
             {
                // An order past the stress shapes goes to the sine of order 0, which is always zero.
                const bool have = m[side] < orders;
-               (side ? e.q.dif : e.q.sum) = (uint8_t)(have ? 2 * m[side] : 0);
+               (side ? e.dif : e.sum) = (uint8_t)(have ? 2 * m[side] : 0);
                if (!have)
                   continue;
                const Group& g = st[m[side]];
@@ -507,10 +515,15 @@ struct Shell
             largest = std::max(largest, e.most);
             all.push_back(e);
          }
-      quads.clear(), h.clear();
+      std::stable_sort(all.begin(), all.end(),
+                       [](const Entry& x, const Entry& y) { return x.sum != y.sum ? x.sum < y.sum : x.dif < y.dif; });
+      quads.clear(), blocks.clear(), h.clear();
       for (const Entry& e : all)
          if (e.most >= c.prune * largest && e.most > 1e-7)
          {
+            if (blocks.empty() || blocks.back().sum != e.sum || blocks.back().dif != e.dif)
+               blocks.push_back({ e.sum, e.dif, 0 });
+            blocks.back().count++;
             quads.push_back(e.q);
             h.insert(h.end(), e.h, e.h + 2 * kRadial);
          }
@@ -668,11 +681,32 @@ public:
    }
 
 private:
-   static float Sum(V4 v)
+   static V4 Mul(V4 a, V4 b) { return Mad(All(0.0f), a, b); }
+   static void Add(float* to, V4 v)
    {
-      alignas(16) float t[kRadial];
+      float t[kRadial];
       Store(t, v);
-      return t[0] + t[1] + t[2] + t[3];
+      for (int i = 0; i < kRadial; i++)
+         to[i] += t[i];
+   }
+
+   // out = { sum of a, of b, of c, of d }.
+   static void Sums(float* out, V4 a, V4 b, V4 c, V4 d)
+   {
+#if PLATE_SSE
+      _MM_TRANSPOSE4_PS(a, b, c, d);
+      _mm_store_ps(out, _mm_add_ps(_mm_add_ps(a, b), _mm_add_ps(c, d)));
+#elif PLATE_NEON && (defined(__aarch64__) || defined(_M_ARM64))
+      vst1q_f32(out, vpaddq_f32(vpaddq_f32(a, b), vpaddq_f32(c, d)));
+#else
+      const V4 all[4] = { a, b, c, d };
+      for (int i = 0; i < 4; i++)
+      {
+         float t[kRadial];
+         Store(t, all[i]);
+         out[i] = t[0] + t[1] + t[2] + t[3];
+      }
+#endif
    }
 
    // The force of the stretching beyond the dome's linear part, and that part of the energy.
@@ -685,17 +719,24 @@ private:
       mQ[n] = 0.0f; // stands in for a mode that is not there
 
       const float* h = s.h.data();
-      for (const Shell::Quad& x : s.quads)
+      const Shell::Quad* x = s.quads.data();
+      for (const Shell::Block& k : s.blocks)
       {
-         const float cc = mQ[x.ac] * mQ[x.bc], ss = mQ[x.as] * mQ[x.bs];
-         const float sc = mQ[x.as] * mQ[x.bc], cs = mQ[x.ac] * mQ[x.bs];
-         const V4 up = Load(h), down = Load(h + kRadial);
-         h += 2 * kRadial;
-         // The two orders can be the same one, so each is added before the next is read.
-         Store(nl[x.sum], Mad(Load(nl[x.sum]), All(cc - ss), up));
-         Store(nl[x.dif], Mad(Load(nl[x.dif]), All(cc + ss), down));
-         Store(nl[x.sum + 1], Mad(Load(nl[x.sum + 1]), All(cs + sc), up));
-         Store(nl[x.dif + 1], Mad(Load(nl[x.dif + 1]), All(sc - cs), down));
+         V4 sc = All(0.0f), dc = All(0.0f), ss = All(0.0f), ds = All(0.0f); // sum and dif, cosine and sine
+         for (int i = 0; i < k.count; i++, x++, h += 2 * kRadial)
+         {
+            const float ac = mQ[x->ac], as = mQ[x->as], bc = mQ[x->bc], bs = mQ[x->bs];
+            const V4 up = Load(h), down = Load(h + kRadial);
+            sc = Mad(sc, All(ac * bc - as * bs), up);
+            dc = Mad(dc, All(ac * bc + as * bs), down);
+            ss = Mad(ss, All(ac * bs + as * bc), up);
+            ds = Mad(ds, All(as * bc - ac * bs), down);
+         }
+         // One at a time: the two orders can be the same one.
+         Add(nl[k.sum], sc);
+         Add(nl[k.dif], dc);
+         Add(nl[k.sum + 1], ss);
+         Add(nl[k.dif + 1], ds);
       }
       std::memset(nl[1], 0, sizeof(nl[1])); // the sine of order 0 is nothing
 
@@ -717,17 +758,22 @@ private:
 
       std::memset(mG, 0, sizeof(float) * (size_t)(n + 1));
       h = s.h.data();
-      for (const Shell::Quad& x : s.quads)
+      x = s.quads.data();
+      for (const Shell::Block& k : s.blocks)
       {
-         const V4 up = Load(h), down = Load(h + kRadial);
-         h += 2 * kRadial;
-         const float pc = Sum(Mad(All(0.0f), up, Load(e[x.sum]))), ps = Sum(Mad(All(0.0f), up, Load(e[x.sum + 1])));
-         const float mc = Sum(Mad(All(0.0f), down, Load(e[x.dif]))), ms = Sum(Mad(All(0.0f), down, Load(e[x.dif + 1])));
-         const float ac = mQ[x.ac], as = mQ[x.as], bc = mQ[x.bc], bs = mQ[x.bs];
-         mG[x.ac] += (pc + mc) * bc + (ps - ms) * bs;
-         mG[x.as] += (mc - pc) * bs + (ps + ms) * bc;
-         mG[x.bc] += (pc + mc) * ac + (ps + ms) * as;
-         mG[x.bs] += (mc - pc) * as + (ps - ms) * ac;
+         const V4 sc = Load(e[k.sum]), dc = Load(e[k.dif]), ss = Load(e[k.sum + 1]), ds = Load(e[k.dif + 1]);
+         for (int i = 0; i < k.count; i++, x++, h += 2 * kRadial)
+         {
+            const V4 up = Load(h), down = Load(h + kRadial);
+            alignas(16) float t[4];
+            Sums(t, Mul(up, sc), Mul(up, ss), Mul(down, dc), Mul(down, ds));
+            const float pc = t[0], ps = t[1], mc = t[2], ms = t[3];
+            const float ac = mQ[x->ac], as = mQ[x->as], bc = mQ[x->bc], bs = mQ[x->bs];
+            mG[x->ac] += (pc + mc) * bc + (ps - ms) * bs;
+            mG[x->as] += (mc - pc) * bs + (ps + ms) * bc;
+            mG[x->bc] += (pc + mc) * ac + (ps + ms) * as;
+            mG[x->bs] += (mc - pc) * as + (ps - ms) * ac;
+         }
       }
       b = s.linear.data();
       for (const Shell::Lin& x : s.lin)
