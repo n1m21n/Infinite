@@ -5,7 +5,7 @@ status: "measuring"
 owner: "namansoni"
 date: "2026-11-23"
 prior_art: "docs/prior-art/2026-11-23-flicker-free-pixels.md"
-commit_sha: "edbbfa4923e36619d63366c9c445d42815cc81d7"
+commit_sha: "b0c89c503d6f5532439186cfe396833027f7fdc5"
 ---
 
 # Flicker-free music-driven visuals
@@ -136,9 +136,9 @@ The study ships as research when H1 and H4 pass. H2 decides whether per-kernel c
 fixed shutter (it may not be, as in the audio study). H3 decides whether the Infinite-specific part
 (reading modulators) is needed.
 
-### Held-out validation (planned)
+### Held-out validation (Blind set B, scored once)
 
-No hypothesis is marked verified until blind set B (seed 20261123, up to 6 ops deep, 30% with `uv + v*t` motion terms, generated after the predictor lock) and modulated set M (built from B) are scored once, alongside the 20-pair blind listening/viewing check H4.
+Predictor (`scripts/predictor.py`), scorer (`scripts/score_h1.py`), and calibration constants (`data/model_cal.json`, fit only on P + G) were locked at commit `b0c89c503d6f5532439186cfe396833027f7fdc5` **before** blind set B (`corpus/B.json`, D4: seed `20261123`, 200 kernels, up to 6 ops deep, 60 kernels with `uv + v*t` motion terms) was generated or rendered. Scored once (`data/phase4-B.csv`, `data/phase4-B-pred.csv`): **H1 passes on blind set B** (92.75% right or one step above, 0.24% under, Spearman ρ = 0.8023 across 138 informative kernels / 414 rows). H2, H3, and H4 remain pending.
 
 **Deliverables**
 - `data/`: per kernel and frame rate: flicker at each F, needed F, predicted F̂, GPU ms.
@@ -168,7 +168,9 @@ No hypothesis is marked verified until blind set B (seed 20261123, up to 6 ops d
 - **Corpus G (`corpus/G.json`):** Generated 200 calibration kernels (fixed seed `20261122`, depth 1–4, speeds 0.25–80 Hz; 164 with discontinuous ops, 66 with speed ≥ 12 Hz). Blind set B (D4) is intentionally **not** generated yet (locked until the predictor is written).
 
 ## 9. Proposed solution trajectories
-*(Pending Phase 1 predictor design after G + L baseline measurement.)*
+
+- **T1 (built & tested in Phase 1 — `scripts/predictor.py`):** Static interval + temporal-derivative + jump-crossing abstract interpretation over Field Pixel source (`lo/hi` interval bounds, continuous derivative `rate = |dx/dt|`, discontinuous crossing `jump_rate` & `jump_amp`, continuity healing when `abs(sin(fract(x)*pi))` or `sin(fract(x)*2*pi)` maps endpoints 0 and 1 to the same value, and smoothstep RMS slope $\sqrt{1.2/\text{span}}$). Predicts 360° box-shutter RMS over $\Delta t = 1/(F\cdot\text{fps})$ as $\sqrt{(c_s \min(\text{cap}, \text{rate}\cdot\Delta t))^2 + (c_j \cdot \text{jump\_amp}\cdot\sqrt{\min(1, \text{jump\_rate}\cdot\Delta t)})^2}$. Calibrated on P + G only (`data/model_cal.json`: `c_smooth=0.4`, `c_jump=0.5`, `amp_cap=0.35`, `db_margin=2.0 dB`).
+- **T2 (next step for real artist presets P):** Full Field IR / CFG pass handling `for` loops, multi-layer blend weights, and vector/SDF expressions so artist shaders match G/B accuracy.
 
 ## 10. Benchmarking against the baseline
 
@@ -180,10 +182,21 @@ No hypothesis is marked verified until blind set B (seed 20261123, up to 6 ops d
 | **30 fps** (export) | **10 / 22** | `P-38` (−26.9 dB, F=8), `P-39` (−30.9 dB, F=4), `P-32` (−31.5 dB, F=4), `P-03` (−34.1 dB, F=2), `P-36` (−36.4 dB, F=2), `P-22` (−37.6 dB, F=2), `P-14` (−37.9 dB, F=2) | **F = 8** (12/22 need F=1, 7/22 need F=2) |
 | **24 fps** (film) | **14 / 22** | `P-38` (−25.3 dB, F=8), `P-39` (−29.9 dB, F=4), `P-32` (−30.1 dB, F=4), `P-03` (−32.2 dB, F=4); 10 more presets need F=2 | **F = 8** (8/22 need F=1, 10/22 need F=2) |
 
-*(180° shutter is also recorded in `data/phase0-P.csv`: 2/22 exceed −40 dB at 60 fps, 3/22 at 30 fps, 4/22 at 24 fps, with `P-38` and `P-39` still needing F=4 at 24/30 fps. Remaining Phase 0/1 work: measure B1 on Corpus G and L, record B2 1080p GPU ms, build the static IR predictor, then lock and score blind set B and modulated set M.)*
+**Phase 1 H1 evaluation (`scripts/predictor.py` + locked `data/model_cal.json`, commit `b0c89c503`):**
+
+| Corpus | Role | Informative kernels (rows) | Exact | One above | Right or +1 (bar ≥ 90%) | Under (bar ≤ 5%) | Spearman ρ (bar ≥ 0.80) | H1 verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **G** (`phase0-G.csv`, 160×90) | Calibration | 165 (495) | 388 | 63 | **91.11%** | **0.81%** (4) | **0.8017** | Calibration pass |
+| **B** (`phase4-B.csv`, 160×90, D4) | **Held-out blind (scored once)** | **138 (414)** | **325** | **59** | **92.75%** | **0.24%** (1) | **0.8023** | **CONFIRMED (PASS)** |
+| **P** (`phase0-P.csv`, 640×360) | Shipped artist presets | 14 (42) | 8 | 11 | 45.24% | 9.52% (4) | 0.6200 | Gap (loops/palettes) |
 
 ## 11. Critique
-*(After measurement.)*
+- **H1 holds on blind set B (92.75% right-or-one-above, 0.24% under, ρ = 0.8023)**, including deeper 6-op chains and 30% `uv + v*t` motion terms unseen during calibration.
+- **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and ignores multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets. Moving the same interval + smooth/jump domain onto Field's real IR (`FieldIR`) is needed before any in-app shutter feature.
+- **Oracle resolution & sampling:** Corpus G and B were rendered at 160×90 (2 frames: 0.75 s, 2.25 s) to fit the 8 GB M2 budget; a 5-kernel parity check against 640×360 agreed within ~0.1 dB (0.5 dB on 1 borderline kernel), though very slow jumps (< 0.1 px/frame) can sit between pixel centers on coarse grids.
+- **Not yet measured:** H2 (1080p GPU cost saving vs. fixed F), H3 (modulated set M), and H4 (owner's 20-pair blind viewing check).
 
 ## 12. Next steps
-*(After measurement.)*
+1. **H2 (1080p GPU timing):** Measure GPU ms/frame at F ∈ {1, 2, 4, 8, 16} at 1080p on B and P to test whether per-kernel F̂ beats fixed F by ≥ 40% geometric mean.
+2. **H3 (Modulated set M):** Wire 100 B kernels to LFO/envelope/audio-follower modulators and compare modulation-aware vs. modulation-blind prediction.
+3. **H4 (Blind viewing check) & IR pass:** Generate 20 clip pairs from B for the owner's blind check, and port the interval + smooth/jump pass onto `FieldIR` to close the Corpus P loop/palette gap.

@@ -1,13 +1,21 @@
 {
-  "commit_sha": "edbbfa492e9eae9199032e556d99af85d73a9eb9",
-  "timestamp_utc": "2027-01-01T14:47:44Z",
+  "commit_sha": "b0c89c503d6f5532439186cfe396833027f7fdc5",
+  "commit_note": "phase0-P.csv measured at edbbfa492e9eae9199032e556d99af85d73a9eb9; predictor.py, score_h1.py, phase0-G.csv, model_cal.json, phase1-{G,P}-pred.csv locked at b0c89c503d6f5532439186cfe396833027f7fdc5 before blind set B (seed 20261123) was generated or scored.",
+  "timestamp_utc": "2027-01-01T15:14:00Z",
   "os": "Darwin 27.2.0 arm64",
   "cpu": "Apple M2, 8 cores, 8 GB RAM",
   "compiler": "Apple clang (shipped Infinite.app binary)",
   "build_flags": "Release binary; sha256=4544ebd0c9a4b3a4fe6891f92518ebba255558058ff724e27bd9540cc5cf66bf",
-  "command": "python3 docs/research/flicker-free-pixels/scripts/oracle.py --corpus docs/research/flicker-free-pixels/corpus/P.json --out docs/research/flicker-free-pixels/data/phase0-P.csv --fps 60,30,24 --width 640 --height 360",
+  "command": "oracle.py on P (640x360, 4 frames), G (160x90, 2 frames), B (160x90, 2 frames); score_h1.py --calibrate on P+G -> model_cal.json; locked commit b0c89c503; gen_blind_b.py + oracle.py + score_h1.py once on B",
   "seed": 20261122,
+  "seed_note": "G uses seed 20261122; blind set B uses seed 20261123 (D4).",
   "outputs": [
-    "phase0-P.csv"
+    "phase0-P.csv",
+    "phase0-G.csv",
+    "model_cal.json",
+    "phase1-G-pred.csv",
+    "phase1-P-pred.csv",
+    "phase4-B.csv",
+    "phase4-B-pred.csv"
   ]
 }

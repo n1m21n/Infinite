@@ -1,11 +1,11 @@
 # Artifact Evaluation & Reproducibility Roadmap — Flicker-Free Pixels
 
-Status: `measuring` (Phase 0 complete for B4, Corpus P extraction, Corpus G generation, and B1/B3 baseline on all 22 in-scope shipped presets).
+Status: `measuring` (Phase 0 complete on Corpus P; Phase 1 **H1 confirmed on blind set B** with locked predictor at `b0c89c503`; H2, H3, H4 pending).
 
 ## 1. Provenance
-- **Git Commit SHA:** `edbbfa4923e36619d63366c9c445d42815cc81d7` (see `data/provenance.json` for exact binary sha256 and timestamp).
-- **Compute:** Apple M2, 8 GB RAM, macOS (`640x360` corpus oracle; `1080p` planned for H2 cost and clips).
-- **Determinism / Seeds:** fixed seed `20261122` for calibration set G (`corpus/G.json`); seed `20261123` locked for blind set B (D4, not yet generated).
+- **Git Commit SHA:** `b0c89c503d6f5532439186cfe396833027f7fdc5` (predictor + calibration lock before blind set B; see `data/provenance.json` for exact binary sha256 and timestamps).
+- **Compute:** Apple M2, 8 GB RAM, macOS (`640x360` for Corpus P; `160x90` for Corpus G and B; `1080p` planned for H2 cost and clips).
+- **Determinism / Seeds:** fixed seed `20261122` for calibration set G (`corpus/G.json`); seed `20261123` for blind set B (`corpus/B.json`, D4).
 
 ## 2. Quick Verification ("Kick the Tires", < 30 s)
 ```bash
@@ -19,9 +19,11 @@ Re-extracts Corpus P, regenerates Corpus G, and runs the 64-sample linear-light 
 |---|---|---|
 | Shipped preset corpus P (22 in-scope of 45) | `scripts/extract_presets.py` | `corpus/P.json` |
 | Calibration corpus G (200 kernels, seed 20261122) | `scripts/gen_kernels.py` | `corpus/G.json` |
+| Blind set B (200 kernels, seed 20261123, D4) | `scripts/gen_blind_b.py` | `corpus/B.json` |
 | Phase 0 baseline flicker B1 & fixed-F B3 on Corpus P (60/30/24 fps) | `scripts/run_all.sh` (`scripts/oracle.py`) | `data/phase0-P.csv`, `data/provenance.json` |
-| Predictor accuracy & Spearman ρ (H1) | `scripts/run_all.sh` (planned) | `data/phase1-predictions.csv` |
+| Calibration baseline on Corpus G (200 kernels × 60/30/24 fps) | `scripts/oracle.py` | `data/phase0-G.csv` |
+| Locked predictor calibration & G/P fit | `scripts/score_h1.py` (`scripts/predictor.py`) | `data/model_cal.json`, `data/phase1-G-pred.csv`, `data/phase1-P-pred.csv` |
+| **H1 held-out blind score on B** (92.75% right/+1, 0.24% under, ρ=0.8023) | `scripts/oracle.py` + `scripts/score_h1.py` | `data/phase4-B.csv`, `data/phase4-B-pred.csv` |
 | Per-kernel vs fixed-shutter GPU time (H2) | `scripts/run_all.sh` (planned) | `data/phase2-cost.csv` |
 | Modulated set M comparison (H3) | `scripts/run_all.sh` (planned) | `data/phase3-modulated.csv` |
-| Blind set B held-out score (H1–H3) | `scripts/run_all.sh` (planned) | `data/phase4-heldout.csv` |
 | 20-pair blind clip check & contact sheet (H4) | `scripts/kick-the-tires.sh` (planned) | `results/contact-sheet.png`, `results/clips/` |

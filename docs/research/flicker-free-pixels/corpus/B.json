@@ -1,0 +1,3087 @@
+[
+  {
+    "id": "B-000",
+    "seed": 20261123,
+    "speed_hz": 19.451,
+    "spatial": 10.872,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "step",
+      "sin",
+      "sin",
+      "abs",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.451 [0.0, 120.0];\nparam float spatial = 10.872 [0.5, 24.0];\np = (uv + vec2(0.791, -0.98) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.127, 0.809, fract(x));\nx = step(0.642, fract(x));\nx = sin(x * 4.458) * 0.5 + 0.5;\nx = sin(x * 1.533) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-001",
+    "seed": 20261123,
+    "speed_hz": 0.474,
+    "spatial": 9.842,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "sin",
+      "mod",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.474 [0.0, 120.0];\nparam float spatial = 9.842 [0.5, 24.0];\np = (uv + vec2(0.579, 0.483) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 6.013) * 0.5 + 0.5;\nx = mod(abs(x), 0.908) / 0.908;\nx = step(0.693, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-002",
+    "seed": 20261123,
+    "speed_hz": 19.696,
+    "spatial": 11.789,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.696 [0.0, 120.0];\nparam float spatial = 11.789 [0.5, 24.0];\np = (uv + vec2(1.26, 0.677) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.134, 0.676, fract(x));\nx = mod(abs(x), 1.115) / 1.115;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-003",
+    "seed": 20261123,
+    "speed_hz": 4.979,
+    "spatial": 11.971,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "step",
+      "sin",
+      "mod",
+      "floor",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.979 [0.0, 120.0];\nparam float spatial = 11.971 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.436, fract(x));\nx = sin(x * 3.839) * 0.5 + 0.5;\nx = mod(abs(x), 1.459) / 1.459;\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-004",
+    "seed": 20261123,
+    "speed_hz": 0.344,
+    "spatial": 8.415,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "floor",
+      "mod",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.344 [0.0, 120.0];\nparam float spatial = 8.415 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.557) / 1.557;\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 1.134) / 1.134;\nx = step(0.58, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-005",
+    "seed": 20261123,
+    "speed_hz": 4.525,
+    "spatial": 6.996,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "fract",
+      "fract",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.525 [0.0, 120.0];\nparam float spatial = 6.996 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(x);\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-006",
+    "seed": 20261123,
+    "speed_hz": 13.647,
+    "spatial": 6.181,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "abs",
+      "abs",
+      "fract",
+      "mod",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 13.647 [0.0, 120.0];\nparam float spatial = 6.181 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = mod(abs(x), 1.111) / 1.111;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-007",
+    "seed": 20261123,
+    "speed_hz": 0.305,
+    "spatial": 9.94,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "step",
+      "floor",
+      "abs",
+      "abs",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.305 [0.0, 120.0];\nparam float spatial = 9.94 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = step(0.517, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-008",
+    "seed": 20261123,
+    "speed_hz": 1.367,
+    "spatial": 11.066,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "step",
+      "smoothstep",
+      "abs",
+      "smoothstep",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.367 [0.0, 120.0];\nparam float spatial = 11.066 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.311, fract(x));\nx = smoothstep(0.231, 0.722, fract(x));\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.105, 0.4, fract(x));\nx = mod(abs(x), 1.245) / 1.245;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-009",
+    "seed": 20261123,
+    "speed_hz": 0.905,
+    "spatial": 1.662,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.905 [0.0, 120.0];\nparam float spatial = 1.662 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-010",
+    "seed": 20261123,
+    "speed_hz": 0.799,
+    "spatial": 3.186,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.799 [0.0, 120.0];\nparam float spatial = 3.186 [0.5, 24.0];\np = (uv + vec2(1.349, -0.497) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.409) / 1.409;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-011",
+    "seed": 20261123,
+    "speed_hz": 31.809,
+    "spatial": 4.635,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "mod",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 31.809 [0.0, 120.0];\nparam float spatial = 4.635 [0.5, 24.0];\np = (uv + vec2(0.4, -0.53) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.145, 0.513, fract(x));\nx = mod(abs(x), 1.375) / 1.375;\nx = smoothstep(0.113, 0.719, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-012",
+    "seed": 20261123,
+    "speed_hz": 9.956,
+    "spatial": 8.578,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "fract",
+      "floor",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 9.956 [0.0, 120.0];\nparam float spatial = 8.578 [0.5, 24.0];\np = (uv + vec2(0.279, 1.125) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.252, 0.61, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-013",
+    "seed": 20261123,
+    "speed_hz": 19.238,
+    "spatial": 3.699,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "fract",
+      "abs",
+      "floor",
+      "sin",
+      "sin",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.238 [0.0, 120.0];\nparam float spatial = 3.699 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 4.572) * 0.5 + 0.5;\nx = sin(x * 2.43) * 0.5 + 0.5;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-014",
+    "seed": 20261123,
+    "speed_hz": 3.032,
+    "spatial": 9.423,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "sin",
+      "mod",
+      "abs",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 3.032 [0.0, 120.0];\nparam float spatial = 9.423 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = sin(x * 5.715) * 0.5 + 0.5;\nx = sin(x * 3.049) * 0.5 + 0.5;\nx = mod(abs(x), 1.15) / 1.15;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-015",
+    "seed": 20261123,
+    "speed_hz": 71.971,
+    "spatial": 4.097,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "smoothstep",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 71.971 [0.0, 120.0];\nparam float spatial = 4.097 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.271, 0.51, fract(x));\nx = smoothstep(0.181, 0.823, fract(x));\nx = step(0.526, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-016",
+    "seed": 20261123,
+    "speed_hz": 36.067,
+    "spatial": 2.606,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "floor",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 36.067 [0.0, 120.0];\nparam float spatial = 2.606 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.167, 0.603, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-017",
+    "seed": 20261123,
+    "speed_hz": 1.621,
+    "spatial": 5.356,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "step",
+      "fract",
+      "sin",
+      "step",
+      "smoothstep",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.621 [0.0, 120.0];\nparam float spatial = 5.356 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.626, fract(x));\nx = fract(x);\nx = sin(x * 2.4) * 0.5 + 0.5;\nx = step(0.687, fract(x));\nx = smoothstep(0.127, 0.389, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-018",
+    "seed": 20261123,
+    "speed_hz": 0.495,
+    "spatial": 2.705,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "step",
+      "step",
+      "abs",
+      "abs",
+      "fract",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.495 [0.0, 120.0];\nparam float spatial = 2.705 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.616, fract(x));\nx = step(0.261, fract(x));\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = mod(abs(x), 1.287) / 1.287;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-019",
+    "seed": 20261123,
+    "speed_hz": 3.31,
+    "spatial": 10.563,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "sin",
+      "sin",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 3.31 [0.0, 120.0];\nparam float spatial = 10.563 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 4.783) * 0.5 + 0.5;\nx = sin(x * 5.407) * 0.5 + 0.5;\nx = step(0.492, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-020",
+    "seed": 20261123,
+    "speed_hz": 0.529,
+    "spatial": 4.624,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "smoothstep",
+      "mod",
+      "step",
+      "fract",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.529 [0.0, 120.0];\nparam float spatial = 4.624 [0.5, 24.0];\np = (uv + vec2(0.523, 1.464) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.17, 0.418, fract(x));\nx = mod(abs(x), 1.542) / 1.542;\nx = step(0.598, fract(x));\nx = fract(x);\nx = step(0.667, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-021",
+    "seed": 20261123,
+    "speed_hz": 0.937,
+    "spatial": 5.547,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "smoothstep"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 0.937 [0.0, 120.0];\nparam float spatial = 5.547 [0.5, 24.0];\np = (uv + vec2(0.629, 0.767) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.124, 0.496, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-022",
+    "seed": 20261123,
+    "speed_hz": 6.153,
+    "spatial": 5.29,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "fract",
+      "smoothstep",
+      "smoothstep",
+      "step",
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 6.153 [0.0, 120.0];\nparam float spatial = 5.29 [0.5, 24.0];\np = (uv + vec2(0.664, 0.159) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = smoothstep(0.264, 0.857, fract(x));\nx = smoothstep(0.376, 0.845, fract(x));\nx = step(0.603, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.584, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-023",
+    "seed": 20261123,
+    "speed_hz": 38.584,
+    "spatial": 1.909,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "sin",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 38.584 [0.0, 120.0];\nparam float spatial = 1.909 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 1.524) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-024",
+    "seed": 20261123,
+    "speed_hz": 10.633,
+    "spatial": 1.516,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "smoothstep"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 10.633 [0.0, 120.0];\nparam float spatial = 1.516 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.214, 0.395, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-025",
+    "seed": 20261123,
+    "speed_hz": 1.179,
+    "spatial": 8.787,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "floor",
+      "floor",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.179 [0.0, 120.0];\nparam float spatial = 8.787 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 0.915) / 0.915;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.242, 0.82, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-026",
+    "seed": 20261123,
+    "speed_hz": 22.612,
+    "spatial": 10.15,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 22.612 [0.0, 120.0];\nparam float spatial = 10.15 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-027",
+    "seed": 20261123,
+    "speed_hz": 6.758,
+    "spatial": 11.543,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 6.758 [0.0, 120.0];\nparam float spatial = 11.543 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-028",
+    "seed": 20261123,
+    "speed_hz": 0.503,
+    "spatial": 7.817,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "smoothstep",
+      "floor",
+      "fract",
+      "smoothstep",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.503 [0.0, 120.0];\nparam float spatial = 7.817 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.29, 0.79, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = smoothstep(0.36, 0.786, fract(x));\nx = mod(abs(x), 0.754) / 0.754;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-029",
+    "seed": 20261123,
+    "speed_hz": 0.279,
+    "spatial": 1.371,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "step",
+      "step",
+      "sin",
+      "mod",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.279 [0.0, 120.0];\nparam float spatial = 1.371 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.654, fract(x));\nx = step(0.262, fract(x));\nx = sin(x * 1.238) * 0.5 + 0.5;\nx = mod(abs(x), 1.883) / 1.883;\nx = step(0.459, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-030",
+    "seed": 20261123,
+    "speed_hz": 2.357,
+    "spatial": 11.196,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.357 [0.0, 120.0];\nparam float spatial = 11.196 [0.5, 24.0];\np = (uv + vec2(0.774, -0.311) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.054) / 1.054;\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-031",
+    "seed": 20261123,
+    "speed_hz": 1.114,
+    "spatial": 10.136,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "smoothstep",
+      "fract",
+      "abs",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.114 [0.0, 120.0];\nparam float spatial = 10.136 [0.5, 24.0];\np = (uv + vec2(0.234, 0.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 2.869) * 0.5 + 0.5;\nx = smoothstep(0.106, 0.364, fract(x));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.363, 0.767, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-032",
+    "seed": 20261123,
+    "speed_hz": 30.37,
+    "spatial": 7.793,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "fract",
+      "sin",
+      "fract",
+      "sin",
+      "abs",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 30.37 [0.0, 120.0];\nparam float spatial = 7.793 [0.5, 24.0];\np = (uv + vec2(0.182, 1.316) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = sin(x * 4.883) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 5.728) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.303, 0.872, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-033",
+    "seed": 20261123,
+    "speed_hz": 2.085,
+    "spatial": 2.815,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.085 [0.0, 120.0];\nparam float spatial = 2.815 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(x);\nx = mod(abs(x), 1.091) / 1.091;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-034",
+    "seed": 20261123,
+    "speed_hz": 1.017,
+    "spatial": 2.02,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "smoothstep",
+      "step",
+      "smoothstep",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.017 [0.0, 120.0];\nparam float spatial = 2.02 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.186, 0.443, fract(x));\nx = step(0.716, fract(x));\nx = smoothstep(0.111, 0.853, fract(x));\nx = step(0.367, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-035",
+    "seed": 20261123,
+    "speed_hz": 19.051,
+    "spatial": 11.167,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.051 [0.0, 120.0];\nparam float spatial = 11.167 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 0.831) / 0.831;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-036",
+    "seed": 20261123,
+    "speed_hz": 19.871,
+    "spatial": 7.152,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "sin",
+      "sin",
+      "abs",
+      "floor",
+      "step",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.871 [0.0, 120.0];\nparam float spatial = 7.152 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 5.68) * 0.5 + 0.5;\nx = sin(x * 1.035) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nx = step(0.215, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-037",
+    "seed": 20261123,
+    "speed_hz": 1.839,
+    "spatial": 10.21,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "mod",
+      "abs",
+      "smoothstep",
+      "step",
+      "sin",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.839 [0.0, 120.0];\nparam float spatial = 10.21 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 1.851) / 1.851;\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.171, 0.428, fract(x));\nx = step(0.674, fract(x));\nx = sin(x * 2.566) * 0.5 + 0.5;\nx = smoothstep(0.22, 0.501, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-038",
+    "seed": 20261123,
+    "speed_hz": 5.746,
+    "spatial": 11.001,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.746 [0.0, 120.0];\nparam float spatial = 11.001 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = smoothstep(0.368, 0.852, fract(x));\nx = step(0.221, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-039",
+    "seed": 20261123,
+    "speed_hz": 53.106,
+    "spatial": 5.803,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 53.106 [0.0, 120.0];\nparam float spatial = 5.803 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.362, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-040",
+    "seed": 20261123,
+    "speed_hz": 2.182,
+    "spatial": 11.979,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.182 [0.0, 120.0];\nparam float spatial = 11.979 [0.5, 24.0];\np = (uv + vec2(0.828, -0.906) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.591, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-041",
+    "seed": 20261123,
+    "speed_hz": 0.287,
+    "spatial": 11.498,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "mod",
+      "abs",
+      "floor",
+      "abs",
+      "step",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.287 [0.0, 120.0];\nparam float spatial = 11.498 [0.5, 24.0];\np = (uv + vec2(1.033, 0.996) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.738) / 1.738;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 4.0) / 4.0);\nx = abs(sin(x * 3.14159));\nx = step(0.638, fract(x));\nx = step(0.328, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-042",
+    "seed": 20261123,
+    "speed_hz": 24.302,
+    "spatial": 7.226,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "step",
+      "abs",
+      "mod",
+      "sin",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 24.302 [0.0, 120.0];\nparam float spatial = 7.226 [0.5, 24.0];\np = (uv + vec2(0.658, 1.483) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = abs(sin(x * 3.14159));\nx = step(0.204, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.918) / 0.918;\nx = sin(x * 3.522) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-043",
+    "seed": 20261123,
+    "speed_hz": 0.682,
+    "spatial": 10.809,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.682 [0.0, 120.0];\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nx = sin(x * 4.735) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-044",
+    "seed": 20261123,
+    "speed_hz": 1.337,
+    "spatial": 9.079,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.337 [0.0, 120.0];\nparam float spatial = 9.079 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.476) / 1.476;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-045",
+    "seed": 20261123,
+    "speed_hz": 0.61,
+    "spatial": 7.032,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 0.61 [0.0, 120.0];\nparam float spatial = 7.032 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 5.601) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-046",
+    "seed": 20261123,
+    "speed_hz": 5.997,
+    "spatial": 1.961,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.997 [0.0, 120.0];\nparam float spatial = 1.961 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-047",
+    "seed": 20261123,
+    "speed_hz": 3.921,
+    "spatial": 8.233,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 3.921 [0.0, 120.0];\nparam float spatial = 8.233 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 4.674) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-048",
+    "seed": 20261123,
+    "speed_hz": 2.717,
+    "spatial": 5.507,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "abs",
+      "abs",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.717 [0.0, 120.0];\nparam float spatial = 5.507 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.877) / 0.877;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-049",
+    "seed": 20261123,
+    "speed_hz": 0.392,
+    "spatial": 5.929,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "sin",
+      "abs",
+      "sin",
+      "mod",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.392 [0.0, 120.0];\nparam float spatial = 5.929 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.392) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = sin(x * 3.352) * 0.5 + 0.5;\nx = mod(abs(x), 1.107) / 1.107;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-050",
+    "seed": 20261123,
+    "speed_hz": 22.225,
+    "spatial": 8.7,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 22.225 [0.0, 120.0];\nparam float spatial = 8.7 [0.5, 24.0];\np = (uv + vec2(0.44, -0.651) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-051",
+    "seed": 20261123,
+    "speed_hz": 1.986,
+    "spatial": 2.035,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "mod",
+      "floor",
+      "floor",
+      "sin",
+      "smoothstep",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.986 [0.0, 120.0];\nparam float spatial = 2.035 [0.5, 24.0];\np = (uv + vec2(0.535, 0.481) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.685) / 1.685;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 3.534) * 0.5 + 0.5;\nx = smoothstep(0.209, 0.695, fract(x));\nx = sin(x * 2.483) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-052",
+    "seed": 20261123,
+    "speed_hz": 55.012,
+    "spatial": 1.634,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "sin",
+      "abs",
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 55.012 [0.0, 120.0];\nparam float spatial = 1.634 [0.5, 24.0];\np = (uv + vec2(1.039, -0.771) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 3.997) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 1.926) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-053",
+    "seed": 20261123,
+    "speed_hz": 38.942,
+    "spatial": 5.744,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "step",
+      "sin",
+      "mod",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 38.942 [0.0, 120.0];\nparam float spatial = 5.744 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.311, fract(x));\nx = sin(x * 4.141) * 0.5 + 0.5;\nx = mod(abs(x), 0.909) / 0.909;\nx = mod(abs(x), 1.421) / 1.421;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-054",
+    "seed": 20261123,
+    "speed_hz": 7.647,
+    "spatial": 5.073,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "abs",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 7.647 [0.0, 120.0];\nparam float spatial = 5.073 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-055",
+    "seed": 20261123,
+    "speed_hz": 19.864,
+    "spatial": 2.682,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.864 [0.0, 120.0];\nparam float spatial = 2.682 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-056",
+    "seed": 20261123,
+    "speed_hz": 0.461,
+    "spatial": 7.984,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.461 [0.0, 120.0];\nparam float spatial = 7.984 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-057",
+    "seed": 20261123,
+    "speed_hz": 1.31,
+    "spatial": 8.607,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.31 [0.0, 120.0];\nparam float spatial = 8.607 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-058",
+    "seed": 20261123,
+    "speed_hz": 5.973,
+    "spatial": 2.838,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "step",
+      "abs",
+      "sin",
+      "fract",
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.973 [0.0, 120.0];\nparam float spatial = 2.838 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.484, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 2.622) * 0.5 + 0.5;\nx = fract(x);\nx = fract(x);\nx = smoothstep(0.309, 0.756, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-059",
+    "seed": 20261123,
+    "speed_hz": 2.354,
+    "spatial": 8.854,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "step",
+      "mod",
+      "step",
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.354 [0.0, 120.0];\nparam float spatial = 8.854 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.75, fract(x));\nx = mod(abs(x), 1.491) / 1.491;\nx = step(0.598, fract(x));\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-060",
+    "seed": 20261123,
+    "speed_hz": 1.178,
+    "spatial": 2.737,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.178 [0.0, 120.0];\nparam float spatial = 2.737 [0.5, 24.0];\np = (uv + vec2(0.967, -0.607) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 2.0) / 2.0);\nx = smoothstep(0.385, 0.594, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-061",
+    "seed": 20261123,
+    "speed_hz": 47.903,
+    "spatial": 8.494,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 47.903 [0.0, 120.0];\nparam float spatial = 8.494 [0.5, 24.0];\np = (uv + vec2(0.535, 1.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-062",
+    "seed": 20261123,
+    "speed_hz": 0.307,
+    "spatial": 7.962,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "floor",
+      "floor",
+      "floor",
+      "sin",
+      "mod",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.307 [0.0, 120.0];\nparam float spatial = 7.962 [0.5, 24.0];\np = (uv + vec2(1.225, -0.82) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 1.809) * 0.5 + 0.5;\nx = mod(abs(x), 0.958) / 0.958;\nx = sin(x * 2.323) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-063",
+    "seed": 20261123,
+    "speed_hz": 0.961,
+    "spatial": 11.235,
+    "base_kind": "phase_add",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "fract",
+      "abs",
+      "step",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.961 [0.0, 120.0];\nparam float spatial = 11.235 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 5.102) * 0.5 + 0.5;\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = step(0.443, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-064",
+    "seed": 20261123,
+    "speed_hz": 1.083,
+    "spatial": 2.088,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 1.083 [0.0, 120.0];\nparam float spatial = 2.088 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = sin(x * 2.716) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-065",
+    "seed": 20261123,
+    "speed_hz": 18.172,
+    "spatial": 4.323,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 18.172 [0.0, 120.0];\nparam float spatial = 4.323 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 1.066) / 1.066;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-066",
+    "seed": 20261123,
+    "speed_hz": 1.093,
+    "spatial": 5.92,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "floor",
+      "fract",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.093 [0.0, 120.0];\nparam float spatial = 5.92 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = step(0.64, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-067",
+    "seed": 20261123,
+    "speed_hz": 5.359,
+    "spatial": 7.144,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 5.359 [0.0, 120.0];\nparam float spatial = 7.144 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 3.453) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-068",
+    "seed": 20261123,
+    "speed_hz": 10.273,
+    "spatial": 8.646,
+    "base_kind": "phase_add",
+    "depth": 5,
+    "ops": [
+      "step",
+      "smoothstep",
+      "step",
+      "fract",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 10.273 [0.0, 120.0];\nparam float spatial = 8.646 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.4, fract(x));\nx = smoothstep(0.234, 0.472, fract(x));\nx = step(0.722, fract(x));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-069",
+    "seed": 20261123,
+    "speed_hz": 0.317,
+    "spatial": 3.516,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 0.317 [0.0, 120.0];\nparam float spatial = 3.516 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = sin(x * 1.972) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-070",
+    "seed": 20261123,
+    "speed_hz": 19.781,
+    "spatial": 1.036,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "abs",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.781 [0.0, 120.0];\nparam float spatial = 1.036 [0.5, 24.0];\np = (uv + vec2(1.435, -0.177) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = abs(sin(x * 3.14159));\nx = step(0.663, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-071",
+    "seed": 20261123,
+    "speed_hz": 0.302,
+    "spatial": 9.939,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "mod",
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.302 [0.0, 120.0];\nparam float spatial = 9.939 [0.5, 24.0];\np = (uv + vec2(1.083, -0.565) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.553) / 1.553;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.73, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-072",
+    "seed": 20261123,
+    "speed_hz": 75.315,
+    "spatial": 7.225,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "floor",
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 75.315 [0.0, 120.0];\nparam float spatial = 7.225 [0.5, 24.0];\np = (uv + vec2(1.13, -0.854) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 2.199) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-073",
+    "seed": 20261123,
+    "speed_hz": 2.62,
+    "spatial": 1.668,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "step",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.62 [0.0, 120.0];\nparam float spatial = 1.668 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.299, fract(x));\nx = sin(x * 5.398) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-074",
+    "seed": 20261123,
+    "speed_hz": 17.859,
+    "spatial": 5.995,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "step",
+      "smoothstep",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 17.859 [0.0, 120.0];\nparam float spatial = 5.995 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.516, fract(x));\nx = smoothstep(0.164, 0.767, fract(x));\nx = sin(x * 3.392) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-075",
+    "seed": 20261123,
+    "speed_hz": 78.422,
+    "spatial": 7.204,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "abs",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 78.422 [0.0, 120.0];\nparam float spatial = 7.204 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = smoothstep(0.289, 0.715, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 1.631) / 1.631;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-076",
+    "seed": 20261123,
+    "speed_hz": 2.23,
+    "spatial": 2.386,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "step",
+      "step",
+      "sin",
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.23 [0.0, 120.0];\nparam float spatial = 2.386 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.616, fract(x));\nx = step(0.694, fract(x));\nx = sin(x * 5.488) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.319, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-077",
+    "seed": 20261123,
+    "speed_hz": 71.653,
+    "spatial": 6.937,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "floor",
+      "floor",
+      "smoothstep",
+      "sin",
+      "mod",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 71.653 [0.0, 120.0];\nparam float spatial = 6.937 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.307, 0.555, fract(x));\nx = sin(x * 5.234) * 0.5 + 0.5;\nx = mod(abs(x), 1.684) / 1.684;\nx = mod(abs(x), 1.909) / 1.909;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-078",
+    "seed": 20261123,
+    "speed_hz": 14.709,
+    "spatial": 8.826,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "smoothstep",
+      "step",
+      "smoothstep",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 14.709 [0.0, 120.0];\nparam float spatial = 8.826 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = smoothstep(0.279, 0.647, fract(x));\nx = step(0.436, fract(x));\nx = smoothstep(0.111, 0.309, fract(x));\nx = sin(x * 4.152) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-079",
+    "seed": 20261123,
+    "speed_hz": 0.41,
+    "spatial": 5.165,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "mod",
+      "sin",
+      "fract",
+      "sin",
+      "fract",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.41 [0.0, 120.0];\nparam float spatial = 5.165 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.383) / 1.383;\nx = sin(x * 1.511) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 4.029) * 0.5 + 0.5;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-080",
+    "seed": 20261123,
+    "speed_hz": 0.674,
+    "spatial": 4.598,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 0.674 [0.0, 120.0];\nparam float spatial = 4.598 [0.5, 24.0];\np = (uv + vec2(1.411, 0.75) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.177, 0.797, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-081",
+    "seed": 20261123,
+    "speed_hz": 3.933,
+    "spatial": 9.679,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "sin",
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 3.933 [0.0, 120.0];\nparam float spatial = 9.679 [0.5, 24.0];\np = (uv + vec2(0.279, 1.442) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.398, 0.594, fract(x));\nx = sin(x * 1.073) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-082",
+    "seed": 20261123,
+    "speed_hz": 74.061,
+    "spatial": 5.91,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "smoothstep",
+      "floor",
+      "smoothstep",
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 74.061 [0.0, 120.0];\nparam float spatial = 5.91 [0.5, 24.0];\np = (uv + vec2(0.955, 0.02) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.119, 0.667, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.203, 0.788, fract(x));\nx = fract(x);\nx = smoothstep(0.209, 0.892, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-083",
+    "seed": 20261123,
+    "speed_hz": 9.796,
+    "spatial": 4.761,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 9.796 [0.0, 120.0];\nparam float spatial = 4.761 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.206, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-084",
+    "seed": 20261123,
+    "speed_hz": 31.94,
+    "spatial": 10.429,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "mod",
+      "smoothstep",
+      "fract",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 31.94 [0.0, 120.0];\nparam float spatial = 10.429 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 1.878) * 0.5 + 0.5;\nx = mod(abs(x), 0.581) / 0.581;\nx = smoothstep(0.176, 0.373, fract(x));\nx = fract(x);\nx = mod(abs(x), 1.002) / 1.002;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-085",
+    "seed": 20261123,
+    "speed_hz": 0.452,
+    "spatial": 1.633,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "step",
+      "fract",
+      "smoothstep",
+      "abs",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.452 [0.0, 120.0];\nparam float spatial = 1.633 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = abs(sin(x * 3.14159));\nx = step(0.516, fract(x));\nx = fract(x);\nx = smoothstep(0.172, 0.873, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 1.727) / 1.727;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-086",
+    "seed": 20261123,
+    "speed_hz": 15.386,
+    "spatial": 10.809,
+    "base_kind": "radial",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "sin",
+      "sin",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 15.386 [0.0, 120.0];\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.331) / 1.331;\nx = sin(x * 4.134) * 0.5 + 0.5;\nx = sin(x * 5.252) * 0.5 + 0.5;\nx = step(0.283, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-087",
+    "seed": 20261123,
+    "speed_hz": 0.269,
+    "spatial": 7.471,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "abs",
+      "abs",
+      "floor",
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.269 [0.0, 120.0];\nparam float spatial = 7.471 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.499, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-088",
+    "seed": 20261123,
+    "speed_hz": 0.561,
+    "spatial": 9.79,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "smoothstep",
+      "sin",
+      "fract",
+      "fract",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.561 [0.0, 120.0];\nparam float spatial = 9.79 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = smoothstep(0.287, 0.834, fract(x));\nx = sin(x * 5.447) * 0.5 + 0.5;\nx = fract(x);\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-089",
+    "seed": 20261123,
+    "speed_hz": 8.915,
+    "spatial": 10.678,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.915 [0.0, 120.0];\nparam float spatial = 10.678 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.174) / 1.174;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-090",
+    "seed": 20261123,
+    "speed_hz": 73.866,
+    "spatial": 4.039,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "fract",
+      "sin",
+      "step",
+      "abs",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 73.866 [0.0, 120.0];\nparam float spatial = 4.039 [0.5, 24.0];\np = (uv + vec2(0.251, 1.47) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = sin(x * 3.067) * 0.5 + 0.5;\nx = step(0.325, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 2.925) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-091",
+    "seed": 20261123,
+    "speed_hz": 6.73,
+    "spatial": 9.118,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "step",
+      "step",
+      "mod",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 6.73 [0.0, 120.0];\nparam float spatial = 9.118 [0.5, 24.0];\np = (uv + vec2(0.154, 0.975) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.488, fract(x));\nx = step(0.43, fract(x));\nx = mod(abs(x), 1.12) / 1.12;\nx = sin(x * 4.317) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-092",
+    "seed": 20261123,
+    "speed_hz": 10.699,
+    "spatial": 6.963,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 10.699 [0.0, 120.0];\nparam float spatial = 6.963 [0.5, 24.0];\np = (uv + vec2(0.272, -0.222) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-093",
+    "seed": 20261123,
+    "speed_hz": 0.53,
+    "spatial": 8.339,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "abs",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.53 [0.0, 120.0];\nparam float spatial = 8.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = abs(sin(x * 3.14159));\nx = step(0.465, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-094",
+    "seed": 20261123,
+    "speed_hz": 1.344,
+    "spatial": 3.841,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "floor",
+      "abs",
+      "smoothstep",
+      "floor",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.344 [0.0, 120.0];\nparam float spatial = 3.841 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.148, 0.468, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-095",
+    "seed": 20261123,
+    "speed_hz": 9.581,
+    "spatial": 11.197,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "mod",
+      "fract",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 9.581 [0.0, 120.0];\nparam float spatial = 11.197 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.481) / 1.481;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-096",
+    "seed": 20261123,
+    "speed_hz": 22.497,
+    "spatial": 3.032,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "sin",
+      "sin",
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 22.497 [0.0, 120.0];\nparam float spatial = 3.032 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 3.639) * 0.5 + 0.5;\nx = sin(x * 4.821) * 0.5 + 0.5;\nx = sin(x * 2.93) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-097",
+    "seed": 20261123,
+    "speed_hz": 58.656,
+    "spatial": 2.542,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 58.656 [0.0, 120.0];\nparam float spatial = 2.542 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 0.579) / 0.579;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-098",
+    "seed": 20261123,
+    "speed_hz": 11.371,
+    "spatial": 4.483,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "step",
+      "step",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 11.371 [0.0, 120.0];\nparam float spatial = 4.483 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.208, fract(x));\nx = step(0.343, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-099",
+    "seed": 20261123,
+    "speed_hz": 0.391,
+    "spatial": 3.704,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "sin",
+      "smoothstep",
+      "smoothstep",
+      "sin",
+      "step",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.391 [0.0, 120.0];\nparam float spatial = 3.704 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = sin(x * 2.844) * 0.5 + 0.5;\nx = smoothstep(0.243, 0.494, fract(x));\nx = smoothstep(0.302, 0.824, fract(x));\nx = sin(x * 5.225) * 0.5 + 0.5;\nx = step(0.393, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-100",
+    "seed": 20261123,
+    "speed_hz": 7.858,
+    "spatial": 6.512,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 7.858 [0.0, 120.0];\nparam float spatial = 6.512 [0.5, 24.0];\np = (uv + vec2(1.405, 0.1) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.288, 0.766, fract(x));\nx = step(0.474, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-101",
+    "seed": 20261123,
+    "speed_hz": 25.92,
+    "spatial": 1.383,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "floor",
+      "step",
+      "smoothstep",
+      "fract",
+      "sin",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 25.92 [0.0, 120.0];\nparam float spatial = 1.383 [0.5, 24.0];\np = (uv + vec2(0.214, 0.053) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 2.0) / 2.0);\nx = step(0.354, fract(x));\nx = smoothstep(0.306, 0.591, fract(x));\nx = fract(x);\nx = sin(x * 5.232) * 0.5 + 0.5;\nx = sin(x * 5.471) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-102",
+    "seed": 20261123,
+    "speed_hz": 2.878,
+    "spatial": 11.01,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "mod",
+      "floor",
+      "step",
+      "step",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.878 [0.0, 120.0];\nparam float spatial = 11.01 [0.5, 24.0];\np = (uv + vec2(1.202, 0.025) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.182) / 1.182;\nx = fract(floor(x * 2.0) / 2.0);\nx = step(0.268, fract(x));\nx = step(0.721, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-103",
+    "seed": 20261123,
+    "speed_hz": 8.824,
+    "spatial": 11.111,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.824 [0.0, 120.0];\nparam float spatial = 11.111 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-104",
+    "seed": 20261123,
+    "speed_hz": 1.687,
+    "spatial": 11.103,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "floor",
+      "floor",
+      "abs",
+      "floor",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.687 [0.0, 120.0];\nparam float spatial = 11.103 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.395, 0.734, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-105",
+    "seed": 20261123,
+    "speed_hz": 10.236,
+    "spatial": 3.342,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "fract",
+      "step",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 10.236 [0.0, 120.0];\nparam float spatial = 3.342 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nx = step(0.629, fract(x));\nx = smoothstep(0.23, 0.803, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-106",
+    "seed": 20261123,
+    "speed_hz": 8.871,
+    "spatial": 2.631,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "sin",
+      "step",
+      "step",
+      "fract",
+      "smoothstep",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.871 [0.0, 120.0];\nparam float spatial = 2.631 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 6.043) * 0.5 + 0.5;\nx = step(0.688, fract(x));\nx = step(0.453, fract(x));\nx = fract(x);\nx = smoothstep(0.21, 0.713, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-107",
+    "seed": 20261123,
+    "speed_hz": 4.292,
+    "spatial": 11.01,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.292 [0.0, 120.0];\nparam float spatial = 11.01 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 4.0) / 4.0);\nx = sin(x * 2.466) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-108",
+    "seed": 20261123,
+    "speed_hz": 16.41,
+    "spatial": 9.92,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "step",
+      "smoothstep",
+      "step",
+      "fract",
+      "mod",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 16.41 [0.0, 120.0];\nparam float spatial = 9.92 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.606, fract(x));\nx = smoothstep(0.204, 0.79, fract(x));\nx = step(0.628, fract(x));\nx = fract(x);\nx = mod(abs(x), 0.856) / 0.856;\nx = mod(abs(x), 1.373) / 1.373;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-109",
+    "seed": 20261123,
+    "speed_hz": 31.57,
+    "spatial": 8.316,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "sin",
+      "fract",
+      "step",
+      "smoothstep",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 31.57 [0.0, 120.0];\nparam float spatial = 8.316 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.326, 0.815, fract(x));\nx = sin(x * 5.76) * 0.5 + 0.5;\nx = fract(x);\nx = step(0.589, fract(x));\nx = smoothstep(0.201, 0.551, fract(x));\nx = mod(abs(x), 0.962) / 0.962;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-110",
+    "seed": 20261123,
+    "speed_hz": 8.504,
+    "spatial": 8.489,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "sin",
+      "fract",
+      "step",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.504 [0.0, 120.0];\nparam float spatial = 8.489 [0.5, 24.0];\np = (uv + vec2(0.567, -0.661) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 3.849) * 0.5 + 0.5;\nx = fract(x);\nx = step(0.21, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-111",
+    "seed": 20261123,
+    "speed_hz": 16.775,
+    "spatial": 11.65,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "sin",
+      "abs",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 16.775 [0.0, 120.0];\nparam float spatial = 11.65 [0.5, 24.0];\np = (uv + vec2(1.409, -0.533) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 5.033) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-112",
+    "seed": 20261123,
+    "speed_hz": 3.47,
+    "spatial": 9.139,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 3.47 [0.0, 120.0];\nparam float spatial = 9.139 [0.5, 24.0];\np = (uv + vec2(1.196, -0.529) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 4.406) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-113",
+    "seed": 20261123,
+    "speed_hz": 30.556,
+    "spatial": 11.371,
+    "base_kind": "radial",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "mod",
+      "smoothstep",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 30.556 [0.0, 120.0];\nparam float spatial = 11.371 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 0.587) / 0.587;\nx = mod(abs(x), 2.0) / 2.0;\nx = smoothstep(0.198, 0.469, fract(x));\nx = mod(abs(x), 1.552) / 1.552;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-114",
+    "seed": 20261123,
+    "speed_hz": 1.781,
+    "spatial": 9.571,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "step",
+      "smoothstep",
+      "sin",
+      "step",
+      "abs",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.781 [0.0, 120.0];\nparam float spatial = 9.571 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.66, fract(x));\nx = smoothstep(0.353, 0.794, fract(x));\nx = sin(x * 4.108) * 0.5 + 0.5;\nx = step(0.69, fract(x));\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-115",
+    "seed": 20261123,
+    "speed_hz": 24.756,
+    "spatial": 6.806,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 24.756 [0.0, 120.0];\nparam float spatial = 6.806 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.311, 0.628, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-116",
+    "seed": 20261123,
+    "speed_hz": 1.912,
+    "spatial": 6.536,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "floor",
+      "abs",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.912 [0.0, 120.0];\nparam float spatial = 6.536 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-117",
+    "seed": 20261123,
+    "speed_hz": 3.408,
+    "spatial": 2.419,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "mod",
+      "floor",
+      "abs",
+      "abs",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 3.408 [0.0, 120.0];\nparam float spatial = 2.419 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.097) / 1.097;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.82) / 0.82;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-118",
+    "seed": 20261123,
+    "speed_hz": 0.418,
+    "spatial": 6.866,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "smoothstep",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.418 [0.0, 120.0];\nparam float spatial = 6.866 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.381, 0.641, fract(x));\nx = smoothstep(0.181, 0.66, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-119",
+    "seed": 20261123,
+    "speed_hz": 0.852,
+    "spatial": 5.11,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.852 [0.0, 120.0];\nparam float spatial = 5.11 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-120",
+    "seed": 20261123,
+    "speed_hz": 0.325,
+    "spatial": 5.631,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "abs",
+      "abs",
+      "fract",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.325 [0.0, 120.0];\nparam float spatial = 5.631 [0.5, 24.0];\np = (uv + vec2(0.144, 1.367) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-121",
+    "seed": 20261123,
+    "speed_hz": 12.328,
+    "spatial": 1.172,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "sin",
+      "step",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 12.328 [0.0, 120.0];\nparam float spatial = 1.172 [0.5, 24.0];\np = (uv + vec2(0.729, 0.583) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = mod(abs(x), 1.117) / 1.117;\nx = sin(x * 3.669) * 0.5 + 0.5;\nx = step(0.796, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-122",
+    "seed": 20261123,
+    "speed_hz": 4.309,
+    "spatial": 10.996,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "smoothstep",
+      "mod",
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.309 [0.0, 120.0];\nparam float spatial = 10.996 [0.5, 24.0];\np = (uv + vec2(1.35, 1.437) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.188, 0.626, fract(x));\nx = mod(abs(x), 1.282) / 1.282;\nx = fract(x);\nx = smoothstep(0.186, 0.846, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-123",
+    "seed": 20261123,
+    "speed_hz": 0.402,
+    "spatial": 7.483,
+    "base_kind": "phase_add",
+    "depth": 5,
+    "ops": [
+      "mod",
+      "abs",
+      "sin",
+      "step",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.402 [0.0, 120.0];\nparam float spatial = 7.483 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 1.541) / 1.541;\nx = abs(sin(x * 3.14159));\nx = sin(x * 3.996) * 0.5 + 0.5;\nx = step(0.41, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-124",
+    "seed": 20261123,
+    "speed_hz": 1.256,
+    "spatial": 6.534,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.256 [0.0, 120.0];\nparam float spatial = 6.534 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-125",
+    "seed": 20261123,
+    "speed_hz": 7.175,
+    "spatial": 1.661,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "fract",
+      "floor",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 7.175 [0.0, 120.0];\nparam float spatial = 1.661 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.333) / 1.333;\nx = fract(x);\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-126",
+    "seed": 20261123,
+    "speed_hz": 4.306,
+    "spatial": 6.936,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.306 [0.0, 120.0];\nparam float spatial = 6.936 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-127",
+    "seed": 20261123,
+    "speed_hz": 9.98,
+    "spatial": 10.513,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "step",
+      "step",
+      "sin",
+      "step",
+      "mod",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 9.98 [0.0, 120.0];\nparam float spatial = 10.513 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.488, fract(x));\nx = step(0.775, fract(x));\nx = sin(x * 1.392) * 0.5 + 0.5;\nx = step(0.53, fract(x));\nx = mod(abs(x), 1.869) / 1.869;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-128",
+    "seed": 20261123,
+    "speed_hz": 5.561,
+    "spatial": 3.408,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.561 [0.0, 120.0];\nparam float spatial = 3.408 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-129",
+    "seed": 20261123,
+    "speed_hz": 0.434,
+    "spatial": 8.237,
+    "base_kind": "radial",
+    "depth": 4,
+    "ops": [
+      "fract",
+      "step",
+      "abs",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.434 [0.0, 120.0];\nparam float spatial = 8.237 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nx = step(0.481, fract(x));\nx = abs(sin(x * 3.14159));\nx = step(0.219, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-130",
+    "seed": 20261123,
+    "speed_hz": 30.892,
+    "spatial": 10.653,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "floor",
+      "floor",
+      "mod",
+      "step",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 30.892 [0.0, 120.0];\nparam float spatial = 10.653 [0.5, 24.0];\np = (uv + vec2(0.692, 0.68) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 1.627) / 1.627;\nx = step(0.493, fract(x));\nx = step(0.402, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-131",
+    "seed": 20261123,
+    "speed_hz": 5.184,
+    "spatial": 6.244,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "floor",
+      "abs",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.184 [0.0, 120.0];\nparam float spatial = 6.244 [0.5, 24.0];\np = (uv + vec2(1.282, 0.364) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = step(0.317, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-132",
+    "seed": 20261123,
+    "speed_hz": 0.682,
+    "spatial": 5.438,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "step",
+      "abs",
+      "sin",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.682 [0.0, 120.0];\nparam float spatial = 5.438 [0.5, 24.0];\np = (uv + vec2(0.326, 0.655) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.396, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 2.24) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-133",
+    "seed": 20261123,
+    "speed_hz": 67.585,
+    "spatial": 4.339,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "fract",
+      "sin",
+      "floor",
+      "mod",
+      "fract",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 67.585 [0.0, 120.0];\nparam float spatial = 4.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nx = sin(x * 3.446) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 0.509) / 0.509;\nx = fract(x);\nx = mod(abs(x), 1.652) / 1.652;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-134",
+    "seed": 20261123,
+    "speed_hz": 9.593,
+    "spatial": 9.128,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 9.593 [0.0, 120.0];\nparam float spatial = 9.128 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-135",
+    "seed": 20261123,
+    "speed_hz": 66.341,
+    "spatial": 9.135,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 66.341 [0.0, 120.0];\nparam float spatial = 9.135 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.377, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-136",
+    "seed": 20261123,
+    "speed_hz": 2.519,
+    "spatial": 3.536,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "abs",
+      "sin",
+      "step",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.519 [0.0, 120.0];\nparam float spatial = 3.536 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = sin(x * 3.591) * 0.5 + 0.5;\nx = step(0.311, fract(x));\nx = step(0.588, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-137",
+    "seed": 20261123,
+    "speed_hz": 39.745,
+    "spatial": 8.953,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 39.745 [0.0, 120.0];\nparam float spatial = 8.953 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-138",
+    "seed": 20261123,
+    "speed_hz": 0.328,
+    "spatial": 8.17,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "mod",
+      "floor",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.328 [0.0, 120.0];\nparam float spatial = 8.17 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.083) / 1.083;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.541, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-139",
+    "seed": 20261123,
+    "speed_hz": 0.487,
+    "spatial": 8.579,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.487 [0.0, 120.0];\nparam float spatial = 8.579 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.369, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-140",
+    "seed": 20261123,
+    "speed_hz": 29.77,
+    "spatial": 6.947,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "sin",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 29.77 [0.0, 120.0];\nparam float spatial = 6.947 [0.5, 24.0];\np = (uv + vec2(1.233, -0.878) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.154, 0.566, fract(x));\nx = sin(x * 1.963) * 0.5 + 0.5;\nx = mod(abs(x), 1.234) / 1.234;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-141",
+    "seed": 20261123,
+    "speed_hz": 0.287,
+    "spatial": 8.298,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "fract",
+      "smoothstep",
+      "smoothstep",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.287 [0.0, 120.0];\nparam float spatial = 8.298 [0.5, 24.0];\np = (uv + vec2(0.416, -0.37) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = smoothstep(0.252, 0.63, fract(x));\nx = smoothstep(0.391, 0.744, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-142",
+    "seed": 20261123,
+    "speed_hz": 50.654,
+    "spatial": 8.2,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "floor",
+      "mod",
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 50.654 [0.0, 120.0];\nparam float spatial = 8.2 [0.5, 24.0];\np = (uv + vec2(0.809, 1.021) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 1.318) / 1.318;\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 4.667) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-143",
+    "seed": 20261123,
+    "speed_hz": 1.755,
+    "spatial": 2.628,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "mod",
+      "sin",
+      "floor",
+      "sin",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.755 [0.0, 120.0];\nparam float spatial = 2.628 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.107) / 1.107;\nx = sin(x * 4.67) * 0.5 + 0.5;\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 1.479) * 0.5 + 0.5;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-144",
+    "seed": 20261123,
+    "speed_hz": 1.095,
+    "spatial": 9.204,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "abs",
+      "floor",
+      "mod",
+      "abs",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.095 [0.0, 120.0];\nparam float spatial = 9.204 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.327, 0.829, fract(x));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 0.947) / 0.947;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-145",
+    "seed": 20261123,
+    "speed_hz": 1.623,
+    "spatial": 4.831,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "abs",
+      "sin",
+      "floor",
+      "abs",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.623 [0.0, 120.0];\nparam float spatial = 4.831 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.213, 0.849, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.385) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = sin(x * 1.356) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-146",
+    "seed": 20261123,
+    "speed_hz": 36.906,
+    "spatial": 11.701,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 36.906 [0.0, 120.0];\nparam float spatial = 11.701 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = mod(abs(x), 1.185) / 1.185;\nx = step(0.673, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-147",
+    "seed": 20261123,
+    "speed_hz": 31.401,
+    "spatial": 10.122,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 31.401 [0.0, 120.0];\nparam float spatial = 10.122 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-148",
+    "seed": 20261123,
+    "speed_hz": 2.239,
+    "spatial": 8.616,
+    "base_kind": "radial",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "smoothstep",
+      "abs",
+      "sin",
+      "floor",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.239 [0.0, 120.0];\nparam float spatial = 8.616 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.162, 0.611, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 1.976) * 0.5 + 0.5;\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-149",
+    "seed": 20261123,
+    "speed_hz": 0.386,
+    "spatial": 9.963,
+    "base_kind": "radial",
+    "depth": 4,
+    "ops": [
+      "sin",
+      "fract",
+      "mod",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.386 [0.0, 120.0];\nparam float spatial = 9.963 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 3.749) * 0.5 + 0.5;\nx = fract(x);\nx = mod(abs(x), 1.503) / 1.503;\nx = mod(abs(x), 1.307) / 1.307;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-150",
+    "seed": 20261123,
+    "speed_hz": 0.25,
+    "spatial": 7.791,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "sin",
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.25 [0.0, 120.0];\nparam float spatial = 7.791 [0.5, 24.0];\np = (uv + vec2(0.516, 0.211) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 5.246) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nx = sin(x * 4.144) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-151",
+    "seed": 20261123,
+    "speed_hz": 8.05,
+    "spatial": 3.444,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.05 [0.0, 120.0];\nparam float spatial = 3.444 [0.5, 24.0];\np = (uv + vec2(1.139, 0.481) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-152",
+    "seed": 20261123,
+    "speed_hz": 8.784,
+    "spatial": 10.199,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "sin"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 8.784 [0.0, 120.0];\nparam float spatial = 10.199 [0.5, 24.0];\np = (uv + vec2(1.202, 0.4) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 3.98) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-153",
+    "seed": 20261123,
+    "speed_hz": 27.976,
+    "spatial": 8.17,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "floor",
+      "sin",
+      "sin",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 27.976 [0.0, 120.0];\nparam float spatial = 8.17 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 3.12) * 0.5 + 0.5;\nx = sin(x * 2.132) * 0.5 + 0.5;\nx = step(0.645, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-154",
+    "seed": 20261123,
+    "speed_hz": 4.747,
+    "spatial": 4.02,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "abs",
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.747 [0.0, 120.0];\nparam float spatial = 4.02 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-155",
+    "seed": 20261123,
+    "speed_hz": 11.952,
+    "spatial": 10.095,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 11.952 [0.0, 120.0];\nparam float spatial = 10.095 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-156",
+    "seed": 20261123,
+    "speed_hz": 8.487,
+    "spatial": 8.473,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "step",
+      "step",
+      "sin",
+      "step",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 8.487 [0.0, 120.0];\nparam float spatial = 8.473 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.286, fract(x));\nx = step(0.601, fract(x));\nx = sin(x * 6.093) * 0.5 + 0.5;\nx = step(0.727, fract(x));\nx = mod(abs(x), 1.507) / 1.507;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-157",
+    "seed": 20261123,
+    "speed_hz": 0.781,
+    "spatial": 11.104,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.781 [0.0, 120.0];\nparam float spatial = 11.104 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 1.532) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-158",
+    "seed": 20261123,
+    "speed_hz": 1.239,
+    "spatial": 5.073,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.239 [0.0, 120.0];\nparam float spatial = 5.073 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = step(0.737, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-159",
+    "seed": 20261123,
+    "speed_hz": 0.835,
+    "spatial": 6.82,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "floor",
+      "mod",
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.835 [0.0, 120.0];\nparam float spatial = 6.82 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 1.994) / 1.994;\nx = fract(x);\nx = smoothstep(0.283, 0.567, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-160",
+    "seed": 20261123,
+    "speed_hz": 0.331,
+    "spatial": 1.066,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "floor",
+      "smoothstep",
+      "smoothstep",
+      "mod",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.331 [0.0, 120.0];\nparam float spatial = 1.066 [0.5, 24.0];\np = (uv + vec2(0.972, -0.376) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.254, 0.493, fract(x));\nx = smoothstep(0.206, 0.433, fract(x));\nx = mod(abs(x), 1.595) / 1.595;\nx = smoothstep(0.347, 0.627, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-161",
+    "seed": 20261123,
+    "speed_hz": 60.108,
+    "spatial": 8.982,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 60.108 [0.0, 120.0];\nparam float spatial = 8.982 [0.5, 24.0];\np = (uv + vec2(0.583, 1.206) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = smoothstep(0.242, 0.673, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-162",
+    "seed": 20261123,
+    "speed_hz": 31.989,
+    "spatial": 11.92,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "step",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 31.989 [0.0, 120.0];\nparam float spatial = 11.92 [0.5, 24.0];\np = (uv + vec2(0.193, 0.423) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.669, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-163",
+    "seed": 20261123,
+    "speed_hz": 5.692,
+    "spatial": 1.059,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 5.692 [0.0, 120.0];\nparam float spatial = 1.059 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-164",
+    "seed": 20261123,
+    "speed_hz": 0.584,
+    "spatial": 6.378,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "fract",
+      "mod",
+      "smoothstep",
+      "fract",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.584 [0.0, 120.0];\nparam float spatial = 6.378 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(x);\nx = mod(abs(x), 1.495) / 1.495;\nx = smoothstep(0.271, 0.476, fract(x));\nx = fract(x);\nx = sin(x * 4.397) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-165",
+    "seed": 20261123,
+    "speed_hz": 0.683,
+    "spatial": 4.518,
+    "base_kind": "radial",
+    "depth": 4,
+    "ops": [
+      "abs",
+      "fract",
+      "smoothstep",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.683 [0.0, 120.0];\nparam float spatial = 4.518 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = smoothstep(0.314, 0.79, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-166",
+    "seed": 20261123,
+    "speed_hz": 5.866,
+    "spatial": 11.25,
+    "base_kind": "phase_add",
+    "depth": 1,
+    "ops": [
+      "smoothstep"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 5.866 [0.0, 120.0];\nparam float spatial = 11.25 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.111, 0.275, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-167",
+    "seed": 20261123,
+    "speed_hz": 15.152,
+    "spatial": 10.746,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 15.152 [0.0, 120.0];\nparam float spatial = 10.746 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.253, 0.825, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-168",
+    "seed": 20261123,
+    "speed_hz": 1.45,
+    "spatial": 10.99,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "step",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.45 [0.0, 120.0];\nparam float spatial = 10.99 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.719, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-169",
+    "seed": 20261123,
+    "speed_hz": 47.256,
+    "spatial": 11.569,
+    "base_kind": "radial",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "abs",
+      "abs",
+      "mod",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 47.256 [0.0, 120.0];\nparam float spatial = 11.569 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = sin(x * 5.054) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 1.32) / 1.32;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-170",
+    "seed": 20261123,
+    "speed_hz": 1.798,
+    "spatial": 11.682,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "abs",
+      "fract",
+      "abs",
+      "floor",
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.798 [0.0, 120.0];\nparam float spatial = 11.682 [0.5, 24.0];\np = (uv + vec2(1.102, -0.447) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-171",
+    "seed": 20261123,
+    "speed_hz": 0.546,
+    "spatial": 7.369,
+    "base_kind": "uv_motion",
+    "depth": 2,
+    "ops": [
+      "smoothstep",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.546 [0.0, 120.0];\nparam float spatial = 7.369 [0.5, 24.0];\np = (uv + vec2(1.294, -1.018) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = smoothstep(0.188, 0.593, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-172",
+    "seed": 20261123,
+    "speed_hz": 3.5,
+    "spatial": 2.632,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "fract",
+      "abs",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 3.5 [0.0, 120.0];\nparam float spatial = 2.632 [0.5, 24.0];\np = (uv + vec2(1.499, -1.347) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.394, 0.817, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-173",
+    "seed": 20261123,
+    "speed_hz": 37.257,
+    "spatial": 11.49,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "smoothstep",
+      "step",
+      "fract",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 37.257 [0.0, 120.0];\nparam float spatial = 11.49 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = smoothstep(0.13, 0.603, fract(x));\nx = step(0.2, fract(x));\nx = fract(x);\nx = smoothstep(0.283, 0.571, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-174",
+    "seed": 20261123,
+    "speed_hz": 0.288,
+    "spatial": 5.985,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.288 [0.0, 120.0];\nparam float spatial = 5.985 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 1.591) / 1.591;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-175",
+    "seed": 20261123,
+    "speed_hz": 20.971,
+    "spatial": 5.296,
+    "base_kind": "phase_add",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "smoothstep",
+      "abs",
+      "abs",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 20.971 [0.0, 120.0];\nparam float spatial = 5.296 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = sin(x * 4.702) * 0.5 + 0.5;\nx = smoothstep(0.381, 0.711, fract(x));\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-176",
+    "seed": 20261123,
+    "speed_hz": 13.892,
+    "spatial": 9.117,
+    "base_kind": "radial",
+    "depth": 1,
+    "ops": [
+      "smoothstep"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 13.892 [0.0, 120.0];\nparam float spatial = 9.117 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.331, 0.507, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-177",
+    "seed": 20261123,
+    "speed_hz": 2.048,
+    "spatial": 4.181,
+    "base_kind": "scroll_xy",
+    "depth": 1,
+    "ops": [
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 2.048 [0.0, 120.0];\nparam float spatial = 4.181 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-178",
+    "seed": 20261123,
+    "speed_hz": 4.305,
+    "spatial": 2.861,
+    "base_kind": "phase_add",
+    "depth": 5,
+    "ops": [
+      "mod",
+      "floor",
+      "smoothstep",
+      "fract",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 4.305 [0.0, 120.0];\nparam float spatial = 2.861 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 1.567) / 1.567;\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.227, 0.645, fract(x));\nx = fract(x);\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-179",
+    "seed": 20261123,
+    "speed_hz": 2.788,
+    "spatial": 3.153,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 2.788 [0.0, 120.0];\nparam float spatial = 3.153 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-180",
+    "seed": 20261123,
+    "speed_hz": 1.222,
+    "spatial": 3.838,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "step",
+      "abs",
+      "step",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.222 [0.0, 120.0];\nparam float spatial = 3.838 [0.5, 24.0];\np = (uv + vec2(1.252, -0.465) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.675, fract(x));\nx = abs(sin(x * 3.14159));\nx = step(0.243, fract(x));\nx = step(0.236, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-181",
+    "seed": 20261123,
+    "speed_hz": 18.272,
+    "spatial": 6.605,
+    "base_kind": "uv_motion",
+    "depth": 5,
+    "ops": [
+      "sin",
+      "floor",
+      "smoothstep",
+      "floor",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 18.272 [0.0, 120.0];\nparam float spatial = 6.605 [0.5, 24.0];\np = (uv + vec2(0.366, 0.386) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = sin(x * 1.672) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.284, 0.824, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-182",
+    "seed": 20261123,
+    "speed_hz": 0.321,
+    "spatial": 1.609,
+    "base_kind": "uv_motion",
+    "depth": 3,
+    "ops": [
+      "fract",
+      "mod",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.321 [0.0, 120.0];\nparam float spatial = 1.609 [0.5, 24.0];\np = (uv + vec2(1.242, 1.216) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(x);\nx = mod(abs(x), 1.522) / 1.522;\nx = mod(abs(x), 0.528) / 0.528;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-183",
+    "seed": 20261123,
+    "speed_hz": 29.763,
+    "spatial": 10.342,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "smoothstep",
+      "fract",
+      "sin",
+      "sin",
+      "fract",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 29.763 [0.0, 120.0];\nparam float spatial = 10.342 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = smoothstep(0.289, 0.651, fract(x));\nx = fract(x);\nx = sin(x * 1.746) * 0.5 + 0.5;\nx = sin(x * 4.192) * 0.5 + 0.5;\nx = fract(x);\nx = step(0.503, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-184",
+    "seed": 20261123,
+    "speed_hz": 0.845,
+    "spatial": 6.79,
+    "base_kind": "scroll_xy",
+    "depth": 5,
+    "ops": [
+      "floor",
+      "step",
+      "sin",
+      "step",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.845 [0.0, 120.0];\nparam float spatial = 6.79 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = step(0.342, fract(x));\nx = sin(x * 3.037) * 0.5 + 0.5;\nx = step(0.698, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-185",
+    "seed": 20261123,
+    "speed_hz": 11.535,
+    "spatial": 2.183,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "step",
+      "smoothstep",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 11.535 [0.0, 120.0];\nparam float spatial = 2.183 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.539, fract(x));\nx = smoothstep(0.372, 0.63, fract(x));\nx = sin(x * 2.009) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-186",
+    "seed": 20261123,
+    "speed_hz": 0.889,
+    "spatial": 11.244,
+    "base_kind": "scroll_xy",
+    "depth": 2,
+    "ops": [
+      "sin",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.889 [0.0, 120.0];\nparam float spatial = 11.244 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = sin(x * 2.955) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-187",
+    "seed": 20261123,
+    "speed_hz": 0.703,
+    "spatial": 1.915,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "fract",
+      "step",
+      "abs",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.703 [0.0, 120.0];\nparam float spatial = 1.915 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(x);\nx = step(0.66, fract(x));\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-188",
+    "seed": 20261123,
+    "speed_hz": 1.347,
+    "spatial": 9.18,
+    "base_kind": "scroll_xy",
+    "depth": 3,
+    "ops": [
+      "step",
+      "smoothstep",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.347 [0.0, 120.0];\nparam float spatial = 9.18 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = step(0.712, fract(x));\nx = smoothstep(0.183, 0.345, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-189",
+    "seed": 20261123,
+    "speed_hz": 3.906,
+    "spatial": 11.434,
+    "base_kind": "scroll_xy",
+    "depth": 4,
+    "ops": [
+      "mod",
+      "smoothstep",
+      "floor",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 3.906 [0.0, 120.0];\nparam float spatial = 11.434 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.961) / 1.961;\nx = smoothstep(0.167, 0.493, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-190",
+    "seed": 20261123,
+    "speed_hz": 19.448,
+    "spatial": 9.863,
+    "base_kind": "uv_motion",
+    "depth": 4,
+    "ops": [
+      "step",
+      "smoothstep",
+      "abs",
+      "mod"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 19.448 [0.0, 120.0];\nparam float spatial = 9.863 [0.5, 24.0];\np = (uv + vec2(1.193, -0.827) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.346, fract(x));\nx = smoothstep(0.282, 0.736, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.888) / 0.888;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-191",
+    "seed": 20261123,
+    "speed_hz": 0.934,
+    "spatial": 3.978,
+    "base_kind": "uv_motion",
+    "depth": 6,
+    "ops": [
+      "floor",
+      "sin",
+      "step",
+      "floor",
+      "smoothstep",
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.934 [0.0, 120.0];\nparam float spatial = 3.978 [0.5, 24.0];\np = (uv + vec2(1.216, -0.762) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 2.996) * 0.5 + 0.5;\nx = step(0.618, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = smoothstep(0.308, 0.467, fract(x));\nx = step(0.657, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-192",
+    "seed": 20261123,
+    "speed_hz": 0.586,
+    "spatial": 8.56,
+    "base_kind": "uv_motion",
+    "depth": 1,
+    "ops": [
+      "step"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.586 [0.0, 120.0];\nparam float spatial = 8.56 [0.5, 24.0];\np = (uv + vec2(0.807, -0.844) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial;\nx = step(0.551, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-193",
+    "seed": 20261123,
+    "speed_hz": 23.624,
+    "spatial": 6.489,
+    "base_kind": "phase_add",
+    "depth": 2,
+    "ops": [
+      "mod",
+      "abs"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 23.624 [0.0, 120.0];\nparam float spatial = 6.489 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = mod(abs(x), 1.659) / 1.659;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-194",
+    "seed": 20261123,
+    "speed_hz": 40.25,
+    "spatial": 3.565,
+    "base_kind": "phase_add",
+    "depth": 4,
+    "ops": [
+      "floor",
+      "floor",
+      "abs",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 40.25 [0.0, 120.0];\nparam float spatial = 3.565 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-195",
+    "seed": 20261123,
+    "speed_hz": 1.119,
+    "spatial": 10.652,
+    "base_kind": "radial",
+    "depth": 2,
+    "ops": [
+      "floor",
+      "floor"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 1.119 [0.0, 120.0];\nparam float spatial = 10.652 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-196",
+    "seed": 20261123,
+    "speed_hz": 18.653,
+    "spatial": 8.505,
+    "base_kind": "scroll_xy",
+    "depth": 6,
+    "ops": [
+      "mod",
+      "mod",
+      "step",
+      "step",
+      "fract",
+      "fract"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 18.653 [0.0, 120.0];\nparam float spatial = 8.505 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed;\nx = mod(abs(x), 1.761) / 1.761;\nx = mod(abs(x), 0.769) / 0.769;\nx = step(0.592, fract(x));\nx = step(0.398, fract(x));\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-197",
+    "seed": 20261123,
+    "speed_hz": 0.676,
+    "spatial": 5.252,
+    "base_kind": "phase_add",
+    "depth": 6,
+    "ops": [
+      "step",
+      "sin",
+      "abs",
+      "abs",
+      "fract",
+      "sin"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 0.676 [0.0, 120.0];\nparam float spatial = 5.252 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = step(0.458, fract(x));\nx = sin(x * 2.391) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = sin(x * 5.356) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-198",
+    "seed": 20261123,
+    "speed_hz": 7.314,
+    "spatial": 9.104,
+    "base_kind": "phase_add",
+    "depth": 3,
+    "ops": [
+      "floor",
+      "abs",
+      "smoothstep"
+    ],
+    "has_discontinuity": true,
+    "code": "param float speed = 7.314 [0.0, 120.0];\nparam float spatial = 9.104 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.122, 0.54, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "B-199",
+    "seed": 20261123,
+    "speed_hz": 1.826,
+    "spatial": 8.637,
+    "base_kind": "radial",
+    "depth": 3,
+    "ops": [
+      "smoothstep",
+      "sin",
+      "abs"
+    ],
+    "has_discontinuity": false,
+    "code": "param float speed = 1.826 [0.0, 120.0];\nparam float spatial = 8.637 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed;\nx = smoothstep(0.314, 0.809, fract(x));\nx = sin(x * 1.884) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  }
+]
