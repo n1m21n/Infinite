@@ -1,18 +1,17 @@
-# Artifact Evaluation & Reproducibility Roadmap
+# Artifact Evaluation & Reproducibility Roadmap — AI Engine
 
-Status: measuring. Early `bench_v3` dev runs and C5 pilot A/B are committed; held-out test evaluation is pending.
+Status: `published` (H1 confirmed on dev + 81-task held-out test; H2 killed on 10-task C5 swarm A/B).
 
 ## 1. Provenance
-- **Git Commit SHA:** `4420527bbfdb0cb6ade45a08830ffcc8f3901d00` (with earlier C1/C4 runs at `bb15539b6bc636aaf118b87218c5405b99528328` and `bd6219eb0e2239d6eaa0c09830ba643428367d94`).
-- **Benchmark:** `bench_v3@c111a8fc` (dev split, `n = 39`).
-- **Compute:** Apple M2, 8 GB RAM, macOS (`build-dev/Infinite.app/Contents/MacOS/Infinite`).
+- **Git Commit SHA:** `cfcca1d534a54bf28d54c8f10d444d94f37282e3` *(see `data/provenance.json` for earlier dev run SHAs and shipped `Infinite.app` sha256)*.
+- **Benchmark:** `bench_v3@c111a8fc` (dev split `n = 39`, held-out test split `n = 81`) + 10-task C5 multi-domain A/V suite.
+- **Compute:** Apple M2, 8 GB RAM, macOS (`Infinite.app` headless oracle).
 
 ## 2. Claim-to-artifact matrix
 
 | Claim / table | Generating script | Raw data output |
 |---|---|---|
-| Reference oracle 39/39 sanity check | `tools/ai-engine/c1_bench.py` | `c1-reference-dev.json` |
-| Haiku one-shot baseline (23/39) | `tools/ai-engine/c1_bench.py` | `c1-haiku-dev.json` |
-| Haiku Python engine no-context baseline (20/39) | `tools/ai-engine/c1_bench.py` | `c1-haiku-dev-c4base.json` |
-| Haiku Python engine + C4 task context (30/39) | `tools/ai-engine/c1_bench.py --context` | `c1-haiku-dev-c4.json` |
-| C5 Swarm pilot A/B (`n = 2`) | `tools/ai-engine/c5_swarm.py` | `c5-swarm-ab.json` |
+| Reference oracle 39/39 sanity check | `tools/ai-engine/c1_bench.py` | `data/c1-reference-dev.json` |
+| Haiku 5.5 dev C4 lift (20/39 → 30/39, +25.6 pp) | `tools/ai-engine/c1_bench.py [--context]` | `data/c1-haiku-dev-c4base.json`, `data/c1-haiku-dev-c4.json` |
+| **H1 held-out test (81 tasks, Gemini Hydrogen Medium): 55/81 → 61/81 (+7.4 pp pass, +8.7 pp compile)** | `tools/ai-engine/c1_bench.py --replay` | `data/c1-hydrogen-test-c4base.json`, `data/c1-hydrogen-test-c4.json` |
+| **H2 C5 Swarm A/B (10 multi-domain A/V tasks, Gemini Hydrogen Medium): 6/10 vs 6/10 (KILLED)** | `tools/ai-engine/c5_swarm.py` + headless `Infinite --edit` | `data/c5-swarm-hydrogen-ab.json`, `data/c5-swarm-ab.json` |

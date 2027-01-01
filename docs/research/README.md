@@ -13,6 +13,7 @@ Rules: [RESEARCH_STANDARD.md](RESEARCH_STANDARD.md). Template: [_template](_temp
 | [Flicker-free music-driven visuals](flicker-free-pixels/README.md) | predict temporal flicker in Field Pixel kernels and pick a shutter | published as a negative result |
 | [Spectral Field](spectral-field/README.md) | lock-free STFT bin-kernel VM with automatic phase-mode selection | published |
 | [Natural vocal pitch correction](natural-pitch/README.md) | tune a solo vocal onto the note while keeping vibrato, scoops and formants | published |
+| [AI Engine: task context and swarm coordination](ai-engine/README.md) | measure structured context (C4) and multi-agent swarm (C5) on bench_v3 | published |
 
 This index lists published studies only.
 

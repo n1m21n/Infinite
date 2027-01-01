@@ -56,7 +56,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Seven published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`, `flicker-free-pixels`, `spectral-field`, `natural-pitch`), standard, and template; `SpectralFieldEngine.cpp` transient-smearing bug fixed (`9be26c802`); `tools/research/research_lint.py` passes **11/11** | Open studies: `eeg-prior-free-pixels` (pre-registered), `ai-engine` (measuring), `proof-of-done` (framing) | Advance `ai-engine` or `eeg-prior-free-pixels` |
+| Eight published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`, `flicker-free-pixels`, `spectral-field`, `natural-pitch`, `ai-engine`), standard, and template; `SpectralFieldEngine.cpp` transient-smearing bug fixed (`9be26c802`); `tools/research/research_lint.py` passes **11/11** | Open studies: `eeg-prior-free-pixels` (pre-registered, Colab), `proof-of-done` (framing) | Expand C4 node-type alias map (fixes all 4 shared H2 failures) or run `eeg-prior-free-pixels` on Colab |
 
 ## Plans
 
