@@ -1,0 +1,20 @@
+# Build context is the repo root; send only what the image is made from.
+*
+!CMakeLists.txt
+!LICENSE
+!THIRD_PARTY_NOTICES
+!cmake
+!src
+!external
+external/vst3sdk
+!assets
+!resources
+!third_party
+!rust
+rust/target
+!worker/license
+!tools/field_patcher_presets.py
+!tools/hosted-mcp
+tools/hosted-mcp/node_modules
+!tools/npm/infinite-engine/lib
+!tools/npm/infinite-engine/package.json

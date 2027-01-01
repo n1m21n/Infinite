@@ -4,6 +4,7 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2027-01-01 Owner: build a hosted web-address version of the official MCP, so Claude can use the engine without the app installed. Build and test only: no merge, release, deploy, npm publish, cloud account or spending without a further yes. Code and drafts: `tools/hosted-mcp/`.
 - 2026-12-29 Owner: ship as many useful factory presets as we can across user-facing nodes, because presets get used far more than hand tuning. Preset names use the words producers use.
 - 2026-12-23 Agent (inside the product film brief): the AI cleaner stays Open Image Denoise loaded at run time; it now keeps its device, buffers and one filter per half picture between frames (`INFINITE_ENGINE_CLEAN_THREADS`, `INFINITE_ENGINE_CLEAN_KEEP=0` for the old way). Metal device speed is not measured yet.
 - 2026-12-23 Agent (inside the product film brief): tone map "Brand true" (5) bends brightness only, so #2B00F3 and #CDFA3E keep their hue from dim to 12x too bright. Glare, contrast, vignette and grain run after it in `Render3DFinish.cpp`; all are neutral by default.

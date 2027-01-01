@@ -1,0 +1,22 @@
+infinite-patch 1
+# Rendered while the image is built, to fill the software GPU's shader cache.
+node 1 Source Noise
+end
+node 2 Effects gaussianblur
+end
+node 3 Effects bloom
+end
+node 4 Compositing outerglow
+end
+node 5 Source Shape
+end
+node 6 Compositing Blend
+end
+node 7 Utility Output
+end
+cable 2 0 1
+cable 3 0 2
+cable 4 0 3
+cable 6 0 4
+cable 6 1 5
+cable 7 0 6

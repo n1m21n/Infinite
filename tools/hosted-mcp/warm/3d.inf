@@ -1,0 +1,12 @@
+infinite-patch 1
+# Rendered while the image is built, to fill the software GPU's shader cache.
+node 1 3D Sphere
+end
+node 2 3D Render 3D
+  f width 256
+  f height 256
+end
+node 3 Utility Output
+end
+geo 2 0 1
+cable 3 0 2

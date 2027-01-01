@@ -1142,7 +1142,10 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
 #if !defined(__APPLE__) && !defined(_WIN32)
          // GLFW needs a display server. Say so with the fix, instead of the
          // fatal-error path below (a dialog nobody can see on a headless box).
-         if (getenv("DISPLAY") == nullptr && getenv("WAYLAND_DISPLAY") == nullptr && gHeadlessJob.mode != Headless::Mode::Describe)
+         // INFINITE_NO_SCREEN=1 (a server or container) renders through EGL with no display server.
+         const char* const noScreenSaid = getenv("INFINITE_NO_SCREEN");
+         if (getenv("DISPLAY") == nullptr && getenv("WAYLAND_DISPLAY") == nullptr && gHeadlessJob.mode != Headless::Mode::Describe &&
+             !(noScreenSaid != nullptr && noScreenSaid[0] == '1'))
          {
             Headless::Status st;
             st.mode = "no-display";
