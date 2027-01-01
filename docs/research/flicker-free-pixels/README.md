@@ -1,11 +1,11 @@
 ---
 title: "Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels"
 slug: "flicker-free-pixels"
-status: "pre-registered"
+status: "measuring"
 owner: "namansoni"
 date: "2026-11-23"
 prior_art: "docs/prior-art/2026-11-23-flicker-free-pixels.md"
-commit_sha: "pending-measurement"
+commit_sha: "edbbfa4923e36619d63366c9c445d42815cc81d7"
 ---
 
 # Flicker-free music-driven visuals
@@ -156,13 +156,31 @@ No hypothesis is marked verified until blind set B (seed 20261123, up to 6 ops d
 | D4 | Blind set B | Seed 20261123, up to 6 ops deep (G stops at 4), 30% of kernels with `uv + v*t` motion terms |
 
 ## 8. Best and optimised methodology
-*(After sign-off.)*
+
+**Phase 0, B4 — How modulated knobs and time reach the shader (code reading, verified 2027-01-01):**
+1. `src/app/frame/CookFrame.cpp:174–194` (`ApplyModulationAndPalette`): Once per frame on the main thread, calls `Transport::Instance().BeginFrameClock()`, pinning a single frame timestamp, then evaluates every modulator (LFO, envelope, audio follower, beat clock) once at that timestamp and writes the scalar result into each bound `ParamRef` (for `FieldPixelNode`, `Field::ParamEntry::value` in `mParamTable`).
+2. `src/nodes/FieldPixelNode.cpp:1443–1458`: Reads one scalar `clock = Transport::Instance().Seconds()` and `dt = clock - mLastEvalT` per frame, and evaluates CPU-hoisted prologue expressions once per frame.
+3. `src/nodes/FieldPixelNode.cpp:1477–1517`: Uploads `clock` (`mLocT`), `dt` (`mLocDt`), `frame`, `age`, hoisted values, and every `mParamTable.Find(slot.varName)->value` via `glUniform1f` — **once per frame, point-sampled, with zero sub-frame averaging**.
+
+**Phase 0, Oracle & Corpora (`scripts/extract_presets.py`, `scripts/gen_kernels.py`, `scripts/oracle.py`):**
+- **Exact sub-frame rendering on the real GPU path:** Headless `--frame` steps `Transport` in integer `1/fps` increments (max 240 fps). For stateless kernels (Section 3 scope), `scripts/oracle.py` rewrites bare `t` to `(t_frame + (t * 60.0 + 0.5) / (64.0 * fps))` in a temporary `.inf` wrapper and renders all 64 sub-frames in one `--isolated --frame ... --fps 60` pass on Infinite's real OpenGL shader, averaging in linear light (D2) for both 360° (D1) and 180° shutters and scoring $F \in \{1, 2, 4, 8, 16\}$ against the 64-sample oracle on display sRGB RMS (D3 target: −40 dB).
+- **Corpus P (`corpus/P.json`):** Extracted all 45 shipped `FieldPixelNode::Presets()` entries from `src/nodes/FieldPixelNode.cpp` — **22 in scope** (use time, no `state`, no `input pixel image`; 6 excluded for `state`, 9 for `input pixel image`, 14 static).
+- **Corpus G (`corpus/G.json`):** Generated 200 calibration kernels (fixed seed `20261122`, depth 1–4, speeds 0.25–80 Hz; 164 with discontinuous ops, 66 with speed ≥ 12 Hz). Blind set B (D4) is intentionally **not** generated yet (locked until the predictor is written).
 
 ## 9. Proposed solution trajectories
-*(After sign-off.)*
+*(Pending Phase 1 predictor design after G + L baseline measurement.)*
 
 ## 10. Benchmarking against the baseline
-*(After measurement.)*
+
+**Phase 0 baseline B1 & B3 on Corpus P (`data/phase0-P.csv`, `data/provenance.json`, 640×360, 4 sampled frames over [0.5, 3.5] s × 64 sub-frames = 256 sub-frames per preset × fps, Apple M2 8 GB):**
+
+| Frame rate | Presets exceeding −40 dB at F=1 (360° shutter) | Worst shipped presets at F=1 | Smallest fixed F covering all 22 presets (B3 on P) |
+|---|---|---|---|
+| **60 fps** (live) | **4 / 22** | `P-38 Retro Synthwave Grid` (−32.3 dB, F=4), `P-39 Japanese Great Wave` (−33.9 dB, F=4), `P-32 Bioluminescent Jellyfish` (−36.5 dB, F=2), `P-03 Voronoi Caustics` (−40.0 dB, F=2) | **F = 4** (18/22 need F=1) |
+| **30 fps** (export) | **10 / 22** | `P-38` (−26.9 dB, F=8), `P-39` (−30.9 dB, F=4), `P-32` (−31.5 dB, F=4), `P-03` (−34.1 dB, F=2), `P-36` (−36.4 dB, F=2), `P-22` (−37.6 dB, F=2), `P-14` (−37.9 dB, F=2) | **F = 8** (12/22 need F=1, 7/22 need F=2) |
+| **24 fps** (film) | **14 / 22** | `P-38` (−25.3 dB, F=8), `P-39` (−29.9 dB, F=4), `P-32` (−30.1 dB, F=4), `P-03` (−32.2 dB, F=4); 10 more presets need F=2 | **F = 8** (8/22 need F=1, 10/22 need F=2) |
+
+*(180° shutter is also recorded in `data/phase0-P.csv`: 2/22 exceed −40 dB at 60 fps, 3/22 at 30 fps, 4/22 at 24 fps, with `P-38` and `P-39` still needing F=4 at 24/30 fps. Remaining Phase 0/1 work: measure B1 on Corpus G and L, record B2 1080p GPU ms, build the static IR predictor, then lock and score blind set B and modulated set M.)*
 
 ## 11. Critique
 *(After measurement.)*
