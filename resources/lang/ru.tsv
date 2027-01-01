@@ -4897,3 +4897,13 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Физически смоделированная ударная мембрана и настроенный стальной корпус: tom (точные бесселевы моды мембраны), timpani (литавры с воздушной нагрузкой), tabla (гармонический барабан с пастой syahi), handpan (выкованное тоновое поле 1:2:3 с мерцанием полости Gu) и bayan (басовый барабан с изгибом тона). position сдвигает удар от центра к краю по настоящим радиальным формам мод, tension поднимает высоту при сильных ударах, прежде чем она опустится, tone задаёт жёсткость колотушки или руки, decay — время звучания, damp быстрее приглушает верхние моды, а body подмешивает связанную полость котла или корпуса. 8 голосов, управляется нотами.
 Where across the head you strike: center to rim. Changes which drum modes ring.	В каком месте мембраны вы ударяете: от центра к краю. Меняет, какие моды барабана звучат.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Отмена внутри Infinite возвращает на шаг назад то, что вы делали здесь. Отмена в DAW возвращает весь плагин таким, каким он был, вместе с записями.
+Play inside the song's chords: chord tones on the beat, the scale between.	Играет по аккордам песни: на долях — звуки аккорда, между ними — гамма.
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	Одна последовательность аккордов для всего патча, по аккорду на такт. Её используют все модули, следующие аккордам.
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	Играет фразами такой длины: каждая нарастает и перед следующей даёт сбивку или разрешается в тонику.
+follow chords	за аккордами
+song chords	аккорды песни
+phrase	фраза
+4 bars	4 такта
+8 bars	8 тактов
+16 bars	16 тактов
+no chords	без аккордов

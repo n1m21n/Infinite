@@ -4891,3 +4891,13 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理モデリングの打楽器の膜と調律されたスチールの胴：tom（正確なベッセル関数による膜のモード）、timpani（空気の負荷を受けるケトルドラム）、tabla（syahi を塗った倍音の整った太鼓）、handpan（1:2:3 に打ち出した音の面と Gu の空洞の輝き）、bayan（ピッチが曲がる低音の太鼓）。position は実際の放射方向のモードの形に沿って叩く位置を中心から縁へ動かし、tension は強く叩くとピッチを上げてから戻し、tone はマレットや手の硬さ、decay は鳴る長さを決め、damp は高いモードを早く暗くし、body は結合したケトルや胴の空洞を混ぜます。8 ボイス、ノート駆動。
 Where across the head you strike: center to rim. Changes which drum modes ring.	ヘッドのどこを叩くかです。中心から縁まで。鳴るモードが変わります。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Infinite の中で元に戻すと、ここで行った操作をさかのぼります。DAW で元に戻すと、録音も含めてプラグイン全体が元の状態で戻ります。
+Play inside the song's chords: chord tones on the beat, the scale between.	曲のコードに沿って演奏します。拍ではコードの音、その間はスケールの音です。
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	パッチ全体で共通のコード進行です（1小節に1コード）。コードに追従するすべてのモジュールが使います。
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	この小節数のフレーズで演奏します。だんだん盛り上がり、次のフレーズの前にフィルか解決で締めます。
+follow chords	コード追従
+song chords	曲のコード
+phrase	フレーズ
+4 bars	4小節
+8 bars	8小節
+16 bars	16小節
+no chords	コードなし

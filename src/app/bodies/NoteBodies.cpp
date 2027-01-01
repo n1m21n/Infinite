@@ -1463,7 +1463,7 @@ namespace app
          const NoteTheory::Progression* list = NoteTheory::Progressions(count);
          if (names.empty())
          {
-            names.push_back("none");
+            names.push_back("no chords");
             cats.push_back("");
             for (int i = 0; i < count; i++)
             {
@@ -1579,7 +1579,7 @@ namespace app
       }
 
       {
-         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         AudioKnobRow row(tok::note_predictive_rhythm_body_audio_knob_row_layout);
          DrawPhraseDropdown(row, &n->phraseBars);
          row.End();
       }
