@@ -89,7 +89,7 @@ modulation. Absence in a search is not proof of absence.
 | Clean room | Papers and docs only; the papers in the prior-art file are the reference values |
 | Research standard | Self-written corpus is calibration only; "confirmed" needs a blind set scored once |
 
-**Threats known before data**
+### Threats to validity known before data
 - **Sector proofs are conservative.** A sector bound treats `tanh` as "any function between 0 and the
   identity", so it may fail on filters that are fine. That costs coverage, never soundness.
 - **Witnesses are numerical.** For a nonlinear loop, a stuck oscillation is shown by a periodic orbit found
@@ -437,7 +437,9 @@ for the 73 over the register cap.
   for 70 kernels; the 24 with a sin got their own T4 run, all certified.
 - **Float32 bound** holds on 80 of 94 (61 of 64 Field-measured). Failures mean "not proved in Float32".
 
-**Phase 4, blind set B, scored once** (`scripts/gen_sat.py B`, seed 20261124, n ≤ 8, up to 4 saturators,
+### Held-out validation (Phase 4, blind set B, scored once)
+
+(`scripts/gen_sat.py B`, seed 20261124, n ≤ 8, up to 4 saturators,
 30% `if` terms; `data/phase1-B.json`, `data/phase3-B.json`, `data/phase4-B.log`, `data/phase4-B-compare.json`;
 commit `3e5c5901`). 200 kernels, 81 compiled (all 81 match Python within 2.5e-7), 119 over the register cap.
 
@@ -498,7 +500,7 @@ Venv: `~/.venvs/stable-modulation`, reused unchanged; `scripts/requirements.txt`
 The rule in section 7 ("ships as research when H1-H3 pass") is not met: H2 fails and H3 fails on B. The
 study is published as a mixed result (G4).
 
-## 11. Critique
+## 11. Critique and threats to validity
 
 - **Sector certificates are the bottleneck.** Every G and B certificate came from T1. T1 must hold for
   every independent choice of saturator gains, including combinations a real saturator cannot hold, and

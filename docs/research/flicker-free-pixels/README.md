@@ -1,7 +1,7 @@
 ---
 title: "Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels"
 slug: "flicker-free-pixels"
-status: "signed-off"
+status: "pre-registered"
 owner: "namansoni"
 date: "2026-11-23"
 prior_art: "docs/prior-art/2026-11-23-flicker-free-pixels.md"
@@ -73,7 +73,7 @@ absence.
 | Research standard | Self-written presets are calibration only; "confirmed" needs a held-out set |
 | Owner rule: show outputs, not scores | Every result ships with the clips and a contact sheet, plus a blind check (H4) |
 
-**Threats known before data**
+### Threats to validity known before data
 - A dB error is a proxy for what an eye sees; H4 is the check that it matches.
 - Display-referred (sRGB) vs linear-light averaging gives different "ideal" frames; fixed in D2.
 - Modulator bandwidth read from a node (e.g. LFO rate) can be wrong when that node is itself modulated;
@@ -135,6 +135,10 @@ under the target (D3). "Informative" = kernels whose needed F is not 1 at every 
 The study ships as research when H1 and H4 pass. H2 decides whether per-kernel choice is worth it over one
 fixed shutter (it may not be, as in the audio study). H3 decides whether the Infinite-specific part
 (reading modulators) is needed.
+
+### Held-out validation (planned)
+
+No hypothesis is marked verified until blind set B (seed 20261123, up to 6 ops deep, 30% with `uv + v*t` motion terms, generated after the predictor lock) and modulated set M (built from B) are scored once, alongside the 20-pair blind listening/viewing check H4.
 
 **Deliverables**
 - `data/`: per kernel and frame rate: flicker at each F, needed F, predicted F̂, GPU ms.

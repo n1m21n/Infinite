@@ -12,8 +12,8 @@ Status: framing. Nothing is measured yet; this file lists what each claim will b
 
 | Claim / figure | Generating script | Raw data output |
 |---|---|---|
-| Frozen controls (Section 6) | `scripts/run_all.py --phase 0` | `data/phase0-baseline.csv` |
-| N\* for L, a, b (Section 5) | `scripts/run_all.py --phase 1` | `results/results.csv` |
-| r vs N with noise ceiling | `scripts/plot_figures.py --fig rN` | `results/results.csv` |
-| Per-cell and channel x time maps | `scripts/plot_figures.py --fig maps` | `results/maps.npz` |
-| Contact sheet + .wav | `scripts/sonify.py` | `results/sheet.png`, `results/wav/` |
+| Frozen controls (Section 6) | `scripts/run_all.py --phase 0` (planned) | `data/phase0-baseline.csv` |
+| N\* for L, a, b (Section 5) | `scripts/run_all.py --phase 1` (planned) | `results/results.csv` |
+| r vs N with noise ceiling | `scripts/plot_figures.py --fig rN` (planned) | `results/results.csv` |
+| Per-cell and channel x time maps | `scripts/plot_figures.py --fig maps` (planned) | `results/maps.npz` |
+| Contact sheet + .wav | `scripts/sonify.py` (planned) | `results/sheet.png`, `results/wav/` |
