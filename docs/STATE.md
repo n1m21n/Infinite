@@ -9,8 +9,7 @@ Last updated: **2027-01-01**. Detail: [OVERVIEW.md](OVERVIEW.md).
 | Release | **v2.5.1** shipped on `origin/main` |
 | Static preflight (`tools/ci/preflight.py --fast`) | **7/7 PASS** (`drift`, `workflows`, `nodeshots`, `i18n`, `manuals`, `parity`, `steps`) |
 | Research gate (`tools/research/research_lint.py`) | **11/11 PASS** (all study READMEs, `ARTIFACT.md`, and `provenance.json` valid) |
-| Design & key gates | `keys_gate.py`: **0 problems**; `ratchet.py`: **PASS** (0 literal colours, 57 raw widgets, 56 style colours, 16 style vars) |
-| Open panel contract items (`panel_contract.py`) | 3D View `Shift+R` clash; canvas `Shift+H` / `Shift+Y` not gated on `gArrangeFocused` |
+| Design & key gates | `keys_gate.py`: **0 problems**; `panel_contract.py`: **PASS** (10/10 panels); `ratchet.py`: **PASS** (0 literal colours, 57 raw widgets, 56 style colours, 16 style vars) |
 | Local machine | Apple M2 8 GB; one heavy job at a time via `scripts/ibuild.py` |
 
 ## Engine
