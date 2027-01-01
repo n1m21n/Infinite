@@ -479,6 +479,13 @@ POST_SPECS: dict[str, dict] = {
         "spec": "16 steps · pitch drop · drive",
         "visual": "hard_techno_rumble",
     },
+    "make-a-liquid-drum-and-bass-roller-bassline-in-infinite": {
+        "kicker": "CREATIVE · SOUND DESIGN",
+        "headline": "Liquid DnB roller",
+        "hand": None,
+        "spec": "16 steps · detuned saws · sub",
+        "visual": "liquid_dnb_roller",
+    },
 }
 
 
@@ -1127,6 +1134,36 @@ function renderVisual(vis, spec) {
       const t = x / (W - 96);
       const decay = Math.exp(-((t * 4) % 1) * 2.4);
       const y = 424 + Math.sin(t * Math.PI * 16) * 38 * decay + Math.sin(t * Math.PI * 48) * 5 * decay;
+      x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
+    }
+    ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
+  }
+
+  else if (vis === 'liquid_dnb_roller') {
+    graticule(ctx, W, H, 48);
+    // 16-step liquid roller: paired notes climbing and falling, one Ember hit
+    const notes = [0,0,3,3, 7,7,5,5, 0,0,3,3, 8,8,7,5];
+    pill(ctx, 28, 54, W - 56, 250, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('ROLLER BASS · 16 STEPS', 48, 84);
+    const x0 = 48, bw = (W - 96) / 16;
+    notes.forEach((n, i) => {
+      const x = x0 + i * bw;
+      ctx.beginPath(); ctx.arc(x + bw / 2, 272, 3, 0, Math.PI * 2);
+      ctx.fillStyle = C.s3; ctx.fill();
+      const h = 44 + n * 9, y = 252 - h;
+      pill(ctx, x + 3, y, bw - 6, h, 7, i === 12 ? C.ember : C.signal);
+    });
+    // Detuned saws gliding over a clean sub
+    pill(ctx, 28, 336, W - 56, 140, 16, C.s1);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = C.ink3;
+    ctx.fillText('DETUNED SAWS · SUB · GLIDE', 48, 366);
+    ctx.beginPath();
+    for (let x = 0; x <= W - 96; x++) {
+      const t = x / (W - 96);
+      const y = 424 + Math.sin(t * Math.PI * 10 + Math.sin(t * Math.PI * 2) * 1.2) * 30 + Math.sin(t * Math.PI * 30) * 5;
       x === 0 ? ctx.moveTo(48 + x, y) : ctx.lineTo(48 + x, y);
     }
     ctx.strokeStyle = C.signal; ctx.lineWidth = 2.6; ctx.stroke();
