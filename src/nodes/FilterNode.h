@@ -57,6 +57,12 @@ public:
             mParamValues[i][0] = mDef.params[i].legacyVal;
       mHeadroom = false;
    }
+   void BeforeLoadRev4() override
+   {
+      for (size_t i = 0; i < mDef.params.size(); i++)
+         if (mDef.params[i].hasLegacy && mDef.params[i].sinceRev == 4)
+            mParamValues[i][0] = mDef.params[i].legacyVal;
+   }
 
    // Light above 1.0 survives this node (GLUtil::WithClampedOutput). On for
    // new nodes; patches saved before it existed load it off and keep clipping.

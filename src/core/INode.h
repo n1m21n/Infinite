@@ -223,6 +223,7 @@ public:
    virtual void BeforeLoadParams() {}
    // The same for a key first saved by rev 3 files (Patch::kRevision).
    virtual void BeforeLoadRev3() {}
+   virtual void BeforeLoadRev4() {}
 
    // Address of the pointer field backing geometry input `slot`, or nullptr if
    // this node has no geometry input there. Lets connect/disconnect/rebuild be

@@ -47,6 +47,9 @@ struct FilterParamDef
    // nodes get the corrected default (FilterNode::BeforeLoadParams).
    bool hasLegacy = false;
    float legacyVal = 0.0f;
+   // The patch revision that first saved this param (Patch::kRevision): a
+   // patch the GUI saved before it loads legacyVal.
+   int sinceRev = 2;
 };
 
 struct FilterDef

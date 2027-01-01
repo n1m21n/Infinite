@@ -58,11 +58,37 @@ namespace
       return p;
    }
 
+   // The same for a fix made after rev 3 patches were in the wild.
+   FilterParamDef OLD4(float legacy, FilterParamDef p)
+   {
+      p = OLD(legacy, p);
+      p.sinceRev = 4;
+      return p;
+   }
+
    // Relief filters: read colour premultiplied, so transparent pixels are
    // height 0 instead of whatever colour is hidden under alpha 0.
    FilterParamDef PREMUL()
    {
       return OLD(0.0f, P("Premultiplied", "uPremul", FilterParamDef::Type::Bool, 0.0f, 1.0f, 1.0f));
+   }
+
+   // Shape filters: measure in pixels, so circles stay circles and a rotation
+   // does not skew a picture that is not square. roundK() is what a uv offset
+   // is multiplied by to get there (1 on the shorter side).
+   FilterParamDef ROUND()
+   {
+      return OLD4(0.0f, P("Keep shape", "uRound", FilterParamDef::Type::Bool, 0.0f, 1.0f, 1.0f));
+   }
+#define ROUNDK \
+   "uniform int uRound;\n" \
+   "vec2 roundK() { if (uRound == 0) return vec2(1.0); float a = uTexelSize.y / uTexelSize.x; return vec2(max(a, 1.0), max(1.0 / a, 1.0)); }\n"
+
+   // Glow and shadow: composite with straight alpha, so a coloured one keeps
+   // its colour and colour hidden under alpha 0 stays hidden.
+   FilterParamDef CLEAN()
+   {
+      return OLD4(0.0f, P("Clean edges", "uClean", FilterParamDef::Type::Bool, 0.0f, 1.0f, 1.0f));
    }
 
    // Linear light also makes multi-tap filters average premultiplied colour
@@ -333,35 +359,39 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uRadius;\n"
         "uniform float uCenterX;\n"
         "uniform float uCenterY;\n"
+        ROUNDK
         "void main() {\n"
         "   vec2 center = vec2(uCenterX, uCenterY);\n"
-        "   vec2 d = vUv - center;\n"
+        "   vec2 k = roundK();\n"
+        "   vec2 d = (vUv - center) * k;\n"
         "   float dist = length(d);\n"
         "   float amt = smoothstep(uRadius, 0.0, dist) * uAngle;\n"
         "   float s = sin(amt), c = cos(amt);\n"
         "   vec2 rd = vec2(c*d.x - s*d.y, s*d.x + c*d.y);\n"
-        "   fragColor = ImgSample(center + rd);\n"
+        "   fragColor = ImgSample(center + rd / k);\n"
         "}\n",
         { F("%.2f rad", P("Angle", "uAngle", T::Float, -6.2832f, 6.2832f, 2.0f)),
           P("Radius", "uRadius", T::Float, 0.05f, 1.0f, 0.5f),
           P("Center X", "uCenterX", T::Float, 0.0f, 1.0f, 0.5f),
           P("Center Y", "uCenterY", T::Float, 0.0f, 1.0f, 0.5f),
-          LIN() } },
+          LIN(), ROUND() } },
 
       { "pinchpunch", "Effects",
         "uniform float uAmount;\n"
         "uniform float uRadius;\n"
         "uniform float uCenterX;\n"
         "uniform float uCenterY;\n"
+        ROUNDK
         "void main() {\n"
         "   vec2 center = vec2(uCenterX, uCenterY);\n"
-        "   vec2 d = vUv - center;\n"
+        "   vec2 k = roundK();\n"
+        "   vec2 d = (vUv - center) * k;\n"
         "   float dist = length(d);\n"
         "   vec2 uv = vUv;\n"
         "   if (dist < uRadius && dist > 0.0001) {\n"
         "      float n = dist / uRadius;\n"
         "      float factor = pow(n, uAmount);\n"
-        "      uv = center + normalize(d) * factor * uRadius;\n"
+        "      uv = center + normalize(d) * factor * uRadius / k;\n"
         "   }\n"
         "   fragColor = ImgSample(uv);\n"
         "}\n",
@@ -369,7 +399,7 @@ const std::vector<FilterDef>& GetFilterDefs()
           P("Radius", "uRadius", T::Float, 0.05f, 1.0f, 0.5f),
           P("Center X", "uCenterX", T::Float, 0.0f, 1.0f, 0.5f),
           P("Center Y", "uCenterY", T::Float, 0.0f, 1.0f, 0.5f),
-          LIN() } },
+          LIN(), ROUND() } },
 
       { "ripple", "Effects",
         "uniform float uAmplitude;\n"
@@ -377,8 +407,9 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uPhase;\n"
         "uniform float uCenterX;\n"
         "uniform float uCenterY;\n"
+        ROUNDK
         "void main() {\n"
-        "   vec2 d = vUv - vec2(uCenterX, uCenterY);\n"
+        "   vec2 d = (vUv - vec2(uCenterX, uCenterY)) * roundK();\n"
         "   float dist = length(d);\n"
         "   float wave = sin(dist * uWavelength * 6.2832 - uPhase) * uAmplitude;\n"
         "   vec2 uv = vUv + normalize(d + vec2(0.0001)) * wave * uTexelSize * 10.0;\n"
@@ -389,7 +420,7 @@ const std::vector<FilterDef>& GetFilterDefs()
           P("Phase", "uPhase", T::Float, 0.0f, 20.0f, 0.0f),
           P("Center X", "uCenterX", T::Float, 0.0f, 1.0f, 0.5f),
           P("Center Y", "uCenterY", T::Float, 0.0f, 1.0f, 0.5f),
-          LIN() } },
+          LIN(), ROUND() } },
 
       { "pixelate", "Effects",
         "uniform float uBlockSize;\n"
@@ -443,10 +474,13 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uCropY;\n"
         "uniform int uFlipH;\n"
         "uniform int uFlipV;\n"
+        ROUNDK
         "void main() {\n"
         "   vec2 uv = vUv - vec2(0.5, 0.5);\n"
         "   float s = sin(-uRotation), c = cos(-uRotation);\n"
-        "   uv = vec2(c*uv.x - s*uv.y, s*uv.x + c*uv.y);\n"
+        "   vec2 k = roundK();\n"
+        "   uv *= k;\n"
+        "   uv = vec2(c*uv.x - s*uv.y, s*uv.x + c*uv.y) / k;\n"
         "   uv /= max(uScale, 0.0001);\n"
         "   uv /= vec2(max(uScaleX, 0.0001), max(uScaleY, 0.0001));\n"
         "   if (uFlipH != 0) uv.x = -uv.x;\n"
@@ -467,7 +501,8 @@ const std::vector<FilterDef>& GetFilterDefs()
           P("Crop X", "uCropX", T::Float, 0.0f, 0.95f, 0.0f),
           P("Crop Y", "uCropY", T::Float, 0.0f, 0.95f, 0.0f),
           P("Flip Horizontal", "uFlipH", T::Bool, 0.0f, 1.0f, 0.0f),
-          P("Flip Vertical", "uFlipV", T::Bool, 0.0f, 1.0f, 0.0f) } },
+          P("Flip Vertical", "uFlipV", T::Bool, 0.0f, 1.0f, 0.0f),
+          ROUND() } },
 
       // ---------------- Color adjustments ----------------
       { "invert", "Compositing",
@@ -847,21 +882,24 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uZoom;\n"
         "uniform float uCenterX;\n"
         "uniform float uCenterY;\n"
+        ROUNDK
         "void main() {\n"
-        "   vec2 p = vUv - vec2(uCenterX, uCenterY);\n"
+        "   vec2 k = roundK();\n"
+        "   vec2 p = (vUv - vec2(uCenterX, uCenterY)) * k;\n"
         "   float r = length(p);\n"
         "   float a = atan(p.y, p.x) + uRotation;\n"
         "   float seg = 6.2831853 / max(2.0, uSegments);\n"
         "   a = mod(a, seg);\n"
         "   a = abs(a - seg * 0.5);\n"
-        "   vec2 uv = vec2(cos(a), sin(a)) * r * max(uZoom, 0.01) + 0.5;\n"
+        "   vec2 uv = vec2(cos(a), sin(a)) * r * max(uZoom, 0.01) / k + 0.5;\n"
         "   fragColor = texture(uSrc, clamp(uv, 0.0, 1.0));\n"
         "}\n",
         { N("%.0f", P("Segments", "uSegments", T::Float, 2.0f, 32.0f, 6.0f)),
           F("%.2f rad", P("Rotation", "uRotation", T::Float, 0.0f, 6.2832f, 0.0f)),
           P("Zoom", "uZoom", T::Float, 0.2f, 3.0f, 1.0f),
           P("Center X", "uCenterX", T::Float, 0.0f, 1.0f, 0.5f),
-          P("Center Y", "uCenterY", T::Float, 0.0f, 1.0f, 0.5f) } },
+          P("Center Y", "uCenterY", T::Float, 0.0f, 1.0f, 0.5f),
+          ROUND() } },
 
       { "mirror tile", "Effects",
         "uniform float uTiles;\n"
@@ -987,6 +1025,7 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform int uInvertY;\n"
         "uniform int uOutput;\n"
         "uniform int uPremul;\n"
+        "uniform int uTrueAxes;\n"
         // taps sit on texel centres, so multiplying by alpha after the fetch is exact
         "float lum(vec2 uv) { vec4 c = texture(uSrc, uv); return dot(c.rgb, vec3(0.299, 0.587, 0.114)) * (uPremul == 1 ? c.a : 1.0); }\n"
         "void main() {\n"
@@ -997,6 +1036,9 @@ const std::vector<FilterDef>& GetFilterDefs()
         "   float bl = lum(vUv + vec2(-t.x, -t.y)), bc = lum(vUv + vec2(0.0, -t.y)), br = lum(vUv + vec2( t.x, -t.y));\n"
         "   float dx = (tr + 2.0*mr + br) - (tl + 2.0*ml + bl);\n"
         "   float dy = (bl + 2.0*bc + br) - (tl + 2.0*tc + tr);\n"
+        // dy above is bottom minus top, which left "OpenGL" writing a DirectX
+        // green channel (and the other way round)
+        "   if (uTrueAxes == 1) dy = -dy;\n"
         "   if (uInvertY == 1) dy = -dy;\n"
         "   vec3 n = normalize(vec3(-dx * uStrength, -dy * uStrength, 1.0));\n"
         "   if (uOutput == 1) { fragColor = vec4(vec3(lum(vUv)), 1.0); return; }\n"
@@ -1006,7 +1048,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         { P("Strength", "uStrength", T::Float, 0.1f, 12.0f, 3.0f),
           E("flip Y", "uInvertY", { "OpenGL", "DirectX" }, 0),
           E("output", "uOutput", { "Normals", "Height", "Slope" }, 0),
-          PREMUL() } },
+          PREMUL(),
+          OLD4(0.0f, P("Correct green", "uTrueAxes", T::Bool, 0.0f, 1.0f, 1.0f)) } },
 
       { "convolve", "Effects",
         // A user-editable 3x3 kernel. Blur, sharpen, edge and emboss are all just
@@ -1079,18 +1122,72 @@ const std::vector<FilterDef>& GetFilterDefs()
         2 },
 
       // ---------------- Effects: halftone / edges ----------------
+      // dots: Original is the first version (light and dark swapped, so Colour
+      // came out as the negative, dots stretched with the picture, hard edges);
+      // patches saved before the choice existed keep it. Print is ink on white:
+      // each cell's dot covers as much of the cell as the picture is dark there.
       { "halftone", "Effects",
         "uniform float uScale;\n"
         "uniform float uAngle;\n"
         "uniform int uColorMode;\n"
+        "uniform int uDots;\n"
         "float dotAt(vec2 uv, float lum, float scale, float angle) {\n"
         "   float s = sin(angle), c = cos(angle);\n"
         "   vec2 r = vec2(c*uv.x - s*uv.y, s*uv.x + c*uv.y) * scale;\n"
         "   vec2 g = fract(r) - 0.5;\n"
         "   return step(length(g), sqrt(1.0 - lum) * 0.75);\n"
         "}\n"
+        // Radius, in cells, of a dot covering `ink` of a unit square cell. Up
+        // to pi/4 it is a free circle; past that the cell edges clip it, and a
+        // fitted curve (coverage within 0.5%) carries it to the corners.
+        "float dotRadius(float ink) {\n"
+        "   if (ink <= 0.785398) return sqrt(ink / 3.14159265);\n"
+        "   float t = sqrt(clamp((1.0 - ink) / 0.214602, 0.0, 1.0));\n"
+        "   return 0.707107 - t * (0.260 - t * (0.062 - t * 0.009));\n"
+        "}\n"
+        // Ink left on this pixel by the screen at `angle`, for one channel
+        // (0..2) or for luminance (3). The grid is square in picture pixels,
+        // uScale cells across the width. Each dot takes one size from four
+        // samples of its own cell, so it stays round; the four nearest cells
+        // cover every dot that can reach the pixel.
+        "float screenInk(int channel, float angle) {\n"
+        "   float s = sin(angle), c = cos(angle);\n"
+        "   mat2 rot = mat2(c, s, -s, c);\n"
+        "   float cells = uScale * uTexelSize.x;\n" // cells per picture pixel
+        "   vec2 q = rot * (vUv / uTexelSize) * cells;\n"
+        "   vec2 first = floor(q - 0.5);\n"
+        "   float ink = 0.0;\n"
+        "   for (int j = 0; j <= 1; j++) for (int i = 0; i <= 1; i++) {\n"
+        "      vec2 centre = first + vec2(float(i), float(j)) + 0.5;\n"
+        "      float sum = 0.0, cover = 0.0;\n"
+        "      for (int k = 0; k < 4; k++) {\n"
+        "         vec2 o = vec2(k < 2 ? -0.25 : 0.25, (k == 0 || k == 2) ? -0.25 : 0.25);\n"
+        // on a texel centre, so no filtering mixes in colour hidden under alpha 0
+        "         vec2 px = floor((transpose(rot) * (centre + o)) / cells) + 0.5;\n"
+        "         vec4 t = texture(uSrc, px * uTexelSize);\n"
+        "         float v = channel == 3 ? dot(t.rgb, vec3(0.299, 0.587, 0.114)) : t[channel];\n"
+        "         sum += clamp(1.0 - v, 0.0, 1.0) * t.a;\n"
+        "         cover += t.a;\n"
+        "      }\n"
+        "      float dark = cover > 0.0 ? sum / cover : 0.0;\n"
+        "      float r = dotRadius(dark);\n"
+        // one pixel of anti-aliasing; no dot in white, no pinholes in black
+        "      float d = clamp((r - length(q - centre)) / cells + 0.5, 0.0, 1.0) * clamp(r / cells, 0.0, 1.0);\n"
+        "      d = max(d, smoothstep(0.985, 1.0, dark));\n"
+        "      ink = max(ink, d);\n"
+        "   }\n"
+        "   return ink;\n"
+        "}\n"
         "void main() {\n"
         "   vec4 c = texture(uSrc, vUv);\n"
+        "   if (uDots == 1) {\n"
+        "      if (uColorMode == 1)\n"
+        "         fragColor = vec4(1.0 - screenInk(0, uAngle), 1.0 - screenInk(1, uAngle + 0.4),\n"
+        "                          1.0 - screenInk(2, uAngle + 0.8), c.a);\n"
+        "      else\n"
+        "         fragColor = vec4(vec3(1.0 - screenInk(3, uAngle)), c.a);\n"
+        "      return;\n"
+        "   }\n"
         "   if (uColorMode == 1) {\n"
         "      float dr = dotAt(vUv, c.r, uScale, uAngle);\n"
         "      float dg = dotAt(vUv, c.g, uScale, uAngle + 0.4);\n"
@@ -1104,7 +1201,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "}\n",
         { N("%.0f", P("Scale", "uScale", T::Float, 10.0f, 300.0f, 80.0f)),
           F("%.2f rad", P("Angle", "uAngle", T::Float, 0.0f, 1.5708f, 0.4f)),
-          E("style", "uColorMode", { "Mono", "Colour" }, 0) } },
+          E("style", "uColorMode", { "Mono", "Colour" }, 0),
+          OLD4(0.0f, E("dots", "uDots", { "Original", "Print" }, 1)) } },
 
       { "edge sobel", "Effects",
         "uniform float uAmount;\n"
@@ -1129,7 +1227,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uThickness;\n"
         "uniform float uThreshold;\n"
         "uniform vec3 uColor;\n"
-        "float lum(vec2 uv) { return dot(texture(uSrc, uv).rgb, vec3(0.299, 0.587, 0.114)); }\n"
+        "uniform int uPremul;\n"
+        "float lum(vec2 uv) { vec4 c = texture(uSrc, uv); return dot(c.rgb, vec3(0.299, 0.587, 0.114)) * (uPremul == 1 ? c.a : 1.0); }\n"
         "void main() {\n"
         "   vec4 c = texture(uSrc, vUv);\n"
         "   vec2 t = uTexelSize * max(1.0, uThickness);\n"
@@ -1140,7 +1239,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "}\n",
         { N("%.0f px", P("Thickness", "uThickness", T::Float, 1.0f, 10.0f, 2.0f)),
           P("Threshold", "uThreshold", T::Float, 0.01f, 1.0f, 0.15f),
-          P("Colour", "uColor", T::Color, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f) } },
+          P("Colour", "uColor", T::Color, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f),
+          OLD4(0.0f, P("Premultiplied", "uPremul", T::Bool, 0.0f, 1.0f, 1.0f)) } },
 
       // ---------------- Color: LUT ----------------
       { "lut", "Compositing",
@@ -1153,7 +1253,10 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uSize;\n"
         "uniform float uMix;\n"
         "uniform int uInterp;\n"
-        "vec3 Lt(vec3 i, float n) { return texture(uSrc2, vec2((i.b * n + i.r + 0.5) / (n * n), (i.g + 0.5) / n)).rgb; }\n"
+        "uniform int uTopDown;\n"
+        // a standard strip has green rising from its top row; v rises upward
+        "float V(float v) { return uTopDown == 1 ? 1.0 - v : v; }\n"
+        "vec3 Lt(vec3 i, float n) { return texture(uSrc2, vec2((i.b * n + i.r + 0.5) / (n * n), V((i.g + 0.5) / n))).rgb; }\n"
         "void main() {\n"
         "   vec4 c = texture(uSrc, vUv);\n"
         "   if (uHasSrc2 == 0) { fragColor = c; return; }\n"
@@ -1164,7 +1267,7 @@ const std::vector<FilterDef>& GetFilterDefs()
         "      float slice0 = floor(blue);\n"
         "      float slice1 = min(slice0 + 1.0, n - 1.0);\n"
         "      float f = blue - slice0;\n"
-        "      vec2 base = vec2(clamp(c.r, 0.0, 1.0) / n, clamp(c.g, 0.0, 1.0));\n"
+        "      vec2 base = vec2(clamp(c.r, 0.0, 1.0) / n, V(clamp(c.g, 0.0, 1.0)));\n"
         "      vec3 s0 = texture(uSrc2, base + vec2(slice0 / n, 0.0)).rgb;\n"
         "      vec3 s1 = texture(uSrc2, base + vec2(slice1 / n, 0.0)).rgb;\n"
         "      graded = mix(s0, s1, f);\n"
@@ -1175,8 +1278,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "      if (uInterp == 1) {\n"
         // red and green blend in hardware inside one slice; blue across two
         "         vec2 rg = vec2(i.r + f.r + 0.5, i.g + f.g + 0.5);\n"
-        "         vec3 s0 = texture(uSrc2, vec2((i.b * n + rg.x) / (n * n), rg.y / n)).rgb;\n"
-        "         vec3 s1 = texture(uSrc2, vec2(((i.b + 1.0) * n + rg.x) / (n * n), rg.y / n)).rgb;\n"
+        "         vec3 s0 = texture(uSrc2, vec2((i.b * n + rg.x) / (n * n), V(rg.y / n))).rgb;\n"
+        "         vec3 s1 = texture(uSrc2, vec2(((i.b + 1.0) * n + rg.x) / (n * n), V(rg.y / n))).rgb;\n"
         "         graded = mix(s0, s1, f.b);\n"
         "      } else {\n"
         "         vec3 c000 = Lt(i, n), c111 = Lt(i + 1.0, n);\n"
@@ -1201,7 +1304,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "}\n",
         { N("%.0f", P("LUT Size", "uSize", T::Float, 2.0f, 64.0f, 16.0f)),
           P("Mix", "uMix", T::Float, 0.0f, 1.0f, 1.0f),
-          OLD(0.0f, E("interpolation", "uInterp", { "Original", "Trilinear", "Tetrahedral" }, 2)) },
+          OLD(0.0f, E("interpolation", "uInterp", { "Original", "Trilinear", "Tetrahedral" }, 2)),
+          OLD4(0.0f, P("Standard strip", "uTopDown", T::Bool, 0.0f, 1.0f, 1.0f)) },
         2 },
 
       { "gradientmap", "Compositing",
@@ -1403,6 +1507,7 @@ const std::vector<FilterDef>& GetFilterDefs()
       { "outerglow", "Compositing",
         "uniform float uAmount;\n"
         "uniform vec3 uColor;\n"
+        "uniform int uClean;\n"
         "void main() {\n"
         "   vec4 c = ImgSrc(vUv);\n"
         "   vec4 blur = vec4(0.0); float total = 0.0;\n"
@@ -1413,10 +1518,13 @@ const std::vector<FilterDef>& GetFilterDefs()
         "   }\n"
         "   blur /= total;\n"
         "   vec3 glow = ImgDecode(uColor) * blur.a * uAmount;\n"
-        "   fragColor = vec4(c.rgb + glow * (1.0 - c.a), max(c.a, blur.a * uAmount));\n"
+        "   if (uClean == 0) { fragColor = vec4(c.rgb + glow * (1.0 - c.a), max(c.a, blur.a * uAmount)); return; }\n"
+        "   float g = clamp(blur.a * uAmount, 0.0, 1.0) * (1.0 - c.a);\n"
+        "   float a = c.a + g;\n"
+        "   fragColor = vec4((c.rgb * c.a + ImgDecode(uColor) * g) / max(a, 1e-5), a);\n"
         "}\n",
         { P("Amount", "uAmount", T::Float, 0.0f, 2.0f, 1.0f),
-          P("Color", "uColor", T::Color, 0.0f, 1.0f, 1.0f, 0.9f, 0.3f), LIN() } },
+          P("Color", "uColor", T::Color, 0.0f, 1.0f, 1.0f, 0.9f, 0.3f), LIN(), CLEAN() } },
 
       { "coloroverlay", "Compositing",
         "uniform vec3 uColor;\n"
@@ -1434,17 +1542,22 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uOffsetY;\n"
         "uniform vec3 uColor;\n"
         "uniform float uOpacity;\n"
+        "uniform int uClean;\n"
         "void main() {\n"
         "   vec4 c = texture(uSrc, vUv);\n"
         "   vec2 off = vec2(uOffsetX, uOffsetY) * uTexelSize * 10.0;\n"
         "   vec4 shadowSample = texture(uSrc, vUv - off);\n"
         "   vec3 shadow = uColor * shadowSample.a * uOpacity;\n"
-        "   fragColor = vec4(mix(shadow, c.rgb, c.a), max(c.a, shadowSample.a * uOpacity));\n"
+        "   if (uClean == 0) { fragColor = vec4(mix(shadow, c.rgb, c.a), max(c.a, shadowSample.a * uOpacity)); return; }\n"
+        "   float sa = shadowSample.a * uOpacity * (1.0 - c.a);\n"
+        "   float a = c.a + sa;\n"
+        "   fragColor = vec4((c.rgb * c.a + uColor * sa) / max(a, 1e-5), a);\n"
         "}\n",
         { F("%.1f px", P("Offset X", "uOffsetX", T::Float, -20.0f, 20.0f, 4.0f)),
           F("%.1f px", P("Offset Y", "uOffsetY", T::Float, -20.0f, 20.0f, 4.0f)),
           P("Color", "uColor", T::Color, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f),
-          P("Opacity", "uOpacity", T::Float, 0.0f, 1.0f, 0.6f) } },
+          P("Opacity", "uOpacity", T::Float, 0.0f, 1.0f, 0.6f),
+          CLEAN() } },
 
       // ---------------- Effects: the PhotoCraft Filter menu (2D View Add sheet, owner yes 2026-11-27) ----------------
       // Filter > Pixelate > Crystallize: each pixel takes the colour at the nearest of a jittered grid of seeds (Voronoi cells).

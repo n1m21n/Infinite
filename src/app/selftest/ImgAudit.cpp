@@ -1038,9 +1038,9 @@ namespace
             for (int b = 0; b < n; b++)
                for (int rr = 0; rr < n; rr++)
                {
-                  // GL row 0 is the bottom; the strip's green axis runs top to bottom in the file
-                  // convention but texture v increases upward, which is what the shader indexes.
-                  float* p = lut.At(b * n + rr, g);
+                  // GL row 0 is the bottom. A standard strip file has green 0 on
+                  // its top row, so that is the last row here.
+                  float* p = lut.At(b * n + rr, n - 1 - g);
                   p[0] = (float)rr / (n - 1); p[1] = (float)g / (n - 1); p[2] = (float)b / (n - 1); p[3] = 1;
                }
          FilterRig r(*d);
