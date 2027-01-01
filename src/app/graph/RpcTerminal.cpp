@@ -1,6 +1,7 @@
 // The RPC verbs the `infinite` command adds to the existing set (Rpc.cpp): what the human is
 // pointing at, the transport, modulation by control name, bypass, and the code errors of the
 // open patch. Same rules as Rpc.cpp: main thread, between frames, one undo step per edit.
+#include "audio/NoteTheory.h"
 #include "app/graph/StartOver.h"
 #include <algorithm>
 #include <climits>
@@ -224,6 +225,50 @@ namespace app
          else if (action == "signature")
          {
             tr.SetTimeSignature(params.value("numerator", tr.TimeSigNumerator()), params.value("denominator", tr.TimeSigDenominator()));
+            gPatchDirty = true;
+         }
+         else if (action == "chords")
+         {
+            // The song's chord progression: a name as the song chords menu lists it, "none", or
+            // [[degree, type], ...], a pair a bar (degree 0 is I, -1 holds the bar before).
+            const json chords = params.value("chords", json());
+            int count = 0;
+            const NoteTheory::Progression* list = NoteTheory::Progressions(count);
+            if (chords.is_string() && chords.get<std::string>() == "none")
+               tr.SetSongChords(0, nullptr, nullptr);
+            else if (chords.is_string())
+            {
+               int found = -1;
+               for (int i = 0; i < count; i++)
+                  if (chords.get<std::string>() == list[i].name)
+                     found = i;
+               if (found < 0)
+               {
+                  outError = "chords is none, a progression name such as \"" + std::string(list[0].name) + "\", or [[degree, type], ...]";
+                  return true;
+               }
+               tr.SetSongChords(list[found].steps, list[found].degrees, list[found].types);
+            }
+            else if (chords.is_array() && !chords.empty() && (int)chords.size() <= Transport::kSongChordCells)
+            {
+               int degrees[Transport::kSongChordCells] = {}, types[Transport::kSongChordCells] = {};
+               for (size_t i = 0; i < chords.size(); i++)
+               {
+                  if (!chords[i].is_array() || chords[i].size() != 2 || !chords[i][0].is_number_integer() || !chords[i][1].is_number_integer())
+                  {
+                     outError = "each chord is [degree, type], both whole numbers";
+                     return true;
+                  }
+                  degrees[i] = std::clamp(chords[i][0].get<int>(), -1, 11);
+                  types[i] = std::clamp(chords[i][1].get<int>(), 0, 15);
+               }
+               tr.SetSongChords((int)chords.size(), degrees, types);
+            }
+            else
+            {
+               outError = "chords is none, a progression name, or one to eight [degree, type] pairs";
+               return true;
+            }
             gPatchDirty = true;
          }
          else if (action == "key")

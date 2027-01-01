@@ -204,6 +204,7 @@ menu\.ArrangePanel\.(Select|Range Selection|Pencil \(Draw Clip\)|Hand|Zoom)$ => 
 menu\.ArrangePanel\.Assign Node\.\.\.$ => timeline:clip
 saved\.Transport\.timeSig(Num|Den)$ => transport:signature
 saved\.Transport\.(key|scale)$ => transport:key
+saved\.Transport\.chord(Steps|Degree|Type)$ => transport:chords
 saved\.Clip\.(syncToTempo|sampleBpm|sourceOffsetSeconds|bypassedModParams|contentOffset|takes)$ => timeline:clip
 # read from the file when it is imported; not a user action
 saved\.Clip\.(origBpm|sourceDurationSeconds)$ => -
