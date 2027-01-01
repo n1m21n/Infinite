@@ -198,7 +198,10 @@ namespace GrainMolderDsp
       for (int i = 0; i < len; i++)
       {
          const float norm = olaNorm[i];
-         if (norm > 1e-6f)
+         // Only one grain covers each end of the buffer, so dividing by its own
+         // window gives the source back however small that window is. Only the
+         // very first sample, where it is zero, is left alone.
+         if (norm > 1e-20f)
          {
             outL[i] /= norm;
             if (outR)
@@ -209,7 +212,7 @@ namespace GrainMolderDsp
       // Any remaining tail past K*hop is filled from original tail if unfilled
       for (int i = (K - 1) * hop + grainLen; i < len; i++)
       {
-         if (olaNorm[i] <= 1e-6f)
+         if (olaNorm[i] <= 1e-20f)
          {
             outL[i] = mono[i];
             if (outR && rightIn)
