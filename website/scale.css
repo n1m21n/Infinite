@@ -48,7 +48,7 @@
   .hero-cta { gap: 8px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
   .hero-cta .btn { flex: 0 1 auto; }
   .hero-cta-plugin { display: none; }
-  .hero-mobile-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .hero-mobile-cta:not([hidden]) { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
   .aud-cta .btn, .ax-main .ax-cta .btn { flex: 0 1 auto; min-height: 34px; height: 34px; padding: 0 13px; font-size: 0.8125rem; }
   .ax-cta { gap: 6px; flex-wrap: wrap; }
   .btn-sm, .tabs button, .bm-full > summary, .blog-select, .ax-bub, .ax-ghost, .ax-hint, .pill, .seg button, .cmd-tabs [role=tab], .copy, .run, .play, .pad,
