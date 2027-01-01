@@ -1,7 +1,7 @@
 {
   "commit_sha": "b0c89c503d6f5532439186cfe396833027f7fdc5",
   "commit_note": "phase0-P.csv measured at edbbfa492e9eae9199032e556d99af85d73a9eb9; predictor.py, score_h1.py, phase0-G.csv, model_cal.json, phase1-{G,P}-pred.csv locked at b0c89c503d6f5532439186cfe396833027f7fdc5 before blind set B (seed 20261123) was generated or scored.",
-  "timestamp_utc": "2027-01-01T15:14:00Z",
+  "timestamp_utc": "2027-01-01T16:18:00Z",
   "os": "Darwin 27.2.0 arm64",
   "cpu": "Apple M2, 8 cores, 8 GB RAM",
   "compiler": "Apple clang (shipped Infinite.app binary)",
@@ -24,6 +24,7 @@
     "phase3-M-blind.csv",
     "phase3-h3-summary.json",
     "h4-manifest.json",
+    "h4-result.json",
     "results/contact-sheet.png"
   ]
 }

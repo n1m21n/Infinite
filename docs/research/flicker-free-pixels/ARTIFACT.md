@@ -1,6 +1,6 @@
 # Artifact Evaluation & Reproducibility Roadmap — Flicker-Free Pixels
 
-Status: `measuring` (Phase 0 complete on Corpus P; Phase 1 **H1 confirmed on blind set B** with locked predictor at `b0c89c503`; H2, H3, H4 pending).
+Status: `killed` (all phases 0–5 complete: H1 confirmed on blind set B at locked commit `b0c89c503`; H2, H3, and H4 failed as registered; closed transparently as a negative/mixed result).
 
 ## 1. Provenance
 - **Git Commit SHA:** `b0c89c503d6f5532439186cfe396833027f7fdc5` (predictor + calibration lock before blind set B; see `data/provenance.json` for exact binary sha256 and timestamps).
@@ -26,5 +26,5 @@ Re-extracts Corpus P, regenerates Corpus G, and runs the 64-sample linear-light 
 | **H1 held-out blind score on B** (92.75% right/+1, 0.24% under, ρ=0.8023) | `scripts/oracle.py` + `scripts/score_h1.py` | `data/phase4-B.csv`, `data/phase4-B-pred.csv` |
 | **H2 1080p GPU ms/pass (B2) & savings vs fixed F** (B: 8.41% pred / 64.97% oracle; P: 44.46% pred / 76.28% oracle) | `scripts/bench_h2.py` | `data/phase2-cost-P.csv`, `data/phase2-h2-summary.json` |
 | **H3 Modulated set M comparison** (aware 77.19% / 0.00% under vs blind 65.61% / 19.30% under) | `scripts/gen_mod_m.py` + `scripts/oracle.py` + `scripts/score_h3.py` | `corpus/M.json`, `data/phase3-M.csv`, `data/phase3-M-aware.csv`, `data/phase3-M-blind.csv`, `data/phase3-h3-summary.json` |
-| **H4 20-pair blind clip set & contact sheet** (seed `20261125`, 24 fps, rendered via `ire`; awaiting owner blind picks) | `scripts/make_h4_clips.py` | `data/h4-manifest.json`, `results/contact-sheet.png`, `~/Infinite/datasets/flicker-free-h4/index.html` |
-| **Phase 5 Web Lab Note draft** | `web/note.md`, `web/references.json` | `web/note.md` |
+| **H4 20-pair blind clip set, contact sheet & verdict** (seed `20261125`, 24 fps, rendered via `ire`; owner blind score **8 / 20 — FAIL**, p = 0.8684) | `scripts/make_h4_clips.py` | `data/h4-manifest.json`, `data/h4-result.json`, `results/contact-sheet.png` |
+| **Phase 5 Web Lab Note** | `web/note.md`, `web/references.json` | `web/note.md` |

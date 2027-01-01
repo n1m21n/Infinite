@@ -56,7 +56,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Three published studies, `one-meaning` study data/scripts, standard, and template; `tools/research/research_lint.py` passes **11/11** | Open studies: `natural-pitch` (validated, unpublished), `flicker-free-pixels` (pre-registered), `eeg-prior-free-pixels` (pre-registered), `spectral-field` (pre-registered), `ai-engine` (measuring), `proof-of-done` (framing) | Owner decides which open study to advance or publish next |
+| Four published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`), `flicker-free-pixels` closed (`killed`: H1 pass on blind B, H2/H3/H4 fail as registered), standard, and template; `tools/research/research_lint.py` passes **11/11** | Open studies: `natural-pitch` (validated, unpublished), `spectral-field` (Phase 0 complete), `eeg-prior-free-pixels` (pre-registered), `ai-engine` (measuring), `proof-of-done` (framing) | Advance `spectral-field` Phase 1 or publish `natural-pitch` / `flicker-free-pixels` web note |
 
 ## Plans
 

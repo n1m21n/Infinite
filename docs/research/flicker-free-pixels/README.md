@@ -1,7 +1,7 @@
 ---
 title: "Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels"
 slug: "flicker-free-pixels"
-status: "measuring"
+status: "killed"
 owner: "namansoni"
 date: "2026-11-23"
 prior_art: "docs/prior-art/2026-11-23-flicker-free-pixels.md"
@@ -138,7 +138,7 @@ fixed shutter (it may not be, as in the audio study). H3 decides whether the Inf
 
 ### Held-out validation (Blind set B, scored once)
 
-Predictor (`scripts/predictor.py`), scorer (`scripts/score_h1.py`), and calibration constants (`data/model_cal.json`, fit only on P + G) were locked at commit `b0c89c503d6f5532439186cfe396833027f7fdc5` **before** blind set B (`corpus/B.json`, D4: seed `20261123`, 200 kernels, up to 6 ops deep, 60 kernels with `uv + v*t` motion terms) was generated or rendered. Scored once (`data/phase4-B.csv`, `data/phase4-B-pred.csv`): **H1 passes on blind set B** (92.75% right or one step above, 0.24% under, Spearman ρ = 0.8023 across 138 informative kernels / 414 rows). H2, H3, and H4 remain pending.
+Predictor (`scripts/predictor.py`), scorer (`scripts/score_h1.py`), and calibration constants (`data/model_cal.json`, fit only on P + G) were locked at commit `b0c89c503d6f5532439186cfe396833027f7fdc5` **before** blind set B (`corpus/B.json`, D4: seed `20261123`, 200 kernels, up to 6 ops deep, 60 kernels with `uv + v*t` motion terms) was generated or rendered. Scored once (`data/phase4-B.csv`, `data/phase4-B-pred.csv`): **H1 passes on blind set B** (92.75% right or one step above, 0.24% under, Spearman ρ = 0.8023 across 138 informative kernels / 414 rows). H2 (8.41% saving on B vs 40% bar), H3 (+11.58 pp lift on M vs 20 pp bar), and H4 (**8 / 20** blind picks vs ≥ 15 / 20 bar, one-sided binomial p = 0.8684) all **fail as registered**. Per Section 7 ("The study ships as research when H1 and H4 pass"), the study is closed as `killed` and published transparently as a negative/mixed result.
 
 **Deliverables**
 - `data/`: per kernel and frame rate: flicker at each F, needed F, predicted F̂, GPU ms.
@@ -207,15 +207,24 @@ Measured pure 1920×1080 GPU ms/pass on all 22 shipped presets (P) via different
 | **Modulation-aware** | 95 (285) | 176 | 44 | 65 | **0.00%** (0) | 77.19% | 0.3244 | **FAILS as registered** (+11.58 pp lift < 20 pp bar; misses H1 bar on M) |
 | **Modulation-blind** | 95 (285) | 147 | 40 | 43 | **19.30%** (55) | 65.61% | 0.2538 | Unsafe (19.3% under-prediction) |
 
+**Phase 4 H4 evaluation (Owner blind 20-pair viewing check at 24 fps, `data/h4-manifest.json`, `data/h4-result.json`, `results/contact-sheet.png`):**
+
+| Judge | Blind pairs (24 fps, seed `20261125`) | Shutter picked | Pass bar | One-sided binomial p | H4 verdict |
+|---|---:|---:|---:|---:|---|
+| **Owner (`namansoni`)** | 20 (from blind set B) | **8 / 20** | ≥ 15 / 20 | **0.8684** | **FAIL (KILLED)** |
+
 ## 11. Critique
 - **H1 holds on blind set B (92.75% right-or-one-above, 0.24% under, ρ = 0.8023)**, including deeper 6-op chains and 30% `uv + v*t` motion terms unseen during calibration.
+- **H4 fails decisively (8 / 20 vs. ≥ 15 / 20 bar, one-sided binomial p = 0.8684) — and exposes a fundamental construct flaw in the 360° box-shutter + −40 dB RMS metric:**
+  1. **Contrast washout on fast synthetic patterns:** On extreme-aliasing pairs (e.g., Trial 20, `B-115`, −8.86 dB at `F=1`), a 360° linear-light box shutter (`F=16`) mathematically removes temporal aliasing by averaging fast-moving high-contrast bars into near-flat grey, whereas point sampling (`F=1`) keeps crisp black/white contrast. To the human eye, the shutter clip looks washed out rather than "cleaner".
+  2. **Sub-threshold differences on moderate pairs:** On milder pairs, the owner noted many clips looked visually indistinguishable at 24 fps — meaning −40 dB RMS over-triggers relative to the human flicker threshold.
+  3. **Product takeaway:** Shipping an automatic 360° temporal box shutter driven by a −40 dB RMS target would actively degrade fast graphic shaders while spending extra GPU time on invisible differences. Killing the study before any app integration saved real engineering and UX debt.
 - **H2 fails as registered on blind set B (8.41% saving vs. 40% bar), even though the oracle ceiling is 64.97% on B and 76.28% on shipped presets P** (and the predictor itself saves 44.46% on P). Two concrete causes explain the 56 pp gap on B: (1) 62 of 200 blind kernels collapse to a constant output via nested `step`/`floor` chains (`needed_F = 1`), which our static AST cannot prove constant and conservatively assigns `F = 16`; (2) the `+2.0 dB` safety margin pushes borderline `F = 8` kernels to `F = 16`.
 - **H3 fails as registered (+11.58 pp lift vs. 20 pp bar, 77.19% right/+1, ρ = 0.3244), but proves modulator-reading is essential for safety:** the modulation-blind predictor under-predicts **19.30%** of modulated rows (55/285), whereas reading the upstream modulator eliminates under-prediction completely (**0.00%**, 0/285). Over-conservative additive peak rates on combined modulators (`too_high = 65/285`) compressed Spearman ρ and kept right/+1 below 90%.
-- **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets. Moving the same interval + smooth/jump domain onto Field's real IR (`FieldIR`) is needed before any in-app shutter feature.
+- **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets.
 - **Oracle resolution & sampling:** Corpus G, B, and M were rendered at 160×90 (2 frames: 0.75 s, 2.25 s) to fit the 8 GB M2 budget; a 5-kernel parity check against 640×360 agreed within ~0.1 dB (0.5 dB on 1 borderline kernel), though very slow jumps (< 0.1 px/frame) can sit between pixel centers on coarse grids.
-- **Not yet judged:** H4 (20 randomized 24 fps blind clip pairs rendered via `ire` to `~/Infinite/datasets/flicker-free-h4/index.html`, manifest in `data/h4-manifest.json`, visual proof in `results/contact-sheet.png`; awaiting owner's blind picks).
 
 ## 12. Next steps
-1. **H4 (Owner blind judging):** Open `~/Infinite/datasets/flicker-free-h4/index.html` and pick Left/Right on all 20 pairs to record the final H4 score (pass bar ≥ 15/20).
-2. **Publish web lab note (`web/note.md`, `web/references.json`):** Once H4 is scored (or closed without it on owner OK), publish as a Web Lab Note on `infinitedevices.org/research/`.
-3. **FieldIR pass (productization path):** Port the interval + smooth/jump pass onto `FieldIR` with constant-collapse propagation, loop analysis, and RMS (not worst-case additive) modulator combination to recover the 56 pp H2 saving gap on B, lift H3 accuracy on M, and close the Corpus P loop/palette gap.
+1. **Do not ship an automatic 360° temporal box shutter in Infinite.** Per Section 7, H4 failed (8 / 20), so this study closes as `status: killed` with zero app-code changes.
+2. **Publish transparently as a negative/mixed Web Lab Note (`web/note.md`, `web/references.json`):** Document both the positive result (H1 static temporal-aliasing prediction works on unseen kernels, 92.75% right/+1) and the negative perceptual result (H4 8/20: 360° box-shutter averaging washes out fast high-contrast procedural patterns).
+3. **If revisited in a future study:** Replace the 360° box shutter + raw −40 dB RMS target with a perceptual flicker metric (e.g., temporal contrast sensitivity / FLIP-video) and a shorter shutter angle (≤ 180° or artist-controlled motion-blur exposure) evaluated on real artist presets (`FieldIR` pass with loop & constant-collapse analysis).

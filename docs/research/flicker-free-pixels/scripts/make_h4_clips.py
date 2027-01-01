@@ -157,27 +157,10 @@ def build_contact_sheet(bin_path, trials, out_png):
 
 def write_blind_html(trials, out_dir):
     # Encode the answer key in base64 only inside JS so it's hidden until all 20 picks are submitted.
+    # Load 1 trial (2 <video> elements) at a time so browsers never hit macOS's ~16 hardware decoder cap.
     import base64
     key_json = json.dumps([t["shutter_side"] for t in trials])
     key_b64 = base64.b64encode(key_json.encode()).decode()
-
-    cards = []
-    for t in trials:
-        n = t["trial"]
-        cards.append(f"""
-        <div class="trial" data-trial="{n}">
-          <div class="hdr">Trial {n} / 20</div>
-          <div class="pair">
-            <div class="side">
-              <video src="clips/trial_{n:02d}_left.mp4" autoplay loop muted playsinline></video>
-              <button onclick="pick({n}, 'left', this)">Left is less flickery</button>
-            </div>
-            <div class="side">
-              <video src="clips/trial_{n:02d}_right.mp4" autoplay loop muted playsinline></video>
-              <button onclick="pick({n}, 'right', this)">Right is less flickery</button>
-            </div>
-          </div>
-        </div>""")
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -185,45 +168,101 @@ def write_blind_html(trials, out_dir):
 <meta charset="utf-8">
 <title>Flicker-Free Pixels — H4 Blind Viewing Check (20 Pairs)</title>
 <style>
-  body {{ font-family: -apple-system, system-ui, sans-serif; background: #111; color: #eee; max-width: 960px; margin: 0 auto; padding: 24px; }}
-  h1 {{ font-size: 22px; margin-bottom: 6px; }}
-  p.sub {{ color: #aaa; margin-top: 0; }}
-  .trial {{ background: #1a1a1f; border: 1px solid #2c2c34; border-radius: 10px; padding: 14px; margin-bottom: 18px; }}
-  .hdr {{ font-weight: 600; margin-bottom: 10px; color: #ddd; }}
-  .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
-  video {{ width: 100%; border-radius: 6px; background: #000; display: block; }}
-  button {{ width: 100%; margin-top: 8px; padding: 10px; border: 1px solid #444; background: #26262e; color: #eee; border-radius: 6px; cursor: pointer; font-size: 14px; }}
-  button.chosen {{ background: #2b00f3; border-color: #cdfa3e; color: #fff; font-weight: 600; }}
-  #result {{ position: sticky; bottom: 12px; background: #181820; border: 1px solid #444; border-radius: 10px; padding: 14px; display: flex; justify-content: space-between; align-items: center; }}
-  #scoreBtn {{ width: auto; padding: 10px 20px; background: #cdfa3e; color: #111; font-weight: 700; border: none; }}
+  * {{ box-sizing: border-box; }}
+  body {{ font-family: -apple-system, system-ui, sans-serif; background: #111116; color: #eee; max-width: 1080px; margin: 0 auto; padding: 24px; }}
+  h1 {{ font-size: 22px; margin: 0 0 6px; }}
+  p.sub {{ color: #9ea0ad; margin: 0 0 18px; font-size: 14px; }}
+  .bar {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; background: #1a1a22; padding: 12px 16px; border-radius: 10px; border: 1px solid #2b2b36; }}
+  .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
+  .side {{ background: #181820; border: 1px solid #2c2c38; border-radius: 12px; padding: 12px; }}
+  video {{ width: 100%; aspect-ratio: 16/9; border-radius: 8px; background: #000; display: block; }}
+  button {{ padding: 11px 16px; border: 1px solid #3c3c4c; background: #262632; color: #eee; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }}
+  button:hover {{ background: #323244; }}
+  .pick {{ width: 100%; margin-top: 10px; font-size: 15px; }}
+  .pick.chosen {{ background: #2b00f3; border-color: #cdfa3e; color: #fff; font-weight: 700; }}
+  .nav {{ display: flex; gap: 10px; align-items: center; }}
+  #revealBtn {{ background: #cdfa3e; color: #111; border: none; font-weight: 700; }}
+  #revealBtn:disabled {{ opacity: 0.35; cursor: not-allowed; }}
+  #summary {{ margin-top: 18px; padding: 18px; background: #181822; border: 1px solid #333; border-radius: 12px; display: none; }}
 </style>
 </head>
 <body>
 <h1>Flicker-Free Pixels — H4 Blind Viewing Check</h1>
-<p class="sub">Pick which clip looks <b>less flickery / smoother</b> on all 20 pairs (randomized sides, 24 fps). Pass bar: &ge; 15 / 20 (binomial p = 0.021).</p>
-{''.join(cards)}
-<div id="result">
-  <span id="status">0 / 20 picked</span>
-  <button id="scoreBtn" onclick="reveal()" disabled>Reveal H4 Score</button>
+<p class="sub">Pick which clip looks <b>less flickery / smoother</b> (24 fps, randomized sides). Pass bar: &ge; 15 / 20. Keys: <b>&larr;</b> Left, <b>&rarr;</b> Right.</p>
+
+<div class="bar">
+  <div id="trialLabel" style="font-weight:700;font-size:16px;">Trial 1 / 20</div>
+  <div class="nav">
+    <button onclick="go(-1)">&larr; Prev</button>
+    <span id="pickedCount" style="color:#9ea0ad;font-size:14px;">0 / 20 picked</span>
+    <button onclick="go(1)">Next &rarr;</button>
+    <button id="revealBtn" onclick="reveal()" disabled>Reveal H4 Score</button>
+  </div>
 </div>
+
+<div class="pair">
+  <div class="side">
+    <video id="vLeft" autoplay loop muted playsinline controls></video>
+    <button id="btnLeft" class="pick" onclick="pick('left')">Left is less flickery (&larr;)</button>
+  </div>
+  <div class="side">
+    <video id="vRight" autoplay loop muted playsinline controls></video>
+    <button id="btnRight" class="pick" onclick="pick('right')">Right is less flickery (&rarr;)</button>
+  </div>
+</div>
+
+<div id="summary"></div>
+
 <script>
+const TOTAL = {len(trials)};
+let cur = 1;
 const picks = {{}};
-function pick(trial, side, btn) {{
-  picks[trial] = side;
-  const card = btn.closest('.trial');
-  card.querySelectorAll('button').forEach(b => b.classList.remove('chosen'));
-  btn.classList.add('chosen');
+const vL = document.getElementById('vLeft');
+const vR = document.getElementById('vRight');
+
+function pad2(n) {{ return String(n).padStart(2, '0'); }}
+
+function renderTrial() {{
+  document.getElementById('trialLabel').textContent = `Trial ${{cur}} / ${{TOTAL}}`;
+  vL.src = `clips/trial_${{pad2(cur)}}_left.mp4`;
+  vR.src = `clips/trial_${{pad2(cur)}}_right.mp4`;
+  vL.load(); vR.load();
+  vL.play().catch(()=>{{}});
+  vR.play().catch(()=>{{}});
+  document.getElementById('btnLeft').classList.toggle('chosen', picks[cur] === 'left');
+  document.getElementById('btnRight').classList.toggle('chosen', picks[cur] === 'right');
   const n = Object.keys(picks).length;
-  document.getElementById('status').textContent = n + ' / 20 picked';
-  document.getElementById('scoreBtn').disabled = (n < 20);
+  document.getElementById('pickedCount').textContent = `${{n}} / ${{TOTAL}} picked`;
+  document.getElementById('revealBtn').disabled = (n < TOTAL);
 }}
+
+function pick(side) {{
+  picks[cur] = side;
+  if (cur < TOTAL) cur++;
+  renderTrial();
+}}
+
+function go(delta) {{
+  cur = Math.max(1, Math.min(TOTAL, cur + delta));
+  renderTrial();
+}}
+
+document.addEventListener('keydown', (e) => {{
+  if (e.key === 'ArrowLeft') pick('left');
+  if (e.key === 'ArrowRight') pick('right');
+}});
+
 function reveal() {{
   const key = JSON.parse(atob("{key_b64}"));
   let hits = 0;
-  for (let i = 1; i <= 20; i++) if (picks[i] === key[i - 1]) hits++;
-  const pass = hits >= 15 ? 'PASS (H4 confirmed)' : 'FAIL (< 15/20)';
-  document.getElementById('status').innerHTML = '<b>Result: ' + hits + ' / 20 — ' + pass + '</b>';
+  for (let i = 1; i <= TOTAL; i++) if (picks[i] === key[i - 1]) hits++;
+  const pass = hits >= 15 ? 'PASS — H4 CONFIRMED' : 'FAIL (< 15/20)';
+  const box = document.getElementById('summary');
+  box.style.display = 'block';
+  box.innerHTML = `<h2 style="margin:0 0 8px;">H4 Result: ${{hits}} / ${{TOTAL}} — ${{pass}}</h2><p style="margin:0;color:#aaa;">Pass bar: &ge; 15 / 20 (binomial p = 0.021). Tell your agent this score to lock the final H4 verdict in README.md.</p>`;
 }}
+
+renderTrial();
 </script>
 </body>
 </html>
