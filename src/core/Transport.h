@@ -283,6 +283,41 @@ public:
    void SetScale(int scaleType) { mScale.store(scaleType, std::memory_order_relaxed); }
    int Scale() const { return mScale.load(std::memory_order_relaxed); }
 
+   // The song's chord progression, one cell per bar, shared by every generator that follows it.
+   // A degree is a 0-based step of the scale, -1 holds the chord before; type is
+   // NoteTheory::ChordType. steps 0 = none (the default).
+   static constexpr int kSongChordCells = 8;
+   void SetSongChords(int steps, const int* degree, const int* type)
+   {
+      for (int i = 0; i < kSongChordCells && i < steps; i++)
+         mSongChord[i].store((degree[i] + 1) | (type[i] << 8), std::memory_order_relaxed);
+      mSongChordSteps.store(steps < 0 ? 0 : (steps > kSongChordCells ? kSongChordCells : steps), std::memory_order_relaxed);
+   }
+   int SongChordSteps() const { return mSongChordSteps.load(std::memory_order_relaxed); }
+   void SongChordCell(int i, int& degree, int& type) const
+   {
+      const int v = mSongChord[i].load(std::memory_order_relaxed);
+      degree = (v & 0xFF) - 1;
+      type = v >> 8;
+   }
+   // The chord sounding at `beats`. False with no progression.
+   bool SongChordAt(double beats, int& degree, int& type) const
+   {
+      const int steps = SongChordSteps();
+      if (steps <= 0)
+         return false;
+      const double bar = (beats + 1e-6) / (BeatsPerBar() > 0.0 ? BeatsPerBar() : 4.0);
+      long long cell = (long long)bar - (bar < 0.0 && bar != (double)(long long)bar ? 1 : 0);
+      cell = ((cell % steps) + steps) % steps;
+      for (int back = 0; back < steps; back++)
+      {
+         SongChordCell((int)((cell - back + steps) % steps), degree, type);
+         if (degree >= 0)
+            return true;
+      }
+      return false;
+   }
+
 private:
    std::atomic<bool> mPlaying { true };
    std::atomic<float> mBpm { 120.0f };
@@ -317,6 +352,8 @@ private:
    std::atomic<double> mBlockStartBeats { 0.0 };
    std::atomic<double> mBlockStartSeconds { 0.0 };
    std::atomic<float> mPendingBpm { -1.0f }; // <= 0 means "nothing staged"
+   std::atomic<int> mSongChordSteps { 0 };
+   std::atomic<int> mSongChord[kSongChordCells] {};
 
    std::atomic<bool> mLoopEnabled { false };
    std::atomic<double> mLoopStartBeats { 0.0 };

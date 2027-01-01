@@ -1452,6 +1452,79 @@ namespace app
       using PredictiveRhythmBodyRow = params::Row<PredictiveRhythmNode>;
    }
 
+   namespace
+   {
+      // The patch's chord progression, edited from any generator that follows it: one setting,
+      // so every follower changes together.
+      void DrawSongChordsDropdown(AudioKnobRow& row)
+      {
+         static std::vector<std::string> names, cats;
+         int count = 0;
+         const NoteTheory::Progression* list = NoteTheory::Progressions(count);
+         if (names.empty())
+         {
+            names.push_back("none");
+            cats.push_back("");
+            for (int i = 0; i < count; i++)
+            {
+               names.push_back(list[i].name);
+               cats.push_back(list[i].category);
+            }
+            names.push_back("custom");
+            cats.push_back("");
+         }
+         const Transport& tr = Transport::Instance();
+         const int steps = tr.SongChordSteps();
+         int current = steps == 0 ? 0 : (int)names.size() - 1;
+         for (int i = 0; i < count && steps > 0; i++)
+         {
+            bool same = list[i].steps == steps;
+            for (int c = 0; c < steps && same; c++)
+            {
+               int degree = 0, type = 0;
+               tr.SongChordCell(c, degree, type);
+               same = degree == list[i].degrees[c] && type == list[i].types[c];
+            }
+            if (same)
+            {
+               current = i + 1;
+               break;
+            }
+         }
+         row.Dropdown("song chords", names, current, [list, count](int i) {
+            if (i > count)
+               return; // "custom" only names what is there
+            PushUndoCheckpoint();
+            if (i <= 0)
+               Transport::Instance().SetSongChords(0, nullptr, nullptr);
+            else
+               Transport::Instance().SetSongChords(list[i - 1].steps, list[i - 1].degrees, list[i - 1].types);
+         }, cats);
+      }
+
+      void DrawFollowCells(AudioKnobRow& row, bool* follow)
+      {
+         bool on = *follow;
+         if (row.Checkbox("follow chords##follow", &on))
+         {
+            PushUndoCheckpoint();
+            *follow = on;
+         }
+         if (*follow)
+            DrawSongChordsDropdown(row);
+      }
+
+      void DrawPhraseDropdown(AudioKnobRow& row, int* bars)
+      {
+         static const std::vector<std::string> kPhrases = { "off", "4 bars", "8 bars", "16 bars" };
+         const int current = *bars == 4 ? 1 : (*bars == 8 ? 2 : (*bars == 16 ? 3 : 0));
+         row.Dropdown("phrase", kPhrases, current, [bars](int i) {
+            PushUndoCheckpoint();
+            *bars = i <= 0 ? 0 : 4 << (std::min(i, 3) - 1);
+         });
+      }
+   }
+
    void DrawPredictiveRhythmBody(GraphNode& gn, PredictiveRhythmNode* n)
    {
       const float conf = n->Confidence01();
@@ -1502,6 +1575,12 @@ namespace app
          AudioKnobRow row(tok::note_predictive_rhythm_body_audio_knob_row_layout);
          row.Dropdown("root", MidiNoteNameList(), n->root, [n](int i) { n->root = i; });
          Ui::DrawKnob(row, n, PredictiveRhythmBodyRow::Knob<&PredictiveRhythmNode::mix>("mix", 0.0f, 1.0f).Fmt("%.2f").Size(kKnobLarge));
+         row.End();
+      }
+
+      {
+         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         DrawPhraseDropdown(row, &n->phraseBars);
          row.End();
       }
 
@@ -1655,6 +1734,13 @@ namespace app
       {
          AudioKnobRow row(tok::note_predictive_notes_body_audio_knob_row_layout);
          Ui::DrawKnobs(row, n, kPredictiveNotesBodyRows2);
+         row.End();
+      }
+
+      {
+         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         DrawPhraseDropdown(row, &n->phraseBars);
+         DrawFollowCells(row, &n->followChords);
          row.End();
       }
 
@@ -1921,6 +2007,12 @@ namespace app
          AudioKnobRow row(tok::note_arpeggiator_body_audio_knob_row_layout);
          DrawRateModeControls(row, &n->rateMode, &n->rateBeats, &n->rateSeconds);
          Ui::DrawKnob(row, n, ArpeggiatorBodyRow::Knob<&ArpeggiatorNode::gatePercent>("gate", params::Arpeggiator::gate_percent_lo, params::Arpeggiator::gate_percent_hi).Fmt("%.0f%%"));
+         row.End();
+      }
+
+      {
+         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         DrawFollowCells(row, &n->followChords);
          row.End();
       }
 
@@ -2544,6 +2636,12 @@ namespace app
          row.End();
       }
 
+      {
+         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         DrawFollowCells(row, &n->followChords);
+         row.End();
+      }
+
       EndAudioBody();
    }
 
@@ -2740,6 +2838,12 @@ namespace app
          row.End();
       }
       DrawChorderProgressionStrip(n);
+
+      {
+         AudioKnobRow row(tok::note_random_generator_body_audio_knob_row_layout);
+         DrawFollowCells(row, &n->followChords);
+         row.End();
+      }
 
       EndAudioBody();
    }

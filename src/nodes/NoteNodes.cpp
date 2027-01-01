@@ -1,4 +1,5 @@
 #include "NoteNodes.h"
+#include "audio/SongChords.h"
 
 #include <algorithm>
 #include <chrono>
@@ -2985,6 +2986,15 @@ public:
          mGridStep++;
          const bool gated = ((mStepGates.load(std::memory_order_relaxed) >> gridStep) & 1) != 0;
 
+         // Following the song with nothing held, it arpeggiates the bar's chord itself.
+         const bool follow = mFollowChords.load(std::memory_order_relaxed);
+         const double stepBeats = accurate ? (double)ticks[t].step * rateBeats : Transport::Instance().BlockStartBeats();
+         int chordDegree = 0, chordType = 0;
+         const bool ownChord = follow && mHeldCount == 0 && restartPlaying &&
+                               Transport::Instance().SongChordAt(stepBeats, chordDegree, chordType);
+         if (ownChord)
+            HoldChord(chordDegree, chordType);
+
          if (mHeldCount > 0)
          {
             mGridStepReadout.store(gridStep, std::memory_order_relaxed);
@@ -3037,6 +3047,8 @@ public:
                      outNote = std::clamp(MusicTime::SnapToScale(outNote, Transport::Instance().Key(),
                                                                   Transport::Instance().Scale(), MusicTime::kSnapNearest),
                                           0, 127);
+                  else if (follow)
+                     outNote = SongChords::Follow(outNote, stepBeats, 0, 127, true);
                   NoteEvent on;
                   on.note = outNote;
                   on.velocity = seqVel[idx];
@@ -3062,7 +3074,9 @@ public:
                }
             }
          }
-         else
+         if (ownChord)
+            mHeldCount = 0; // borrowed for this step only
+         if (mHeldCount == 0 && !ownChord)
          {
             mGridStepReadout.store(-1, std::memory_order_relaxed);
             if (mCurrentOutNote >= 0)
@@ -3102,6 +3116,7 @@ public:
       mGatePercent.store(n.gatePercent, std::memory_order_relaxed);
       mStepGates.store(n.stepGates, std::memory_order_relaxed);
       mUseGlobalScale.store(n.useGlobalScale, std::memory_order_relaxed);
+      mFollowChords.store(n.followChords, std::memory_order_relaxed);
       mStepTiming.store(n.stepTiming, std::memory_order_relaxed);
    }
 
@@ -3118,6 +3133,17 @@ private:
       float velocity = 0.0f;
       int voiceId = 0;
    };
+
+   // The song's chord as three held notes around middle C.
+   void HoldChord(int degree, int type)
+   {
+      const Transport& tr = Transport::Instance();
+      int offsets[8];
+      const int n = std::min(NoteTheory::ChordTypeOffsets(type, 3, offsets), (int)kMaxHeld);
+      for (int i = 0; i < n; i++)
+         mHeld[i] = { std::clamp(MusicTime::DegreeToNote(degree + offsets[i], 4, tr.Key(), tr.Scale()), 0, 127), 0.8f, 0 };
+      mHeldCount = n;
+   }
 
    int BuildSequence(int mode, int octaves, int outNote[kMaxExpanded], float outVel[kMaxExpanded])
    {
@@ -3282,6 +3308,7 @@ private:
    std::atomic<float> mRateSeconds { 0.2f };
    std::atomic<float> mGatePercent { 80.0f };
    std::atomic<int> mStepGates { 0xFF };
+   std::atomic<bool> mFollowChords { false };
    std::atomic<bool> mUseGlobalScale { false };
    std::atomic<int> mStepTiming { 1 };
    std::atomic<int> mHeldCountReadout { 0 };
@@ -3312,6 +3339,7 @@ void ArpeggiatorNode::VisitParams(ParamVisitor& v)
    v.Float("gatePercent", gatePercent);
    v.Int("stepGates", stepGates);
    v.Bool("useGlobalScale", useGlobalScale);
+   v.Bool("followChords", followChords);
    v.Int("stepTiming", stepTiming); // not a control: 0 = block-start step timing (saved before the fix)
 }
 
@@ -3741,6 +3769,11 @@ public:
          int note = NoteTheory::PickMelodyNote(mMelody, scaleNotes, nScaleNotes, root, maxStep, metric, u01);
          if (note < 0)
             note = MusicTime::SnapToScaleInRange((rangeLow + rangeHigh) / 2, root, scale, rangeLow, rangeHigh);
+         if (mFollowChords.load(std::memory_order_relaxed))
+         {
+            note = SongChords::Follow(note, stepBeatPos, rangeLow, rangeHigh);
+            mMelody.prevNote = note; // the walk carries on from what was played
+         }
          mPrevNote = note;
          mLastNoteReadout.store(note, std::memory_order_relaxed);
 
@@ -3826,6 +3859,7 @@ public:
       mRateSeconds.store(n.rateSeconds, std::memory_order_relaxed);
       mMaxStep.store(n.maxStep, std::memory_order_relaxed);
       mUseGlobalScale.store(n.useGlobalScale, std::memory_order_relaxed);
+      mFollowChords.store(n.followChords, std::memory_order_relaxed);
       mGroove.store(n.groove, std::memory_order_relaxed);
       mSwingMode.store(n.swingMode, std::memory_order_relaxed);
       mStepTiming.store(n.stepTiming, std::memory_order_relaxed);
@@ -3834,6 +3868,7 @@ public:
    int LastNote() const { return mLastNoteReadout.load(std::memory_order_relaxed); }
 
 private:
+   std::atomic<bool> mFollowChords { false };
    NoteEventQueue mOutbox;
    double mSampleRate = 48000.0;
    uint64_t mSamplePos = 0;
@@ -3890,6 +3925,7 @@ void RandomNoteGeneratorNode::VisitParams(ParamVisitor& v)
    v.Float("rateSeconds", rateSeconds);
    v.Int("maxStep", maxStep);
    v.Bool("useGlobalScale", useGlobalScale);
+   v.Bool("followChords", followChords);
    v.Float("groove", groove); // appended after existing params - save-compat
    v.Int("swingMode", swingMode);
    v.Int("stepTiming", stepTiming); // not a control: 0 = block-start step timing (saved before the fix)
@@ -3991,7 +4027,15 @@ public:
          int offsets[kMaxChordNotes];
          int toneCount = 0;
          long long lengthSteps = 1; // rate steps this chord lasts (a progression's held cells add to it)
-         if (progression)
+         int songDegree = 0, songType = 0;
+         if (mFollowChords.load(std::memory_order_relaxed) &&
+             Transport::Instance().SongChordAt((double)step * (double)rateBeats, songDegree, songType))
+         {
+            mCurrentCell.store(-1, std::memory_order_relaxed);
+            rootDegree = songDegree;
+            toneCount = NoteTheory::ChordTypeOffsets(songType, chordSize, offsets);
+         }
+         else if (progression)
          {
             const int cell = (int)(((step % progSteps) + progSteps) % progSteps);
             mCurrentCell.store(cell, std::memory_order_relaxed);
@@ -4121,6 +4165,7 @@ public:
       mHumanizeVelocity.store(n.humanizeVelocity, std::memory_order_relaxed);
       mUpperHarmonics.store(n.upperHarmonics, std::memory_order_relaxed);
       mUseGlobalScale.store(n.useGlobalScale, std::memory_order_relaxed);
+      mFollowChords.store(n.followChords, std::memory_order_relaxed);
       mStepTiming.store(n.stepTiming, std::memory_order_relaxed);
       mMode.store(n.mode, std::memory_order_relaxed);
       mProgSteps.store(n.progSteps, std::memory_order_relaxed);
@@ -4135,6 +4180,7 @@ public:
    int CurrentCell() const { return mCurrentCell.load(std::memory_order_relaxed); }
 
 private:
+   std::atomic<bool> mFollowChords { false };
    struct Pending
    {
       bool active = false;
@@ -4208,6 +4254,7 @@ void ChorderNode::VisitParams(ParamVisitor& v)
    v.Float("humanizeVelocity", humanizeVelocity);
    v.Float("upperHarmonics", upperHarmonics);
    v.Bool("useGlobalScale", useGlobalScale);
+   v.Bool("followChords", followChords);
    v.Int("stepTiming", stepTiming); // not a control: 0 = block-start step timing (saved before the fix)
    v.Int("mode", mode);
    v.Int("progSteps", progSteps);

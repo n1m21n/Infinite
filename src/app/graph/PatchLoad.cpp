@@ -406,6 +406,7 @@ namespace app
       Transport::Instance().SetTimeSignature(data.transport.timeSigNum, data.transport.timeSigDen);
       Transport::Instance().SetKey(data.transport.key);
       Transport::Instance().SetScale(data.transport.scale);
+      Transport::Instance().SetSongChords(data.transport.chordSteps, data.transport.chordDegree, data.transport.chordType);
       PublishArrangeLoop();
 
       // Once, after every node and cable above is wired, not once per audio

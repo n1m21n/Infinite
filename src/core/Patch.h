@@ -342,6 +342,9 @@ namespace Patch
       int timeSigDen = 4;
       int key = 0;
       int scale = 0;
+      int chordSteps = 0; // the song's progression; 0 = none
+      int chordDegree[8] = {};
+      int chordType[8] = {};
    };
 
    // One sample of a recorded gesture trace - mirrors GestureRecorder::Sample

@@ -223,6 +223,9 @@ namespace app
       data.transport.timeSigDen = Transport::Instance().TimeSigDenominator();
       data.transport.key = Transport::Instance().Key();
       data.transport.scale = Transport::Instance().Scale();
+      data.transport.chordSteps = Transport::Instance().SongChordSteps();
+      for (int i = 0; i < data.transport.chordSteps; i++)
+         Transport::Instance().SongChordCell(i, data.transport.chordDegree[i], data.transport.chordType[i]);
       data.viewport.open = gViewportPanelOpen;
       data.viewport.dock = gViewportPanelDock;
       data.viewport.width = gViewportPanelWidth;
@@ -1402,6 +1405,7 @@ namespace app
          Transport::Instance().SetTimeSignature(4, 4);
          Transport::Instance().SetKey(0);
          Transport::Instance().SetScale(0);
+         Transport::Instance().SetSongChords(0, nullptr, nullptr);
          // A loaded/undone patch restores its own saved globals right after
          // this call (see ApplyPatchData) - only a genuine fresh document
          // seeds from the app-wide default set.
