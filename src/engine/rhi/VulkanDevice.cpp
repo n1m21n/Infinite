@@ -400,8 +400,10 @@ namespace
       static int serial = 0;
       const std::string base = (dir / ("infinite-pt-" + std::to_string((long long)getpid()) + "-" + std::to_string(serial++))).string();
       const std::string src = base + ".comp", spv = base + ".spv", log = base + ".log";
+      // Streams open through these: base came from path::string(), which is the encoding std::system wants too.
+      const std::filesystem::path srcPath(src), spvPath(spv), logPath(log);
       {
-         std::ofstream f(src, std::ios::binary);
+         std::ofstream f(srcPath, std::ios::binary);
          f << glsl;
          if (!f)
          {
@@ -415,14 +417,14 @@ namespace
       const int rc = std::system(cmd.c_str());
       if (rc == 0)
       {
-         std::ifstream f(spv, std::ios::binary);
+         std::ifstream f(spvPath, std::ios::binary);
          const std::vector<char> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
          out.resize(b.size() / 4);
          if (!out.empty()) std::memcpy(out.data(), b.data(), out.size() * 4);
       }
       if (out.empty())
       {
-         std::ifstream f(log, std::ios::binary);
+         std::ifstream f(logPath, std::ios::binary);
          std::string line;
          while (std::getline(f, line) && err.size() < 600)
             if (line.find("ERROR") != std::string::npos || line.find("not found") != std::string::npos) err += line + " ";

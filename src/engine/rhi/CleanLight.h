@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <string>
@@ -74,7 +75,7 @@ namespace rhi
                         for (int dx = -1; dx <= 1; dx++)
                         {
                            if (!dx && !dy) continue;
-                           const float v = raw[(size_t)((ptrdiff_t)i + dy * w + dx) * 3 + j];
+                           const float v = raw[(size_t)((std::ptrdiff_t)i + dy * w + dx) * 3 + j];
                            if (v > a) { b = a; a = v; } else if (v > b) b = v;
                         }
                      if (p[j] > b) { f.c[j] = b; cut = true; }

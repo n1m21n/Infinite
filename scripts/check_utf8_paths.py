@@ -62,6 +62,10 @@ ALLOW = {
     ("src/nodes/DrumSequencerNode.cpp", "std::ifstream f(files.front());"),
     # LoadIes takes a std::filesystem::path; both callers build it with AppPaths::FsPath.
     ("src/engine/Ies.h", "std::ifstream f(path, std::ios::binary);"),
+    # srcPath, spvPath and logPath are std::filesystem::path.
+    ("src/engine/rhi/VulkanDevice.cpp", "std::ofstream f(srcPath, std::ios::binary);"),
+    ("src/engine/rhi/VulkanDevice.cpp", "std::ifstream f(spvPath, std::ios::binary);"),
+    ("src/engine/rhi/VulkanDevice.cpp", "std::ifstream f(logPath, std::ios::binary);"),
 }
 
 
