@@ -200,14 +200,21 @@ Measured pure 1920×1080 GPU ms/pass on all 22 shipped presets (P) via different
 | **G** (200 calibration) | 16 / 16 / 16 | **19.34%** `[15.52%, 23.33%]` | **56.77%** `[52.75%, 60.41%]` | Calibration fail (oracle ceiling passes) |
 | **P** (22 shipped presets, 1080p) | 4 / 8 / 8 | **44.46%** `[28.52%, 57.29%]` | **76.28%** `[72.52%, 79.31%]` | Passes on real presets (46.8% @ 24 fps, 51.6% @ 30 fps, 33.6% @ 60 fps) |
 
+**Phase 3 H3 evaluation (Modulated set M, 100 blind-set kernels wired to 1–2 modulators, locked at `7fbc8d558`, `data/phase3-M.csv`, `data/phase3-h3-summary.json`):**
+
+| Predictor | Informative kernels (rows) | Exact | One above | Too high | Under (bar ≤ 5%) | Right or +1 (bar ≥ 90%) | Spearman ρ (bar ≥ 0.80) | H3 verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **Modulation-aware** | 95 (285) | 176 | 44 | 65 | **0.00%** (0) | 77.19% | 0.3244 | **FAILS as registered** (+11.58 pp lift < 20 pp bar; misses H1 bar on M) |
+| **Modulation-blind** | 95 (285) | 147 | 40 | 43 | **19.30%** (55) | 65.61% | 0.2538 | Unsafe (19.3% under-prediction) |
+
 ## 11. Critique
 - **H1 holds on blind set B (92.75% right-or-one-above, 0.24% under, ρ = 0.8023)**, including deeper 6-op chains and 30% `uv + v*t` motion terms unseen during calibration.
 - **H2 fails as registered on blind set B (8.41% saving vs. 40% bar), even though the oracle ceiling is 64.97% on B and 76.28% on shipped presets P** (and the predictor itself saves 44.46% on P). Two concrete causes explain the 56 pp gap on B: (1) 62 of 200 blind kernels collapse to a constant output via nested `step`/`floor` chains (`needed_F = 1`), which our static AST cannot prove constant and conservatively assigns `F = 16`; (2) the `+2.0 dB` safety margin pushes borderline `F = 8` kernels to `F = 16`.
+- **H3 fails as registered (+11.58 pp lift vs. 20 pp bar, 77.19% right/+1, ρ = 0.3244), but proves modulator-reading is essential for safety:** the modulation-blind predictor under-predicts **19.30%** of modulated rows (55/285), whereas reading the upstream modulator eliminates under-prediction completely (**0.00%**, 0/285). Over-conservative additive peak rates on combined modulators (`too_high = 65/285`) compressed Spearman ρ and kept right/+1 below 90%.
 - **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets. Moving the same interval + smooth/jump domain onto Field's real IR (`FieldIR`) is needed before any in-app shutter feature.
-- **Oracle resolution & sampling:** Corpus G and B were rendered at 160×90 (2 frames: 0.75 s, 2.25 s) to fit the 8 GB M2 budget; a 5-kernel parity check against 640×360 agreed within ~0.1 dB (0.5 dB on 1 borderline kernel), though very slow jumps (< 0.1 px/frame) can sit between pixel centers on coarse grids.
-- **Not yet measured:** H3 (modulated set M) and H4 (owner's 20-pair blind viewing check).
+- **Oracle resolution & sampling:** Corpus G, B, and M were rendered at 160×90 (2 frames: 0.75 s, 2.25 s) to fit the 8 GB M2 budget; a 5-kernel parity check against 640×360 agreed within ~0.1 dB (0.5 dB on 1 borderline kernel), though very slow jumps (< 0.1 px/frame) can sit between pixel centers on coarse grids.
+- **Not yet measured:** H4 (owner's 20-pair blind viewing check).
 
 ## 12. Next steps
-1. **H3 (Modulated set M):** Wire 100 B kernels to LFO/envelope/audio-follower modulators and compare modulation-aware vs. modulation-blind prediction.
-2. **H4 (Blind viewing check):** Generate 20 clip pairs from B (and worst shipped presets like `P-38`) for the owner's blind eye test.
-3. **FieldIR pass (productization path):** Port the interval + smooth/jump pass onto `FieldIR` with constant-collapse propagation and loop analysis to recover the 56 pp H2 saving gap on B and close the Corpus P loop/palette gap.
+1. **H4 (Blind viewing check):** Generate 20 side-by-side clip pairs from B (and worst shipped presets like `P-38`) on owner OK for the blind eye test.
+2. **FieldIR pass (productization path):** Port the interval + smooth/jump pass onto `FieldIR` with constant-collapse propagation, loop analysis, and RMS (not worst-case additive) modulator combination to recover the 56 pp H2 saving gap on B, lift H3 accuracy on M, and close the Corpus P loop/palette gap.

@@ -25,5 +25,5 @@ Re-extracts Corpus P, regenerates Corpus G, and runs the 64-sample linear-light 
 | Locked predictor calibration & G/P fit | `scripts/score_h1.py` (`scripts/predictor.py`) | `data/model_cal.json`, `data/phase1-G-pred.csv`, `data/phase1-P-pred.csv` |
 | **H1 held-out blind score on B** (92.75% right/+1, 0.24% under, ρ=0.8023) | `scripts/oracle.py` + `scripts/score_h1.py` | `data/phase4-B.csv`, `data/phase4-B-pred.csv` |
 | **H2 1080p GPU ms/pass (B2) & savings vs fixed F** (B: 8.41% pred / 64.97% oracle; P: 44.46% pred / 76.28% oracle) | `scripts/bench_h2.py` | `data/phase2-cost-P.csv`, `data/phase2-h2-summary.json` |
-| Modulated set M comparison (H3) | `scripts/run_all.sh` (planned) | `data/phase3-modulated.csv` |
+| **H3 Modulated set M comparison** (aware 77.19% / 0.00% under vs blind 65.61% / 19.30% under) | `scripts/gen_mod_m.py` + `scripts/oracle.py` + `scripts/score_h3.py` | `corpus/M.json`, `data/phase3-M.csv`, `data/phase3-M-aware.csv`, `data/phase3-M-blind.csv`, `data/phase3-h3-summary.json` |
 | 20-pair blind clip check & contact sheet (H4) | `scripts/kick-the-tires.sh` (planned) | `results/contact-sheet.png`, `results/clips/` |

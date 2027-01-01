@@ -18,6 +18,10 @@
     "phase4-B.csv",
     "phase4-B-pred.csv",
     "phase2-cost-P.csv",
-    "phase2-h2-summary.json"
+    "phase2-h2-summary.json",
+    "phase3-M.csv",
+    "phase3-M-aware.csv",
+    "phase3-M-blind.csv",
+    "phase3-h3-summary.json"
   ]
 }
