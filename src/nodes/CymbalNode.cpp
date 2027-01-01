@@ -20,7 +20,7 @@ enum
 
 // The dome knob moves in steps, and each step's tables are built once for the whole app, on the
 // main thread, then only read.
-constexpr int kDomeSteps = 11;
+constexpr int kDomeSteps = 21;
 
 const DomeDsp::Shell* DomeFor(float dome)
 {
@@ -184,7 +184,7 @@ private:
       const float hardness = mHardness.load(std::memory_order_relaxed);
       const float crash = mCrash.load(std::memory_order_relaxed);
       const DomeDsp::Strike s = DomeDsp::NodeStrike(hardness, crash, velocity);
-      mGainTarget = DomeDsp::kNodeLevel * DomeDsp::OutputGain(DomeDsp::MaxForce(crash));
+      mGainTarget = DomeDsp::NodeLevel(hardness) * DomeDsp::OutputGain(DomeDsp::MaxForce(crash));
       if (mPlate.Quiet())
          mGain = mGainTarget;
       mPlate.Hit(s.force, s.ms, DomeDsp::StrikeRadius(position), DomeDsp::kStrikeAngle);

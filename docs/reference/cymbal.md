@@ -1,44 +1,57 @@
 # Cymbal (cymbals and gongs)
 
-A thin plate that bends nonlinearly (Foppl-von Karman). A note strikes it and sets its size: the
-lowest mode is the note's pitch. Soft hits ring like a linear plate; hard hits glide in pitch and
-push energy up into a crash. One plate per node: hits pile up on what is still ringing.
+A round, domed metal plate with a free rim that bends nonlinearly. A note strikes it and sets its
+size: the lowest mode is the note's pitch. Soft hits ring; hard hits glide in pitch and push energy
+up into a crash. One plate per node: hits pile up on what is still ringing.
 
-Knobs: position (centre to edge), hardness, crash (how far a full-velocity hit bends it), tune,
-decay, damp, volume. Factory presets: Crash Cymbal, Ride Cymbal, Gong, Small Gong, Choked Splash.
+Knobs: position (centre to rim), hardness, crash (how far a full-velocity hit bends it), tune,
+decay, damp, dome (how high the plate is curved, in 21 steps), volume. Changing the dome stops
+what is ringing. Factory presets: Crash Cymbal, Ride Cymbal, Gong, Small Gong, Choked Splash.
 
-## The solver (`src/audio/dsp/PlateKernel.h`)
+## The solver (`src/audio/dsp/DomeKernel.h`)
 
-Rectangular, simply supported plate (sides 1.37:1), 120 sine modes. The products in the plate
-equations are formed on a grid and projected back (pseudospectral). Time stepping uses a scalar
-auxiliary variable: each step is explicit, the discrete energy cannot grow however hard the hit,
-and a small correction keeps the auxiliary variable from drifting. The linear part of each mode is
-exact. The output passes a fixed two-pole high-pass at 2.5 times the lowest mode, since a disc
-radiates its low modes weakly.
+Marguerre's shallow-shell form of the von Karman equations on the unit disc, with a dome
+`mu (1 - r^2)` in thicknesses and a free rim. The shell's modes are built from the free plate's
+Bessel modes and the stress field from the clamped plate's; 80 modes, four stress shapes per
+angular order. The cosine and sine twins of each shape share their coupling numbers, which is what
+makes it cheap enough. The dome's linear stiffness is in the mode frequencies and is stepped
+exactly; the rest is stepped explicitly, every sample (a force held over two samples blows up). The
+output passes a two-pole high-pass at 1.3 times the lowest mode.
 
-The equations, boundary conditions, grid rule and time stepping follow Zheleznov and Bilbao,
-arXiv 2608.06139 (CC BY 3.0). The paper's hosts were not reachable while building; its equations
-were passed on by a coordinating session that had read it, and the solver was not compared with the
-authors' results or code. Differences: 120 modes instead of their 127 to 1027, and the decay is set
-by two times (low and high), not by their two loss constants.
+These are the standard textbook equations. The shell papers could not be opened while building, so
+the code was not compared with a published implementation. What was checked: a flat plate matches
+the tabulated free-plate frequencies (within 0.1 %), and with no loss the energy holds within 1.3 %.
 
-When one step a sample cannot resolve a hit (too hard for its pitch), the plate locks into a
-sample-to-sample zigzag and goes quiet while still holding the energy. So modes stop at a fifth of
-the sample rate (9.6 kHz at 48 kHz), the strike is limited more the higher the pitch (from about
-E3 up, the hardest hits crash less), and the lowest mode stops at 600 Hz. `plate check` sweeps
-pitches, strengths and repeated hits for this. Retuning or bending a ringing plate far upward is
-not covered by the sweep.
+## Limits
+
+- The explicit step is only stable up to a hit strength that falls steeply with pitch (about
+  `11 * (rate / (pitch * 480))^2.5`), so the strike is capped: high notes crash much less than low
+  ones. The lowest mode stops at 600 Hz. An energy guard takes back energy the step should not
+  have gained.
+- Modes stop at a fifth of the sample rate (9.6 kHz at 48 kHz), so the top shimmer of a real
+  cymbal is missing.
+- Full velocity with the hardest stick at the rim can reach the output's soft ceiling, which rounds
+  it off by a few dB.
+- Retuning or bending a ringing plate far upward is not covered by the stability sweep.
+- A real gong is not a shallow dome with a free rim (it has a turned rim and often a boss).
 
 ## Checks and cost
 
 `cmake -S tools/plate -B build-plate && cmake --build build-plate && build-plate/plate check`
-(energy, soft-hit linearity, upward spread, psi drift); `plate bench` for CPU cost. One plate at
-120 modes, measured on GitHub runners: about 26 % of one core on Apple Silicon, 34 % on Linux,
-51 % on Windows (one run each; the runners vary). It costs nothing once it has rung down. The node's own checks are in
-`INFINITE_PHYSMODELTEST`.
+(plate frequencies, lossless energy, no blow-up across pitch, rate and strength); `plate bench` for
+CPU cost, which `.github/workflows/plate.yml` runs on macOS, Linux and Windows. It costs nothing
+once it has rung down. The node's own checks are in `INFINITE_PHYSMODELTEST`.
 
-## Limits
+## How close it is
 
-A flat rectangular plate is not a domed disc: its mode layout differs from a real cymbal's or
-gong's. At cymbal sizes 120 modes end around 7-9 kHz, so the top shimmer of a real cymbal is
-missing. Gongs that swell after the strike do not.
+`infinite compare` against VCSL recordings (CC0), soft, medium and hard hits, one knob setting per
+instrument fitted by search, patches rendered by the app (0 = identical, lower is closer):
+
+| | flat rectangular plate (before) | domed plate | one real hit against another |
+|---|---|---|---|
+| suspended cymbal | 13.09 | 12.41 | 12.2 to 12.7 |
+| gong | 14.17 | 13.53 | 13.1 to 13.4 (one pair 20) |
+
+The domed fit had a wider search than the flat one had (several thousand tries against 600), and the
+score moves by a few tenths with very small knob changes, so gains under about 0.5 are weak
+evidence. The gong's soft hit improved a lot and its hard hit got worse.

@@ -38,7 +38,7 @@ public:
    float position = 0.6f; // 0..1 strike point, centre to edge
    float hardness = 0.55f; // 0..1 soft mallet to stick tip
    float crash = 0.55f;   // 0..1 how far a full-velocity hit drives the plate into the nonlinear range
-   float dome = 0.3f;     // 0..1 how high the plate is domed, in eleven steps
+   float dome = 0.3f;     // 0..1 how high the plate is domed, in twenty-one steps
    float decay = 6.0f;    // 0.3..20 s, low modes fall 60 dB
    float damp = 0.4f;     // 0..1 how much faster the high modes die
    float tune = 0.0f;     // -24..24 semitones on top of the note

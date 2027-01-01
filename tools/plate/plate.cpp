@@ -57,7 +57,7 @@ int Node(const std::string& path, float hz, float position, float hardness, floa
          float velocity, double seconds)
 {
    Config c;
-   c.dome = kNodeDomeMost * std::lround(std::clamp(dome, 0.0f, 1.0f) * 10.0f) / 10.0;
+   c.dome = kNodeDomeMost * std::lround(std::clamp(dome, 0.0f, 1.0f) * 20.0f) / 20.0;
    c.modes = kNodeModes;
    c.prune = kNodePrune;
    Shell s;
@@ -71,7 +71,7 @@ int Node(const std::string& path, float hz, float position, float hardness, floa
    const Strike hit = NodeStrike(hardness, crash, velocity);
    p->Hit(hit.force, hit.ms, StrikeRadius(position), kStrikeAngle);
    std::vector<float> out((size_t)(seconds * 48000.0));
-   const float gain = kNodeLevel * OutputGain(MaxForce(crash)) * 0.8f;
+   const float gain = NodeLevel(hardness) * OutputGain(MaxForce(crash)) * 0.8f;
    Radiation airL, airR;
    airL.Tune(kAirCorner * hz, 48000.0);
    airR.Tune(kAirCorner * hz, 48000.0);
