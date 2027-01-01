@@ -145,7 +145,7 @@ private:
       mTunedDamp = damp;
       mAirL.Tune(DomeDsp::kAirCorner * hz, mSampleRate);
       mAirR.Tune(DomeDsp::kAirCorner * hz, mSampleRate);
-      mPlate.Tune(hz, decay, PlateDsp::NodeT60High(decay, damp), 20000.0);
+      mPlate.Tune(hz, decay, DomeDsp::NodeT60High(decay, damp), 20000.0);
    }
 
    // A new dome height is a new plate: what was ringing stops.
@@ -183,8 +183,8 @@ private:
       const float position = mPosition.load(std::memory_order_relaxed);
       const float hardness = mHardness.load(std::memory_order_relaxed);
       const float crash = mCrash.load(std::memory_order_relaxed);
-      const PlateDsp::Strike s = PlateDsp::NodeStrike(position, hardness, crash, velocity);
-      mGainTarget = DomeDsp::kNodeLevel * PlateDsp::OutputGain(PlateDsp::MaxForce(crash));
+      const DomeDsp::Strike s = DomeDsp::NodeStrike(hardness, crash, velocity);
+      mGainTarget = DomeDsp::kNodeLevel * DomeDsp::OutputGain(DomeDsp::MaxForce(crash));
       if (mPlate.Quiet())
          mGain = mGainTarget;
       mPlate.Hit(s.force, s.ms, DomeDsp::StrikeRadius(position), DomeDsp::kStrikeAngle);
@@ -194,7 +194,7 @@ private:
    DomeDsp::Dome mPlate;
    const DomeDsp::Shell* mUsed = nullptr;
    std::atomic<const DomeDsp::Shell*> mShell{ nullptr };
-   PlateDsp::Radiation mAirL, mAirR;
+   DomeDsp::Radiation mAirL, mAirR;
    float mPickL[DomeDsp::kMaxModes] = {}, mPickR[DomeDsp::kMaxModes] = {};
    DspMath::DcBlocker mDcL, mDcR;
    float mGain = 0.0f, mGainTarget = 0.0f;

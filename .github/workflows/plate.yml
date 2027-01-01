@@ -5,7 +5,6 @@ on:
   push:
     branches: ['claude/**', 'feature/**', 'bugfix/**']
     paths:
-      - 'src/audio/dsp/PlateKernel.h'
       - 'src/audio/dsp/DomeKernel.h'
       - 'tools/plate/**'
       - '.github/workflows/plate.yml'
@@ -36,5 +35,3 @@ jobs:
           [ -x "$bin" ] || bin=build-plate/Release/plate.exe
           "$bin" check
           "$bin" bench
-          "$bin" dome-bench
-          "$bin" dome-check

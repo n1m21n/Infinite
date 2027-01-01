@@ -24,15 +24,41 @@
 #include <cstring>
 #include <vector>
 
-#include "audio/dsp/PlateKernel.h" // the four-float vector type and the radiation filter
+#if defined(__SSE2__) || defined(_M_X64)
+#include <emmintrin.h>
+#define DOME_SSE 1
+#elif defined(__ARM_NEON) || defined(_M_ARM64)
+#include <arm_neon.h>
+#define DOME_NEON 1
+#endif
 
 namespace DomeDsp
 {
-using PlateDsp::All;
-using PlateDsp::Load;
-using PlateDsp::Mad;
-using PlateDsp::Store;
-using PlateDsp::V4;
+// Four floats at once.
+#if DOME_SSE
+using V4 = __m128;
+inline V4 Load(const float* p) { return _mm_loadu_ps(p); }
+inline void Store(float* p, V4 v) { _mm_storeu_ps(p, v); }
+inline V4 All(float v) { return _mm_set1_ps(v); }
+inline V4 Mad(V4 sum, V4 a, V4 b) { return _mm_add_ps(sum, _mm_mul_ps(a, b)); }
+#elif DOME_NEON
+using V4 = float32x4_t;
+inline V4 Load(const float* p) { return vld1q_f32(p); }
+inline void Store(float* p, V4 v) { vst1q_f32(p, v); }
+inline V4 All(float v) { return vdupq_n_f32(v); }
+inline V4 Mad(V4 sum, V4 a, V4 b) { return vmlaq_f32(sum, a, b); }
+#else
+struct V4 { float v[4]; };
+inline V4 Load(const float* p) { return { { p[0], p[1], p[2], p[3] } }; }
+inline void Store(float* p, V4 a) { std::memcpy(p, a.v, sizeof(a.v)); }
+inline V4 All(float x) { return { { x, x, x, x } }; }
+inline V4 Mad(V4 s, V4 a, V4 b)
+{
+   for (int i = 0; i < 4; i++)
+      s.v[i] += a.v[i] * b.v[i];
+   return s;
+}
+#endif
 
 constexpr int kMaxModes = 160; // mode numbers fit a byte
 constexpr int kRadial = 4; // stress shapes per angular order, one vector
@@ -177,6 +203,49 @@ constexpr float kAirCorner = 1.3f;        // the air roll-off's corner, in lowes
 constexpr float kPickLr = 0.82f, kPickLa = 1.0f, kPickRr = 0.65f, kPickRa = 2.6f;
 constexpr float kStrikeAngle = 0.3f;
 inline float StrikeRadius(float position) { return 0.12f + 0.83f * position; }
+
+struct Strike
+{
+   float force = 1.0f; // how hard
+   float ms = 1.0f;    // contact time
+};
+
+// The strike force a full-velocity hit reaches. Around 1 the plate starts to bend.
+inline float MaxForce(float crash) { return 0.2f * std::pow(150.0f, crash); }
+
+// Level matching across `crash`: the plate's peak grows with force, then flattens as it breaks up.
+inline float OutputGain(float maxForce) { return 0.7f * std::pow(1.0f + maxForce / 6.0f, 0.6f) / (9.0f * maxForce); }
+
+inline Strike NodeStrike(float hardness, float crash, float velocity)
+{
+   Strike s;
+   s.force = MaxForce(crash) * (0.03f + 0.97f * velocity * velocity);
+   s.ms = 4.0f * std::pow(0.04f, hardness) * (1.3f - 0.6f * velocity);
+   return s;
+}
+
+inline float NodeT60High(float decay, float damp) { return decay * 0.7f * std::pow(0.05f, damp); }
+
+// How a disc sends its motion into the air: far less of the low modes than of the high ones.
+// Two one-pole high-passes at a corner that follows the plate's pitch.
+struct Radiation
+{
+   float a = 0.0f, x1 = 0.0f, y1 = 0.0f, y2 = 0.0f;
+   void Tune(double cornerHz, double sampleRate) { a = (float)std::exp(-6.283185307179586 * std::min(cornerHz, 0.4 * sampleRate) / sampleRate); }
+   void Reset() { x1 = y1 = y2 = 0.0f; }
+   float Process(float x)
+   {
+      const float one = a * (y1 + x - x1);
+      const float two = a * (y2 + one - y1);
+      x1 = x;
+      y1 = std::fabs(one) < 1e-20f ? 0.0f : one;
+      y2 = std::fabs(two) < 1e-20f ? 0.0f : two;
+      return y2;
+   }
+};
+
+// A mode above this share of the sample rate is not stepped.
+constexpr double kMaxModeRate = 0.2;
 
 struct Config
 {
@@ -579,7 +648,7 @@ public:
       for (int p = 0; p < mShell->modes; p++)
       {
          const double w = mKappa * mShell->lambda2[p];
-         const bool on = w <= 2.0 * kPi * std::min(top, PlateDsp::kMaxModeRate * mRate);
+         const bool on = w <= 2.0 * kPi * std::min(top, kMaxModeRate * mRate);
          const double sig = sLow + (sHigh - sLow) * std::min(1.0, w / (2.0 * kPi * top));
          const double r = on ? std::exp(-sig * k) : 0.0;
          const double wd = std::sqrt(std::max(0.0, w * w - sig * sig));
@@ -704,10 +773,10 @@ private:
    // out = { sum of a, of b, of c, of d }.
    static void Sums(float* out, V4 a, V4 b, V4 c, V4 d)
    {
-#if PLATE_SSE
+#if DOME_SSE
       _MM_TRANSPOSE4_PS(a, b, c, d);
       _mm_store_ps(out, _mm_add_ps(_mm_add_ps(a, b), _mm_add_ps(c, d)));
-#elif PLATE_NEON && (defined(__aarch64__) || defined(_M_ARM64))
+#elif DOME_NEON && (defined(__aarch64__) || defined(_M_ARM64))
       vst1q_f32(out, vpaddq_f32(vpaddq_f32(a, b), vpaddq_f32(c, d)));
 #else
       const V4 all[4] = { a, b, c, d };
