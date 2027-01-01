@@ -190,13 +190,24 @@ Predictor (`scripts/predictor.py`), scorer (`scripts/score_h1.py`), and calibrat
 | **B** (`phase4-B.csv`, 160×90, D4) | **Held-out blind (scored once)** | **138 (414)** | **325** | **59** | **92.75%** | **0.24%** (1) | **0.8023** | **CONFIRMED (PASS)** |
 | **P** (`phase0-P.csv`, 640×360) | Shipped artist presets | 14 (42) | 8 | 11 | 45.24% | 9.52% (4) | 0.6200 | Gap (loops/palettes) |
 
+**Phase 2 H2 evaluation (1920×1080 GPU cost & geometric-mean saving vs. smallest fixed F, `scripts/bench_h2.py`, `data/phase2-cost-P.csv`, `data/phase2-h2-summary.json`):**
+
+Measured pure 1920×1080 GPU ms/pass on all 22 shipped presets (P) via differential unrolling (1× vs 16×, Apple M2): heaviest presets are `P-02 Perlin fBm` (**10.78 ms/pass**, needs `F=1` — fixed `F=8` would cost **86.3 ms/frame**), `P-03 Voronoi Caustics` (**5.17 ms/pass**), `P-23 Quasicrystal` (**1.63 ms**), `P-30 Robot` (**1.62 ms**), `P-31 Nebula` (**1.62 ms**), and `P-38 Retro Synthwave Grid` (**1.45 ms**).
+
+| Corpus | Fixed F (B3: 60 / 30 / 24 fps) | Locked predictor F̂ saving (95% CI) | Oracle F ceiling saving (95% CI) | H2 verdict (bar ≥ 40%) |
+|---|---|---|---|---|
+| **B** (200 blind, D4) | 16 / 16 / 16 | **8.41%** `[5.61%, 11.42%]` | **64.97%** `[61.40%, 68.21%]` | **FAILS as registered** (constant-collapse & `F=8→16` margin) |
+| **G** (200 calibration) | 16 / 16 / 16 | **19.34%** `[15.52%, 23.33%]` | **56.77%** `[52.75%, 60.41%]` | Calibration fail (oracle ceiling passes) |
+| **P** (22 shipped presets, 1080p) | 4 / 8 / 8 | **44.46%** `[28.52%, 57.29%]` | **76.28%** `[72.52%, 79.31%]` | Passes on real presets (46.8% @ 24 fps, 51.6% @ 30 fps, 33.6% @ 60 fps) |
+
 ## 11. Critique
 - **H1 holds on blind set B (92.75% right-or-one-above, 0.24% under, ρ = 0.8023)**, including deeper 6-op chains and 30% `uv + v*t` motion terms unseen during calibration.
-- **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and ignores multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets. Moving the same interval + smooth/jump domain onto Field's real IR (`FieldIR`) is needed before any in-app shutter feature.
+- **H2 fails as registered on blind set B (8.41% saving vs. 40% bar), even though the oracle ceiling is 64.97% on B and 76.28% on shipped presets P** (and the predictor itself saves 44.46% on P). Two concrete causes explain the 56 pp gap on B: (1) 62 of 200 blind kernels collapse to a constant output via nested `step`/`floor` chains (`needed_F = 1`), which our static AST cannot prove constant and conservatively assigns `F = 16`; (2) the `+2.0 dB` safety margin pushes borderline `F = 8` kernels to `F = 16`.
+- **Real artist presets (Corpus P) expose the parser limit:** the line-by-line Python AST pass skips `for` loops and multi-layer blend/mask attenuation, causing conservative over-prediction (19/42 too high) and 4/42 under-predictions on loop-driven presets. Moving the same interval + smooth/jump domain onto Field's real IR (`FieldIR`) is needed before any in-app shutter feature.
 - **Oracle resolution & sampling:** Corpus G and B were rendered at 160×90 (2 frames: 0.75 s, 2.25 s) to fit the 8 GB M2 budget; a 5-kernel parity check against 640×360 agreed within ~0.1 dB (0.5 dB on 1 borderline kernel), though very slow jumps (< 0.1 px/frame) can sit between pixel centers on coarse grids.
-- **Not yet measured:** H2 (1080p GPU cost saving vs. fixed F), H3 (modulated set M), and H4 (owner's 20-pair blind viewing check).
+- **Not yet measured:** H3 (modulated set M) and H4 (owner's 20-pair blind viewing check).
 
 ## 12. Next steps
-1. **H2 (1080p GPU timing):** Measure GPU ms/frame at F ∈ {1, 2, 4, 8, 16} at 1080p on B and P to test whether per-kernel F̂ beats fixed F by ≥ 40% geometric mean.
-2. **H3 (Modulated set M):** Wire 100 B kernels to LFO/envelope/audio-follower modulators and compare modulation-aware vs. modulation-blind prediction.
-3. **H4 (Blind viewing check) & IR pass:** Generate 20 clip pairs from B for the owner's blind check, and port the interval + smooth/jump pass onto `FieldIR` to close the Corpus P loop/palette gap.
+1. **H3 (Modulated set M):** Wire 100 B kernels to LFO/envelope/audio-follower modulators and compare modulation-aware vs. modulation-blind prediction.
+2. **H4 (Blind viewing check):** Generate 20 clip pairs from B (and worst shipped presets like `P-38`) for the owner's blind eye test.
+3. **FieldIR pass (productization path):** Port the interval + smooth/jump pass onto `FieldIR` with constant-collapse propagation and loop analysis to recover the 56 pp H2 saving gap on B and close the Corpus P loop/palette gap.

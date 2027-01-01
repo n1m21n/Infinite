@@ -24,6 +24,6 @@ Re-extracts Corpus P, regenerates Corpus G, and runs the 64-sample linear-light 
 | Calibration baseline on Corpus G (200 kernels × 60/30/24 fps) | `scripts/oracle.py` | `data/phase0-G.csv` |
 | Locked predictor calibration & G/P fit | `scripts/score_h1.py` (`scripts/predictor.py`) | `data/model_cal.json`, `data/phase1-G-pred.csv`, `data/phase1-P-pred.csv` |
 | **H1 held-out blind score on B** (92.75% right/+1, 0.24% under, ρ=0.8023) | `scripts/oracle.py` + `scripts/score_h1.py` | `data/phase4-B.csv`, `data/phase4-B-pred.csv` |
-| Per-kernel vs fixed-shutter GPU time (H2) | `scripts/run_all.sh` (planned) | `data/phase2-cost.csv` |
+| **H2 1080p GPU ms/pass (B2) & savings vs fixed F** (B: 8.41% pred / 64.97% oracle; P: 44.46% pred / 76.28% oracle) | `scripts/bench_h2.py` | `data/phase2-cost-P.csv`, `data/phase2-h2-summary.json` |
 | Modulated set M comparison (H3) | `scripts/run_all.sh` (planned) | `data/phase3-modulated.csv` |
 | 20-pair blind clip check & contact sheet (H4) | `scripts/kick-the-tires.sh` (planned) | `results/contact-sheet.png`, `results/clips/` |
