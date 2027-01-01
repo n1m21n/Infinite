@@ -45,14 +45,19 @@ const DomeDsp::Shell* DomeFor(float dome)
 class AudioCymbalNode : public AudioNode
 {
 public:
+   // Blocks can arrive before PrepareToPlay, so there is a plate from the start.
+   AudioCymbalNode()
+   {
+      mShell.store(DomeFor(CymbalNode().dome), std::memory_order_release);
+      UseShell();
+   }
+
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
    {
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       mDcL.SetSampleRate(mSampleRate);
       mDcR.SetSampleRate(mSampleRate);
-      if (!mShell.load(std::memory_order_acquire))
-         mShell.store(DomeFor(CymbalNode().dome), std::memory_order_release);
       mUsed = nullptr;
       UseShell();
       Reset();
