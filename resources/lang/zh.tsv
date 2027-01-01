@@ -4901,3 +4901,6 @@ phrase	乐句
 8 bars	8小节
 16 bars	16小节
 no chords	无和弦
+make instrument	制作乐器
+instrument made	乐器已制作
+puts the loop's steadiest note in a Sampler, in tune on the keys	把循环中最稳定的音放进 Sampler，并按键盘调好音高

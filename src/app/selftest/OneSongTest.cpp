@@ -2,19 +2,24 @@
 // length. The real nodes, driven block by block on a transport tick, with their note output read
 // back: notes fit the bar's chord, phrases resolve and fill, off changes nothing, and the
 // progression survives save and load.
+#include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <memory>
+#include <thread>
 #include <vector>
 
 #include "audio/AudioBuffer.h"
 #include "audio/AudioNode.h"
 #include "audio/NoteEventQueue.h"
+#include "audio/RootPitch.h"
 #include "audio/SongChords.h"
 #include "core/INode.h"
 #include "core/NodeFactory.h"
 #include "core/Patch.h"
 #include "core/Transport.h"
+#include "app/graph/GenerateSamplesNode.h"
 #include "nodes/NoteNodes.h"
 #include "nodes/PredictiveNotesNode.h"
 #include "nodes/PredictiveRhythmNode.h"
@@ -249,6 +254,114 @@ bool RunOneSongTest()
       Check(back.transport.chordSteps == 4 && back.transport.chordDegree[1] == -1 &&
                back.transport.chordDegree[3] == 3 && back.transport.chordType[2] == 1,
             "progression survives save and load", back.transport.chordSteps);
+   }
+
+   // 8. The note found in a loop, and where it loops.
+   {
+      const double rate = 48000.0, tau = 6.283185307179586;
+      std::vector<float> x(48000 * 3, 0.0f);
+      uint32_t seed = 22222u;
+      // A noise burst, then a G3 with two harmonics held for a second and a half.
+      for (int i = 0; i < 24000; i++)
+      {
+         seed = seed * 1664525u + 1013904223u;
+         x[(size_t)i] = 0.3f * ((float)(seed >> 8) / 8388608.0f - 1.0f);
+      }
+      for (int i = 0; i < 72000; i++)
+      {
+         const double t = i / rate, w = tau * 196.0 * t;
+         x[(size_t)(36000 + i)] = (float)(std::min(1.0, t * 200.0) * (0.4 * std::sin(w) + 0.2 * std::sin(2 * w) + 0.1 * std::sin(3 * w)));
+      }
+      const RootPitch::Result held = RootPitch::Analyse(x, rate);
+      Check(held.found && std::fabs(held.midi - 55.0) < 0.05, "a held G3 is heard as G3, cents off", (int)std::lround(100.0 * (held.midi - 55.0)));
+      Check(held.loops && held.start >= 36000 && held.end <= 108000 && held.end - held.start > 24000, "and loops inside the note", held.end - held.start);
+      if (held.loops)
+      {
+         const float seam = std::fabs(x[(size_t)held.end] - x[(size_t)held.start]);
+         const double laps = (held.end - held.start) * 196.0 / rate;
+         Check(seam < 0.02f && std::fabs(laps - std::round(laps)) < 0.02, "on a whole number of periods, no step at the seam", (int)std::lround(1000.0f * seam));
+      }
+      Check(std::fabs(RootPitch::ShiftToC(55.0) - 5.0) < 1e-9, "G is tuned up to the C above", (int)RootPitch::ShiftToC(55.0));
+      for (int i = 0; i < 72000; i++)
+         x[(size_t)(36000 + i)] *= (float)std::exp(-i / (0.25 * rate));
+      const RootPitch::Result pluck = RootPitch::Analyse(x, rate);
+      Check(pluck.found && !pluck.loops, "a dying note is one shot", pluck.loops ? 1 : 0);
+      for (float& v : x)
+      {
+         seed = seed * 1664525u + 1013904223u;
+         v = 0.3f * ((float)(seed >> 8) / 8388608.0f - 1.0f);
+      }
+      Check(!RootPitch::Analyse(x, rate).found, "noise has no note", 0);
+   }
+
+   // 9. Real generated loops made into instruments: middle C played on each Sampler sounds a C.
+   {
+      using P = SampleStyles::Part;
+      int made = 0, tuned = 0, inTune = 0, looped = 0;
+      const std::string path = (std::filesystem::temp_directory_path() / "onesong_instrument.wav").string();
+      for (P part : { P::Bass, P::Leads, P::Synths, P::Pads, P::Plucks, P::Strings })
+         for (int seed : { 11, 12 })
+         {
+            auto gen = std::make_unique<GenerateSamplesNode>();
+            gen->part = (int)part;
+            gen->seed = seed;
+            gen->Generate();
+            for (int i = 0; i < 1200 && gen->GetState() == GenerateSamplesNode::State::Generating; i++)
+            {
+               std::this_thread::sleep_for(std::chrono::milliseconds(50));
+               gen->Poll();
+            }
+            auto sampler = std::make_unique<SamplerNode>();
+            std::string said;
+            if (!gen->HasLoopToExport() || !gen->MakeInstrument(path, *sampler, said))
+               continue;
+            made++;
+            looped += sampler->loop ? 1 : 0;
+            double off = 0.0;
+            bool heard = false;
+            if (said.rfind("tuned", 0) == 0)
+            {
+               tuned++;
+               const int frames = 256;
+               std::vector<float> left(frames), right(frames), played;
+               float* chans[2] = { left.data(), right.data() };
+               AudioBuffer out;
+               out.channels = chans;
+               out.numChannels = 2;
+               out.numFrames = frames;
+               AudioNode* audio = sampler->GetAudioNode();
+               audio->PrepareToPlay(48000.0, frames);
+               NoteEventQueue queue;
+               audio->SetNoteInbox(&queue, queue.RegisterConsumer());
+               sampler->CookIfNeeded(1);
+               NoteEvent on;
+               on.note = 60;
+               on.velocity = 0.9f;
+               on.isNoteOn = true;
+               on.voiceId = 1;
+               queue.Push(on);
+               for (int b = 0; b < 190; b++) // one second
+               {
+                  std::fill(left.begin(), left.end(), 0.0f);
+                  std::fill(right.begin(), right.end(), 0.0f);
+                  audio->ProcessBlock(nullptr, 0, out);
+                  for (int i = 0; i < frames; i++)
+                     played.push_back(0.5f * (left[i] + right[i]));
+               }
+               const RootPitch::Result r = RootPitch::Analyse(played, 48000.0);
+               heard = r.found;
+               off = heard ? 100.0 * (r.midi - 12.0 * std::floor(r.midi / 12.0 + 0.5)) : 0.0;
+               inTune += heard && std::fabs(off) < 25.0 ? 1 : 0;
+            }
+            std::printf("ONESONGTEST   %s seed %d: %s", SampleStyles::PartName(part), seed, said.c_str());
+            if (heard)
+               std::printf(", middle C sounds %+.0f cents from C", off);
+            std::printf("\n");
+         }
+      std::filesystem::remove(path);
+      std::printf("ONESONGTEST   %d made, %d tuned, %d looped, %d in tune\n", made, tuned, looped, inTune);
+      Check(made >= 10, "generated loops made into instruments", made);
+      Check(tuned > 0 && inTune >= tuned - tuned / 5, "tuned ones whose middle C is a C", inTune);
    }
 
    SetSong(false);

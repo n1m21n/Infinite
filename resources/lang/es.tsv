@@ -4900,3 +4900,6 @@ phrase	frase
 8 bars	8 compases
 16 bars	16 compases
 no chords	sin acordes
+make instrument	crear instrumento
+instrument made	instrumento creado
+puts the loop's steadiest note in a Sampler, in tune on the keys	pone la nota más estable del bucle en un Sampler, afinada en el teclado

@@ -59,6 +59,9 @@ public:
    bool ExportWav(const std::string& path) const;
    bool HasLoopToExport() const { return !mLoopL.empty(); }
    std::string ExportName() const; // a file name for the made loop
+   // Writes the loop to `path` and loads it into `out` as an instrument: the steadiest note in it, looped
+   // where it holds, tuned so key 60 plays a C. False with nothing to write; `said` is what was found.
+   bool MakeInstrument(const std::string& path, SamplerNode& out, std::string& said) const;
    // A new random seed (the generate button does this before every render).
    void RollSeed();
 

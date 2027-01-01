@@ -1,5 +1,6 @@
 // Generate Samples. See GenerateSamplesNode.h.
 #include "app/graph/GenerateSamplesNode.h"
+#include "audio/RootPitch.h"
 #include "app/graph/LearningLog.h"
 #include "app/graph/GenerateSamplesCritic.inc"
 #include "app/graph/UserStyle.h"
@@ -349,6 +350,35 @@ bool GenerateSamplesNode::ExportWav(const std::string& path) const
       inter[i * 2 + 1] = mLoopR[i];
    }
    return AudioRecordings::WriteWav(path, inter.data(), (int)mLoopL.size(), kRate, 2);
+}
+
+bool GenerateSamplesNode::MakeInstrument(const std::string& path, SamplerNode& out, std::string& said) const
+{
+   if (!ExportWav(path) || !out.LoadFile(path))
+      return false;
+   std::vector<float> mono(mLoopL.size());
+   for (size_t i = 0; i < mono.size(); i++)
+      mono[i] = 0.5f * (mLoopL[i] + mLoopR[i]);
+   const RootPitch::Result r = RootPitch::Analyse(mono, kRate);
+   if (!r.found)
+   {
+      said = "no single note in it, loaded untuned";
+      return true;
+   }
+   const double shift = RootPitch::ShiftToC(r.midi);
+   out.pitch = (float)std::lround(shift);
+   out.finetune = (float)(100.0 * (shift - std::lround(shift)));
+   out.start = (float)r.start / (float)mono.size();
+   out.end = (float)r.end / (float)mono.size();
+   out.position = out.start;
+   out.loop = r.loops;
+   // A matched loop needs no dip at its seam; a one-shot cut out of a phrase needs a soft end.
+   out.fadeIn = r.loops ? 0.0f : 3.0f;
+   out.fadeOut = r.loops ? 0.0f : 30.0f;
+   const int note = (int)std::lround(r.midi);
+   static const char* const kNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+   said = std::string("tuned from ") + kNames[((note % 12) + 12) % 12] + std::to_string(note / 12 - 1) + (r.loops ? ", looped" : ", one shot");
+   return true;
 }
 
 void GenerateSamplesNode::CookIfNeeded(int frameId)

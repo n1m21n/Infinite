@@ -12,6 +12,7 @@
 #include "app/ui/design/DrawParam.h"
 #include "platform/AppPaths.h"
 #include "core/Notices.h"
+#include "audio/AudioFileWriter.h"
 #include "app/ui/design/components/AudioViz.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiScope.h"
@@ -570,6 +571,25 @@ namespace app
       Ui::EndDisabled();
       if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
          SetAudioReadout("#", "saves the loop as a .wav anywhere you choose");
+
+      // The steadiest note of the loop, as a Sampler in tune across the keys.
+      Ui::BeginDisabled(!n->HasLoopToExport());
+      if (ActionButton::Draw("make instrument##gen", ImVec2(thirdW3, 0)))
+      {
+         PushUndoCheckpoint();
+         const ImVec2 spawn = FindFreeSpawnPosition(gViewCenterCanvas);
+         if (GraphNode* made = SpawnNode("Sampler", "Synths", spawn.x, spawn.y))
+         {
+            std::string said;
+            if (auto* sampler = dynamic_cast<SamplerNode*>(made->node.get()))
+               if (n->MakeInstrument(AudioRecordings::GenerateFilePath("instrument"), *sampler, said))
+                  Notices::Post(Notices::Level::Info, "instrument", "instrument made", said);
+            gPatchDirty = true;
+         }
+      }
+      Ui::EndDisabled();
+      if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+         SetAudioReadout("#", "puts the loop's steadiest note in a Sampler, in tune on the keys");
 
       AudioSlider("variation", &n->variation, 0.0f, 1.0f, "%.2f", AudioHalfWidth());
       FormParts::Inline();

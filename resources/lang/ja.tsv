@@ -4901,3 +4901,6 @@ phrase	フレーズ
 8 bars	8小節
 16 bars	16小節
 no chords	コードなし
+make instrument	音源にする
+instrument made	音源を作成しました
+puts the loop's steadiest note in a Sampler, in tune on the keys	ループで一番安定した音を、鍵盤に合わせてSamplerに入れます

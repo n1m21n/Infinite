@@ -4907,3 +4907,6 @@ phrase	фраза
 8 bars	8 тактов
 16 bars	16 тактов
 no chords	без аккордов
+make instrument	создать инструмент
+instrument made	инструмент создан
+puts the loop's steadiest note in a Sampler, in tune on the keys	помещает самую устойчивую ноту лупа в сэмплер, настроенной по клавишам

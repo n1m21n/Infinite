@@ -4900,3 +4900,6 @@ phrase	Phrase
 8 bars	8 Takte
 16 bars	16 Takte
 no chords	keine Akkorde
+make instrument	Instrument erstellen
+instrument made	Instrument erstellt
+puts the loop's steadiest note in a Sampler, in tune on the keys	legt den ruhigsten Ton des Loops in einen Sampler, auf den Tasten gestimmt
