@@ -82,14 +82,42 @@
         a.href = a.getAttribute('data-fallback-href') || '../download.html';
         if (OS === 'mobile') {
           if (a.classList.contains('nav-download')) a.style.display = 'none';
+          if (a.id === 'hero-download') a.style.display = 'none';
           const mobHero = document.getElementById('hero-mobile-cta');
           if (mobHero) mobHero.hidden = false;
+          const heroPlugin = document.querySelector('.hero-plugin-btn');
+          if (heroPlugin) heroPlugin.style.display = 'none';
+          const heroNote = document.getElementById('hero-cta-note');
+          if (heroNote) heroNote.style.display = 'none';
           const mobDl = document.getElementById('download-mobile-note');
           if (mobDl) mobDl.hidden = false;
           if (label) label.textContent = 'Download Infinite';
         }
         else if (label) label.textContent = 'Download Infinite';
       }
+    });
+    $$('[data-copy-dl]').forEach((btn) => {
+      if (btn.dataset.copyBound) return;
+      btn.dataset.copyBound = '1';
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-copy-dl') || 'https://infinitedevices.org/download.html';
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        btn.textContent = 'Link copied';
+        if (typeof window.gtag === 'function') window.gtag('event', 'mobile_copy_link', { from: 'site' });
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      });
     });
   }
 
