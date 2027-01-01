@@ -33,5 +33,6 @@ up "$@"; node test/quota.js $URL 1 | grep "refused: You have used today"
 
 echo "== monthly stop"
 up -e AUTH_MODE=keys -e API_KEYS=$E2E_KEY -e MONTHLY_RENDERS=2
-node test/quota.js $URL 3 | tee /dev/stderr | grep -q "refused: .*this month"
+said=$(node test/quota.js $URL 3); echo "$said"
+echo "$said" | grep -q "refused: .*this month"
 echo "== all end-to-end checks passed"
