@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 4, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/one-meaning.html", "name": "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 4, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 5, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/flicker-free-pixels.html", "name": "Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/one-meaning.html", "name": "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 4, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 5, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://infinitedevices.org/research/"}]}</script>
   <link rel="stylesheet" href="../system.css?v=1badfac9">
   <link rel="stylesheet" href="../neumo.css?v=5adfc8d6">
@@ -64,10 +64,27 @@
         <p class="bm-spec mono">Pre-registered studies · Pinned commits · Raw CSVs &amp; audio</p>
         <p class="lead">Empirical studies, compiler proofs, and honest negative results from building Infinite's audio, visual, and Field engines.</p>
         <div class="bm-actions">
-          <a class="btn btn-primary" href="one-meaning.html">Read Report 4</a>
+          <a class="btn btn-primary" href="flicker-free-pixels.html">Read Report 5</a>
           <a class="btn btn-ghost" href="../benchmarks.html">Engine benchmarks</a>
           <a class="btn btn-ghost" href="https://github.com/n1m21n/Infinite/blob/main/docs/research/RESEARCH_STANDARD.md" target="_blank" rel="noopener">Standard</a>
         </div>
+
+        <div class="kick chap">Technical Report 5 · 2027-01-01</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">H1 confirmed on blind set B (92.75%, &rho; = 0.8023)</span>
+            <span class="pill">H4 blind eye test killed (8 / 20)</span>
+            <span class="pill">Published as a negative result</span>
+          </div>
+          <h2><a href="flicker-free-pixels.html" style="color:inherit;text-decoration:none;">Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels</a></h2>
+          <p>Can a static compiler pass predict temporal flicker in procedural Field Pixel shaders and pick the cheapest shutter factor automatically? Static interval and jump-crossing analysis confirms H1 on 200 unseen blind kernels (92.75% right or +1, 0.24% under, &rho; = 0.8023) and saves 44.5% 1080p GPU time on real shipped presets, while reading upstream modulators drops under-prediction from 19.3% to 0.0%. Yet in the 20-pair blind viewing test at 24 fps (H4), the 360&deg; box shutter lost (8 / 20, p = 0.8684): averaging fast high-contrast stripes washes them into flat grey while milder pairs look indistinguishable. Closed as killed with zero app-code changes.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="flicker-free-pixels.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="flicker-free-pixels.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="flicker-free-pixels/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/d27e63f48/docs/research/flicker-free-pixels" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
 
         <div class="kick chap">Technical Report 4 · 2026-12-29</div>
         <article class="bm-card">
