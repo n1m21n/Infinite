@@ -8,6 +8,18 @@
   const root = document.getElementById("fc-app");
   if (!root) return;
 
+  function fcTrack(name, params) {
+    try {
+      const payload = params || {};
+      if (typeof window.gtag === "function") {
+        window.gtag("event", name, payload);
+      } else {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: name, ...payload });
+      }
+    } catch {}
+  }
+
   const isLocalPreview =
     location.hostname === "127.0.0.1" || location.hostname === "localhost";
   const API_BASE = (
@@ -510,6 +522,7 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(currentCode);
+        fcTrack("fc_copy_code", { fc_surface: "chat_page", fc_engine: state.engine });
         copyBtn.innerHTML = ICONS.check;
         setTimeout(() => (copyBtn.innerHTML = ICONS.copy), 1200);
       } catch {}
@@ -607,7 +620,7 @@
     sendBtn.title = v ? "Stop" : "Send";
   }
 
-  async function sendMessage(promptText) {
+  async function sendMessage(promptText, source) {
     if (state.busy && state.abortCtrl) { state.abortCtrl.abort(); return; }
     const text = (promptText ?? inputEl.value).trim();
     if (!text) return;
@@ -615,6 +628,19 @@
     inputEl.value = ""; autoSize(); setBusy(true);
     const domain = state.domain;
     const chat = ensureActiveChat(text, domain);
+    const isFirst = chat.messages.length === 0;
+    const qParams = {
+      fc_surface: "chat_page",
+      fc_engine: state.engine,
+      fc_domain: domain,
+      fc_source: source || "typed",
+      query_len: text.length,
+      is_first_turn: isFirst,
+      page_path: location.pathname,
+    };
+    if (state.engine !== "local") qParams.query_text = text.slice(0, 100);
+    fcTrack("fc_query", qParams);
+
     appendUser(text);
 
     const reqMsgs = [
@@ -649,6 +675,7 @@
       }
 
       if (!res.ok) {
+        fcTrack("fc_error", { fc_surface: "chat_page", fc_engine: state.engine, status_code: String(res.status) });
         const err = await res.json().catch(() => ({}));
         card.el.remove();
         const isLimit = res.status === 429;
@@ -669,20 +696,32 @@
         finalRaw = j?.choices?.[0]?.message?.content ?? j?.response ?? "";
       }
 
-      const sec = ((performance.now() - t0) / 1000).toFixed(1);
-      const ttft = tFirst ? Math.round(tFirst - t0) : Math.round(performance.now() - t0);
+      const latencyMs = Math.round(performance.now() - t0);
+      const sec = (latencyMs / 1000).toFixed(1);
+      const ttft = tFirst ? Math.round(tFirst - t0) : latencyMs;
       const meta = `${ttft} ms · ${sec} s`;
       const replyMode = res.headers.get("x-fc-mode") === "ask" || domain === "ask" ? "ask" : "code";
       const clean = replyMode === "ask" ? String(finalRaw || "").trim() : stripThinkingAndFences(finalRaw);
       card.setReplyMode(replyMode);
       card.update(finalRaw, true, meta);
+      fcTrack("fc_reply", {
+        fc_surface: "chat_page",
+        fc_engine: state.engine,
+        fc_reply_mode: replyMode,
+        latency_ms: latencyMs,
+        reply_len: clean.length,
+        status: clean ? "ok" : "empty",
+      });
       chat.messages.push(
         { role: "user", content: text },
         { role: "assistant", content: clean, domain: replyMode === "ask" ? "ask" : domain, meta }
       );
       saveChats(state.chats);
     } catch (e) {
-      if (e?.name !== "AbortError") {
+      if (e?.name === "AbortError") {
+        fcTrack("fc_error", { fc_surface: "chat_page", fc_engine: state.engine, status_code: "aborted" });
+      } else {
+        fcTrack("fc_error", { fc_surface: "chat_page", fc_engine: state.engine, status_code: "network" });
         card.el.remove();
         appendErr(state.engine === "local" ? "127.0.0.1:8099 offline" : "Connection error");
       }
@@ -725,7 +764,7 @@
     b.type = "button"; b.className = "fc-tile";
     b.innerHTML = `<span class="fc-tile-ic">${t.icon}</span><span class="fc-tile-label"></span>`;
     b.querySelector(".fc-tile-label").textContent = t.label;
-    b.addEventListener("click", () => { setMode(t.domain); sendMessage(t.prompt); });
+    b.addEventListener("click", () => { setMode(t.domain); sendMessage(t.prompt, "chip"); });
     tilesEl.appendChild(b);
   });
 
@@ -763,6 +802,9 @@
 
   document.querySelectorAll(".fc-model-opt").forEach((b) => {
     b.addEventListener("click", () => {
+      if (state.engine !== b.dataset.engine) {
+        fcTrack("fc_engine_switch", { fc_surface: "chat_page", fc_engine: b.dataset.engine });
+      }
       state.engine = b.dataset.engine;
       updateEngineUI();
       if (state.engine === "cloud") {
@@ -776,13 +818,13 @@
     b.addEventListener("click", () => setMode(b.dataset.mode));
   });
 
-  sendBtn.addEventListener("click", () => sendMessage());
+  sendBtn.addEventListener("click", () => sendMessage(null, "typed"));
   inputEl.addEventListener("input", autoSize);
   inputEl.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(null, "typed"); }
   });
-  clearBtn.addEventListener("click", startNewChat);
-  newChatBtn.addEventListener("click", startNewChat);
+  clearBtn.addEventListener("click", () => { fcTrack("fc_new_chat", { fc_surface: "chat_page" }); startNewChat(); });
+  newChatBtn.addEventListener("click", () => { fcTrack("fc_new_chat", { fc_surface: "chat_page" }); startNewChat(); });
 
   localInput.value = state.localUrl;
   localTestBtn.addEventListener("click", testLocal);

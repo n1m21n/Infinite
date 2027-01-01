@@ -1,0 +1,20 @@
+{
+  "commit_sha": "6ad05eb5176d77cd1d9dd68f9b8136c4fa036bdf",
+  "timestamp_utc": "2027-01-01T16:33:04Z",
+  "os": "Darwin 27.2.0 arm64",
+  "cpu": "Apple M2, 8 cores, 8 GB RAM",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "build_flags": "Phase 0: Release binary sha256=4544ebd0c9a4b3a4fe6891f92518ebba255558058ff724e27bd9540cc5cf66bf; Phase 1: clang++ -O3 -std=c++20 against src/audio/dsp/SpectralFieldEngine.cpp + src/core/field/*",
+  "command": "./docs/research/spectral-field/scripts/fetch_stems.sh && ./docs/research/spectral-field/scripts/run_all.sh --phase1",
+  "seed": 12345,
+  "external_corpus": "EBU SQAM (EBU Tech 3253) tracks 25-40 (16 consecutive plucked/percussion/keyboard solo tracks, first 10 s resampled to 48 kHz mono float32 WAV)",
+  "outputs": [
+    "spectral-bench.csv",
+    "spectral-bench.log",
+    "h1-synthetic-grid.csv",
+    "h1-external-stems.csv",
+    "h2-heldout-cpu.csv",
+    "h3-phase-locking.csv",
+    "phase1-summary.json"
+  ]
+}

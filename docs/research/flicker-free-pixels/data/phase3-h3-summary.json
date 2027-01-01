@@ -1,0 +1,30 @@
+{
+  "mod_aware": {
+    "total_kernels": 100,
+    "informative_kernels": 95,
+    "informative_rows": 285,
+    "exact": 176,
+    "one_above": 44,
+    "too_high": 65,
+    "under": 0,
+    "right_or_one_pct": 77.19,
+    "under_pct": 0.0,
+    "spearman_rho": 0.3244,
+    "h1_bar_met": false
+  },
+  "mod_blind": {
+    "total_kernels": 100,
+    "informative_kernels": 95,
+    "informative_rows": 285,
+    "exact": 147,
+    "one_above": 40,
+    "too_high": 43,
+    "under": 55,
+    "right_or_one_pct": 65.61,
+    "under_pct": 19.3,
+    "spearman_rho": 0.2538,
+    "h1_bar_met": false
+  },
+  "right_or_one_lift_pp": 11.58,
+  "h3_pass": false
+}

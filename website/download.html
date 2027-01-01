@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#151930">
   <script>window.INFINITE_DEFAULT_MODE = 'midnight';</script>
   <script src="theme.js?v=2"></script>
-  <title>Download Infinite VST | Infinite</title>
-  <meta name="description" content="Download the Infinite plugin installer for macOS, Windows or Linux, and how to open it.">
+  <title>Download Infinite (Free App &amp; Plugin) | Infinite</title>
+  <meta name="description" content="Download the free Infinite desktop app for macOS, Windows or Linux. No account or key needed. Also includes the optional VST3 and AU plugin installer.">
   <link rel="canonical" href="https://infinitedevices.org/download.html">
   <meta property="og:image" content="https://infinitedevices.org/assets/og/download.jpg">
   <meta property="og:url" content="https://infinitedevices.org/download.html">
@@ -27,24 +27,45 @@
   <link rel="stylesheet" href="blog.css?v=a7e0aa74">
   <link rel="stylesheet" href="audience.css?v=0481defe">
 
-  <meta name="robots" content="noindex">
   <style>
-    .dl { max-width: 880px; margin: 0 auto; padding: 128px var(--ui-sp-4, 16px) 64px; display: grid; gap: var(--ui-sp-5, 32px); }
+    .dl { max-width: 880px; margin: 0 auto; padding: 118px var(--ui-sp-4, 16px) 96px; display: grid; gap: 24px; }
+    .dl-head { display: grid; gap: 10px; }
+    .dl-kicker { margin: 0; font: 500 12px/1.2 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
     .dl h1 { margin: 0; font-size: var(--size-h1); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
-    .dl h1 em { font-style: italic; color: var(--accent-ink); }
-    .dl h2 { margin: 0; }
-    .dl-lead { margin: 0; max-width: 52ch; color: var(--muted); font-size: var(--size-body); }
+    .dl h1 em { font-family: "Caveat", cursive; font-style: normal; font-weight: 700; font-size: 1.15em; color: var(--accent-ink); }
+    .dl h2 { margin: 0; font-size: var(--size-h3, 1.35rem); font-weight: 700; letter-spacing: -0.02em; }
+    .dl-lead { margin: 0; max-width: 56ch; color: var(--ink-2); font-size: var(--size-body); }
     .dl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .dl-tabs button { padding: 8px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
-    .dl-tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
-    .dl-card { display: grid; gap: var(--ui-sp-3, 12px); padding: var(--ui-sp-4, 24px); border-radius: var(--web-media-radius, 16px); background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+    .dl-tabs button { padding: 10px 18px; border-radius: 999px; border: 0; background: var(--surface-1); color: var(--ink-2); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: background 140ms ease, color 140ms ease; }
+    .dl-tabs button:hover { background: var(--surface-2); color: var(--ink); }
+    .dl-tabs button[aria-selected="true"] { background: var(--ink); color: var(--ground); }
+    .dl-card { display: grid; gap: 14px; padding: 28px; border-radius: 24px; background: var(--surface-1); border: 0; box-shadow: 0 18px 44px color-mix(in srgb, var(--deep) 72%, transparent); }
+    .dl-card-quiet { background: var(--deep); box-shadow: none; }
+    .dl-card-mobile { background: var(--surface-2); gap: 12px; }
+    .dl-row-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .dl-pill-free { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--deep); color: var(--signal); font: 500 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.04em; text-transform: uppercase; }
     .dl-get { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    .dl-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+    .dl-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .dl-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; color: var(--ink-2); }
+    .dl-steps b, .dl-steps strong { color: var(--ink); }
     .dl-steps li::marker { color: var(--accent-ink); font-weight: 700; }
-    .dl-note { margin: 0; color: var(--muted); font-size: var(--size-caption); }
-    .dl code, .dl kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.92em; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
-    .dl pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow-x: auto; }
+    .dl-note { margin: 0; color: var(--ink-3); font-size: var(--size-caption, 0.875rem); line-height: 1.5; }
+    .dl-note a { color: var(--signal); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--signal) 40%, transparent); }
+    .dl-note a:hover { border-bottom-color: var(--signal); }
+    .dl-details summary { cursor: pointer; font-weight: 600; font-size: 0.9375rem; color: var(--ink); list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+    .dl-details summary::-webkit-details-marker { display: none; }
+    .dl-details summary::before { content: "+"; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: var(--surface-1); color: var(--signal); font-family: "Geist Mono", monospace; font-size: 13px; }
+    .dl-details[open] summary::before { content: "−"; }
+    .dl-details .dl-steps { margin-top: 12px; }
+    .dl code, .dl kbd { font-family: "Geist Mono", ui-monospace, monospace; font-size: 0.88em; padding: 2px 7px; border-radius: 8px; background: var(--deep); color: var(--ink); }
+    .dl pre { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--deep); overflow-x: auto; }
     .dl pre code { padding: 0; background: none; }
+    @media (max-width: 768px) {
+      .dl { padding: 92px 16px 112px; gap: 18px; }
+      .dl-card { padding: 20px; border-radius: 20px; }
+      .dl-get .btn { width: 100%; justify-content: center; }
+      .dl-actions .btn { flex: 1 1 140px; justify-content: center; }
+    }
     [hidden] { display: none !important; }
   </style>
   <link rel="stylesheet" href="system.css?v=1badfac9">
@@ -102,7 +123,7 @@
         </div>
       </div>
       <a href="plugin.html">Plugin</a>
-      <a class="btn btn-primary nav-sheet-cta" href="index.html#setup">Download Infinite</a>
+      <a class="btn btn-primary nav-sheet-cta" href="download.html">Download Infinite</a>
       <div class="nav-sheet-social">
         <a href="https://github.com/n1m21n/Infinite" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55 0-.27-.01-1.160-.02-2.1-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.750 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.63 0-1.24.44-2.26 1.17-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.9 10.9 0 0 1 2.86-.39c.97 0 1.95.13 2.86.39 2.18-1.48 3.14-1.17 3.14-1.17.62 1.57.23 2.73.11 3.02.73.8 1.17 1.82 1.17 3.06 0 4.370-2.67 5.34-5.21 5.62.41.36.77 1.06.77 2.14 0 1.55-.01 2.79-.01 3.17 0 .3.2.66.79.55C20.24 21.27 23.5 17.01 23.5 12 23.5 5.73 18.27.5 12 .5z"/></svg></a>
         <a href="https://discord.gg/GMeQTyJqkH" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.492a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.030.077.077 0 0 0 .032-.055c.5-5.094-.838-9.52-3.549-13.442a.061.061 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/></svg></a>
@@ -120,17 +141,29 @@
         <a href="https://www.youtube.com/watch?v=vXRjrDhSq24" target="_blank" rel="noopener" class="icon-btn" aria-label="Watch the YouTube tutorial" title="Watch the tutorial">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
         </a>
-        <a href="index.html#download" class="btn btn-primary btn-sm nav-download" data-download-link>Download</a>
+        <a href="download.html" class="btn btn-primary btn-sm nav-download" data-download-link>Download</a>
       </div>
     </div>
   </header>
 
   <main>
     <div class="dl">
-      <div>
-        <h1 class="perch">Install <em>Infinite</em></h1>
-        <p class="dl-lead">One installer per computer. It asks what to add: the Infinite app, VST3, and AU on a Mac. <a href="releases.html">Read all release notes</a>.</p>
+      <div class="dl-head">
+        <p class="dl-kicker">v2.5.1 · macOS · Windows · Linux</p>
+        <h1 class="perch">Download <em>Infinite</em></h1>
+        <p class="dl-lead">The desktop app is free and open source. No account, no email, no licence key needed. <a href="releases.html">Release notes</a>.</p>
       </div>
+
+      <section class="dl-card dl-card-mobile" id="dl-mobile-card" aria-label="On a phone or tablet" hidden>
+        <h2>You're on a phone or tablet</h2>
+        <p class="dl-note">Infinite runs on macOS, Windows and Linux computers. Send this page to your computer to download the free app there.</p>
+        <div class="dl-actions">
+          <button type="button" class="btn btn-primary" data-copy-dl="https://infinitedevices.org/download.html">Copy download link</button>
+          <a class="btn btn-ghost" href="mailto:?subject=Download%20Infinite%20(free%20app)&amp;body=Download%20the%20free%20Infinite%20app%20on%20your%20computer:%20https://infinitedevices.org/download.html" data-dl-email>Email link to myself</a>
+        </div>
+        <p class="dl-note">Want to browse installers for another computer? Pick a platform below.</p>
+      </section>
+
       <div class="dl-tabs" role="tablist" aria-label="Platform">
         <button type="button" role="tab" id="tab-mac" aria-controls="os-mac" aria-selected="true">macOS</button>
         <button type="button" role="tab" id="tab-win" aria-controls="os-win" aria-selected="false">Windows</button>
@@ -138,7 +171,14 @@
       </div>
 
       <section class="dl-card" id="os-mac" role="tabpanel" aria-labelledby="tab-mac">
-        <div class="dl-get"><a class="btn btn-primary" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite.pkg">Download for macOS</a><span class="dl-note">Infinite.pkg · Apple silicon and Intel · macOS 11+</span></div>
+        <div class="dl-row-top">
+          <h2>Free standalone app</h2>
+          <span class="dl-pill-free">Free · no key</span>
+        </div>
+        <div class="dl-get">
+          <a class="btn btn-primary" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite.dmg" download="Infinite.dmg" data-dl-track="macOS-app">Download for macOS</a>
+          <span class="dl-note">Infinite.dmg · Apple silicon and Intel · macOS 11+</span>
+        </div>
         <!-- steps:mac -->
         <ol class="dl-steps">
           <li>Double-click <b>Infinite.pkg</b>. macOS says it cannot check it: click <b>Done</b>.</li>
@@ -146,11 +186,18 @@
           <li>In the installer, read the Welcome and Terms, then tick what to add: <b>Infinite app</b>, <b>VST3</b>, <b>AU</b>. No admin password.</li>
         </ol>
         <!-- /steps:mac -->
-        <p class="dl-note">The installer is not notarised by Apple yet, so macOS asks once.</p>
+        <p class="dl-note">Not notarised by Apple yet, so macOS asks once. Need the VST3 or AU plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite.pkg" data-dl-track="macOS-pkg">Download Infinite.pkg</a> (lets you tick App, VST3, AU).</p>
       </section>
 
       <section class="dl-card" id="os-win" role="tabpanel" aria-labelledby="tab-win" hidden>
-        <div class="dl-get"><a class="btn btn-primary" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-Setup-windows-x64.exe">Download for Windows</a><span class="dl-note">x64 · Windows 10+ · <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-Setup-windows-ARM64.exe">ARM64 (preview)</a></span></div>
+        <div class="dl-row-top">
+          <h2>Free standalone app</h2>
+          <span class="dl-pill-free">Free · no key</span>
+        </div>
+        <div class="dl-get">
+          <a class="btn btn-primary" id="win-primary-dl" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-windows-x64.zip" data-dl-track="Windows-app">Download for Windows</a>
+          <span class="dl-note" id="win-dl-meta">x64 · Windows 10+ · <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-windows-ARM64.zip" data-dl-track="Windows-ARM64-app">ARM64 (preview)</a></span>
+        </div>
         <!-- steps:windows -->
         <ol class="dl-steps">
           <li>Run <b>Infinite-Setup-windows-x64.exe</b>. If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -158,21 +205,39 @@
           <li>If your DAW does not find Infinite, add <code>%LOCALAPPDATA%\Programs\Common\VST3</code> to its VST3 folders.</li>
         </ol>
         <!-- /steps:windows -->
-        <p class="dl-note">The installer is not code-signed yet, so Windows asks once.</p>
+        <p class="dl-note">Not code-signed yet, so Windows asks once. Need the VST3 plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-Setup-windows-x64.exe" data-dl-track="Windows-setup">Download Infinite-Setup-windows-x64.exe</a> (no admin rights).</p>
       </section>
 
       <section class="dl-card" id="os-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
-        <div class="dl-get"><a class="btn btn-primary" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-linux-x86_64.tar.gz">Download for Linux</a><span class="dl-note">x86_64 · VST3</span></div>
+        <div class="dl-row-top">
+          <h2>Free standalone app</h2>
+          <span class="dl-pill-free">Free · no key</span>
+        </div>
+        <div class="dl-get">
+          <a class="btn btn-primary" id="linux-primary-dl" href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-x86_64.AppImage" data-dl-track="Linux-app">Download for Linux</a>
+          <span class="dl-note" id="linux-dl-meta">AppImage · x86_64 · no libfuse2 needed · <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-aarch64.AppImage" data-dl-track="Linux-aarch64-app">aarch64</a></span>
+        </div>
         <!-- steps:linux -->
         <ol class="dl-steps">
           <li>Unpack it: <code>tar xzf Infinite-linux-x86_64.tar.gz</code>, then <code>cd Infinite-linux-x86_64</code>.</li>
           <li>Run <code>./install.sh</code>. It asks what to add, no sudo. Remove it later with <code>./install.sh --uninstall</code>.</li>
         </ol>
         <!-- /steps:linux -->
+        <p class="dl-note">Need the VST3 plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-linux-x86_64.tar.gz" data-dl-track="Linux-tar">Download Infinite-linux-x86_64.tar.gz</a> and run <code>./install.sh</code> (no sudo).</p>
       </section>
 
-      <section class="dl-card" aria-label="Your key">
-        <h2>Then play</h2>
+      <section class="dl-card dl-card-quiet" aria-label="Paid VST3 and AU plugin">
+        <div class="dl-row-top">
+          <h2>Using Ableton, Logic, FL Studio or another DAW?</h2>
+          <span class="dl-pill-free">Optional · paid plugin</span>
+        </div>
+        <p class="dl-note">You don't need this to use the free Infinite app. If you want Infinite inside your DAW as a VST3 or AU instrument or effect, get the plugin licence (one-time purchase, works offline on two computers, free lifetime updates).</p>
+        <div class="dl-actions">
+          <a class="btn btn-ghost" href="plugin.html">See what's inside the plugin</a>
+          <a class="btn btn-ghost" href="buy.html">Buy the plugin</a>
+        </div>
+        <details class="dl-details">
+          <summary>Already bought the plugin? Activation steps</summary>
         <!-- steps:play -->
         <ol class="dl-steps">
           <li>Open your DAW and rescan plugins.</li>
@@ -181,8 +246,8 @@
           <li>Play a few notes.</li>
         </ol>
         <!-- /steps:play -->
-        <p class="dl-note">Works offline on two computers, with free lifetime updates for every version.</p>
-        <p class="dl-note"><a href="buy.html#resend">Lost your key?</a> · <a href="plugin.html">What is inside</a> · <a href="refund.html">Refunds</a></p>
+        </details>
+        <p class="dl-note"><a href="buy.html#resend">Lost your key?</a> · <a href="refund.html">Refunds</a> · <a href="library.html">Browse free patches</a></p>
       </section>
     </div>
   </main>
@@ -306,6 +371,6 @@
   <script src="search.js?v=d89de447" defer></script>
   <script src="share.js?v=ad5e5392" defer></script>
   <script src="bird.js?v=99c0f0cb" defer></script>
-  <script src="fc-widget.js?v=f1f698c1" defer></script>
+  <script src="fc-widget.js?v=8ec831cb" defer></script>
 </body>
 </html>

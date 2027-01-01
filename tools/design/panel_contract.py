@@ -11,6 +11,13 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PANELS = ROOT / "src/app/panels"
 KEYS = (ROOT / "src/app/frame/StageKeyboard.cpp").read_text()
+KEYMAP = (ROOT / "src/app/ui/design/Keymap.h").read_text()
+
+# Map Shift+<letter> to its Keymap::Act::<name> from Keymap.h.
+SHIFT_ACT = {
+    m.group(2): m.group(1)
+    for m in re.finditer(r"Act::(\w+)\s*,\s*ImGuiKey_([A-Z])\s*,\s*Mod::Shift\b", KEYMAP)
+}
 
 # name, files, claimed-keys global, paged, node headers holding the page fields
 SPEC = [
@@ -34,7 +41,12 @@ APP_SHIFT = {"R": "Piano Roll", "E": "Curve Editor", "J": "Drums", "F": "Field P
 
 def gate_for(letter):
     """The StageKeyboard condition line for Shift+<letter>, or ''."""
-    for line in KEYS.splitlines():
+    act = SHIFT_ACT.get(letter)
+    lines = KEYS.splitlines()
+    for i, line in enumerate(lines):
+        if act and f"Keymap::Pressed(Keymap::Act::{act})" in line:
+            # Include the preceding condition line if the if-condition wraps across lines.
+            return (lines[i - 1] + " " + line) if i > 0 and "if (" not in line else line
         if f"ImGuiKey_{letter}, false" in line and "shiftOnly" in line:
             return line
     return ""

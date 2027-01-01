@@ -1,15 +1,16 @@
 # State of Infinite
 
-Last updated: **2026-12-02**. Detail: [OVERVIEW.md](OVERVIEW.md).
+Last updated: **2027-01-01**. Detail: [OVERVIEW.md](OVERVIEW.md).
 
 ## Right now
 
 | Item | State |
 |---|---|
-| `main` | compiles everywhere again (run 46920412015) |
-| Same run, failed | plugin-mode UI audit on Linux gcc and macOS ("Reference in chat" greyed, not hidden, inside a DAW); Linux clang `VIEW2DTEST`, `GENSAMPLETEST` |
-| `bugfix/main-green-dec02` | hides "Reference in chat" in plugin mode (audit: 0 problems); fixes 4 `VIEW2DTEST` checks; marks 3 as platform gaps; fixes the last 2 (area type first line drops by the tallest letter; pixel-aligned layers composite texel for texel); design rule allows plugin-mode hiding; on CI, not merged |
-| Local machine | no builds or tests; GitHub Actions only |
+| Release | **v2.5.1** shipped on `origin/main` |
+| Static preflight (`tools/ci/preflight.py --fast`) | **7/7 PASS** (`drift`, `workflows`, `nodeshots`, `i18n`, `manuals`, `parity`, `steps`) |
+| Research gate (`tools/research/research_lint.py`) | **11/11 PASS** (all study READMEs, `ARTIFACT.md`, and `provenance.json` valid) |
+| Design & key gates | `keys_gate.py`: **0 problems**; `panel_contract.py`: **PASS** (10/10 panels); `ratchet.py`: **PASS** (0 literal colours, 57 raw widgets, 56 style colours, 16 style vars) |
+| Local machine | Apple M2 8 GB; one heavy job at a time via `scripts/ibuild.py` |
 
 ## Engine
 
@@ -55,7 +56,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Three published studies, a standard and a template | `tools/research/research_lint.py` reports failures in some study READMEs | fix the READMEs |
+| Eight published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`, `flicker-free-pixels`, `spectral-field`, `natural-pitch`, `ai-engine`), standard, and template; `SpectralFieldEngine.cpp` transient-smearing bug fixed (`9be26c802`); `tools/research/research_lint.py` passes **11/11** | Open studies: `eeg-prior-free-pixels` (pre-registered, Colab), `proof-of-done` (framing) | Expand C4 node-type alias map (fixes all 4 shared H2 failures) or run `eeg-prior-free-pixels` on Colab |
 
 ## Plans
 
@@ -67,7 +68,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| CLI, RPC, MCP, in-app chat, repo skills | `ARCHITECTURE.md` is out of date and can mislead agents | rewrite it from `engine/ARCHITECTURE_FLOWS.md` |
+| CLI, RPC, MCP, in-app chat, repo skills; `ARCHITECTURE.md` rewritten to match current modular `src/` layout | Keep `ARCHITECTURE.md` synced as new `src/app/` or `src/engine/` modules land | none |
 
 ## Documentation
 

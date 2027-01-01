@@ -1,0 +1,24 @@
+section,preset_or_case,fft_size,signal,metric,value,unit,status,notes
+H1_identity,identity_vocoder,512,noise_lcg_12345,error_db,-139.0,dB,OK,latency=512
+H1_identity,identity_raw,512,noise_lcg_12345,error_db,-139.0,dB,OK,latency=512
+H1_identity,identity_vocoder,2048,noise_lcg_12345,error_db,-138.6,dB,OK,latency=2048
+H1_identity,identity_raw,2048,noise_lcg_12345,error_db,-138.6,dB,OK,latency=2048
+H1_identity,identity_vocoder,8192,noise_lcg_12345,error_db,-138.2,dB,OK,latency=8192
+H1_identity,identity_raw,8192,noise_lcg_12345,error_db,-138.2,dB,OK,latency=8192
+H2_alloc,no_allocation,0,3_presets_x_200_blocks,heap_allocations,0,count,OK,200 stereo blocks x 3 presets
+H2_cpu,Low-pass,2048,stereo_512block_48kHz,us_per_block,193.1,us,OK,1.81% of 10.67ms budget
+H2_cpu,Low-pass,8192,stereo_512block_48kHz,us_per_block,203.2,us,OK,1.91% of 10.67ms budget
+H2_cpu,Gate,2048,stereo_512block_48kHz,us_per_block,197.9,us,OK,1.86% of 10.67ms budget
+H2_cpu,Gate,8192,stereo_512block_48kHz,us_per_block,213.0,us,OK,2.00% of 10.67ms budget
+H2_cpu,Freeze,2048,stereo_512block_48kHz,us_per_block,201.3,us,OK,1.89% of 10.67ms budget
+H2_cpu,Freeze,8192,stereo_512block_48kHz,us_per_block,219.9,us,OK,2.06% of 10.67ms budget
+H2_cpu,Octave up,2048,stereo_512block_48kHz,us_per_block,204.5,us,OK,1.92% of 10.67ms budget
+H2_cpu,Octave up,8192,stereo_512block_48kHz,us_per_block,219.0,us,OK,2.05% of 10.67ms budget
+H2_cpu,Freq shift,2048,stereo_512block_48kHz,us_per_block,200.2,us,OK,1.88% of 10.67ms budget
+H2_cpu,Freq shift,8192,stereo_512block_48kHz,us_per_block,220.8,us,OK,2.07% of 10.67ms budget
+H2_cpu,Flip,2048,stereo_512block_48kHz,us_per_block,214.7,us,OK,2.01% of 10.67ms budget
+H2_cpu,Flip,8192,stereo_512block_48kHz,us_per_block,231.7,us,OK,2.17% of 10.67ms budget
+H2_cpu,Robot / whisper,2048,stereo_512block_48kHz,us_per_block,175.2,us,OK,1.64% of 10.67ms budget
+H2_cpu,Robot / whisper,8192,stereo_512block_48kHz,us_per_block,191.4,us,OK,1.79% of 10.67ms budget
+H2_cpu,Cross-synth,2048,stereo_512block_48kHz,us_per_block,242.2,us,OK,2.27% of 10.67ms budget
+H2_cpu,Cross-synth,8192,stereo_512block_48kHz,us_per_block,271.1,us,OK,2.54% of 10.67ms budget

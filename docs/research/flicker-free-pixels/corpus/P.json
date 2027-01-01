@@ -1,0 +1,407 @@
+[
+  {
+    "id": "P-00",
+    "name": "Default (UV Gradient)",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "col = vec3(uv.x, uv.y, 0.5);"
+  },
+  {
+    "id": "P-01",
+    "name": "Film Grain (Formula)",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# Organic luminance-weighted film grain overlay.\ninput pixel image img;\nparam float amount = 0.22 [0.0, 1.0];\nparam float size = 1.5 [1.0, 8.0];\nparam float speed = 0.0 [0.0, 24.0];\ncell = floor(vec2(uv.x * res.x, uv.y * res.y) / max(size, 1.0));\nzt = floor(t * speed) * 0.37;\nn1 = white(vec3(cell * 0.13 + vec2(zt, 0.0), 1.0));\nn2 = white(vec3(cell * 0.13 + vec2(17.3, 29.1 + zt), 2.0));\ng = (n1 + n2 - 1.0) * 0.75;\nlum = dot(img.rgb, vec3(0.2126, 0.7152, 0.0722));\nweight = 1.0 - pow(abs(lum * 2.0 - 1.0), 1.6);\ncol = clamp(img.rgb + g * amount * (0.35 + 0.65 * weight), 0.0, 1.0);\nalpha = img.a;"
+  },
+  {
+    "id": "P-02",
+    "name": "Perlin fBm Texture (Formula)",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "# Multi-octave Perlin fractal noise texture.\nparam float scale = 6.0 [1.0, 32.0];\nparam float octaves = 5.0 [1.0, 8.0];\nparam float speed = 0.2 [0.0, 3.0];\nparam float contrast = 1.2 [0.2, 3.0];\np = vec2(uv.x * aspect, uv.y) * scale;\nn = fbm(vec3(p, t * speed), octaves, 2.0, 0.5) * 0.5 + 0.5;\nv = clamp((n - 0.5) * contrast + 0.5, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "P-03",
+    "name": "Voronoi Caustics (Formula)",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "# Cellular F2-F1 ridges for stone cracks or water caustics.\nparam float scale = 8.0 [1.0, 32.0];\nparam float speed = 0.4 [0.0, 3.0];\nparam float sharpness = 3.0 [0.5, 12.0];\np = vec2(uv.x * aspect, uv.y) * scale;\nvr = voronoi3(vec3(p, t * speed));\nedge = clamp(1.0 - (vr.y - vr.x) * sharpness, 0.0, 1.0);\ncol = vec3(pow(edge, 2.0));"
+  },
+  {
+    "id": "P-04",
+    "name": "Domain Warp (Formula)",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# Warps the input image with 3D gradient noise.\ninput pixel image img;\nparam float scale = 5.0 [1.0, 24.0];\nparam float strength = 0.04 [0.0, 0.25];\nparam float speed = 0.3 [0.0, 3.0];\np = vec2(uv.x * aspect, uv.y) * scale;\ndx = noise3(vec3(p, t * speed));\ndy = noise3(vec3(p + vec2(31.7, 17.3), t * speed));\nc = img(uv + vec2(dx / max(aspect, 0.01), dy) * strength);\ncol = c.rgb;\nalpha = c.a;"
+  },
+  {
+    "id": "P-05",
+    "name": "Halftone Dots (Formula)",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# Aspect-corrected procedural dot screen.\ninput pixel image img;\nparam float cells = 48.0 [8.0, 160.0];\nparam float softness = 0.12 [0.01, 0.4];\np = vec2(uv.x * aspect, uv.y) * cells;\nf = fract(p) - 0.5;\nlum = dot(img.rgb, vec3(0.2126, 0.7152, 0.0722));\nr = sqrt(clamp(1.0 - lum, 0.0, 1.0)) * 0.65;\nd = smoothstep(r - softness, r + softness, length(f));\ncol = vec3(d);\nalpha = img.a;"
+  },
+  {
+    "id": "P-06",
+    "name": "Levels",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "input pixel image img;\nparam float inBlack = 0.0 [0.0, 1.0];\nparam float inWhite = 1.0 [0.0, 1.0];\nparam float gamma = 1.0 [0.1, 4.0];\nparam float outBlack = 0.0 [0.0, 1.0];\nparam float outWhite = 1.0 [0.0, 1.0];\nc = clamp((img.rgb - inBlack) / max(inWhite - inBlack, 0.0001), 0.0, 1.0);\ncol = outBlack + pow(c, 1.0 / max(gamma, 0.0001)) * (outWhite - outBlack);\nalpha = img.a;"
+  },
+  {
+    "id": "P-07",
+    "name": "Scanlines / Interlace",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "input pixel image img;\nparam float lines = 2.0 [1.0, 16.0];\nparam float depth = 0.5 [0.0, 1.0];\nparam float rollSpeed = 0.0 [-10.0, 10.0];\nstripe = 0.5 + 0.5 * cos((uv.y * res.y + t * rollSpeed) * 3.14159265 / max(lines, 1.0));\ncol = img.rgb * (1.0 - depth * stripe);\nalpha = img.a;"
+  },
+  {
+    "id": "P-08",
+    "name": "Lens Dirt + Flare",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# Procedural dirt and ghost discs; no extra image pin required.\ninput pixel image img;\nparam float dirtAmount = 0.25 [0.0, 1.0];\nparam float flareX = 0.75 [0.0, 1.0];\nparam float flareY = 0.7 [0.0, 1.0];\nparam float flareStrength = 0.3 [0.0, 2.0];\nparam float ghosts = 4.0 [1.0, 8.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nfpos = vec2((flareX - 0.5) * aspect, flareY - 0.5);\nlum = dot(img.rgb, vec3(0.2126, 0.7152, 0.0722));\ndirt = pow(0.5 + 0.5 * sin(p.x * 43.0 + sin(p.y * 27.0)) * cos(p.y * 39.0), 4.0);\nflare = 0.0;\ncentre = fpos * 1.000000;\ndisc = 1.0 - smoothstep(0.017500, 0.035000, length(p - centre));\nflare += disc * step(0.5, ghosts) / 1.0;\ncentre = fpos * 0.650000;\ndisc = 1.0 - smoothstep(0.023500, 0.047000, length(p - centre));\nflare += disc * step(1.5, ghosts) / 2.0;\ncentre = fpos * 0.300000;\ndisc = 1.0 - smoothstep(0.029500, 0.059000, length(p - centre));\nflare += disc * step(2.5, ghosts) / 3.0;\ncentre = fpos * -0.050000;\ndisc = 1.0 - smoothstep(0.035500, 0.071000, length(p - centre));\nflare += disc * step(3.5, ghosts) / 4.0;\ncentre = fpos * -0.400000;\ndisc = 1.0 - smoothstep(0.041500, 0.083000, length(p - centre));\nflare += disc * step(4.5, ghosts) / 5.0;\ncentre = fpos * -0.750000;\ndisc = 1.0 - smoothstep(0.047500, 0.095000, length(p - centre));\nflare += disc * step(5.5, ghosts) / 6.0;\ncentre = fpos * -1.100000;\ndisc = 1.0 - smoothstep(0.053500, 0.107000, length(p - centre));\nflare += disc * step(6.5, ghosts) / 7.0;\ncentre = fpos * -1.450000;\ndisc = 1.0 - smoothstep(0.059500, 0.119000, length(p - centre));\nflare += disc * step(7.5, ghosts) / 8.0;\ncol = img.rgb + dirtAmount * dirt * lum + flareStrength * flare * vec3(1.0, 0.7, 0.4);\nalpha = img.a;"
+  },
+  {
+    "id": "P-09",
+    "name": "Polar Coords",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# mode: 0 = to polar, 1 = from polar. Twist is measured in turns.\ninput pixel image img;\nparam float mode = 0.0 [0.0, 1.0];\nparam float twist = 0.0 [-2.0, 2.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nradius = length(p);\ntoPolar = vec2(fract(atan2(p.y, p.x + 0.000001) / 6.2831853 + 0.5 + twist * radius), radius * 2.0);\nangle = (uv.x - 0.5 - twist * uv.y * 0.5) * 6.2831853;\nfromPolar = vec2(cos(angle) * uv.y * 0.5 / aspect, sin(angle) * uv.y * 0.5) + 0.5;\nc = img(mix(toPolar, fromPolar, step(0.5, mode)));\ncol = c.rgb;\nalpha = c.a;"
+  },
+  {
+    "id": "P-10",
+    "name": "Chromatic Aberration",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# radial: 0 = horizontal linear split, 1 = radial split.\ninput pixel image img;\nparam float amount = 0.01 [0.0, 0.1];\nparam float radial = 1.0 [0.0, 1.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ndir = mix(vec2(1.0, 0.0), p, radial);\noffset = vec2(dir.x / aspect, dir.y) * amount;\nr = img(uv + offset);\ng = img(uv);\nb = img(uv - offset);\ncol = vec3(r.r, g.g, b.b);\nalpha = g.a;"
+  },
+  {
+    "id": "P-11",
+    "name": "Zoom Blur",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": true,
+    "in_scope": false,
+    "code": "# Editable 16-tap counterpart to the Effects radialblur node.\ninput pixel image img;\nparam float amount = 0.2 [0.0, 1.0];\nparam float centreX = 0.5 [0.0, 1.0];\nparam float centreY = 0.5 [0.0, 1.0];\ncentre = vec2(centreX, centreY);\np = vec2((uv.x - centre.x) * aspect, uv.y - centre.y);\ndir = vec2(p.x / aspect, p.y);\nsum = vec4(0.0);\nsum += img(uv - dir * amount * 0.00000000) * 1.00000000;\nsum += img(uv - dir * amount * 0.06666667) * 0.96666667;\nsum += img(uv - dir * amount * 0.13333333) * 0.93333333;\nsum += img(uv - dir * amount * 0.20000000) * 0.90000000;\nsum += img(uv - dir * amount * 0.26666667) * 0.86666667;\nsum += img(uv - dir * amount * 0.33333333) * 0.83333333;\nsum += img(uv - dir * amount * 0.40000000) * 0.80000000;\nsum += img(uv - dir * amount * 0.46666667) * 0.76666667;\nsum += img(uv - dir * amount * 0.53333333) * 0.73333333;\nsum += img(uv - dir * amount * 0.60000000) * 0.70000000;\nsum += img(uv - dir * amount * 0.66666667) * 0.66666667;\nsum += img(uv - dir * amount * 0.73333333) * 0.63333333;\nsum += img(uv - dir * amount * 0.80000000) * 0.60000000;\nsum += img(uv - dir * amount * 0.86666667) * 0.56666667;\nsum += img(uv - dir * amount * 0.93333333) * 0.53333333;\nsum += img(uv - dir * amount * 1.00000000) * 0.50000000;\nc = sum / 12.0;\ncol = c.rgb;\nalpha = c.a;"
+  },
+  {
+    "id": "P-12",
+    "name": "Color Gradient",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float angle = 45.0 [0.0, 360.0];\nparam float speed = 0.5 [0.0, 5.0];\nrad = angle * 0.01745329;\ndir = vec2(cos(rad), sin(rad));\nd = dot(uv - 0.5, dir) + 0.5 + sin(t * speed) * 0.1;\ncol = mix(vec3(0.1, 0.2, 0.8), vec3(1.0, 0.4, 0.2), clamp(d, 0.0, 1.0));"
+  },
+  {
+    "id": "P-13",
+    "name": "Noise Texture",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float scale = 12.0 [2.0, 40.0];\nparam float speed = 1.0 [0.0, 4.0];\np = vec2(uv.x * aspect, uv.y) * scale;\nn1 = sin(p.x + t * speed) * cos(p.y - t * speed * 0.7);\nn2 = sin(p.x * 2.1 - t * speed * 1.2) * cos(p.y * 1.9 + t * speed);\nval = 0.5 + 0.25 * (n1 + n2);\ncol = vec3(val * 0.9, val * 0.7, val * 1.1);"
+  },
+  {
+    "id": "P-14",
+    "name": "Organic Blobs / Metaballs",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float speed = 1.2 [0.1, 5.0];\nparam float size = 0.16 [0.05, 0.3];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nb1 = vec2(0.28 * cos(t * speed), 0.28 * sin(t * speed * 0.8));\nb2 = vec2(0.24 * cos(t * speed * 1.3 + 2.0), 0.24 * sin(t * speed * 1.1 + 1.0));\nb3 = vec2(0.26 * sin(t * speed * 0.7 + 4.0), 0.26 * cos(t * speed * 0.9 + 3.0));\nr2 = size * size;\nd1 = dot(p - b1, p - b1) + 0.0008;\nd2 = dot(p - b2, p - b2) + 0.0008;\nd3 = dot(p - b3, p - b3) + 0.0008;\nfld = r2 / d1 + r2 / d2 + r2 / d3;\niso = smoothstep(0.85, 1.15, fld);\ncol = vec3(iso * 0.2, iso * 0.8, iso * 0.9);"
+  },
+  {
+    "id": "P-15",
+    "name": "Radial Rings / Waves",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float freq = 24.0 [2.0, 60.0];\nparam float speed = 3.0 [0.1, 10.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nd = length(p);\nwave = sin(d * freq - t * speed);\ncol = vec3(0.5 + 0.5 * wave, 0.4 + 0.3 * cos(d * freq * 0.5), 0.8 + 0.2 * wave);"
+  },
+  {
+    "id": "P-16",
+    "name": "Modulo Grid",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float scale = 8.0 [1.0, 32.0];\np = vec2(uv.x * aspect, uv.y) * scale;\ngrid = fmod(p, 1.0);\ncol = vec3(grid.x, grid.y, 0.0);"
+  },
+  {
+    "id": "P-17",
+    "name": "Chladni Nodal Pattern",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float m = 3.0 [1.0, 10.0];\nparam float n = 5.0 [1.0, 10.0];\np = vec2(uv.x * aspect, uv.y) * 3.14159265;\nval = cos(n * p.x) * cos(m * p.y) - cos(m * p.x) * cos(n * p.y);\nline = 1.0 - smoothstep(0.0, 0.08, abs(val));\ncol = vec3(line, line * 0.85, line * 0.6);"
+  },
+  {
+    "id": "P-18",
+    "name": "Sound-Colored Field",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float speed = 1.5 [0.1, 6.0];\nparam float saturation = 0.8 [0.0, 1.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nd = length(p);\nangle = atan2(p.y, p.x);\nhue = fract(angle / 6.283185 + t * 0.1 * speed);\nr = clamp(abs(fract(hue + 1.0) * 6.0 - 3.0) - 1.0, 0.0, 1.0);\ng = clamp(abs(fract(hue + 0.6666) * 6.0 - 3.0) - 1.0, 0.0, 1.0);\nb = clamp(abs(fract(hue + 0.3333) * 6.0 - 3.0) - 1.0, 0.0, 1.0);\nrgb = mix(vec3(1.0), vec3(r, g, b), saturation);\ncol = rgb * (0.6 + 0.4 * sin(d * 20.0 - t * speed));"
+  },
+  {
+    "id": "P-19",
+    "name": "Kinetic Moire Ripples",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float freq = 18.0 [2.0, 60.0];\nparam float speed = 2.5 [0.1, 10.0];\nparam float rings = 8.0 [1.0, 20.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nc1 = vec2(-0.15, 0.0);\nc2 = vec2(0.15, 0.0);\np1 = length(p - c1);\np2 = length(p - c2);\nw1 = sin(p1 * freq * rings - t * speed);\nw2 = sin(p2 * freq * rings + t * speed);\nval = 0.5 + 0.25 * (w1 + w2);\ncol = vec3(val, val * 0.7, 1.0 - val);"
+  },
+  {
+    "id": "P-20",
+    "name": "Reaction Diffusion (Gray-Scott)",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float feed = 0.055 [0.01, 0.09];\nparam float kill = 0.062 [0.03, 0.075];\nparam float dA = 1.0 [0.0, 1.0];\nparam float dB = 0.5 [0.0, 1.0];\nparam float seed = 0.06 [0.0, 0.5];\nstate float A = 1 [wrap];\nstate float B = 0 [wrap];\nd = 1.0 / res;\nlapA = A(uv + vec2(d.x, 0.0)) + A(uv - vec2(d.x, 0.0)) + A(uv + vec2(0.0, d.y)) + A(uv - vec2(0.0, d.y)) - 4.0 * A;\nlapB = B(uv + vec2(d.x, 0.0)) + B(uv - vec2(d.x, 0.0)) + B(uv + vec2(0.0, d.y)) + B(uv - vec2(0.0, d.y)) - 4.0 * B;\nr = A * B * B;\nh = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);\nfirst = 1.0 - step(0.5, age);\ninject = first * step(1.0 - seed, h);\nstep = 0.2;\nA = clamp(A + step * (dA * lapA - r + feed * (1.0 - A)), 0.0, 1.0);\nB = clamp(B + step * (dB * lapB + r - (kill + feed) * B) + inject, 0.0, 1.0);\ncol = vec3(B * 1.7, B * 0.9 + 0.04, 1.0 - B * 1.3);"
+  },
+  {
+    "id": "P-21",
+    "name": "Advected Smoke / Vortex",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float speed = 0.5 [0.0, 3.0];\nparam float swirl = 2.5 [0.0, 10.0];\nparam float decay = 0.99 [0.9, 1.0];\nparam float amount = 0.6 [0.0, 1.0];\nstate float D = 0 [clamp];\nq = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nang = atan2(q.y, q.x) + swirl * length(q) + 1.5707963;\nflow = vec2(cos(ang), sin(ang)) * speed * 0.004;\ne = vec2(0.22 * cos(t * 0.7), 0.22 * sin(t * 0.9));\nemit = 1.0 - smoothstep(0.0, 0.05, length(q - e));\nD = clamp(D(uv - flow) * decay + emit * amount, 0.0, 1.0);\ncol = vec3(D * 1.3, D * 0.55 + 0.02, 0.9 - D * 0.7);"
+  },
+  {
+    "id": "P-22",
+    "name": "Liquid Marble (Domain Warp)",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float speed = 0.8 [0.1, 4.0];\nparam float scale = 4.5 [1.0, 15.0];\nparam float warp = 1.6 [0.2, 4.0];\np = vec2(uv.x * aspect, uv.y) * scale;\nq = vec2(sin(p.x + t * speed), cos(p.y + t * speed * 0.8));\nr = vec2(sin(p.y + q.x * warp + t * speed * 0.6), cos(p.x + q.y * warp - t * speed * 0.7));\nf = sin(p.x + r.x * warp) * cos(p.y + r.y * warp);\nv = 0.5 + 0.5 * f;\ncol = vec3(0.5 + 0.5 * cos(6.283185 * (v + 0.0)), 0.5 + 0.5 * cos(6.283185 * (v + 0.33)), 0.5 + 0.5 * cos(6.283185 * (v + 0.67)));"
+  },
+  {
+    "id": "P-23",
+    "name": "Quasicrystal Kaleidoscope",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float scale = 20.0 [4.0, 60.0];\nparam float speed = 1.0 [0.1, 5.0];\nparam float contrast = 2.5 [1.0, 6.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * scale;\nw1 = cos(p.x + t * speed);\nw2 = cos(p.x * 0.8090 + p.y * 0.5878 - t * speed * 0.9);\nw3 = cos(p.x * 0.3090 + p.y * 0.9511 + t * speed * 0.8);\nw4 = cos(-p.x * 0.3090 + p.y * 0.9511 - t * speed * 0.7);\nw5 = cos(-p.x * 0.8090 + p.y * 0.5878 + t * speed * 0.6);\nv = (w1 + w2 + w3 + w4 + w5) / 5.0;\nbands = 0.5 + 0.5 * sin(v * 3.14159 * contrast);\ncol = vec3(bands * 0.9, bands * 0.5 + 0.3 * sin(t + v * 4.0), 1.0 - bands * 0.6);"
+  },
+  {
+    "id": "P-24",
+    "name": "Voronoi Cells",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float scale = 6.0 [1.0, 24.0];\nparam float jitter = 0.9 [0.0, 1.0];\nparam float speed = 0.6 [0.0, 3.0];\np = vec2(uv.x * aspect, uv.y) * scale;\ng = floor(p - 0.5);\nq1 = g;\nh1 = fract(sin(dot(q1, vec2(127.1, 311.7))) * 43758.5453);\nf1 = q1 + vec2(0.5 + jitter * 0.45 * sin(t * speed + 6.2832 * h1), 0.5 + jitter * 0.45 * cos(t * speed * 1.31 + 6.2832 * fract(h1 * 17.13)));\nd1 = length(f1 - p);\nq2 = g + vec2(1.0, 0.0);\nh2 = fract(sin(dot(q2, vec2(127.1, 311.7))) * 43758.5453);\nf2 = q2 + vec2(0.5 + jitter * 0.45 * sin(t * speed + 6.2832 * h2), 0.5 + jitter * 0.45 * cos(t * speed * 1.31 + 6.2832 * fract(h2 * 17.13)));\nd2 = length(f2 - p);\nq3 = g + vec2(0.0, 1.0);\nh3 = fract(sin(dot(q3, vec2(127.1, 311.7))) * 43758.5453);\nf3 = q3 + vec2(0.5 + jitter * 0.45 * sin(t * speed + 6.2832 * h3), 0.5 + jitter * 0.45 * cos(t * speed * 1.31 + 6.2832 * fract(h3 * 17.13)));\nd3 = length(f3 - p);\nq4 = g + vec2(1.0, 1.0);\nh4 = fract(sin(dot(q4, vec2(127.1, 311.7))) * 43758.5453);\nf4 = q4 + vec2(0.5 + jitter * 0.45 * sin(t * speed + 6.2832 * h4), 0.5 + jitter * 0.45 * cos(t * speed * 1.31 + 6.2832 * fract(h4 * 17.13)));\nd4 = length(f4 - p);\nbest = if(d2 < d1, h2, h1);\nbd = min(d1, d2);\nbest = if(d3 < bd, h3, best);\nbd = min(bd, d3);\nbest = if(d4 < bd, h4, best);\nbd = min(bd, d4);\ncore = 1.0 - smoothstep(0.0, 0.55, bd);\ncell = vec3(0.5 + 0.5 * sin(6.2832 * best), 0.5 + 0.5 * sin(6.2832 * best + 2.094), 0.5 + 0.5 * sin(6.2832 * best + 4.188));\ncol = cell * (0.28 + 0.72 * core);"
+  },
+  {
+    "id": "P-25",
+    "name": "Halftone Dither",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float cellSize = 24.0 [6.0, 60.0];\nparam float contrast = 1.4 [0.5, 3.0];\np = vec2(uv.x * aspect, uv.y) * cellSize;\ncell = floor(p);\nf = fract(p) - 0.5;\nlum = (col.r * 0.299 + col.g * 0.587 + col.b * 0.114) * contrast;\njitter = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) * 0.15;\nradius = sqrt(clamp(lum + jitter, 0.0, 1.0)) * 0.5;\nedge = length(f) - radius;\ndotMask = 1.0 - smoothstep(0.0, 0.03, edge);\ncol = vec3(dotMask);"
+  },
+  {
+    "id": "P-26",
+    "name": "Hashed Flow-Field Streaklines",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float cellScale = 6.0 [2.0, 16.0];\nparam float density = 40.0 [10.0, 100.0];\nparam float speed = 1.2 [0.0, 4.0];\nparam float drift = 0.05 [0.0, 0.3];\np = vec2(uv.x * aspect, uv.y);\ncell = floor(p * cellScale);\nhash = fract(sin(dot(cell, vec2(91.7, 57.3))) * 43758.5453);\nang = hash * 6.283185 + t * drift;\nflowDir = vec2(cos(ang), sin(ang));\nalong = dot(p, flowDir);\nstreak = 0.5 + 0.5 * sin(along * density - t * speed);\ncol = vec3(streak * 0.85, streak * 0.55 + 0.1, 1.0 - streak * 0.6);"
+  },
+  {
+    "id": "P-27",
+    "name": "Eye",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float pupilSize = 0.10 [0.05, 0.18];\nparam float irisSize = 0.24 [0.15, 0.32];\nparam float lidClose = 0.0 [0.0, 1.0];\nparam float irisFiberFreq = 24.0 [8.0, 48.0];\nparam float highlightSize = 0.035 [0.01, 0.07];\nparam float lashLength = 0.12 [0.05, 0.2];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nangle = atan2(p.y, p.x);\nrad = length(p);\ncol = vec3(0.85, 0.68, 0.58);\neyeW = 0.34;\neyeH = 0.20;\nnorm = clamp(p.x / eyeW, -1.0, 1.0);\narchTop = eyeH * (1.0 - norm * norm);\narchBot = eyeH * 0.8 * (1.0 - norm * norm);\ntopLid = archTop * (1.0 - 0.92 * lidClose);\nbotLid = archBot * (1.0 - 0.15 * lidClose);\neyeOpen = smoothstep(-botLid - 0.01, -botLid + 0.01, p.y) * (1.0 - smoothstep(topLid - 0.01, topLid + 0.01, p.y));\ncol = mix(col, vec3(0.95, 0.94, 0.9), eyeOpen);\nirisMask = (1.0 - smoothstep(irisSize, irisSize + 0.008, rad)) * eyeOpen;\nfiber = 0.5 + 0.5 * sin(angle * irisFiberFreq + rad * 10.0);\nirisBase = mix(vec3(0.25, 0.5, 0.35), vec3(0.15, 0.35, 0.25), fiber);\nirisShade = smoothstep(0.0, irisSize, rad);\nirisColor = mix(vec3(0.05, 0.15, 0.1), irisBase, irisShade);\ncol = mix(col, irisColor, irisMask);\npupilMask = (1.0 - smoothstep(pupilSize, pupilSize + 0.006, rad)) * eyeOpen;\ncol = mix(col, vec3(0.02, 0.02, 0.03), pupilMask);\nspecD = length(p - vec2(-pupilSize * 0.5, pupilSize * 0.5));\nspecMask = (1.0 - smoothstep(0.0, highlightSize, specD)) * eyeOpen;\ncol = mix(col, vec3(1.0), specMask);\nspec2D = length(p - vec2(irisSize * 0.3, -irisSize * 0.25));\nspec2Mask = (1.0 - smoothstep(0.0, highlightSize * 0.4, spec2D)) * irisMask;\ncol = mix(col, vec3(1.0), spec2Mask * 0.6);\ntopCrease = 1.0 - smoothstep(0.0, 0.01, abs(p.y - topLid));\nbotCrease = 1.0 - smoothstep(0.0, 0.01, abs(p.y + botLid));\ncol = mix(col, vec3(0.3, 0.18, 0.15), topCrease * 0.6);\ncol = mix(col, vec3(0.3, 0.18, 0.15), botCrease * 0.4);\nlashRoot1 = vec2(0.30, 0.03);\nlashDir1 = vec2(cos(0.35), sin(0.35));\nlp1 = p - lashRoot1;\nalong1 = lp1.x * lashDir1.x + lp1.y * lashDir1.y;\nperp1 = -lp1.x * lashDir1.y + lp1.y * lashDir1.x;\nlash1 = (1.0 - smoothstep(0.0, 0.004, abs(perp1))) * smoothstep(0.0, 0.01, along1) * (1.0 - smoothstep(lashLength - 0.01, lashLength, along1));\ncol = mix(col, vec3(0.08, 0.05, 0.05), lash1);\nlashRoot2 = vec2(0.20, 0.08);\nlashDir2 = vec2(cos(0.55), sin(0.55));\nlp2 = p - lashRoot2;\nalong2 = lp2.x * lashDir2.x + lp2.y * lashDir2.y;\nperp2 = -lp2.x * lashDir2.y + lp2.y * lashDir2.x;\nlash2 = (1.0 - smoothstep(0.0, 0.004, abs(perp2))) * smoothstep(0.0, 0.01, along2) * (1.0 - smoothstep(lashLength - 0.01, lashLength, along2));\ncol = mix(col, vec3(0.08, 0.05, 0.05), lash2);\nlashRoot3 = vec2(0.08, 0.10);\nlashDir3 = vec2(cos(0.75), sin(0.75));\nlp3 = p - lashRoot3;\nalong3 = lp3.x * lashDir3.x + lp3.y * lashDir3.y;\nperp3 = -lp3.x * lashDir3.y + lp3.y * lashDir3.x;\nlash3 = (1.0 - smoothstep(0.0, 0.004, abs(perp3))) * smoothstep(0.0, 0.01, along3) * (1.0 - smoothstep(lashLength - 0.01, lashLength, along3));\ncol = mix(col, vec3(0.08, 0.05, 0.05), lash3);"
+  },
+  {
+    "id": "P-28",
+    "name": "Sunset / Landscape",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float horizonY = 0.42 [0.25, 0.55];\nparam float sunY = 0.14 [-0.05, 0.35];\nparam float sunSize = 0.07 [0.03, 0.15];\nparam float ridgeFreq = 3.0 [1.0, 8.0];\nparam float hazeAmount = 0.5 [0.0, 1.0];\nparam float reflectAmount = 0.35 [0.0, 1.0];\nparam float fogDensity = 0.5 [0.0, 1.0];\nskyGrad = smoothstep(horizonY, 1.0, uv.y);\nskyColor = mix(vec3(1.0, 0.7, 0.45), vec3(0.05, 0.08, 0.25), skyGrad);\ncol = skyColor;\nsunPos = vec2(0.5, horizonY + sunY);\nsunD = vec2((uv.x - sunPos.x) * aspect, uv.y - sunPos.y);\nsunDist = length(sunD);\nsunGlowMask = 1.0 - smoothstep(sunSize, sunSize * 3.0, sunDist);\nsunDiskMask = 1.0 - smoothstep(sunSize, sunSize + 0.01, sunDist);\ncol = mix(col, vec3(1.0, 0.85, 0.6), sunGlowMask * 0.5);\ncol = mix(col, vec3(1.0, 0.95, 0.8), sunDiskMask);\np = vec2(uv.x * aspect, uv.y);\nlayer3Height = horizonY * 0.65 + 0.09 * abs(sin(p.x * ridgeFreq * 0.6 + 0.7)) + 0.035 * abs(sin(p.x * ridgeFreq * 1.7 + 2.1));\nmask3 = 1.0 - smoothstep(layer3Height - 0.004, layer3Height + 0.004, uv.y);\nlayer3Color = mix(vec3(0.55, 0.62, 0.72), skyColor, hazeAmount * 0.7);\ncol = mix(col, layer3Color, mask3);\nlayer2Height = horizonY * 0.50 + 0.13 * abs(sin(p.x * ridgeFreq * 1.1 + 2.4)) + 0.05 * abs(sin(p.x * ridgeFreq * 2.6 + 0.9));\nmask2 = 1.0 - smoothstep(layer2Height - 0.004, layer2Height + 0.004, uv.y);\nlayer2Color = mix(vec3(0.32, 0.4, 0.5), skyColor, hazeAmount * 0.35);\ncol = mix(col, layer2Color, mask2);\nlayer1Height = horizonY * 0.34 + 0.16 * abs(sin(p.x * ridgeFreq * 1.6 + 4.1)) + 0.06 * abs(sin(p.x * ridgeFreq * 3.3 + 1.6));\nmask1 = 1.0 - smoothstep(layer1Height - 0.004, layer1Height + 0.004, uv.y);\nlayer1Color = vec3(0.10, 0.13, 0.18);\ncol = mix(col, layer1Color, mask1);\ngroundMask = 1.0 - smoothstep(horizonY - 0.01, horizonY + 0.01, uv.y);\nwaterBase = vec3(0.08, 0.12, 0.2);\ncol = mix(col, waterBase, groundMask);\nreflPos = vec2(0.5, horizonY - sunY);\nreflD = vec2((uv.x - reflPos.x) * aspect, (uv.y - reflPos.y) * 0.35);\nreflDist = length(reflD);\nreflGlow = (1.0 - smoothstep(sunSize * 0.5, sunSize * 2.5, reflDist)) * groundMask;\ncol = mix(col, vec3(1.0, 0.85, 0.6), reflGlow * reflectAmount);\nfog = smoothstep(horizonY - 0.15, horizonY, uv.y) * groundMask;\ncol = mix(col, vec3(0.6, 0.65, 0.7), fog * fogDensity * 0.5);"
+  },
+  {
+    "id": "P-29",
+    "name": "Cat",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float size = 0.30 [0.15, 0.45];\nparam float earSize = 0.15 [0.05, 0.3];\nparam float squint = 0.8 [0.0, 1.0];\nparam float stripes = 0.4 [0.0, 1.0];\nparam float warmth = 0.0 [-0.3, 0.3];\nparam float shine = 0.35 [0.0, 1.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nrad = length(p);\nlp = vec2(abs(p.x) - size * 0.62, p.y - size * 0.60);\nearH = earSize * 1.7;\nearW = earSize * 0.95;\ntaper = clamp(lp.y / max(earH, 0.0001), 0.0, 1.0);\nedgeX = earW * (1.0 - taper);\nearSide = 1.0 - smoothstep(edgeX - 0.004, edgeX + 0.004, abs(lp.x));\nearTop = 1.0 - smoothstep(earH - 0.01, earH + 0.01, lp.y);\nearBot = smoothstep(-0.02, 0.01, lp.y);\nearMask = earSide * earTop * earBot;\nilp = lp - vec2(0.0, earH * 0.12);\niearH = earH * 0.6;\niearW = earW * 0.5;\nitaper = clamp(ilp.y / max(iearH, 0.0001), 0.0, 1.0);\niedgeX = iearW * (1.0 - itaper);\ninnerSide = 1.0 - smoothstep(iedgeX - 0.003, iedgeX + 0.003, abs(ilp.x));\ninnerTop = 1.0 - smoothstep(iearH - 0.01, iearH + 0.01, ilp.y);\ninnerBot = smoothstep(-0.01, 0.01, ilp.y);\ninnerEarMask = innerSide * innerTop * innerBot * earMask;\nheadMask = 1.0 - smoothstep(size - 0.01, size + 0.01, rad);\nstripePattern = 0.5 + 0.5 * sin(p.y * 26.0 + p.x * 6.0);\nstripeMask = stripes * clamp(stripePattern - 0.55, 0.0, 1.0) * 2.2 * headMask * smoothstep(-0.05, size * 0.5, p.y);\nep = vec2(abs(p.x) - size * 0.36, p.y - size * 0.08);\neyeR = size * 0.11;\nroundEye = 1.0 - smoothstep(eyeR - 0.006, eyeR + 0.006, length(ep));\npupil = 1.0 - smoothstep(eyeR * 0.45 - 0.004, eyeR * 0.45 + 0.004, length(ep));\nex = ep.x / max(eyeR * 1.4, 0.0001);\narcY = eyeR * 0.9 * (1.0 - ex * ex);\narcDist = abs(ep.y - arcY);\narcEye = (1.0 - smoothstep(0.010, 0.014, arcDist)) * (1.0 - smoothstep(eyeR * 1.4 - 0.01, eyeR * 1.4 + 0.01, abs(ep.x)));\neyeMask = mix(roundEye, arcEye, squint);\npupilMask = pupil * (1.0 - squint);\nnoseCenter = p - vec2(0.0, -size * 0.08);\nnoseMask = 1.0 - smoothstep(size * 0.05 - 0.006, size * 0.05 + 0.006, length(noseCenter));\nmp = vec2(abs(p.x) - size * 0.10, p.y + size * 0.16);\nmx = mp.x / max(size * 0.22, 0.0001);\nmouthY = -size * 0.07 * (1.0 - mx * mx);\nmouthDist = abs(mp.y - mouthY);\nmouthMask = (1.0 - smoothstep(0.006, 0.010, mouthDist)) * (1.0 - smoothstep(size * 0.22 - 0.01, size * 0.22 + 0.01, abs(mp.x)));\nwDir1 = vec2(cos(0.12), sin(0.12));\nwp1 = vec2(abs(p.x) - size * 0.34, p.y + size * 0.02);\nwAlong1 = wp1.x * wDir1.x + wp1.y * wDir1.y;\nwPerp1 = -wp1.x * wDir1.y + wp1.y * wDir1.x;\nwhisker1 = (1.0 - smoothstep(0.0025, 0.004, abs(wPerp1))) * smoothstep(0.0, 0.02, wAlong1) * (1.0 - smoothstep(size * 0.55, size * 0.6, wAlong1));\nwDir2 = vec2(cos(-0.10), sin(-0.10));\nwp2 = vec2(abs(p.x) - size * 0.34, p.y + size * 0.09);\nwAlong2 = wp2.x * wDir2.x + wp2.y * wDir2.y;\nwPerp2 = -wp2.x * wDir2.y + wp2.y * wDir2.x;\nwhisker2 = (1.0 - smoothstep(0.0025, 0.004, abs(wPerp2))) * smoothstep(0.0, 0.02, wAlong2) * (1.0 - smoothstep(size * 0.55, size * 0.6, wAlong2));\nwhiskerMask = clamp(whisker1 + whisker2, 0.0, 1.0);\nfurBase = mix(vec3(0.62 + warmth, 0.40, 0.20), vec3(0.90, 0.58, 0.30), clamp(1.0 - rad / max(size, 0.0001), 0.0, 1.0));\nfurShaded = mix(furBase, furBase * 0.55, stripeMask);\nlightVec = p - vec2(-size * 0.32, size * 0.30);\nhighlight = shine * (1.0 - smoothstep(0.0, size * 0.6, length(lightVec)));\nfurFinal = mix(furShaded, vec3(1.0, 0.95, 0.85), highlight * 0.4);\ncol = mix(col, furFinal, headMask);\ncol = mix(col, furFinal, earMask);\ncol = mix(col, vec3(0.85, 0.45, 0.50), innerEarMask);\ncol = mix(col, vec3(0.05, 0.05, 0.05), eyeMask);\ncol = mix(col, vec3(0.02, 0.02, 0.02), pupilMask);\ncol = mix(col, vec3(0.85, 0.35, 0.40), noseMask);\ncol = mix(col, vec3(0.10, 0.08, 0.08), mouthMask);\ncol = mix(col, vec3(0.95, 0.95, 0.95), whiskerMask);"
+  },
+  {
+    "id": "P-30",
+    "name": "Robot",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float headW = 0.34 [0.22, 0.46];\nparam float headH = 0.40 [0.26, 0.52];\nparam float eyeSize = 0.09 [0.05, 0.14];\nparam float eyeGlow = 1.2 [0.4, 2.5];\nparam float scanSpeed = 2.0 [0.0, 8.0];\nparam float panelTint = 0.5 [0.0, 1.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ncol = vec3(0.07, 0.08, 0.10);\nheadX = 1.0 - smoothstep(headW - 0.015, headW + 0.015, abs(p.x));\nheadY = 1.0 - smoothstep(headH - 0.015, headH + 0.015, abs(p.y));\nhead = headX * headY;\ncol = mix(col, vec3(0.72, 0.76, 0.80), head);\npanelH = (1.0 - smoothstep(0.0, 0.004, abs(p.y - headH * 0.18))) * head;\ncol = mix(col, vec3(0.5, 0.54, 0.58), panelH * panelTint);\npanelV = (1.0 - smoothstep(0.0, 0.004, abs(p.x))) * head;\ncol = mix(col, vec3(0.5, 0.54, 0.58), panelV * panelTint * 0.6);\neyeL = p - vec2(-0.14, 0.05);\neyeR = p - vec2(0.14, 0.05);\ndL = length(eyeL);\ndR = length(eyeR);\nhousingL = 1.0 - smoothstep(eyeSize, eyeSize + 0.02, dL);\nhousingR = 1.0 - smoothstep(eyeSize, eyeSize + 0.02, dR);\ncol = mix(col, vec3(0.06, 0.06, 0.08), housingL);\ncol = mix(col, vec3(0.06, 0.06, 0.08), housingR);\nlensL = 1.0 - smoothstep(eyeSize * 0.62, eyeSize * 0.62 + 0.012, dL);\nlensR = 1.0 - smoothstep(eyeSize * 0.62, eyeSize * 0.62 + 0.012, dR);\nlensColor = vec3(0.2, 0.85, 1.0) * eyeGlow;\ncol = mix(col, lensColor, lensL);\ncol = mix(col, lensColor, lensR);\nscanL = 0.5 + 0.5 * sin(eyeL.y * 40.0 - t * scanSpeed);\nscanR = 0.5 + 0.5 * sin(eyeR.y * 40.0 - t * scanSpeed);\nscanMaskL = lensL * smoothstep(0.82, 1.0, scanL);\nscanMaskR = lensR * smoothstep(0.82, 1.0, scanR);\ncol = mix(col, vec3(1.0), scanMaskL * 0.5);\ncol = mix(col, vec3(1.0), scanMaskR * 0.5);\nspecL = length(eyeL - vec2(-eyeSize * 0.35, eyeSize * 0.35));\nspecR = length(eyeR - vec2(-eyeSize * 0.35, eyeSize * 0.35));\nspecMaskL = (1.0 - smoothstep(0.0, eyeSize * 0.18, specL)) * lensL;\nspecMaskR = (1.0 - smoothstep(0.0, eyeSize * 0.18, specR)) * lensR;\ncol = mix(col, vec3(1.0), specMaskL);\ncol = mix(col, vec3(1.0), specMaskR);\nmouthW = 0.15;\nmouthH = 0.085;\nmouthY = -0.20;\nmouthX = 1.0 - smoothstep(mouthW - 0.006, mouthW + 0.006, abs(p.x));\nmouthYm = 1.0 - smoothstep(mouthH - 0.006, mouthH + 0.006, abs(p.y - mouthY));\nmouthHousing = mouthX * mouthYm;\ncol = mix(col, vec3(0.04, 0.04, 0.05), mouthHousing);\nbar1 = mouthHousing * (1.0 - smoothstep(0.0, 0.006, abs(p.y - mouthY - 0.05)));\nbar2 = mouthHousing * (1.0 - smoothstep(0.0, 0.006, abs(p.y - mouthY - 0.017)));\nbar3 = mouthHousing * (1.0 - smoothstep(0.0, 0.006, abs(p.y - mouthY + 0.017)));\nbar4 = mouthHousing * (1.0 - smoothstep(0.0, 0.006, abs(p.y - mouthY + 0.05)));\ncol = mix(col, vec3(0.45, 0.5, 0.55), bar1);\ncol = mix(col, vec3(0.45, 0.5, 0.55), bar2);\ncol = mix(col, vec3(0.45, 0.5, 0.55), bar3);\ncol = mix(col, vec3(0.45, 0.5, 0.55), bar4);\nantennaTop = headH + 0.12;\nantennaStem = (1.0 - smoothstep(0.0, 0.006, abs(p.x))) * smoothstep(headH - 0.01, headH + 0.01, p.y) * (1.0 - smoothstep(antennaTop - 0.01, antennaTop + 0.01, p.y));\ncol = mix(col, vec3(0.55, 0.6, 0.65), antennaStem);\ntipD = length(p - vec2(0.0, antennaTop));\ntipMask = 1.0 - smoothstep(0.02, 0.032, tipD);\ntipTint = vec3(1.0, 0.3, 0.3);\ntipGlow = tipTint * (0.6 + 0.4 * sin(t * scanSpeed * 1.5));\ncol = mix(col, tipGlow, tipMask);"
+  },
+  {
+    "id": "P-31",
+    "name": "Nebula / Galaxy",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float cloudScale = 3.0 [1.0, 8.0];\nparam float swirl = 2.0 [0.0, 6.0];\nparam float speed = 0.3 [0.0, 2.0];\nparam float coreGlow = 1.0 [0.2, 2.5];\nparam float colorShift = 0.0 [0.0, 1.0];\nparam float starDensity = 40.0 [10.0, 120.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nrad = length(p);\nangle = atan2(p.y, p.x);\nswirlAngle = angle + swirl * rad * 2.0 - t * speed * 0.5;\nsp = vec2(cos(swirlAngle), sin(swirlAngle)) * rad;\nfreqA = cloudScale;\ncA = sin(sp.x * freqA + t * speed) * cos(sp.y * freqA * 1.3 - t * speed * 0.7);\nrB = vec2(sp.x * cos(0.65) - sp.y * sin(0.65), sp.x * sin(0.65) + sp.y * cos(0.65));\ncB = sin(rB.x * freqA * 2.1 + t * speed * 1.4) * cos(rB.y * freqA * 1.7 - t * speed * 0.9);\nrC = vec2(sp.x * cos(1.15) - sp.y * sin(1.15), sp.x * sin(1.15) + sp.y * cos(1.15));\ncC = sin(rC.x * freqA * 3.7 + t * speed * 0.6) * cos(rC.y * freqA * 2.9 + t * speed * 1.1);\nturb = (cA + 0.6 * cB + 0.35 * cC) / 1.95;\ncloudVal = 0.5 + 0.5 * turb;\nhuey = cloudVal + colorShift;\ncloudColor = vec3(0.5 + 0.5 * cos(6.283185 * (huey + 0.0)), 0.5 + 0.5 * cos(6.283185 * (huey + 0.33)), 0.5 + 0.5 * cos(6.283185 * (huey + 0.67)));\ncloudColor = cloudColor * vec3(0.7, 0.5, 1.0);\ncol = cloudColor * (0.35 + 0.5 * cloudVal);\ncore = coreGlow * (0.15 / (rad * rad + 0.01));\nglowTint = vec3(1.0, 0.9, 0.75);\ncol = col + glowTint * core * 0.15;\nstarP = vec2(uv.x * aspect, uv.y) * starDensity;\nstarCell = floor(starP);\nstarF = fract(starP) - 0.5;\nstarHash = fract(sin(dot(starCell, vec2(12.9898, 78.233))) * 43758.5453);\nstarHash2 = fract(sin(dot(starCell, vec2(39.346, 11.135))) * 53758.5453);\nstarOffset = vec2(starHash - 0.5, starHash2 - 0.5) * 0.7;\nstarDist = length(starF - starOffset);\nstarPresence = smoothstep(0.94, 1.0, starHash2);\ntwinkle = 0.5 + 0.5 * sin(t * 3.0 + starHash * 30.0);\nstarDot = (1.0 - smoothstep(0.0, 0.12, starDist)) * starPresence * (0.5 + 0.5 * twinkle);\ncol = col + vec3(1.0) * starDot;"
+  },
+  {
+    "id": "P-32",
+    "name": "Bioluminescent Jellyfish",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float pulseSpeed = 1.6 [0.5, 4.0];\nparam float tentacles = 8.0 [4.0, 16.0];\nparam float glow = 1.2 [0.2, 3.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\npulse = sin(t * pulseSpeed) * 0.06;\nbellP = p - vec2(0.0, 0.1);\nbellD = length(vec2(bellP.x * 1.3, bellP.y * (1.0 + pulse)));\nbellMask = smoothstep(0.24, 0.22, bellD) * step(0.0, -bellP.y + 0.08);\nrim = smoothstep(0.23, 0.20, bellD) - smoothstep(0.20, 0.16, bellD);\ntentX = p.x + sin(p.y * 14.0 + t * pulseSpeed * 1.5) * 0.035 * (0.1 - p.y);\ntentWave = sin(tentX * tentacles * 20.0) * step(p.y, 0.08) * step(-0.45, p.y);\ntentMask = smoothstep(0.85, 0.98, tentWave) * (1.0 - smoothstep(-0.45, 0.05, p.y));\ndeepBlue = vec3(0.02, 0.04, 0.1);\nneonCyan = vec3(0.1, 0.85, 0.95);\nmagenta = vec3(0.9, 0.2, 0.8);\njellyCol = mix(neonCyan, magenta, bellD * 3.5) * glow;\ncol = deepBlue + jellyCol * (bellMask * 0.6 + rim * 0.9 + tentMask * 0.85);"
+  },
+  {
+    "id": "P-33",
+    "name": "Nautilus Golden Spiral",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float turns = 4.0 [1.0, 8.0];\nparam float expansion = 0.306 [0.1, 0.6];\nparam float iridSpeed = 1.0 [0.0, 4.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\ntheta = atan2(p.y, p.x);\nspiralCoord = (log(max(r, 0.001)) - theta * expansion) / 6.2831853;\nchamber = fract(spiralCoord * turns);\nchamberEdge = smoothstep(0.0, 0.08, chamber) * smoothstep(1.0, 0.92, chamber);\nirid = 0.5 + 0.5 * sin(chamber * 12.0 + t * iridSpeed + theta);\nshellCol = vec3(0.85 + 0.15 * irid, 0.65 + 0.25 * sin(chamber * 6.28), 0.45 + 0.4 * irid);\ncol = shellCol * chamberEdge * smoothstep(0.02, 0.06, r) * smoothstep(0.55, 0.48, r);"
+  },
+  {
+    "id": "P-34",
+    "name": "Physarum Slime Mold",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float density = 12.0 [4.0, 30.0];\nparam float pulseSpeed = 2.0 [0.2, 5.0];\nparam float glow = 1.4 [0.2, 3.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\nv1 = sin(p.x * density + sin(p.y * density * 0.8 + t * 0.5));\nv2 = cos(p.y * density + cos(p.x * density * 0.8 - t * 0.4));\nveins = abs(v1 * v2);\nbranch = 1.0 - smoothstep(0.0, 0.12, veins);\npulse = sin(r * 25.0 - t * pulseSpeed) * 0.5 + 0.5;\nslimeYellow = vec3(0.85, 0.95, 0.15) * glow;\ncol = slimeYellow * branch * (0.6 + 0.4 * pulse) + vec3(0.01, 0.03, 0.01);"
+  },
+  {
+    "id": "P-35",
+    "name": "Ferrofluid Spikes",
+    "uses_time": false,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float spikes = 10.0 [4.0, 20.0];\nparam float spikeLen = 0.18 [0.05, 0.4];\nparam float sharpness = 8.0 [2.0, 20.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\ntheta = atan2(p.y, p.x);\nspikeMod = pow(abs(sin(theta * (spikes * 0.5))), sharpness) * spikeLen;\nbodyR = 0.22 + spikeMod;\niso = smoothstep(bodyR + 0.015, bodyR - 0.015, r);\nspec = pow(max(0.0, 1.0 - abs(r - bodyR * 0.7) * 5.0), 3.0);\ndarkFluid = vec3(0.05, 0.06, 0.08);\nhighlight = vec3(0.8, 0.85, 0.95) * spec;\ncol = mix(vec3(0.12, 0.13, 0.15), darkFluid + highlight, iso);"
+  },
+  {
+    "id": "P-36",
+    "name": "Super-Formula Floral Mandala",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float petals = 6.0 [3.0, 16.0];\nparam float speed = 0.8 [0.0, 3.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nr = length(p);\ntheta = atan2(p.y, p.x) + t * speed * 0.3;\npetalR = 0.25 + 0.12 * cos(theta * petals) + 0.06 * cos(theta * petals * 2.0 - t * speed);\nring = abs(r - petalR);\nmandala = smoothstep(0.025, 0.005, ring);\ncore = smoothstep(0.06, 0.02, r);\nhue = theta / 6.2831853 + t * 0.1;\nmandalaCol = vec3(0.5 + 0.5 * sin(hue * 6.28), 0.5 + 0.5 * sin(hue * 6.28 + 2.1), 0.5 + 0.5 * sin(hue * 6.28 + 4.2));\ncol = mandalaCol * (mandala + core);"
+  },
+  {
+    "id": "P-37",
+    "name": "Cybernetic Skull Hologram",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float scanSpeed = 3.0 [0.5, 8.0];\nparam float glow = 1.3 [0.3, 3.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\ncraniumD = length(vec2(p.x * 1.15, (p.y - 0.06) * 1.0));\ncranium = smoothstep(0.24, 0.22, craniumD);\njaw = step(abs(p.x), 0.12) * step(-0.25, p.y) * step(p.y, -0.05);\nskullBase = max(cranium, jaw);\neyeL = length(p - vec2(-0.08, 0.02));\neyeR = length(p - vec2(0.08, 0.02));\neyes = smoothstep(0.05, 0.038, min(eyeL, eyeR));\nnoseD = length(vec2(p.x * 1.8, p.y + 0.05));\nnose = smoothstep(0.035, 0.025, noseD);\nteeth = step(abs(p.x), 0.09) * step(-0.22, p.y) * step(p.y, -0.16) * (0.5 + 0.5 * sin(p.x * 140.0));\nskullShape = clamp(skullBase - eyes - nose - teeth * 0.6, 0.0, 1.0);\nscan = 0.75 + 0.25 * sin(p.y * 180.0 + t * scanSpeed);\nholoCyan = vec3(0.1, 0.95, 0.85) * glow;\ncol = holoCyan * skullShape * scan + eyes * vec3(1.0, 0.2, 0.2) * 1.5;"
+  },
+  {
+    "id": "P-38",
+    "name": "Retro Synthwave Grid",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float speed = 1.5 [0.1, 5.0];\nparam float sunSize = 0.28 [0.1, 0.5];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nisSky = step(0.0, p.y);\nsunD = length(p - vec2(0.0, 0.12));\nsunStripe = step(0.35, fract(p.y * 30.0));\nsunMask = (1.0 - smoothstep(sunSize - 0.01, sunSize, sunD)) * isSky * (if(p.y < 0.12, sunStripe, 1.0));\nsunCol = mix(vec3(1.0, 0.85, 0.1), vec3(1.0, 0.15, 0.5), clamp((0.12 - p.y) * 4.0, 0.0, 1.0));\ngroundP = vec2(p.x / max(-p.y, 0.005), 1.0 / max(-p.y, 0.005) + t * speed);\ngridX = 1.0 - smoothstep(0.0, 0.08, abs(fract(groundP.x * 2.0) - 0.5));\ngridY = 1.0 - smoothstep(0.0, 0.08, abs(fract(groundP.y * 0.8) - 0.5));\ngrid = max(gridX, gridY) * (1.0 - isSky) * smoothstep(0.0, 0.15, -p.y);\ngridCol = vec3(0.0, 0.9, 1.0);\nskyGradient = mix(vec3(0.08, 0.02, 0.15), vec3(0.35, 0.05, 0.3), clamp(p.y * 2.0, 0.0, 1.0));\ncol = mix(skyGradient, sunCol, sunMask) + gridCol * grid;"
+  },
+  {
+    "id": "P-39",
+    "name": "Japanese Great Wave",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float waveHeight = 0.25 [0.05, 0.6];\nparam float speed = 1.2 [0.1, 4.0];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nwaveY = sin(p.x * 5.0 - t * speed) * waveHeight + sin(p.x * 12.0 + t * speed * 0.7) * 0.06 - 0.05;\nfoam = sin(p.x * 35.0 - t * speed * 2.0) * 0.03;\nisWater = step(p.y, waveY);\nisFoam = step(p.y, waveY + foam) * (1.0 - isWater);\ndeepIndigo = vec3(0.06, 0.18, 0.38);\ncerulean = vec3(0.2, 0.55, 0.75);\nwhiteFoam = vec3(0.95, 0.98, 1.0);\nwaterCol = mix(deepIndigo, cerulean, clamp((p.y + 0.5) / 0.8, 0.0, 1.0));\nskyCream = vec3(0.92, 0.90, 0.82);\ncol = mix(skyCream, waterCol, isWater) + whiteFoam * isFoam;"
+  },
+  {
+    "id": "P-40",
+    "name": "Game of Life",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float every = 4.0 [1.0, 30.0];\nparam float seed = 0.3 [0.05, 0.6];\nstate float L = 0 [wrap];\nd = 1.0 / res;\nn = L(uv + vec2(d.x, 0.0)) + L(uv - vec2(d.x, 0.0)) + L(uv + vec2(0.0, d.y)) + L(uv - vec2(0.0, d.y)) + L(uv + d) + L(uv - d) + L(uv + vec2(d.x, -d.y)) + L(uv + vec2(-d.x, d.y));\nh = fract(sin(dot(uv, vec2(12.9898, 78.233))) * 43758.5453);\nfirst = 1.0 - step(0.5, age);\nborn = step(2.5, n) * (1.0 - step(3.5, n));\nlive = step(1.5, n) * (1.0 - step(3.5, n));\nnext = mix(born, live, L);\ntick = 1.0 - step(0.5 / every, fract(frame / every));\nL = mix(L, next, tick);\nL = mix(L, step(1.0 - seed, h), first);\ncol = vec3(L) * vec3(0.9, 1.0, 0.8) + (1.0 - L) * vec3(0.02, 0.03, 0.06);"
+  },
+  {
+    "id": "P-41",
+    "name": "Smooth Life (Lenia-lite)",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float mu = 0.22 [0.05, 0.4];\nparam float sigma = 0.06 [0.005, 0.15];\nparam float rate = 0.1 [0.01, 0.4];\nparam float radius = 8.0 [2.0, 14.0];\nparam float seed = 0.6 [0.1, 1.0];\nstate float A = 0 [wrap];\nd = 1.0 / res;\nr1 = radius * 0.5;\nr2 = radius;\nk = vec2(0.7071, 0.7071);\nu = A(uv + vec2(r1, 0.0) * d) + A(uv - vec2(r1, 0.0) * d) + A(uv + vec2(0.0, r1) * d) + A(uv - vec2(0.0, r1) * d) + A(uv + k * r1 * d) + A(uv - k * r1 * d) + A(uv + vec2(k.x, -k.y) * r1 * d) + A(uv + vec2(-k.x, k.y) * r1 * d) + A(uv + vec2(r2, 0.0) * d) + A(uv - vec2(r2, 0.0) * d) + A(uv + vec2(0.0, r2) * d) + A(uv - vec2(0.0, r2) * d) + A(uv + k * r2 * d) + A(uv - k * r2 * d) + A(uv + vec2(k.x, -k.y) * r2 * d) + A(uv + vec2(-k.x, k.y) * r2 * d);\nu = u / 16.0;\ng = 2.0 * exp(-((u - mu) * (u - mu)) / (2.0 * sigma * sigma)) - 1.0;\nh = 0.5 + 0.5 * sin(uv.x * 40.0 + 3.0 * sin(uv.y * 23.0)) * sin(uv.y * 37.0 + 2.0 * sin(uv.x * 29.0));\nfirst = 1.0 - step(0.5, age);\nA = clamp(A + rate * g, 0.0, 1.0);\nA = mix(A, h * h * seed, first);\ncol = vec3(A * 1.4, A * A * 2.0 + 0.03, 0.3 + A * 0.6);"
+  },
+  {
+    "id": "P-42",
+    "name": "Spiral Feedback Illusion",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float speed = 1.0 [0.0, 5.0];\nparam float freq = 10.0 [1.0, 30.0];\nparam float arms = 5.0 [1.0, 12.0];\nparam float warp = 1.0 [0.0, 3.0];\nparam float rate = 0.9 [0.5, 0.999];\nstate float A = 0 [wrap];\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nd = length(p);\nang = atan2(p.y, p.x);\nspiral = sin(ang * arms + d * freq - t * speed);\nfresh = step(0.0, spiral);\nprev = A(uv + p * warp * 0.05);\nA = clamp(fresh * 0.5 + prev * rate, 0.0, 1.0);\nbw = step(0.5, A);\ncol = vec3(bw);"
+  },
+  {
+    "id": "P-43",
+    "name": "Bouncing Boxes Collision",
+    "uses_time": true,
+    "uses_state": true,
+    "uses_image_input": false,
+    "in_scope": false,
+    "code": "param float speed = 1.0 [0.1, 3.0];\nparam float boxSize = 0.05 [0.02, 0.1];\nstate float posX = 0.15;\nstate float posY = 0.1;\nstate float velX = 0.35;\nstate float velY = 0.28;\npos = vec2(posX, posY);\nvel = vec2(velX, velY);\ns = boxSize;\nboundX = 0.5 * aspect - s;\nboundY = 0.5 - s;\nhitWallX = step(boundX, abs(pos.x + vel.x * dt * speed));\nhitWallY = step(boundY, abs(pos.y + vel.y * dt * speed));\nvel = vec2(vel.x * (1.0 - 2.0 * hitWallX), vel.y * (1.0 - 2.0 * hitWallY));\ncA = vec2(0.3 * sin(t * 0.9), 0.22 * cos(t * 1.3));\ncB = vec2(0.28 * cos(t * 0.7 + 1.0), 0.24 * sin(t * 1.1 + 2.0));\ncC = vec2(0.25 * sin(t * 1.4 + 3.0), 0.3 * cos(t * 0.6 + 1.5));\ncD = vec2(0.32 * cos(t * 0.5 + 2.5), 0.18 * sin(t * 1.6 + 0.5));\ncE = vec2(0.2 * sin(t * 1.1 + 4.0), 0.28 * cos(t * 0.8 + 3.5));\ncF = vec2(0.3 * cos(t * 1.3 + 1.7), 0.2 * sin(t * 0.9 + 2.9));\ncG = vec2(0.22 * sin(t * 0.8 + 0.3), 0.26 * cos(t * 1.5 + 1.2));\ncH = vec2(0.27 * cos(t * 1.0 + 3.3), 0.22 * sin(t * 1.2 + 0.8));\nhitA = step(abs(pos.x - cA.x), 2.0 * s) * step(abs(pos.y - cA.y), 2.0 * s);\nhitB = step(abs(pos.x - cB.x), 2.0 * s) * step(abs(pos.y - cB.y), 2.0 * s);\nhitC = step(abs(pos.x - cC.x), 2.0 * s) * step(abs(pos.y - cC.y), 2.0 * s);\nhitD = step(abs(pos.x - cD.x), 2.0 * s) * step(abs(pos.y - cD.y), 2.0 * s);\nhitE = step(abs(pos.x - cE.x), 2.0 * s) * step(abs(pos.y - cE.y), 2.0 * s);\nhitF = step(abs(pos.x - cF.x), 2.0 * s) * step(abs(pos.y - cF.y), 2.0 * s);\nhitG = step(abs(pos.x - cG.x), 2.0 * s) * step(abs(pos.y - cG.y), 2.0 * s);\nhitH = step(abs(pos.x - cH.x), 2.0 * s) * step(abs(pos.y - cH.y), 2.0 * s);\nsumHit = hitA + hitB + hitC + hitD + hitE + hitF + hitG + hitH;\nanyHit = step(0.5, sumHit);\nvel = vel * (1.0 - 2.0 * anyHit);\npos = pos + vel * dt * speed;\nposX = pos.x;\nposY = pos.y;\nvelX = vel.x;\nvelY = vel.y;\np = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);\nbox0 = step(max(abs(p.x - pos.x), abs(p.y - pos.y)), s);\nboxA = step(max(abs(p.x - cA.x), abs(p.y - cA.y)), s);\nboxB = step(max(abs(p.x - cB.x), abs(p.y - cB.y)), s);\nboxC = step(max(abs(p.x - cC.x), abs(p.y - cC.y)), s);\nboxD = step(max(abs(p.x - cD.x), abs(p.y - cD.y)), s);\nboxE = step(max(abs(p.x - cE.x), abs(p.y - cE.y)), s);\nboxF = step(max(abs(p.x - cF.x), abs(p.y - cF.y)), s);\nboxG = step(max(abs(p.x - cG.x), abs(p.y - cG.y)), s);\nboxH = step(max(abs(p.x - cH.x), abs(p.y - cH.y)), s);\nmask = clamp(box0 + boxA + boxB + boxC + boxD + boxE + boxF + boxG + boxH, 0.0, 1.0);\nbg = vec3(0.03, 0.03, 0.06);\nfg = vec3(0.95 - 0.5 * anyHit, 0.55 + 0.4 * anyHit, 0.85);\ncol = mix(bg, fg, mask);"
+  },
+  {
+    "id": "P-44",
+    "name": "Organic Liquid Warp",
+    "uses_time": true,
+    "uses_state": false,
+    "uses_image_input": false,
+    "in_scope": true,
+    "code": "param float scale = 3.0 [0.5, 8.0];\nparam float speed = 0.5 [0.05, 2.0];\nparam float warp = 1.5 [0.2, 4.0];\nparam float hue = 0.0 [0.0, 1.0];\np = vec2(uv.x * aspect, uv.y) * scale;\nw1 = vec2(sin(p.y * 1.3 + t * speed), cos(p.x * 1.1 - t * speed * 0.8));\np1 = p + w1 * warp;\nw2 = vec2(sin(p1.y * 1.7 - t * speed * 0.6), cos(p1.x * 1.5 + t * speed * 0.9));\np2 = p1 + w2 * warp * 0.6;\nw3 = vec2(sin(p2.y * 2.1 + t * speed * 1.1), cos(p2.x * 1.9 - t * speed * 0.7));\np3 = p2 + w3 * warp * 0.35;\nfield1 = sin(p3.x * 1.3 + p3.y * 0.7);\nfield2 = cos(p3.x * 0.6 - p3.y * 1.4 + t * speed * 0.3);\nliquid = field1 * 0.6 + field2 * 0.4;\npc = liquid * 0.5 + 0.5 + hue;\ncolA = vec3(0.5, 0.45, 0.55);\ncolB = vec3(0.45, 0.4, 0.5);\ncolC = vec3(1.0, 0.9, 0.7);\ncolD = vec3(0.1, 0.35, 0.55);\nbase = colA + colB * cos(6.283185 * (colC * pc + colD));\nhighlight = pow(clamp(liquid - 0.6, 0.0, 1.0) * 2.5, 3.0);\ncol = base + vec3(highlight);"
+  }
+]

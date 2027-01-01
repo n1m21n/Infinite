@@ -1,0 +1,41 @@
+group,kernel,fft_size,allocs_200blk,median_us_per_512blk,cpu_pct_budget,pass_alloc,pass_cpu_25pct
+shipped,"Low-pass",2048,0,124.990210,1.171783,1,1
+shipped,"Low-pass",8192,0,160.639790,1.505998,1,1
+shipped,"Gate",2048,0,126.623750,1.187098,1,1
+shipped,"Gate",8192,0,160.806875,1.507564,1,1
+shipped,"Freeze",2048,0,148.451665,1.391734,1,1
+shipped,"Freeze",8192,0,182.239375,1.708494,1,1
+shipped,"Octave up",2048,0,160.269165,1.502523,1,1
+shipped,"Octave up",8192,0,200.241455,1.877264,1,1
+shipped,"Freq shift",2048,0,154.818125,1.451420,1,1
+shipped,"Freq shift",8192,0,185.396665,1.738094,1,1
+shipped,"Flip",2048,0,159.023960,1.490850,1,1
+shipped,"Flip",8192,0,194.765625,1.825928,1,1
+shipped,"Robot / whisper",2048,0,136.535210,1.280018,1,1
+shipped,"Robot / whisper",8192,0,156.023545,1.462721,1,1
+shipped,"Cross-synth",2048,0,162.757920,1.525855,1,1
+shipped,"Cross-synth",8192,0,214.482710,2.010775,1,1
+heldout,"H01 Spectral Tilt EQ",2048,0,152.502710,1.429713,1,1
+heldout,"H01 Spectral Tilt EQ",8192,0,188.800000,1.770000,1,1
+heldout,"H02 Spectral Comb",2048,0,164.233540,1.539689,1,1
+heldout,"H02 Spectral Comb",8192,0,197.921875,1.855518,1,1
+heldout,"H03 Bin-Blur 5-tap",2048,0,198.026250,1.856496,1,1
+heldout,"H03 Bin-Blur 5-tap",8192,0,235.212500,2.205117,1,1
+heldout,"H04 Harmonic Exciter",2048,0,167.317710,1.568604,1,1
+heldout,"H04 Harmonic Exciter",8192,0,201.460210,1.888689,1,1
+heldout,"H05 Formant Warp",2048,0,142.221875,1.333330,1,1
+heldout,"H05 Formant Warp",8192,0,176.674580,1.656324,1,1
+heldout,"H06 Spectral Compressor",2048,0,137.785210,1.291736,1,1
+heldout,"H06 Spectral Compressor",8192,0,171.652500,1.609242,1,1
+heldout,"H07 Spectral Delay",2048,0,124.386875,1.166127,1,1
+heldout,"H07 Spectral Delay",8192,0,160.499585,1.504684,1,1
+heldout,"H08 Phase Scramble",2048,0,150.533955,1.411256,1,1
+heldout,"H08 Phase Scramble",8192,0,184.933960,1.733756,1,1
+heldout,"H09 Octave Down",2048,0,155.477500,1.457602,1,1
+heldout,"H09 Octave Down",8192,0,190.656250,1.787402,1,1
+heldout,"H10 Spectral Chorus",2048,0,169.020830,1.584570,1,1
+heldout,"H10 Spectral Chorus",8192,0,204.432705,1.916557,1,1
+heldout,"H11 Dual Bandpass",2048,0,210.590205,1.974283,1,1
+heldout,"H11 Dual Bandpass",8192,0,246.231460,2.308420,1,1
+heldout,"H12 Gate + Tilt + Blur",2048,0,202.982915,1.902965,1,1
+heldout,"H12 Gate + Tilt + Blur",8192,0,238.393750,2.234941,1,1

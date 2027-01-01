@@ -45,7 +45,7 @@
     gtag('js', new Date());
     gtag('config', 'G-ZC4TYX1WCL');
   </script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 4, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/one-meaning.html", "name": "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 4, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Infinite Research", "url": "https://infinitedevices.org/research/", "description": "Pre-registered technical reports, empirical DSP benchmarks, reproducible artifacts, and open compiler and physics problems from Infinite.", "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 8, "itemListElement": [{"@type": "ListItem", "position": 1, "url": "https://infinitedevices.org/research/ai-engine.html", "name": "AI Engine: task context and swarm coordination on bench_v3"}, {"@type": "ListItem", "position": 2, "url": "https://infinitedevices.org/research/natural-pitch.html", "name": "Natural vocal pitch correction"}, {"@type": "ListItem", "position": 3, "url": "https://infinitedevices.org/research/spectral-field.html", "name": "Spectral Field: A Lock-Free STFT Bin-Kernel VM with Automatic Phase-Mode Selection"}, {"@type": "ListItem", "position": 4, "url": "https://infinitedevices.org/research/flicker-free-pixels.html", "name": "Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels"}, {"@type": "ListItem", "position": 5, "url": "https://infinitedevices.org/research/one-meaning.html", "name": "One meaning: does the same line of Field give the same number as sound, as a pixel and as a point"}, {"@type": "ListItem", "position": 6, "url": "https://infinitedevices.org/research/saturating-loops.html", "name": "Saturating loops: stability certificates for modulated filters with saturation in the feedback"}, {"@type": "ListItem", "position": 7, "url": "https://infinitedevices.org/research/stable-modulation.html", "name": "Proven-stable modulation for Field filters"}, {"@type": "ListItem", "position": 8, "url": "https://infinitedevices.org/research/aliasing-aware-field.html", "name": "Aliasing-aware compilation for Field"}]}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Infinite", "item": "https://infinitedevices.org/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://infinitedevices.org/research/"}]}</script>
   <link rel="stylesheet" href="../system.css?v=1badfac9">
   <link rel="stylesheet" href="../neumo.css?v=5adfc8d6">
@@ -64,10 +64,78 @@
         <p class="bm-spec mono">Pre-registered studies · Pinned commits · Raw CSVs &amp; audio</p>
         <p class="lead">Empirical studies, compiler proofs, and honest negative results from building Infinite's audio, visual, and Field engines.</p>
         <div class="bm-actions">
-          <a class="btn btn-primary" href="one-meaning.html">Read Report 4</a>
+          <a class="btn btn-primary" href="ai-engine.html">Read Report 8</a>
           <a class="btn btn-ghost" href="../benchmarks.html">Engine benchmarks</a>
           <a class="btn btn-ghost" href="https://github.com/n1m21n/Infinite/blob/main/docs/research/RESEARCH_STANDARD.md" target="_blank" rel="noopener">Standard</a>
         </div>
+
+        <div class="kick chap">Technical Report 8 · 2027-01-01</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">H1 confirmed (C4 context: +25.6 pp dev, +7.4 pp held-out test)</span>
+            <span class="pill">H2 killed (C5 swarm ties single 6/10)</span>
+            <span class="pill">81 held-out bench_v3 tasks</span>
+          </div>
+          <h2><a href="ai-engine.html" style="color:inherit;text-decoration:none;">AI Engine: task context and swarm coordination on bench_v3</a></h2>
+          <p>Evaluated across 39 dev tasks (Haiku 5.5), 81 unseen held-out bench_v3 test tasks (Gemini Hydrogen Medium), and a 10-task multi-domain audio-visual A/B suite. Injecting structured C4 task context (live patch state, node map, worked example) confirms H1 across both model families (+25.6 pp on Haiku dev; 67.9% &rarr; 75.3% pass, 76.5% &rarr; 85.2% compile, 0.726 &rarr; 0.815 closeness on Hydrogen Medium held-out test). C5 multi-agent swarm (H2) is killed: it ties a single agent at 6/10 (1.04&times; latency) because all 4 shared failures stem from missing node-type aliases rather than prompt complexity.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="ai-engine.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="ai-engine.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="ai-engine/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/main/docs/research/ai-engine" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
+
+        <div class="kick chap">Technical Report 7 · 2026-12-03</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">H1 confirmed (1.58 c vs. Key-Snap 11.86 c)</span>
+            <span class="pill">Held notes 4.17 c · 0.00 unvoiced gate viol</span>
+            <span class="pill">80 VocalSet clips (40 held-out)</span>
+          </div>
+          <h2><a href="natural-pitch.html" style="color:inherit;text-decoration:none;">Natural vocal pitch correction</a></h2>
+          <p>Evaluated across 80 VocalSet singing clips (40 tuning + 40 held-out singers). Single-ratio F0 shifting keeps partials harmonic (1.58 cents vs. 11.86 cents for Key-Snap), Dynamic Pitch Warping tunes held notes to 4.17 cents with vibrato ratio 1.00 and half Key-Snap's motion error, and the voicing gate makes 0.00 false corrections on unvoiced frames. TD-PSOLA formant distance (2.12&ndash;2.17 dB at &plusmn;4 st) and vocal-fry F0 errors (2.15&ndash;2.93%) miss their bars narrowly; live C++ port and blind listening remain open.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="natural-pitch.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="natural-pitch.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="natural-pitch/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/be767fc5e248f6536fa33d93e01f369d1ed300b5/docs/research/natural-pitch" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
+
+        <div class="kick chap">Technical Report 6 · 2027-01-01</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">H1 &amp; H2 confirmed (137&ndash;152 dB SNR, 0 allocs)</span>
+            <span class="pill">1.17%&ndash;2.31% stereo CPU across 20 kernels</span>
+            <span class="pill">H3 failed &mdash; caught transient-smearing bug</span>
+          </div>
+          <h2><a href="spectral-field.html" style="color:inherit;text-decoration:none;">Spectral Field: A Lock-Free STFT Bin-Kernel VM with Automatic Phase-Mode Selection</a></h2>
+          <p>Evaluated across all 5 FFT sizes (512&ndash;8192), 16 consecutive EBU SQAM external dry stems, and 20 spectral Field kernels (8 shipped + 12 held-out). Identity reconstruction achieves 137.1&ndash;138.8 dB SNR on external stems (H1 confirmed), and ProcessBlock executes with 0 heap allocations at 1.17%&ndash;2.31% stereo CPU (H2 confirmed). The H3 transient ablation failed on all 16 stems (median r = 0.6794 locked vs. 0.9778 raw) and caught a real flat-phase peak-locking bug in SpectralFieldEngine.cpp that smeared drum attacks.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="spectral-field.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="spectral-field.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="spectral-field/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/ce9c7526f/docs/research/spectral-field" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
+
+        <div class="kick chap">Technical Report 5 · 2027-01-01</div>
+        <article class="bm-card">
+          <div class="chips" style="margin-bottom:12px;">
+            <span class="pill">H1 confirmed on blind set B (92.75%, &rho; = 0.8023)</span>
+            <span class="pill">H4 blind eye test killed (8 / 20)</span>
+            <span class="pill">Published as a negative result</span>
+          </div>
+          <h2><a href="flicker-free-pixels.html" style="color:inherit;text-decoration:none;">Flicker-free music-driven visuals: predicting temporal aliasing in Field Pixel kernels</a></h2>
+          <p>Can a static compiler pass predict temporal flicker in procedural Field Pixel shaders and pick the cheapest shutter factor automatically? Static interval and jump-crossing analysis confirms H1 on 200 unseen blind kernels (92.75% right or +1, 0.24% under, &rho; = 0.8023) and saves 44.5% 1080p GPU time on real shipped presets, while reading upstream modulators drops under-prediction from 19.3% to 0.0%. Yet in the 20-pair blind viewing test at 24 fps (H4), the 360&deg; box shutter lost (8 / 20, p = 0.8684): averaging fast high-contrast stripes washes them into flat grey while milder pairs look indistinguishable. Closed as killed with zero app-code changes.</p>
+          <div class="bm-actions">
+            <a class="btn btn-primary btn-sm" href="flicker-free-pixels.html">Read report</a>
+            <a class="btn btn-ghost btn-sm" href="flicker-free-pixels.pdf">PDF</a>
+            <a class="btn btn-ghost btn-sm" href="flicker-free-pixels/data/provenance.json">Provenance JSON</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/d27e63f48/docs/research/flicker-free-pixels" target="_blank" rel="noopener">Code &amp; data</a>
+          </div>
+        </article>
 
         <div class="kick chap">Technical Report 4 · 2026-12-29</div>
         <article class="bm-card">
@@ -166,10 +234,10 @@
         <div class="kick chap">Active &amp; Open Problems</div>
         <div class="bm-cards">
           <div class="bm-card">
-            <h3>Spectral Field Evaluation</h3>
-            <p>Pre-registered benchmarks for identity round-trip SNR, zero-alloc audio-thread execution, and Laroche&ndash;Dolson phase locking across FFT sizes 512&ndash;8192.</p>
+            <h3>Scalp EEG Prior-Free Pixels</h3>
+            <p>Pre-registered study testing whether live scalp EEG signals can drive procedural Field Pixel shaders without pre-trained generative priors.</p>
             <div class="bm-actions">
-              <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/main/docs/research/spectral-field" target="_blank" rel="noopener">Pre-registration</a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/n1m21n/Infinite/tree/main/docs/research/eeg-prior-free-pixels" target="_blank" rel="noopener">Pre-registration</a>
             </div>
           </div>
           <div class="bm-card">
@@ -309,6 +377,6 @@
   <script src="../search.js?v=d89de447" defer></script>
   <script src="../share.js?v=ad5e5392" defer></script>
   <script src="../bird.js?v=99c0f0cb" defer></script>
-  <script src="../fc-widget.js?v=f1f698c1" defer></script>
+  <script src="../fc-widget.js?v=8ec831cb" defer></script>
 </body>
 </html>
