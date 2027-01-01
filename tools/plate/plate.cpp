@@ -3,10 +3,14 @@
 //   g++ -std=c++17 -O3 -I src tools/plate/plate.cpp -o plate
 //   ./plate bench            CPU per voice against mode count, at 48 kHz
 //   ./plate check            energy, stability and hit-strength checks (exit 1 on failure)
+//   ./plate dome-check       the same for the domed plate, plus its frequencies
+//   ./plate dome-bench       CPU per voice of the domed plate
 //   ./plate render OUT.wav FORCE [MODES] [BASEHZ]
 
+#include "audio/dsp/DomeKernel.h"
 #include "audio/dsp/PlateKernel.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -273,6 +277,120 @@ int Check()
    std::printf(failed ? "%d checks FAILED\n" : "all checks passed\n", failed);
    return failed ? 1 : 0;
 }
+// The domed plate: does it agree with published free-plate values, keep its energy, survive any
+// hit, and what does it cost.
+int DomeCheck()
+{
+   int failed = 0;
+   auto check = [&](bool ok, const char* what, double value)
+   {
+      std::printf("%s  %-52s %g\n", ok ? "ok  " : "FAIL", what, value);
+      failed += !ok;
+   };
+   {
+      // Flat, free rim, nu = 0.33: lambda^2 as tabulated by Leissa.
+      DomeDsp::Config c;
+      c.dome = 0.0;
+      c.modes = 40;
+      DomeDsp::Shell s;
+      s.Build(c);
+      std::vector<double> v(s.lambda2, s.lambda2 + s.modes);
+      std::sort(v.begin(), v.end());
+      const double want[] = { 5.262, 5.262, 9.076, 12.244, 12.244, 20.52, 20.52, 21.53 };
+      double worst = 0.0;
+      for (int i = 0; i < 8; i++)
+         worst = std::max(worst, std::fabs(v[i] / want[i] - 1.0));
+      check(worst < 0.005, "a flat free plate has the tabulated frequencies", worst);
+   }
+   for (double dome : { 0.0, 5.0, 15.0 })
+   {
+      DomeDsp::Config c;
+      c.dome = dome;
+      c.modes = 100;
+      DomeDsp::Shell s;
+      s.Build(c);
+      auto d = std::make_unique<DomeDsp::Dome>();
+      std::vector<float> pl((size_t)DomeDsp::kMaxModes);
+      // No loss: the energy stays put.
+      for (double force : { 0.05, 1.0 })
+      {
+         d->Setup(&s, 48000.0);
+         d->Tune(100.0, 1e9, 1e9, 20000.0);
+         d->Pickup(pl.data(), 0.82f, 1.0f);
+         d->Hit(force, 0.6, 0.7f, 0.3f);
+         float l, r;
+         for (int i = 0; i < 960; i++)
+            d->Step(pl.data(), pl.data(), l, r);
+         const double e0 = d->Energy();
+         double worst = 0.0;
+         for (int i = 0; i < 48000; i++)
+         {
+            d->Step(pl.data(), pl.data(), l, r);
+            if (i % 100 == 0)
+               worst = std::max(worst, std::fabs(d->Energy() / e0 - 1.0));
+         }
+         std::printf("      dome %g force %g\n", dome, force);
+         check(worst < 0.03, "lossless energy drifts by less than 3 %", worst);
+      }
+      // No pitch, rate or strength may blow up (the guard catching it counts as a failure).
+      int bad = 0;
+      for (double rate : { 44100.0, 48000.0, 96000.0 })
+         for (double hz : { 25.0, 50.0, 100.0, 200.0, 400.0, 600.0 })
+            for (double force : { 2.0, 8.0, 30.0, 100.0 })
+            {
+               d->Setup(&s, rate);
+               d->Tune(hz, 6.0, 1.5, 20000.0);
+               d->Pickup(pl.data(), 0.82f, 1.0f);
+               float l, r;
+               double peak = 0.0;
+               for (int hit = 0; hit < 5; hit++)
+               {
+                  d->Hit(force, hit % 2 ? 0.11 : 1.0, 0.7f, 0.3f);
+                  for (int i = 0; i < (int)(rate * (hit == 4 ? 0.3 : 0.05)); i++)
+                  {
+                     d->Step(pl.data(), pl.data(), l, r);
+                     peak = std::max(peak, (double)std::fabs(l));
+                  }
+               }
+               bad += d->Guarded() > 0 || !(peak < 1e4) || d->Quiet();
+            }
+      std::printf("      dome %g\n", dome);
+      check(bad == 0, "no pitch, rate or strength blows up (cases)", bad);
+   }
+   std::printf(failed ? "%d checks FAILED\n" : "all checks passed\n", failed);
+   return failed ? 1 : 0;
+}
+
+int DomeBench()
+{
+   std::printf("modes  couplings  build s   %%core (2 s after a hard hit)\n");
+   for (int want : { 60, 80, 90, 100, 120 })
+   {
+      DomeDsp::Config c;
+      c.dome = 8.0;
+      c.modes = want;
+      c.prune = 0.02;
+      const auto b0 = std::chrono::steady_clock::now();
+      DomeDsp::Shell s;
+      s.Build(c);
+      const double build = std::chrono::duration<double>(std::chrono::steady_clock::now() - b0).count();
+      auto d = std::make_unique<DomeDsp::Dome>();
+      std::vector<float> pl((size_t)DomeDsp::kMaxModes);
+      d->Setup(&s, 48000.0);
+      d->Tune(100.0, 6.0, 1.5, 20000.0);
+      d->Pickup(pl.data(), 0.82f, 1.0f);
+      d->Hit(4.0, 0.5, 0.7f, 0.3f);
+      float l = 0.0f, r = 0.0f;
+      const auto t0 = std::chrono::steady_clock::now();
+      for (int i = 0; i < 96000; i++)
+         d->Step(pl.data(), pl.data(), l, r);
+      const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+      std::printf("%5d  %9zu  %7.2f   %8.2f\n", s.modes, s.Couplings(), build, 50.0 * sec);
+      if (!std::isfinite(l))
+         return 1;
+   }
+   return 0;
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -282,6 +400,10 @@ int main(int argc, char** argv)
       return Bench();
    if (mode == "check")
       return Check();
+   if (mode == "dome-check")
+      return DomeCheck();
+   if (mode == "dome-bench")
+      return DomeBench();
    if (mode == "render" && argc > 3)
    {
       Config c;
