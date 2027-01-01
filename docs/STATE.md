@@ -56,7 +56,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Four published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`), `flicker-free-pixels` closed (`killed`: H1 pass on blind B, H2/H3/H4 fail as registered), standard, and template; `tools/research/research_lint.py` passes **11/11** | Open studies: `natural-pitch` (validated, unpublished), `spectral-field` (Phase 0 complete), `eeg-prior-free-pixels` (pre-registered), `ai-engine` (measuring), `proof-of-done` (framing) | Advance `spectral-field` Phase 1 or publish `natural-pitch` / `flicker-free-pixels` web note |
+| Five published studies (`aliasing-aware-field`, `stable-modulation`, `saturating-loops`, `one-meaning`, `flicker-free-pixels`), `spectral-field` Phase 1 validated (H1 & H2 PASS; H3 FAIL — caught flat-phase peak-locking transient-smearing bug in `SpectralFieldEngine.cpp:314–316`), standard, and template; `tools/research/research_lint.py` passes **11/11** | Open studies: `natural-pitch` (validated, unpublished), `spectral-field` (ready for Phase 2 publish + engine fix), `eeg-prior-free-pixels` (pre-registered), `ai-engine` (measuring), `proof-of-done` (framing) | Fix `SpectralFieldEngine.cpp:314–316` rigid phase locking & publish `spectral-field` |
 
 ## Plans
 

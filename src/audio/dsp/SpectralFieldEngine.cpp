@@ -281,7 +281,7 @@ void SpectralFieldEngine::Frame(Channel& c, int ch, const Field::SampleProgram* 
       // Identity phase locking over each run of moved bins: every bin takes
       // its region's peak phase (zero-phase framing makes a sinusoid's
       // main-lobe bins share one phase).
-      int k = 0;
+      int k = mPhaseLocking ? 0 : mBins;
       while (k < mBins)
       {
          if (c.moved[k] != 1) { k++; continue; }
