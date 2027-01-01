@@ -1618,10 +1618,10 @@ namespace
    class TestPlate : public IGeometrySource
    {
    public:
-      explicit TestPlate(float width = 1.5f) { Set(width); }
+      explicit TestPlate(float width = 1.5f, int nx = 30, int ny = 20) : mNx(nx), mNy(ny) { Set(width); }
       void Set(float width)
       {
-         const int nx = 30, ny = 20;
+         const int nx = mNx, ny = mNy;
          mMesh.vertices.assign((size_t)(nx + 1) * (ny + 1), Vertex());
          mMesh.indices.clear();
          for (int j = 0; j <= ny; j++)
@@ -1644,6 +1644,7 @@ namespace
       Mat4 GetModelMatrix() const override { return Mat4::Scale(scale, scale, scale); }
       Material GetMaterial() const override { return Material(); }
       float scale = 1.0f;
+      int mNx, mNy;
 
    private:
       Mesh mMesh;
@@ -1855,7 +1856,7 @@ namespace
       // Shape tuning: a Transform's scale on a plate; one target set it can reach and one it cannot.
       {
          auto run = [&](float t2, float t3, float& worst, bool& reached, int& evals) {
-            TestPlate plate(1.0f);
+            TestPlate plate(1.0f, 15, 10); // coarse: the search solves dozens of shapes, slow under sanitizers
             GeometryOpNode transform;
             transform.op = GeometryOpNode::kTransform;
             transform.offsetX = 0.0f;
@@ -1864,7 +1865,9 @@ namespace
             node.geometry = &transform;
             const float targets[3] = { 200.0f, t2, t3 };
             ShapeTune tune(node, targets, t3 > 0.0f ? 3 : 2);
-            for (int frame = 1; frame < 20000 && tune.Running(); frame++)
+            // A wall-clock limit, not a frame count: a solve is ~20x slower under sanitizers.
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(100);
+            for (int frame = 1; tune.Running() && std::chrono::steady_clock::now() < deadline; frame++)
             {
                transform.CookIfNeeded(frame);
                tune.Step(node);
