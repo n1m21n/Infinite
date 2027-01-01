@@ -1,0 +1,93 @@
+infinite-patch 1
+# Shape Resonator: a plate stretched while it rings.
+# band Sound
+node 1 Notes Random Note Generator
+  id notes
+  pos 0 680
+  i scale minor pentatonic
+  i root D
+  i rangeLow 50
+  i rangeHigh 74
+  f rateBeats 1
+end
+node 2 Synths Analog
+  id pluck
+  pos 480 680
+  i wave1 square
+  f cutoff 3000
+  f attack 1
+  f decay 60
+  f sustain 0
+  f release 40
+  f volume 0.25
+end
+node 3 3D Plane
+  id plate
+  pos 0 0
+  i detail 20
+end
+node 4 3D Transform
+  id stretch
+  pos 460 0
+end
+node 5 AudioEffects Shape Resonator
+  id body
+  pos 1340 846
+  f decay 3
+  f damping 0.35
+  f modes 16
+  f mix 0.85
+  f tune 220
+  f sizePitch 1
+end
+node 6 Modulators LFO
+  id sweep
+  pos 0 2006
+  f rateBeats 16
+end
+node 7 3D Camera
+  id cam
+  pos 920 0
+  f distance 3.2
+  f elevation 38
+  f orbitPerBeat 0.05
+end
+node 8 3D Light
+  id sun
+  pos 1380 0
+end
+node 9 3D Render 3D
+  id view
+  pos 1840 0
+end
+node 10 Utility Output
+  id out
+  pos 2360 0
+end
+node 11 Utility Audio Out
+  id speakers
+  pos 1960 680
+end
+node 12 Compositing Comment
+  pos 1340 680
+  s text A flat plate rings while an LFO stretches it. Size changes pitch is on, so a longer plate sounds lower. The modes are followed while the shape moves, so a ringing note bends instead of restarting.
+  f width 320
+  f height 130
+end
+node 13 Compositing Comment
+  pos 0 1840
+  s text Move the LFO rate, or swap the LFO for a Macro Knob to stretch the plate by hand.
+  f width 320
+  f height 130
+end
+note pluck 0 notes
+aud body 0 pluck
+geo stretch 0 plate
+geo body 1 stretch
+mod stretch scaleX sweep 0 0 1 0.5 0.7 2.2
+geo view 0 stretch
+geo view camera cam
+geo view light_1 sun
+cable out 0 view
+aud out 1 body
+aud speakers 0 body

@@ -127,6 +127,8 @@ check_verdict INFINITE_CHORDPROGTEST "CHORDPROGTEST ALL OK"
 # The modelled instruments: tuning, silence, runaway, loudness by sample rate, note timing.
 check_verdict INFINITE_STRINGTEST "STRINGTEST OK"
 check_verdict INFINITE_PHYSMODELTEST "PHYSMODELTEST OK"
+# Shape Resonator: mode solver, tracking a moving shape against the full solve, morph clicks, tuning.
+check_verdict INFINITE_SHAPERESONATORTEST "SHAPERESONATORTEST OK"
 
 # Exported-movie A/V sync: pure arithmetic over the same pacing both
 # recorders' PTS depend on, so it runs headless here as well as on macOS -
