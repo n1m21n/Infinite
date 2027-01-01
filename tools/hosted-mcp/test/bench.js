@@ -47,6 +47,7 @@ const PICTURES = {
     const res = await client.callTool({ name: tool, arguments: args }, { timeout: 200000 });
     const ms = Math.round(performance.now() - t);
     const out = JSON.parse(res.content[0].text);
+    for (const url of Object.values(out.download || {}).slice(0, 1)) await (await fetch(url)).arrayBuffer();
     const note = res.isError ? `FAILED ${out.error} ${JSON.stringify(out.problems || "").slice(0, 200)}` : `${Math.round(out.bytes / 1024)} KB`;
     console.log(`RESULT\t${kind}\t${name}\t${ms}\t${note}`);
   };
