@@ -1,7 +1,7 @@
 ---
 title: "Spectral Field: A Lock-Free STFT Bin-Kernel VM with Automatic Phase-Mode Selection"
 slug: "spectral-field"
-status: "validated"
+status: "published"
 owner: "namansoni"
 date: "2026-11-21"
 prior_art: "docs/prior-art/2027-01-01-spectral-field.md"
@@ -40,7 +40,7 @@ commit_sha: "6ad05eb5176d77cd1d9dd68f9b8136c4fa036bdf"
 - [x] **Implementation:** `SpectralFieldEngine`, `AudioSpectralFieldNode`, `SpectralFieldTests.cpp` (`INFINITE_SPECTRALFIELDTEST=1`).
 - [x] **Phase 0 (Prior Art & Baseline Export):** Prior-art survey written (`docs/prior-art/2027-01-01-spectral-field.md`); `scripts/run_all.sh` + `scripts/parse_bench.py` export `data/spectral-bench.csv`, `data/spectral-bench.log`, and `data/provenance.json` on the existing 3-size noise/preset rig.
 - [x] **Phase 1 (Full H1 Grid, Held-Out & H3 Ablation):** Built `scripts/spectral_phase1_bench.cpp` (linked directly against production `SpectralFieldEngine.cpp` + `BackendRegister.cpp`), `scripts/fetch_stems.sh` (16 consecutive EBU SQAM dry plucked/percussion/keyboard stems, tracks 25–40), and `scripts/score_phase1.py`. Scored H1 (**PASS**), H2 (**PASS**), and H3 (**FAIL** — caught flat-phase peak-locking transient-smearing bug in `SpectralFieldEngine.cpp:314–316`).
-- [ ] **Phase 2 (Publish):** Build Web Lab Note (`website/research/spectral-field.html` + PDF) and fix `SpectralFieldEngine.cpp:314–316` in a follow-up engineering PR.
+- [x] **Phase 2 (Publish):** Published interactive Web Lab Note (`website/research/spectral-field.html`), 556 KB PDF (`website/research/spectral-field.pdf`), and raw data under `website/research/spectral-field/data/`. Next: fix `SpectralFieldEngine.cpp:314–316` in an engineering PR.
 
 ## 5. Results & Observations
 

@@ -1,0 +1,38 @@
+{
+  "_comment": "Sources verified in docs/prior-art/2027-01-01-spectral-field.md and EBU Tech 3253.",
+  "laroche1999": {
+    "authors": "J. Laroche and M. Dolson",
+    "title": "Improved phase vocoder time-scale modification of audio",
+    "venue": "IEEE Transactions on Speech and Audio Processing, 7(3):323-332",
+    "year": "1999",
+    "url": "https://doi.org/10.1109/89.759041"
+  },
+  "maxpfft": {
+    "authors": "Cycling '74",
+    "title": "pfft~ and gen~ inside pfft~ Reference Documentation",
+    "venue": "Max/MSP Official Documentation",
+    "year": "2026",
+    "url": "https://docs.cycling74.com/reference/pfft~/"
+  },
+  "csoundpvs": {
+    "authors": "R. Dobson and V. Lazzarini",
+    "title": "Streaming Phase Vocoder Opcodes (pvs / fsig)",
+    "venue": "The Canonical Csound Reference Manual",
+    "year": "2026",
+    "url": "https://csound.com/docs/manual/SpectralRealTime.html"
+  },
+  "scpvcalc": {
+    "authors": "SuperCollider Community",
+    "title": "PV_ChainUGen (pvcalc / pvcollect / UnpackFFT)",
+    "venue": "SuperCollider Official Documentation",
+    "year": "2026",
+    "url": "https://doc.sccode.org/Classes/PV_ChainUGen.html"
+  },
+  "ebusqam": {
+    "authors": "European Broadcasting Union",
+    "title": "Sound Quality Assessment Material (SQAM) Recordings for Subjective Tests",
+    "venue": "EBU Tech 3253",
+    "year": "2008",
+    "url": "https://tech.ebu.ch/publications/sqamcd"
+  }
+}
