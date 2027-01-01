@@ -356,7 +356,7 @@ bool RunOneSongTest()
             std::printf("ONESONGTEST   %s seed %d: %s", SampleStyles::PartName(part), seed, said.c_str());
             if (heard)
                std::printf(", middle C sounds %+.0f cents from C", off);
-            std::printf("\n");
+            std::printf(" [pitch %g finetune %g start %g end %g loop %d]\n", sampler->pitch, sampler->finetune, sampler->start, sampler->end, sampler->loop ? 1 : 0);
          }
       std::filesystem::remove(path);
       std::printf("ONESONGTEST   %d made, %d tuned, %d looped, %d in tune\n", made, tuned, looped, inTune);
