@@ -1,0 +1,31 @@
+[SPECTRALFIELDTEST] Spectral Field, 48 kHz, block 512
+  0 identity 512         OK    error -139.0 dB, latency 512
+  0b identity 512        OK    error -139.0 dB, latency 512
+  0 identity 2048        OK    error -138.6 dB, latency 2048
+  0b identity 2048       OK    error -138.6 dB, latency 2048
+  0 identity 8192        OK    error -138.2 dB, latency 8192
+  0b identity 8192       OK    error -138.2 dB, latency 8192
+  1 low-pass             OK    >=2.5k -128.8 dB re input
+  2 gate                 OK    noise leak -83.3 dBFS (noise in -60.0); sine skirt trimmed -61.8, total residual -61.8
+  3 freeze               OK    frame-to-frame max 0.103 dB over 184 frames, level -15.3 dB, pitch 440.0 Hz
+  4 octave up            OK    peak 880.0 Hz, 440 Hz at -105.1 dB
+  5 freq shift           OK    peak 1200.0 Hz
+  6 flip                 OK    centroid in 331, out 23612, want 23669 Hz
+  7 robot                OK    autocorr at lag 512 = 1.000
+  7 whisper              OK    flatness 3.50e-07 -> 1.98e-03 (x5646.9)
+  8 cross-synth          OK    envelope r 0.992, pitch 220.2 Hz (ac 0.81)
+  mix 0 = dry            OK    error -3029.4 dB
+  size -> latency        OK    2048 -> 8192
+  bad compile            OK    refused 1, max diff 0
+  no allocation          OK    200 stereo blocks x 3 presets
+  CPU, stereo, us per 512-sample block (10.67 ms budget):
+    Low-pass           2048:   193.1 us (1.81%)   8192:   203.2 us (1.91%)
+    Gate               2048:   197.9 us (1.86%)   8192:   213.0 us (2.00%)
+    Freeze             2048:   201.3 us (1.89%)   8192:   219.9 us (2.06%)
+    Octave up          2048:   204.5 us (1.92%)   8192:   219.0 us (2.05%)
+    Freq shift         2048:   200.2 us (1.88%)   8192:   220.8 us (2.07%)
+    Flip               2048:   214.7 us (2.01%)   8192:   231.7 us (2.17%)
+    Robot / whisper    2048:   175.2 us (1.64%)   8192:   191.4 us (1.79%)
+    Cross-synth        2048:   242.2 us (2.27%)   8192:   271.1 us (2.54%)
+  cpu low-pass 2048      OK    1.81% of one core, stereo
+INFINITE_SPECTRALFIELDTEST: OK (0 failures)

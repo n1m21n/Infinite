@@ -1,0 +1,14 @@
+{
+  "date": "2027-01-01",
+  "judge": "owner (namansoni)",
+  "protocol": "20-pair blind A/B at 24 fps, randomized sides (seed 20261125), 1 trial loaded at a time on localhost",
+  "score": 8,
+  "total": 20,
+  "pass_bar": 15,
+  "binomial_p_one_sided": 0.8684,
+  "verdict": "FAIL",
+  "owner_notes": [
+    "Many pairs looked visually indistinguishable to the human eye at 24 fps.",
+    "On very fast high-contrast patterns (e.g., Trial 20, B-115, -8.86 dB at F=1), the 360-degree linear-light box shutter (F=16) averaged the moving black/white vertical bars into near-flat grey, whereas point sampling (F=1) preserved crisp contrast."
+  ]
+}

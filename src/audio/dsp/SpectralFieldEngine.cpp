@@ -278,10 +278,19 @@ void SpectralFieldEngine::Frame(Channel& c, int ch, const Field::SampleProgram* 
             c.outPhase[k] = (float)ph + flip;
          }
       }
-      // Identity phase locking over each run of moved bins: every bin takes
-      // its region's peak phase (zero-phase framing makes a sinusoid's
-      // main-lobe bins share one phase).
-      int k = 0;
+      // Advance synthesis phase for moved bins before peak locking so each bin
+      // keeps an uncorrupted phase accumulator across frames.
+      for (int k = 0; k < mBins; k++)
+         c.synthPhase[k] = (double)c.outPhase[k];
+
+      // Coherent tonal identity phase locking (Laroche & Dolson 1999):
+      // Under zero-phase Hann framing, a stationary sinusoid's main lobe spans
+      // at most +-2 bins around its peak and shares the peak's instantaneous
+      // frequency. Restricting locking to coherent main-lobe bins preserves
+      // tonal phase coherence without flattening the linear phase ramp
+      // (group delay) of broadband percussive transients.
+      int k = mPhaseLocking ? 0 : mBins;
+      const float coherentTolHz = 0.75f * binhz;
       while (k < mBins)
       {
          if (c.moved[k] != 1) { k++; continue; }
@@ -312,15 +321,21 @@ void SpectralFieldEngine::Frame(Channel& c, int ch, const Field::SampleProgram* 
                if (hi == mPeaks[(size_t)pi + 1]) hi--;
             }
             const float php = c.outPhase[p];
-            for (int j = lo; j <= hi; j++)
-               c.outPhase[j] = php;
+            const float fp = c.outFreq[p];
+            const int jLo = std::max(lo, p - 2);
+            const int jHi = std::min(hi, p + 2);
+            for (int j = jLo; j <= jHi; j++)
+               if (std::fabs(c.outFreq[j] - fp) <= coherentTolHz)
+                  c.outPhase[j] = php;
             lo = hi + 1;
          }
       }
    }
-
-   for (int k = 0; k < mBins; k++)
-      c.synthPhase[k] = (double)c.outPhase[k];
+   else
+   {
+      for (int k = 0; k < mBins; k++)
+         c.synthPhase[k] = (double)c.outPhase[k];
+   }
 
    // Rebuild the packed spectrum at DFT scale, inverse, window, overlap-add.
    const int n2 = mSize / 2;

@@ -1,0 +1,39 @@
+{
+  "H1": {
+    "synthetic_rows": 30,
+    "synthetic_min_snr_db": 136.94,
+    "synthetic_max_snr_db": 152.01,
+    "synthetic_pass": true,
+    "external_stems": 16,
+    "external_rows": 160,
+    "external_min_snr_db": 137.07,
+    "external_max_snr_db": 138.75,
+    "external_pass": true,
+    "verdict": "PASS"
+  },
+  "H2": {
+    "shipped_kernels": 8,
+    "heldout_kernels": 12,
+    "max_allocs_200blk": 0,
+    "shipped_cpu_pct_range": [
+      1.17,
+      2.01
+    ],
+    "heldout_cpu_pct_range": [
+      1.17,
+      2.31
+    ],
+    "verdict": "PASS"
+  },
+  "H3": {
+    "n_stems": 16,
+    "n_positive": 0,
+    "median_r_locked": 0.6794,
+    "median_r_raw": 0.9778,
+    "median_diff": -0.2804,
+    "mean_diff": -0.2866,
+    "wilcoxon_w_plus": 0,
+    "wilcoxon_p_one_sided": 1.0,
+    "verdict": "FAIL"
+  }
+}

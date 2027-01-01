@@ -1,0 +1,18 @@
+{
+  "commit_sha": "4420527bbfdb0cb6ade45a08830ffcc8f3901d00",
+  "commit_note": "c1-reference-dev.json and c1-haiku-dev.json committed at bb15539b6bc636aaf118b87218c5405b99528328; c1-haiku-dev-c4base.json and c1-haiku-dev-c4.json committed at bd6219eb0e2239d6eaa0c09830ba643428367d94; c5-swarm-ab.json committed at 4420527bbfdb0cb6ade45a08830ffcc8f3901d00.",
+  "timestamp_utc": "2026-12-02T08:11:31Z",
+  "os": "macOS arm64",
+  "cpu": "Apple M2, 8 cores, 8 GB RAM",
+  "compiler": "Apple clang (Infinite build-dev)",
+  "build_flags": "scripts/ibuild.py build --mode dev",
+  "command": "python3 tools/ai-engine/c1_bench.py [--context]; python3 tools/ai-engine/c5_swarm.py",
+  "seed": 0,
+  "outputs": [
+    "c1-reference-dev.json",
+    "c1-haiku-dev.json",
+    "c1-haiku-dev-c4base.json",
+    "c1-haiku-dev-c4.json",
+    "c5-swarm-ab.json"
+  ]
+}

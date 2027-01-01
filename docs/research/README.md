@@ -9,6 +9,10 @@ Rules: [RESEARCH_STANDARD.md](RESEARCH_STANDARD.md). Template: [_template](_temp
 | [Aliasing-aware compilation for Field](aliasing-aware-field/README.md) | oversample only the kernels that need it | published as a negative result |
 | [Proven-stable modulation](stable-modulation/README.md) | prove user-written modulated filters cannot blow up | published |
 | [Stability certificates for saturating loops](saturating-loops/README.md) | the same with saturation in the feedback | published |
+| [One meaning](one-meaning/README.md) | does one line of Field give the same number as sound, pixel and point | published |
+| [Flicker-free music-driven visuals](flicker-free-pixels/README.md) | predict temporal flicker in Field Pixel kernels and pick a shutter | published as a negative result |
+| [Spectral Field](spectral-field/README.md) | lock-free STFT bin-kernel VM with automatic phase-mode selection | published |
+| [Natural vocal pitch correction](natural-pitch/README.md) | tune a solo vocal onto the note while keeping vibrato, scoops and formants | published |
 
 This index lists published studies only.
 

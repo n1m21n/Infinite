@@ -181,9 +181,9 @@
         </div>
         <!-- steps:mac -->
         <ol class="dl-steps">
-          <li>Open <b>Infinite.dmg</b> and drag <b>Infinite</b> into <b>Applications</b>.</li>
-          <li>First launch: macOS says it cannot check it. Click <b>Done</b>, then open <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
-          <li>Open Infinite and press Play. Or install with Homebrew: <code>brew install --cask n1m21n/tap/infinite</code>.</li>
+          <li>Double-click <b>Infinite.pkg</b>. macOS says it cannot check it: click <b>Done</b>.</li>
+          <li>Open <b>System Settings › Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b> next to Infinite.pkg.</li>
+          <li>In the installer, read the Welcome and Terms, then tick what to add: <b>Infinite app</b>, <b>VST3</b>, <b>AU</b>. No admin password.</li>
         </ol>
         <!-- /steps:mac -->
         <p class="dl-note">Not notarised by Apple yet, so macOS asks once. Need the VST3 or AU plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite.pkg" data-dl-track="macOS-pkg">Download Infinite.pkg</a> (lets you tick App, VST3, AU).</p>
@@ -200,9 +200,9 @@
         </div>
         <!-- steps:windows -->
         <ol class="dl-steps">
-          <li>Right-click <b>Infinite-windows-x64.zip</b>, choose <b>Properties</b>, tick <b>Unblock</b>, click <b>OK</b>, then extract it.</li>
-          <li>Open <b>Infinite.exe</b>. If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
-          <li>Keep the extracted folder together and press Play.</li>
+          <li>Run <b>Infinite-Setup-windows-x64.exe</b>. If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>Accept the terms and tick what to add: <b>Infinite app</b>, <b>VST3</b>. No admin rights needed.</li>
+          <li>If your DAW does not find Infinite, add <code>%LOCALAPPDATA%\Programs\Common\VST3</code> to its VST3 folders.</li>
         </ol>
         <!-- /steps:windows -->
         <p class="dl-note">Not code-signed yet, so Windows asks once. Need the VST3 plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-Setup-windows-x64.exe" data-dl-track="Windows-setup">Download Infinite-Setup-windows-x64.exe</a> (no admin rights).</p>
@@ -219,8 +219,8 @@
         </div>
         <!-- steps:linux -->
         <ol class="dl-steps">
-          <li>Make it executable: <code>chmod +x Infinite-x86_64.AppImage</code></li>
-          <li>Double-click it or run <code>./Infinite-x86_64.AppImage</code>. Needs glibc 2.35+ and OpenGL 3.2.</li>
+          <li>Unpack it: <code>tar xzf Infinite-linux-x86_64.tar.gz</code>, then <code>cd Infinite-linux-x86_64</code>.</li>
+          <li>Run <code>./install.sh</code>. It asks what to add, no sudo. Remove it later with <code>./install.sh --uninstall</code>.</li>
         </ol>
         <!-- /steps:linux -->
         <p class="dl-note">Need the VST3 plugin too? <a href="https://github.com/n1m21n/Infinite/releases/latest/download/Infinite-linux-x86_64.tar.gz" data-dl-track="Linux-tar">Download Infinite-linux-x86_64.tar.gz</a> and run <code>./install.sh</code> (no sudo).</p>
@@ -238,14 +238,14 @@
         </div>
         <details class="dl-details">
           <summary>Already bought the plugin? Activation steps</summary>
-          <!-- steps:play -->
-          <ol class="dl-steps">
-            <li>Install using the combined installer linked under your platform above (tick <b>VST3</b> or <b>AU</b>).</li>
-            <li>Open your DAW and rescan plugins.</li>
-            <li>Add <b>Infinite Instrument</b> to an instrument track, or <b>Infinite FX</b> to an audio track, and open it.</li>
-            <li>The licence screen opens. Copy the key from your email and click <b>Paste key</b>.</li>
-          </ol>
-          <!-- /steps:play -->
+        <!-- steps:play -->
+        <ol class="dl-steps">
+          <li>Open your DAW and rescan plugins.</li>
+          <li>Add <b>Infinite Instrument</b> to an instrument track, or <b>Infinite FX</b> to an audio track, and open it.</li>
+          <li>The licence screen opens. Copy the key from your email and click <b>Paste key</b>.</li>
+          <li>Play a few notes.</li>
+        </ol>
+        <!-- /steps:play -->
         </details>
         <p class="dl-note"><a href="buy.html#resend">Lost your key?</a> · <a href="refund.html">Refunds</a> · <a href="library.html">Browse free patches</a></p>
       </section>
@@ -371,6 +371,6 @@
   <script src="search.js?v=d89de447" defer></script>
   <script src="share.js?v=ad5e5392" defer></script>
   <script src="bird.js?v=99c0f0cb" defer></script>
-  <script src="fc-widget.js?v=f1f698c1" defer></script>
+  <script src="fc-widget.js?v=8ec831cb" defer></script>
 </body>
 </html>

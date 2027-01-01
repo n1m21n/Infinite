@@ -10,6 +10,18 @@
     : "/api/field-coder";
   var STORAGE_KEY = "fc_web_chats_v1";
 
+  function fcTrack(name, params) {
+    try {
+      var payload = params || {};
+      if (typeof window.gtag === "function") {
+        window.gtag("event", name, payload);
+      } else {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push(Object.assign({ event: name }, payload));
+      }
+    } catch (e) {}
+  }
+
   var scriptEl = document.currentScript || document.querySelector('script[src*="fc-widget.js"]');
   var prefix = "";
   if (scriptEl && scriptEl.getAttribute("src")) {
@@ -166,8 +178,10 @@
   var chats = loadChats();
 
   function setOpen(on) {
+    var wasHidden = panel.hidden;
     panel.hidden = !on;
     fab.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on && wasHidden) fcTrack("fc_widget_open", { fc_surface: "widget", page_path: location.pathname });
     if (on) setTimeout(function () { inputEl.focus(); }, 60);
   }
   function setMode(m) {
@@ -193,6 +207,7 @@
         var pre = btn.parentElement.querySelector("pre");
         if (!pre) return;
         navigator.clipboard.writeText(pre.textContent || "").then(function () {
+          fcTrack("fc_copy_code", { fc_surface: "widget", fc_engine: "cloud" });
           btn.innerHTML = CHECK_SVG;
           setTimeout(function () { btn.innerHTML = COPY_SVG; }, 1200);
         }).catch(function () {});
@@ -200,7 +215,7 @@
     });
   }
 
-  async function send(text, forceDomain) {
+  async function send(text, forceDomain, source) {
     if (busy && abortCtrl) { abortCtrl.abort(); return; }
     var q = (text != null ? text : inputEl.value).trim();
     if (!q) return;
@@ -208,6 +223,19 @@
     emptyEl.hidden = true;
     var dom = forceDomain || mode;
     var chat = ensureChat(q);
+    var isFirst = chat.messages.length === 0;
+    var t0 = performance.now();
+
+    fcTrack("fc_query", {
+      fc_surface: "widget",
+      fc_engine: "cloud",
+      fc_domain: dom,
+      fc_source: source || "typed",
+      query_text: q.slice(0, 100),
+      query_len: q.length,
+      is_first_turn: isFirst,
+      page_path: location.pathname
+    });
 
     var uEl = document.createElement("div");
     uEl.className = "fcw-msg user";
@@ -234,6 +262,7 @@
         body: JSON.stringify({ domain: dom, messages: reqMsgs, page: getPageContext(), max_tokens: 720, stream: true })
       });
       if (!res.ok) {
+        fcTrack("fc_error", { fc_surface: "widget", fc_engine: "cloud", status_code: String(res.status) });
         var errJ = await res.json().catch(function () { return {}; });
         bEl.remove();
         var eEl = document.createElement("div");
@@ -244,7 +273,7 @@
           p.textContent = msg;
           var lk = document.createElement("div");
           lk.className = "fcw-err-links";
-          lk.innerHTML = '<a href="' + prefix + 'index.html#download">Download Infinite</a><a href="' + prefix + 'field-coder.html">Run locally</a>';
+          lk.innerHTML = '<a href="' + prefix + 'download.html">Download Infinite</a><a href="' + prefix + 'field-coder.html">Run locally</a>';
           eEl.appendChild(p);
           eEl.appendChild(lk);
         } else {
@@ -273,10 +302,21 @@
         }
       }
       if (!full) bEl.innerHTML = "<p>No reply returned.</p>";
+      fcTrack("fc_reply", {
+        fc_surface: "widget",
+        fc_engine: "cloud",
+        fc_reply_mode: res.headers.get("x-fc-mode") || dom,
+        latency_ms: Math.round(performance.now() - t0),
+        reply_len: full.length,
+        status: full ? "ok" : "empty"
+      });
       chat.messages.push({ role: "user", content: q }, { role: "assistant", content: full, domain: dom });
       saveChats(chats);
     } catch (e) {
-      if (e && e.name !== "AbortError") {
+      if (e && e.name === "AbortError") {
+        fcTrack("fc_error", { fc_surface: "widget", fc_engine: "cloud", status_code: "aborted" });
+      } else {
+        fcTrack("fc_error", { fc_surface: "widget", fc_engine: "cloud", status_code: "network" });
         bEl.remove();
         var eEl2 = document.createElement("div");
         eEl2.className = "fcw-err";
@@ -290,22 +330,26 @@
 
   fab.addEventListener("click", function () { setOpen(panel.hidden); });
   panel.querySelector("[data-fcw-close]").addEventListener("click", function () { setOpen(false); });
+  var expLink = panel.querySelector('a[href*="field-coder-chat.html"]');
+  if (expLink) expLink.addEventListener("click", function () {
+    fcTrack("fc_expand_chat", { fc_surface: "widget", page_path: location.pathname });
+  });
   panel.querySelectorAll(".fcw-mode").forEach(function (b) {
     b.addEventListener("click", function () { setMode(b.dataset.m); });
   });
   panel.querySelectorAll("[data-chip]").forEach(function (b) {
     b.addEventListener("click", function () {
       var c = CHIPS[Number(b.dataset.chip)];
-      if (c) send(c.prompt, c.domain);
+      if (c) send(c.prompt, c.domain, "chip");
     });
   });
-  sendBtn.addEventListener("click", function () { send(); });
+  sendBtn.addEventListener("click", function () { send(null, null, "typed"); });
   inputEl.addEventListener("input", function () {
     inputEl.style.height = "auto";
     inputEl.style.height = Math.min(92, inputEl.scrollHeight) + "px";
   });
   inputEl.addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(null, null, "typed"); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !panel.hidden) setOpen(false);
