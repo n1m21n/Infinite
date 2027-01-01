@@ -167,6 +167,15 @@ inline void Eval(int n, const Radial& m, double r, double* out)
 // (`plate dome-check`): about 11 at 100 Hz and 48 kHz, falling steeply with pitch.
 inline double MaxStableForce(double baseHz, double sampleRate) { return 11.0 * std::pow(sampleRate / (baseHz * 480.0), 2.5); }
 
+// ---- what the Cymbal node's knobs mean (shared with tools/plate, so a fit carries over)
+constexpr int kNodeModes = 80;
+constexpr double kNodePrune = 0.02;
+constexpr double kNodeDomeMost = 20.0;   // the dome knob's top, in thicknesses
+constexpr double kMaxBaseHz = 600.0;
+constexpr float kPickLr = 0.82f, kPickLa = 1.0f, kPickRr = 0.65f, kPickRa = 2.6f;
+constexpr float kStrikeAngle = 0.3f;
+inline float StrikeRadius(float position) { return 0.12f + 0.83f * position; }
+
 struct Config
 {
    double sampleRate = 48000.0;

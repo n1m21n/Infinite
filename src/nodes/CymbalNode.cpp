@@ -3,12 +3,13 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <mutex>
 
 #include "audio/AudioNode.h"
 #include "audio/DspMath.h"
 #include "audio/NoteEventQueue.h"
 #include "audio/ParamMailbox.h"
-#include "audio/dsp/PlateKernel.h"
+#include "audio/dsp/DomeKernel.h"
 
 namespace
 {
@@ -16,6 +17,28 @@ enum
 {
    kParamVolume = 0
 };
+
+// The dome knob moves in steps, and each step's tables are built once for the whole app, on the
+// main thread, then only read.
+constexpr int kDomeSteps = 11;
+
+const DomeDsp::Shell* DomeFor(float dome)
+{
+   static std::mutex lock;
+   static std::unique_ptr<DomeDsp::Shell> built[kDomeSteps];
+   const int step = std::clamp((int)std::lround(dome * (kDomeSteps - 1)), 0, kDomeSteps - 1);
+   const std::lock_guard<std::mutex> guard(lock);
+   if (!built[step])
+   {
+      DomeDsp::Config c;
+      c.dome = DomeDsp::kNodeDomeMost * step / (kDomeSteps - 1);
+      c.modes = DomeDsp::kNodeModes;
+      c.prune = DomeDsp::kNodePrune;
+      built[step] = std::make_unique<DomeDsp::Shell>();
+      built[step]->Build(c);
+   }
+   return built[step].get();
+}
 }
 
 // ------------------------------------------------------------- audio thread
@@ -28,16 +51,10 @@ public:
       mMailbox.PrepareToPlay(mSampleRate);
       mDcL.SetSampleRate(mSampleRate);
       mDcR.SetSampleRate(mSampleRate);
-      PlateDsp::Config c;
-      c.sampleRate = mSampleRate;
-      c.maxModes = PlateDsp::kNodeModes;
-      c.topHz = 20000.0;
-      c.baseHz = 40.0; // every mode in range while the pickups are read
-      mPlate.Setup(c);
-      mPlate.Pickup(mPickL, PlateDsp::kPickLx, PlateDsp::kPickLy);
-      mPlate.Pickup(mPickR, PlateDsp::kPickRx, PlateDsp::kPickRy);
-      mTunedHz = mTunedDecay = mTunedDamp = -1.0f;
-      Retune();
+      if (!mShell.load(std::memory_order_acquire))
+         mShell.store(DomeFor(CymbalNode().dome), std::memory_order_release);
+      mUsed = nullptr;
+      UseShell();
       Reset();
    }
 
@@ -63,6 +80,7 @@ public:
 
    void PushParams(const CymbalNode& n)
    {
+      mShell.store(DomeFor(std::clamp(n.dome, 0.0f, 1.0f)), std::memory_order_release);
       mMailbox.Push(kParamVolume, std::clamp(n.volume, 0.0f, 1.0f));
       mPosition.store(std::clamp(n.position, 0.0f, 1.0f), std::memory_order_relaxed);
       mHardness.store(std::clamp(n.hardness, 0.0f, 1.0f), std::memory_order_relaxed);
@@ -85,6 +103,7 @@ public:
       NoteEvent evts[64];
       const int numEvts = mNoteInbox ? mNoteInbox->Pop(mNoteCursor, evts, 64) : 0;
       int nextEvt = 0;
+      UseShell();
       Retune();
 
       for (int i = 0; i < output.numFrames; i++)
@@ -116,7 +135,7 @@ private:
    void Retune()
    {
       const float semis = (float)(mNote - 69) + mBend + mClipPitch.load(std::memory_order_relaxed) + mTune.load(std::memory_order_relaxed);
-      const float hz = std::clamp(440.0f * std::exp2(semis / 12.0f), 30.0f, (float)PlateDsp::kMaxBaseHz);
+      const float hz = std::clamp(440.0f * std::exp2(semis / 12.0f), 25.0f, (float)DomeDsp::kMaxBaseHz);
       const float decay = mDecay.load(std::memory_order_relaxed);
       const float damp = mDamp.load(std::memory_order_relaxed);
       if (hz == mTunedHz && decay == mTunedDecay && damp == mTunedDamp)
@@ -126,7 +145,20 @@ private:
       mTunedDamp = damp;
       mAirL.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
       mAirR.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
-      mPlate.Tune(hz, decay, PlateDsp::NodeT60High(decay, damp));
+      mPlate.Tune(hz, decay, PlateDsp::NodeT60High(decay, damp), 20000.0);
+   }
+
+   // A new dome height is a new plate: what was ringing stops.
+   void UseShell()
+   {
+      const DomeDsp::Shell* shell = mShell.load(std::memory_order_acquire);
+      if (shell == mUsed || !shell)
+         return;
+      mUsed = shell;
+      mPlate.Setup(shell, mSampleRate);
+      mPlate.Pickup(mPickL, DomeDsp::kPickLr, DomeDsp::kPickLa);
+      mPlate.Pickup(mPickR, DomeDsp::kPickRr, DomeDsp::kPickRa);
+      mTunedHz = mTunedDecay = mTunedDamp = -1.0f;
    }
 
    void HandleEvent(const NoteEvent& e)
@@ -155,13 +187,15 @@ private:
       mGainTarget = PlateDsp::OutputGain(PlateDsp::MaxForce(crash));
       if (mPlate.Quiet())
          mGain = mGainTarget;
-      mPlate.Hit(s);
+      mPlate.Hit(s.force, s.ms, DomeDsp::StrikeRadius(position), DomeDsp::kStrikeAngle);
    }
 
    double mSampleRate = 48000.0;
-   PlateDsp::Plate mPlate;
+   DomeDsp::Dome mPlate;
+   const DomeDsp::Shell* mUsed = nullptr;
+   std::atomic<const DomeDsp::Shell*> mShell{ nullptr };
    PlateDsp::Radiation mAirL, mAirR;
-   float mPickL[PlateDsp::kMaxModes] = {}, mPickR[PlateDsp::kMaxModes] = {};
+   float mPickL[DomeDsp::kMaxModes] = {}, mPickR[DomeDsp::kMaxModes] = {};
    DspMath::DcBlocker mDcL, mDcR;
    float mGain = 0.0f, mGainTarget = 0.0f;
 
@@ -214,6 +248,7 @@ void CymbalNode::VisitParams(ParamVisitor& v)
    v.Float("position", position);
    v.Float("hardness", hardness);
    v.Float("crash", crash);
+   v.Float("dome", dome);
    v.Float("decay", decay);
    v.Float("damp", damp);
    v.Float("tune", tune);
