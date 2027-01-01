@@ -50,3 +50,13 @@ headers with the GLSL defines. Row 9.1 counts how much of the Metal source is sh
 2. 9.4: ray query, with the compute BVH as the fallback.
 3. 9.5: lavapipe in the Linux container.
 4. 9.6: owner hardware (`9-vulkan-bench.md`).
+
+## Linux with an NVIDIA GPU (Colab)
+
+- The path tracer uses `VK_KHR_ray_query` with GPU-built acceleration structures (`src/engine/rhi/vk/VkAccel.inl`) when the device has it, else the compute BVH. `INFINITE_VK_RAYQUERY=0` forces the fallback.
+- Buffers the GPU only reads live in device-local memory.
+- Field materials are compiled at run time with `glslangValidator` (override: `INFINITE_GLSLANG`).
+- Headless with no X server: `INFINITE_NO_SCREEN=1` (EGL on the NVIDIA device).
+- Notebook and scripts: `tools/colab/`. CI: the `linux-vulkan` job (manual runs).
+- Checked on lavapipe only: ray query against the compute BVH on `tools/colab/test_room.inf`, FLIP 0.0001. Not compared with Metal pictures. No NVIDIA timing yet.
+- Still missing on Vulkan: the raster ray passes, hair, more than 8 raster lights, raster fog, instance batches (only selftests make them), depth of field in the raster.
