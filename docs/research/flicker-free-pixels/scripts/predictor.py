@@ -293,9 +293,32 @@ def _preprocess_expr(expr):
     return expr
 
 
-def analyze_kernel(code):
-    """Static pass over Field Pixel code -> dict(rate, jump_rate, jump_amp, has_jump)."""
+def _modulator_symval(m, base_val):
+    """Compute exact temporal rate / jump_rate / interval of an upstream modulator."""
+    kind = m["kind"]
+    hz = float(m["hz"])
+    depth = float(m["depth"])
+    b = float(m.get("base", base_val if base_val is not None else 0.0))
+    if kind == "lfo_sine":
+        # m(t) = b + depth * sin(2*pi*hz*t) -> RMS |dm/dt| = depth * 2*pi*hz / sqrt(2)
+        rate = depth * 2.0 * math.pi * hz * 0.7071
+        return SymVal(rate=rate, jump_rate=0.0, jump_amp=0.0, lo=b - depth, hi=b + depth)
+    if kind in ("lfo_saw", "beat_clock"):
+        # m(t) = b + depth * fract(hz * t) -> continuous slope depth*hz + jump of height depth at rate hz
+        return SymVal(rate=depth * hz, jump_rate=hz, jump_amp=depth, lo=b, hi=b + depth)
+    if kind in ("env_pulse", "audio_follower"):
+        # m(t) = b + depth * exp(-fract(hz*t) / (hz*tau)) -> sharp attack jump depth at rate hz + decay slope
+        tau = max(float(m.get("tau", 0.02)), 0.002)
+        # RMS derivative over a period 1/hz of exp(-t/tau) is depth * sqrt(hz / (2*tau))
+        rate = depth * math.sqrt(hz / (2.0 * tau))
+        return SymVal(rate=rate, jump_rate=hz, jump_amp=depth, lo=b, hi=b + depth)
+    return SymVal(rate=depth * hz, lo=b - depth, hi=b + depth)
+
+
+def analyze_kernel(code, modulators=None):
+    """Static pass over Field Pixel code -> dict(rate, jump_rate, jump_amp, order)."""
     env = {}
+    mods = modulators or {}
     max_rate = 0.0
     max_jr = 0.0
     max_ja = 0.0
@@ -314,7 +337,10 @@ def analyze_kernel(code):
                 val = float(pval_s)
             except ValueError:
                 val = None
-            env[pname] = SymVal(0.0, 0.0, 0.0, const=val)
+            if pname in mods:
+                env[pname] = _modulator_symval(mods[pname], val)
+            else:
+                env[pname] = SymVal(0.0, 0.0, 0.0, const=val)
             continue
 
         ma = ASSIGN_RE.match(line)
@@ -359,10 +385,10 @@ def analyze_kernel(code):
     }
 
 
-def predict(code, fps, model=None):
+def predict(code, fps, model=None, modulators=None):
     """Predict F=1 flicker dB and needed shutter factor F_hat in {1, 2, 4, 8, 16}."""
     m = model or DEFAULT_MODEL
-    info = analyze_kernel(code)
+    info = analyze_kernel(code, modulators=modulators)
     rate = info["rate"]
     jr = info["jump_rate"]
     ja = info["jump_amp"]

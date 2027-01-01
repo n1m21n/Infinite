@@ -124,7 +124,7 @@ def measure_kernel(bin_path, kernel, fps, width=640, height=360, frames=(0.5, 1.
             out_dir = os.path.join(tmp, f"f{fi}")
             os.makedirs(out_dir, exist_ok=True)
             patch_path = os.path.join(tmp, f"p{fi}.inf")
-            wrapped = wrap_code_for_subframes(kernel["code"], t_frame, fps)
+            wrapped = wrap_code_for_subframes(kernel.get("oracle_code", kernel["code"]), t_frame, fps)
             write_patch(patch_path, wrapped, width, height)
 
             proc = subprocess.run(
