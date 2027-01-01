@@ -186,6 +186,8 @@ public:
 
    void PrepareToPlay(double sampleRate, int maxBlockSize) override
    {
+      mActiveKey = -1;
+      mFadeIn = false;
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       for (int v = 0; v < kMaxVoices; v++)
@@ -325,9 +327,17 @@ public:
       const bool invert = mInvert.load(std::memory_order_relaxed);
       const int octave = mOctave.load(std::memory_order_relaxed);
       const int semi = mSemi.load(std::memory_order_relaxed);
-      const int unison = std::clamp(mUnison.load(std::memory_order_relaxed), 1, kMaxUnison);
+      // Unison count and filter type step the output if they change under a
+      // sounding note. The block the change arrives in is faded out on the old
+      // settings and the next one faded in on the new.
+      const int switchKey = std::clamp(mUnison.load(std::memory_order_relaxed), 1, kMaxUnison) |
+                            (mFilterType.load(std::memory_order_relaxed) << 8);
+      if (mActiveKey < 0)
+         mActiveKey = switchKey;
+      const bool switching = switchKey != mActiveKey;
+      const int unison = mActiveKey & 0xff;
       const float detuneCents = mDetune.load(std::memory_order_relaxed);
-      const int filterType = mFilterType.load(std::memory_order_relaxed);
+      const int filterType = mActiveKey >> 8;
 
       const float ampA = mAmpAdsr[0].load(std::memory_order_relaxed);
       const float ampD = mAmpAdsr[1].load(std::memory_order_relaxed);
@@ -742,6 +752,7 @@ public:
 
       const float volumeStep = (volume - volumeStart) / (float)numFrames;
       float curVolume = volumeStart;
+      const int fadeLen = std::clamp((int)(0.004 * mSampleRate), 1, numFrames);
 
       for (int i = 0; i < numFrames; i++)
       {
@@ -778,8 +789,14 @@ public:
             }
          }
 
-         sL *= curVolume * panL;
-         sR *= curVolume * panR;
+         float fade = 1.0f;
+         if (switching)
+            fade = std::min(1.0f, (float)(numFrames - 1 - i) / (float)fadeLen);
+         else if (mFadeIn)
+            fade = std::min(1.0f, (float)i / (float)fadeLen);
+
+         sL *= curVolume * panL * fade;
+         sR *= curVolume * panR * fade;
          curVolume += volumeStep;
 
          outL[i] = sL;
@@ -790,6 +807,10 @@ public:
       for (int i = 0; i < numFrames; i++)
          mMonoScope[i] = 0.5f * (outL[i] + outR[i]);
       mScopeRing.Write(mMonoScope.data(), numFrames);
+
+      mFadeIn = switching;
+      if (switching)
+         mActiveKey = switchKey;
    }
 
 private:
@@ -855,6 +876,8 @@ private:
    std::atomic<int> mOctave { 0 };
    std::atomic<int> mSemi { 0 };
    std::atomic<int> mUnison { 1 };
+   int mActiveKey = -1;  // unison | filterType << 8, as the audio thread renders it
+   bool mFadeIn = false; // the block after a switch
    std::atomic<float> mDetune { 8.0f };
    std::atomic<int> mFilterType { SynthModes::kFilterLP12 };
    std::atomic<bool> mTriggerScan { false };
