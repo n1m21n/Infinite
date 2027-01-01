@@ -26,4 +26,5 @@ Re-extracts Corpus P, regenerates Corpus G, and runs the 64-sample linear-light 
 | **H1 held-out blind score on B** (92.75% right/+1, 0.24% under, ρ=0.8023) | `scripts/oracle.py` + `scripts/score_h1.py` | `data/phase4-B.csv`, `data/phase4-B-pred.csv` |
 | **H2 1080p GPU ms/pass (B2) & savings vs fixed F** (B: 8.41% pred / 64.97% oracle; P: 44.46% pred / 76.28% oracle) | `scripts/bench_h2.py` | `data/phase2-cost-P.csv`, `data/phase2-h2-summary.json` |
 | **H3 Modulated set M comparison** (aware 77.19% / 0.00% under vs blind 65.61% / 19.30% under) | `scripts/gen_mod_m.py` + `scripts/oracle.py` + `scripts/score_h3.py` | `corpus/M.json`, `data/phase3-M.csv`, `data/phase3-M-aware.csv`, `data/phase3-M-blind.csv`, `data/phase3-h3-summary.json` |
-| 20-pair blind clip check & contact sheet (H4) | `scripts/kick-the-tires.sh` (planned) | `results/contact-sheet.png`, `results/clips/` |
+| **H4 20-pair blind clip set & contact sheet** (seed `20261125`, 24 fps, rendered via `ire`; awaiting owner blind picks) | `scripts/make_h4_clips.py` | `data/h4-manifest.json`, `results/contact-sheet.png`, `~/Infinite/datasets/flicker-free-h4/index.html` |
+| **Phase 5 Web Lab Note draft** | `web/note.md`, `web/references.json` | `web/note.md` |

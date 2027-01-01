@@ -22,6 +22,8 @@
     "phase3-M.csv",
     "phase3-M-aware.csv",
     "phase3-M-blind.csv",
-    "phase3-h3-summary.json"
+    "phase3-h3-summary.json",
+    "h4-manifest.json",
+    "results/contact-sheet.png"
   ]
 }
