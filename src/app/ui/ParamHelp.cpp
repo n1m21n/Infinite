@@ -120,6 +120,7 @@ namespace ParamHelp
       { "Cymbal", "hardness", I18N_KEY("What you strike with: a soft mallet up to a stick tip.") },
       { "Cymbal", "crash", I18N_KEY("How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.") },
       { "Cymbal", "tune", I18N_KEY("Semitones added to the note that strikes it.") },
+      { "Cymbal", "dome", I18N_KEY("How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.") },
       { "Cymbal", "decay", I18N_KEY("How long the low ring lasts.") },
       { "Cymbal", "damp", I18N_KEY("How much sooner the high shimmer dies than the low ring.") },
       { "Membrane", "position", I18N_KEY("Where across the head you strike: center to rim. Changes which drum modes ring.") },

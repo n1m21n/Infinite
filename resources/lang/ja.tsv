@@ -4916,8 +4916,9 @@ or drop it on this window	またはこのウィンドウにドロップ
 How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	最大ベロシティの打撃が金属をどれだけ曲げるか：小さいときれいに響き、大きいと音程が滑り、クラッシュに砕けます。
 How long the low ring lasts.	低い響きが続く長さ。
 How much sooner the high shimmer dies than the low ring.	高い輝きが低い響きよりどれだけ早く消えるか。
-Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理モデリングのシンバルとゴング：非線形にたわむ薄い金属板。ノートがそれを打ち、大きさを決めます。弱い打撃は響き、強い打撃は音程が滑ってクラッシュになります。crash は最大の打撃がどこまで行くか、position と hardness は打ち方、decay と damp は響き方を決めます。板は一枚：鳴っている音の上に打撃が重なります。
+Physically modelled cymbal and gong: a round, domed metal plate with a free rim that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, dome how high the plate is curved, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理モデリングのシンバルとゴング：縁が自由な、丸いドーム状の金属板が非線形にたわみます。ノートが叩いて大きさを決めます。弱い打撃は響き、強い打撃は音程が滑ってクラッシュに変わります。crash は最大ベロシティでどこまで行くか、dome は板の反り、position と hardness は叩き方、decay と damp は響き方を決めます。板は一枚：打撃は鳴っている音に重なります。
 Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	物理モデリングのシンバルとゴング：弱い打撃は響き、強い打撃は音程が滑ってクラッシュします。
 Semitones added to the note that strikes it.	打つノートに加える半音数。
+How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	プレートのドームの高さ。高くするほど輪状の音が上がります。変えると鳴っている音は止まります。
 What you strike with: a soft mallet up to a stick tip.	何で打つか：柔らかいマレットからスティックの先まで。
 Where you strike: centre to edge. The edge wakes more of the plate.	どこを打つか：中心から縁まで。縁ほど板の多くが目を覚まします。

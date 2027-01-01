@@ -172,6 +172,8 @@ constexpr int kNodeModes = 80;
 constexpr double kNodePrune = 0.02;
 constexpr double kNodeDomeMost = 20.0;   // the dome knob's top, in thicknesses
 constexpr double kMaxBaseHz = 600.0;
+constexpr float kNodeLevel = 5.0f;        // the disc's shapes are smaller than the flat plate's
+constexpr float kAirCorner = 1.3f;        // the air roll-off's corner, in lowest-mode frequencies
 constexpr float kPickLr = 0.82f, kPickLa = 1.0f, kPickRr = 0.65f, kPickRa = 2.6f;
 constexpr float kStrikeAngle = 0.3f;
 inline float StrikeRadius(float position) { return 0.12f + 0.83f * position; }

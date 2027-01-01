@@ -117,29 +117,35 @@ void Wav(const std::string& path, const std::vector<float>& x, int sr, bool norm
    std::printf("%s peak %.4g\n", path.c_str(), peak);
 }
 
-// A hit of the Cymbal node, as the node plays it (left pickup). `hz` is the note's frequency.
-int Node(const std::string& path, float hz, float position, float hardness, float crash, float decay, float damp,
-         float velocity, double seconds, float corner, int modes)
+// A hit of the Cymbal node, as the node plays it (both pickups mixed to one). `hz` is the note's
+// frequency, `dome` the knob.
+int Node(const std::string& path, float hz, float position, float hardness, float crash, float dome, float decay, float damp,
+         float velocity, double seconds)
 {
-   auto p = std::make_unique<Plate>();
-   Config c;
-   c.maxModes = modes;
-   c.topHz = 20000.0;
-   c.baseHz = 40.0;
-   p->Setup(c);
-   static float pl[kMaxModes];
-   p->Pickup(pl, kPickLx, kPickLy);
-   p->Tune(hz, decay, NodeT60High(decay, damp));
-   p->Hit(NodeStrike(position, hardness, crash, velocity));
-   std::vector<float> out((size_t)(seconds * c.sampleRate));
-   const float gain = OutputGain(MaxForce(crash)) * 0.8f;
-   Radiation rad;
-   rad.Tune(corner * hz, c.sampleRate);
+   DomeDsp::Config c;
+   c.dome = DomeDsp::kNodeDomeMost * std::lround(std::clamp(dome, 0.0f, 1.0f) * 10.0f) / 10.0;
+   c.modes = DomeDsp::kNodeModes;
+   c.prune = DomeDsp::kNodePrune;
+   DomeDsp::Shell s;
+   s.Build(c);
+   auto p = std::make_unique<DomeDsp::Dome>();
+   p->Setup(&s, 48000.0);
+   p->Tune(hz, decay, NodeT60High(decay, damp), 20000.0);
+   std::vector<float> pl((size_t)DomeDsp::kMaxModes), pr((size_t)DomeDsp::kMaxModes);
+   p->Pickup(pl.data(), DomeDsp::kPickLr, DomeDsp::kPickLa);
+   p->Pickup(pr.data(), DomeDsp::kPickRr, DomeDsp::kPickRa);
+   const Strike hit = NodeStrike(position, hardness, crash, velocity);
+   p->Hit(hit.force, hit.ms, DomeDsp::StrikeRadius(position), DomeDsp::kStrikeAngle);
+   std::vector<float> out((size_t)(seconds * 48000.0));
+   const float gain = DomeDsp::kNodeLevel * OutputGain(MaxForce(crash)) * 0.8f;
+   Radiation airL, airR;
+   airL.Tune(DomeDsp::kAirCorner * hz, 48000.0);
+   airR.Tune(DomeDsp::kAirCorner * hz, 48000.0);
    for (float& v : out)
    {
       float l, r;
-      p->Step(pl, pl, l, r);
-      v = (corner > 0.0f ? rad.Process(l) : l) * gain;
+      p->Step(pl.data(), pr.data(), l, r);
+      v = 0.5f * (airL.Process(l) + airR.Process(r)) * gain;
    }
    Wav(path, out, 48000, false);
    return 0;
@@ -416,9 +422,9 @@ int main(int argc, char** argv)
    }
    if (mode == "node" && argc > 10)
       return Node(argv[2], (float)std::atof(argv[3]), (float)std::atof(argv[4]), (float)std::atof(argv[5]), (float)std::atof(argv[6]),
-                  (float)std::atof(argv[7]), (float)std::atof(argv[8]), (float)std::atof(argv[9]), std::atof(argv[10]),
-                  argc > 11 ? (float)std::atof(argv[11]) : 0.0f, argc > 12 ? std::atoi(argv[12]) : kNodeModes);
-   std::printf("plate node OUT.wav HZ POSITION HARDNESS CRASH DECAY DAMP VELOCITY SECONDS\n");
+                  (float)std::atof(argv[7]), (float)std::atof(argv[8]), (float)std::atof(argv[9]), (float)std::atof(argv[10]),
+                  argc > 11 ? std::atof(argv[11]) : 4.0);
+   std::printf("plate node OUT.wav HZ POSITION HARDNESS CRASH DOME DECAY DAMP VELOCITY [SECONDS]\n");
    std::printf("plate bench | check | render OUT.wav FORCE [MODES] [BASEHZ]\n");
    return 2;
 }

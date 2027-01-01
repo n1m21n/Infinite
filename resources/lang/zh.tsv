@@ -4916,8 +4916,9 @@ or drop it on this window	或拖放到此窗口
 How hard a full-velocity hit bends the metal: low rings, high glides in pitch and breaks into a crash.	满力度敲击让金属弯曲多少：低则余音清响，高则音高滑动并破开成镲响。
 How long the low ring lasts.	低频余音持续多久。
 How much sooner the high shimmer dies than the low ring.	高频闪烁比低频余音早多少消失。
-Physically modelled cymbal and gong: a thin metal plate that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理建模的镲和锣：一块发生非线性弯曲的薄金属板。音符敲击它并决定其大小。轻敲清响；重敲时音高滑动并破响。crash 决定满力度敲击的程度，position 和 hardness 决定敲法，decay 和 damp 决定余音。只有一块板：新的敲击叠加在仍在振动的声音上。
+Physically modelled cymbal and gong: a round, domed metal plate with a free rim that bends nonlinearly. A note strikes it and sets its size. Soft hits ring; hard hits glide in pitch and break into a crash. crash sets how far a full-velocity hit goes, dome how high the plate is curved, position and hardness how you strike, decay and damp how it rings. One plate: hits pile up on what is still ringing.	物理建模的镲和锣：边缘自由的圆形拱面金属板，发生非线性弯曲。音符敲击它并决定其大小。轻击会持续鸣响；重击则音高滑动并炸裂成 crash。crash 决定满力度敲击能走多远，dome 决定板面拱起的高度，position 和 hardness 决定敲击方式，decay 和 damp 决定鸣响方式。只有一块板：敲击会叠加在仍在鸣响的声音上。
 Physically modelled cymbals and gongs: soft hits ring, hard hits glide in pitch and crash.	物理建模的镲和锣：轻敲清响，重敲时音高滑动并破响。
 Semitones added to the note that strikes it.	在敲击音符上增加的半音数。
+How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	板面隆起的高度。隆起越高，环形振型的音越高。改变它会停止正在鸣响的声音。
 What you strike with: a soft mallet up to a stick tip.	用什么敲：从软槌到鼓棒尖。
 Where you strike: centre to edge. The edge wakes more of the plate.	敲在哪里：从中心到边缘。边缘能让板的更多部分振动。

@@ -143,8 +143,8 @@ private:
       mTunedHz = hz;
       mTunedDecay = decay;
       mTunedDamp = damp;
-      mAirL.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
-      mAirR.Tune(PlateDsp::kRadiationCorner * hz, mSampleRate);
+      mAirL.Tune(DomeDsp::kAirCorner * hz, mSampleRate);
+      mAirR.Tune(DomeDsp::kAirCorner * hz, mSampleRate);
       mPlate.Tune(hz, decay, PlateDsp::NodeT60High(decay, damp), 20000.0);
    }
 
@@ -184,7 +184,7 @@ private:
       const float hardness = mHardness.load(std::memory_order_relaxed);
       const float crash = mCrash.load(std::memory_order_relaxed);
       const PlateDsp::Strike s = PlateDsp::NodeStrike(position, hardness, crash, velocity);
-      mGainTarget = PlateDsp::OutputGain(PlateDsp::MaxForce(crash));
+      mGainTarget = DomeDsp::kNodeLevel * PlateDsp::OutputGain(PlateDsp::MaxForce(crash));
       if (mPlate.Quiet())
          mGain = mGainTarget;
       mPlate.Hit(s.force, s.ms, DomeDsp::StrikeRadius(position), DomeDsp::kStrikeAngle);

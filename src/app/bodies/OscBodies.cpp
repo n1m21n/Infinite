@@ -2398,6 +2398,7 @@ namespace app
       const CymbalBodyRow kCymbalBodyRows2[] = {
          CymbalBodyRow::Knob<&CymbalNode::decay>("decay", params::Cymbal::decay_lo, params::Cymbal::decay_hi).Fmt("%.2f s"),
          CymbalBodyRow::Knob<&CymbalNode::damp>("damp", 0.0f, 1.0f).Fmt("%.2f"),
+         CymbalBodyRow::Knob<&CymbalNode::dome>("dome", 0.0f, 1.0f).Fmt("%.1f"),
       };
    }
 
