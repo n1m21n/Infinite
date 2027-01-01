@@ -766,6 +766,7 @@ namespace
             rig.Set("uLinear", 0.0f);
             rig.Set("uAngle", k.angle); rig.Set("uElevation", k.elev); rig.Set("uIntensity", k.inten);
             rig.Set("uAmbient", k.amb); rig.Set("uWarmth", k.warm); rig.Set("uSoftness", k.soft);
+            rig.Set("uDelight", 100.0f); // the reference divides all of the photo's own light out
             Image out;
             float err = 1.0f;
             int wx = -1, wy = -1;

@@ -44,7 +44,8 @@ end
   `rev 4`. `--canonicalize` keeps a file's revision.
   Rev 4 fixed 2D filters the same way: a GUI-saved node in a `rev 3` or older file keeps the old look
   (`halftone` `uDots`; `twirl`, `ripple`, `pinchpunch`, `kaleidoscope`, `transform` `uRound`; `outerglow`,
-  `dropshadow` `uClean`; `edge outline` `uPremul`; `normal map` `uTrueAxes`; `lut` `uTopDown`).
+  `dropshadow` `uClean`; `edge outline` `uPremul`; `normal map` `uTrueAxes`; `lut` `uTopDown`; `bloom`,
+  `diffuseglow` `uSmooth`; `lensdistortion` `uRound`; `relight` `uDelight`).
 - Find category, type name, keys, ranges and dropdown options with `Infinite --describe [type]`.
 - An `id` is a word: starts with a letter or `_`, then letters, digits and `_`. Ids are unique per file.
 

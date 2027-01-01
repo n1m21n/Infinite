@@ -66,6 +66,13 @@ namespace
       return p;
    }
 
+   // Blurs that skipped pixels: a wide radius drew repeated copies (stripes).
+   // The same bell curve, sampled so that no pixel is skipped.
+   FilterParamDef SMOOTH()
+   {
+      return OLD4(0.0f, P("Smooth", "uSmooth", FilterParamDef::Type::Bool, 0.0f, 1.0f, 1.0f));
+   }
+
    // Relief filters: read colour premultiplied, so transparent pixels are
    // height 0 instead of whatever colour is hidden under alpha 0.
    FilterParamDef PREMUL()
@@ -652,42 +659,58 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uThreshold;\n"
         "uniform float uIntensity;\n"
         "uniform float uRadius;\n"
+        "uniform int uSmooth;\n"
         "void main() {\n"
         "   vec4 c = ImgSrc(vUv);\n"
         "   vec3 bloom = vec3(0.0); float total = 0.0;\n"
-        "   for (int y = -5; y <= 5; y++) {\n"
-        "      float w = exp(-float(y*y) / 12.0);\n"
-        "      bloom += texture(uPass, vUv + vec2(0.0, float(y) * uTexelSize.y * uRadius)).rgb * w; total += w;\n"
+        "   bool two = uSmooth == 1 && uRadius > 1.0;\n"
+        "   int n = two ? int(ceil(uRadius * 2.5)) : 5;\n"
+        // wide: one linear read per pair of pixels, placed so each pixel gets its own weight
+        "   for (int y = -n; y <= n; y++) {\n"
+        "      float k = float(y), px = k * uRadius, w = exp(-k*k / 12.0);\n"
+        "      if (two) {\n"
+        "         float d = 2.0 * k, a = exp(-d*d / (uRadius*uRadius * 12.0)), b = exp(-(d + 1.0)*(d + 1.0) / (uRadius*uRadius * 12.0));\n"
+        "         w = a + b; px = d + b / w;\n"
+        "      }\n"
+        "      bloom += texture(uPass, vUv + vec2(0.0, px * uTexelSize.y)).rgb * w; total += w;\n"
         "   }\n"
         "   bloom /= max(total, 1e-4);\n"
         "   fragColor = vec4(c.rgb + bloom * uIntensity, c.a);\n"
         "}\n",
         { P("Threshold", "uThreshold", T::Float, 0.0f, 1.0f, 0.6f),
           P("Intensity", "uIntensity", T::Float, 0.0f, 5.0f, 1.4f),
-          F("%.1f px", P("Radius", "uRadius", T::Float, 0.5f, 12.0f, 4.0f)), LIN() }, 1,
+          F("%.1f px", P("Radius", "uRadius", T::Float, 0.5f, 12.0f, 4.0f)), LIN(), SMOOTH() }, 1,
         "uniform float uThreshold;\n"
         "uniform float uRadius;\n"
+        "uniform int uSmooth;\n"
         "void main() {\n"
         // linear light: the threshold knob keeps its perceptual meaning and
         // luminance uses the Rec.709 weights that apply to linear RGB
         "   float thr = ImgDecode(vec3(uThreshold)).x;\n"
         "   vec3 lw = uLinear == 1 ? vec3(0.2126, 0.7152, 0.0722) : vec3(0.299, 0.587, 0.114);\n"
         "   vec3 bloom = vec3(0.0); float total = 0.0;\n"
-        "   for (int x = -5; x <= 5; x++) {\n"
-        "      vec2 uv = vUv + vec2(float(x) * uTexelSize.x * uRadius, 0.0);\n"
+        "   bool two = uSmooth == 1 && uRadius > 1.0;\n"
+        "   int n = two ? int(ceil(uRadius * 2.5)) : 5;\n"
+        // wide: one linear read per pair of pixels, placed so each pixel gets its own weight
+        "   for (int x = -n; x <= n; x++) {\n"
+        "      float k = float(x), px = k * uRadius, w = exp(-k*k / 12.0);\n"
+        "      if (two) {\n"
+        "         float d = 2.0 * k, a = exp(-d*d / (uRadius*uRadius * 12.0)), b = exp(-(d + 1.0)*(d + 1.0) / (uRadius*uRadius * 12.0));\n"
+        "         w = a + b; px = d + b / w;\n"
+        "      }\n"
+        "      vec2 uv = vUv + vec2(px * uTexelSize.x, 0.0);\n"
         "      vec3 bright;\n"
         "      if (uConverted == 1) bright = texture(uSrc, uv).rgb;\n"
         "      else {\n"
         "         vec3 s = ImgTap(uv).rgb;\n"
         "         bright = max(s - vec3(thr), vec3(0.0)) * step(thr, dot(s, lw));\n"
         "      }\n"
-        "      float w = exp(-float(x*x) / 12.0);\n"
         "      bloom += bright * w; total += w;\n"
         "   }\n"
         "   fragColor = vec4(bloom / max(total, 1e-4), 1.0);\n"
         "}\n", true,
         // Linear light: the bright-pass runs once per pixel into the float
-        // scratch, so the 11 strided taps above are plain fetches. Decoding
+        // scratch, so the strided taps above are plain fetches. Decoding
         // per tap was the whole of linear light's +26% on Bloom. Identical at
         // integer Radius (taps on texel centres); at fractional Radius the
         // taps now interpolate bright light rather than encoded colour.
@@ -702,25 +725,43 @@ const std::vector<FilterDef>& GetFilterDefs()
       { "diffuseglow", "Effects",
         "uniform float uAmount;\n"
         "uniform float uRadius;\n"
+        "uniform int uSmooth;\n"
         "void main() {\n"
         "   vec4 c = ImgSrc(vUv);\n"
         "   vec3 blur = vec3(0.0); float total = 0.0;\n"
-        "   for (int y = -4; y <= 4; y++) {\n"
-        "      float w = exp(-float(y*y) / 10.0);\n"
-        "      blur += texture(uPass, vUv + vec2(0.0, float(y) * uTexelSize.y * uRadius)).rgb * w; total += w;\n"
+        "   bool two = uSmooth == 1 && uRadius > 1.0;\n"
+        "   int n = two ? int(ceil(uRadius * 2.0)) : 4;\n"
+        // wide: one linear read per pair of pixels, placed so each pixel gets its own weight
+        "   for (int y = -n; y <= n; y++) {\n"
+        "      float k = float(y), px = k * uRadius, w = exp(-k*k / 10.0);\n"
+        "      if (two) {\n"
+        "         float d = 2.0 * k, a = exp(-d*d / (uRadius*uRadius * 10.0)), b = exp(-(d + 1.0)*(d + 1.0) / (uRadius*uRadius * 10.0));\n"
+        "         w = a + b; px = d + b / w;\n"
+        "      }\n"
+        "      blur += texture(uPass, vUv + vec2(0.0, px * uTexelSize.y)).rgb * w; total += w;\n"
         "   }\n"
         "   blur /= max(total, 1e-4);\n"
         "   vec3 screen = 1.0 - (1.0 - c.rgb) * (1.0 - blur);\n"
         "   fragColor = vec4(mix(c.rgb, screen, uAmount), c.a);\n"
         "}\n",
         { P("Amount", "uAmount", T::Float, 0.0f, 1.0f, 0.6f),
-          F("%.1f px", P("Radius", "uRadius", T::Float, 0.5f, 12.0f, 4.0f)), LIN() }, 1,
+          F("%.1f px", P("Radius", "uRadius", T::Float, 0.5f, 12.0f, 4.0f)), LIN(), SMOOTH() }, 1,
         "uniform float uRadius;\n"
+        "uniform int uSmooth;\n"
         "void main() {\n"
         "   vec3 blur = vec3(0.0); float total = 0.0;\n"
-        "   for (int x = -4; x <= 4; x++) {\n"
-        "      float w = exp(-float(x*x) / 10.0);\n"
-        "      blur += ImgTap(vUv + vec2(float(x) * uTexelSize.x * uRadius, 0.0)).rgb * w; total += w;\n"
+        "   bool two = uSmooth == 1 && uRadius > 1.0;\n"
+        "   int n = two ? int(ceil(uRadius * 2.0)) : 4;\n"
+        // wide: one linear read per pair of pixels, placed so each pixel gets its own weight
+        "   for (int x = -n; x <= n; x++) {\n"
+        "      float k = float(x), px = k * uRadius, w = exp(-k*k / 10.0);\n"
+        "      if (two) {\n"
+        "         float d = 2.0 * k, a = exp(-d*d / (uRadius*uRadius * 10.0)), b = exp(-(d + 1.0)*(d + 1.0) / (uRadius*uRadius * 10.0));\n"
+        "         w = a + b; px = d + b / w;\n"
+        "      }\n"
+        // off a texel centre, premultiply before filtering: hidden colour stays hidden
+        "      vec2 uv = vUv + vec2(px * uTexelSize.x, 0.0);\n"
+        "      blur += (two ? ImgPre(uv) : ImgTap(uv)).rgb * w; total += w;\n"
         "   }\n"
         "   fragColor = vec4(blur / max(total, 1e-4), 1.0);\n"
         "}\n" },
@@ -793,9 +834,11 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uBarrel;\n"
         "uniform float uChroma;\n"
         "uniform float uZoom;\n"
+        ROUNDK
         "vec2 warp(vec2 uv, float k) {\n"
         "   vec2 c = uv - 0.5;\n"
-        "   float r2 = dot(c, c);\n"
+        "   vec2 k2 = roundK();\n"
+        "   float r2 = 0.5 * dot(c * k2, c * k2) / dot(0.5 * k2, 0.5 * k2);\n"
         "   return 0.5 + c * (1.0 + k * r2) / max(uZoom, 0.01);\n"
         "}\n"
         "void main() {\n"
@@ -808,7 +851,8 @@ const std::vector<FilterDef>& GetFilterDefs()
         "}\n",
         { P("Barrel", "uBarrel", T::Float, -1.5f, 1.5f, 0.3f),
           P("Chromatic", "uChroma", T::Float, 0.0f, 5.0f, 0.6f),
-          P("Zoom", "uZoom", T::Float, 0.5f, 2.0f, 1.0f) } },
+          P("Zoom", "uZoom", T::Float, 0.5f, 2.0f, 1.0f),
+          ROUND() } },
 
       { "displace", "Effects",
         "uniform float uAmount;\n"
@@ -2185,6 +2229,7 @@ const std::vector<FilterDef>& GetFilterDefs()
         "uniform float uAmbient;\n"
         "uniform float uWarmth;\n"
         "uniform float uSoftness;\n"
+        "uniform float uDelight;\n"
         "float RelSigma() { vec2 sz = 1.0 / uTexelSize; return clamp(clamp(uSoftness, 1.0, 100.0) / 100.0 * 0.08 * max(min(sz.x, sz.y), 1.0), 2.0, 96.0); }\n"
         "float Shade(vec2 uv, float sg) {\n"
         "   int st = max(1, int(sg * 0.25)); int n = int(ceil(sg * 3.0 / float(st)));\n"
@@ -2210,12 +2255,14 @@ const std::vector<FilterDef>& GetFilterDefs()
         "   float shade = clamp(uAmbient, 0.0, 100.0) / 100.0 + clamp(uIntensity, 0.0, 100.0) / 100.0 * max(dot(N, L), 0.0);\n"
         "   float w = clamp(uWarmth, -100.0, 100.0) / 100.0, t = -w;\n"
         "   vec3 lc = w >= 0.0 ? vec3(1.0 + 0.15 * w, 1.0 - 0.05 * w, 1.0 - 0.25 * w) : vec3(1.0 - 0.20 * t, 1.0 - 0.10 * t, 1.0 + 0.15 * t);\n"
-        "   fragColor = vec4(c.rgb / s0 * shade * lc, c.a);\n"
+        "   fragColor = vec4(c.rgb / pow(s0, clamp(uDelight, 0.0, 100.0) / 100.0) * shade * lc, c.a);\n"
         "}\n",
         { P("Angle", "uAngle", T::Float, -180.0f, 180.0f, 45.0f, 0.0f, 0.0f, true), N("%.0f", P("Elevation", "uElevation", T::Float, 0.0f, 90.0f, 40.0f)),
           N("%.0f", P("Intensity", "uIntensity", T::Float, 0.0f, 100.0f, 50.0f)), N("%.0f", P("Ambient", "uAmbient", T::Float, 0.0f, 100.0f, 55.0f)),
-          N("%.0f", P("Warmth", "uWarmth", T::Float, -100.0f, 100.0f, 0.0f)), N("%.0f", P("Softness", "uSoftness", T::Float, 1.0f, 100.0f, 50.0f)), LIN() }, 1,
+          N("%.0f", P("Warmth", "uWarmth", T::Float, -100.0f, 100.0f, 0.0f)), N("%.0f", P("Softness", "uSoftness", T::Float, 1.0f, 100.0f, 50.0f)), LIN(),
+          OLD4(100.0f, N("%.0f", P("Delight", "uDelight", T::Float, 0.0f, 100.0f, 25.0f))) }, 1,
         "uniform float uSoftness;\n"
+        "uniform float uDelight;\n"
         "float RelSigma() { vec2 sz = 1.0 / uTexelSize; return clamp(clamp(uSoftness, 1.0, 100.0) / 100.0 * 0.08 * max(min(sz.x, sz.y), 1.0), 2.0, 96.0); }\n"
         "void main() {\n"
         "   float sg = RelSigma(); int st = max(1, int(sg * 0.25)); int n = int(ceil(sg * 3.0 / float(st)));\n"
