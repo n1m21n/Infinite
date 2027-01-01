@@ -33,6 +33,8 @@ public:
    {
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
+      for (auto& dc : mDcBlockers)
+         dc.SetSampleRate(sampleRate);
       for (int i = 0; i < 2; i++)
       {
          mPreFilterL[i].SetSampleRate(sampleRate);
@@ -54,6 +56,8 @@ public:
          mPreFilterR[i].Reset();
       }
       mLastBits = -1.0f;
+      for (auto& dc : mDcBlockers)
+         dc.Reset();
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -67,6 +71,8 @@ private:
    double mSampleRate = 44100.0;
    std::atomic<int> mAnalog { 0 };
    std::atomic<int> mDither { 0 };
+   std::atomic<int> mOldSound { 0 };
+   DspMath::DcBlocker mDcBlockers[2]; // on the output
 
    // TPDF dither source: the difference of two uniform draws is triangular
    // on (-1, 1) LSB - the standard dither, which makes the quantisation error

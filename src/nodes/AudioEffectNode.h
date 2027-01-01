@@ -46,6 +46,9 @@ public:
    int GetOutputHeight() const override { return 0; }
    void CookIfNeeded(int frameId) override;
    void VisitParams(ParamVisitor& v) override;
+   // A patch saved before Patch rev 4 keeps the sound it was made with.
+   void BeforeLoadRev4() override { oldSound = mDef.hasOldSound; }
+   bool OldSound() const { return oldSound; }
 
    INode* BypassSource() override { return input.GetSource(); }
    AudioNode* GetAudioNode() override;
@@ -105,6 +108,9 @@ public:
    // AudioEffectNode has one) rather than left to each EffectDef to remember
    // to declare - the same reasoning kAudioNarrowWidth exists for.
    float mix = 1.0f;
+   // Saved only for an EffectDef with hasOldSound. No control: set by loading
+   // an older patch, and saved again so it stays that way.
+   bool oldSound = false;
 
    float Level() const { return mLevel; }
    int LatencySamples() const;
