@@ -16,7 +16,8 @@ stores a one-way keyed hash of it, used only for the limit.
 - Your patch and the rendered file: kept so the download links work. Links stop working after 24 hours,
   and the files are deleted within about two days.
 - The daily count for your hashed identifier: 3 days.
-- Monthly totals (render count, seconds of work, bytes downloaded; not tied to you): about 2 months.
+- Monthly and daily totals (requests, renders, seconds of work, bytes sent; not tied to you): about 2 months
+  for the monthly ones, 3 days for the daily ones.
 - Server logs: the kind of job, how long it took, how much memory it used, and error messages. Our code
   logs no patches, names or account identifiers. The hosting provider (Google Cloud) also records
   requests, including IP addresses, for about 30 days.

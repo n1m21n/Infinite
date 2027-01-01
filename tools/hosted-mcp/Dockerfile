@@ -41,7 +41,7 @@ RUN --mount=type=secret,id=ca,required=false \
     export DEBIAN_FRONTEND=noninteractive \
  && apt-get -o Acquire::Retries=5 update \
  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-      libgl1 libegl1 libgl1-mesa-dri libfontconfig1 libfreetype6 libasound2t64 fontconfig fonts-dejavu-core ca-certificates \
+      libgl1 libegl1 libgl1-mesa-dri libfontconfig1 libfreetype6 libasound2t64 fontconfig fonts-dejavu-core ca-certificates lame \
  && fc-cache -f \
  && rm -rf /var/lib/apt/lists/* /var/cache/apt /usr/share/doc/* /usr/share/man/* /var/log/*.log
 COPY --from=build /out/ /opt/infinite/

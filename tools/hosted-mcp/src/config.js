@@ -34,6 +34,7 @@ function load() {
 
     engine: {
       binary: process.env.INFINITE_BIN || "/opt/infinite/Infinite",
+      encoder: process.env.ENCODER_BIN || "/usr/bin/lame",
       jail: process.env.JAIL_BIN || "/opt/infinite/jail",
       jobsDir: process.env.JOBS_DIR || "/var/jobs",
       shaderCache: process.env.SHADER_CACHE_DIR || "/opt/infinite/shader-cache",
@@ -61,11 +62,17 @@ function load() {
     quota: {
       rendersPerDay: num("DAILY_RENDERS", 20),             // per person
       checksPerDay: num("DAILY_CHECKS", 100),              // per person, validate only
-      // Instance-seconds of work a month. Cloud Run's free tier at 2 vCPU / 4 GiB is 90,000;
-      // the stop is set below it to leave room for start-up, downloads and refused calls.
+      // Every figure below sits under a Google free allowance, and reaching one refuses the caller.
+      // Instance-seconds a month: Cloud Run's free 90,000 at 2 vCPU / 4 GiB.
       monthSeconds: num("MONTHLY_SECONDS", 70000),
       monthRenders: num("MONTHLY_RENDERS", 4500),          // Cloud Storage: 5,000 free writes
-      monthBytes: num("MONTHLY_DOWNLOAD_MB", 900) * 1048576, // 1 GiB free egress
+      // Everything sent, replies and downloads: 1 GB of free outbound data, less a margin.
+      monthBytes: num("MONTHLY_OUT_MB", 850) * 1000000,
+      monthRequests: num("MONTHLY_REQUESTS", 30000),       // Cloud Storage: 50,000 free reads
+      dayRequests: num("DAILY_REQUESTS", 2000),            // Firestore: 20,000 free writes a day
+      requestSeconds: num("REQUEST_SECONDS", 1),           // taken for each request, more if it runs longer
+      startupSeconds: num("STARTUP_SECONDS", 15),          // taken once by each new instance
+      replyBytes: num("REPLY_RESERVE_KB", 256) * 1024,     // held for each reply until its size is known
       overheadSeconds: num("CALL_OVERHEAD_SECONDS", 2),
     },
   };

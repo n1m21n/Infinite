@@ -15,7 +15,8 @@ const config = require("../src/config");
 
 const cfg = () => {
   const c = config.load();
-  c.quota = { rendersPerDay: 5, checksPerDay: 3, monthSeconds: 10000, monthRenders: 100, monthBytes: 1000, overheadSeconds: 2 };
+  c.quota = { rendersPerDay: 5, checksPerDay: 3, monthSeconds: 10000, monthRenders: 100, monthBytes: 1000, overheadSeconds: 2,
+    monthRequests: 100, dayRequests: 50, requestSeconds: 1, startupSeconds: 15, replyBytes: 100 };
   c.engine.timeoutSec = 60;
   return c;
 };
@@ -45,7 +46,7 @@ for (const [kind, make] of Object.entries(stores)) {
     now += 5000;
     await a.settle(); // 7 s used instead of 62
     await limits.reserve("c", "render");
-    now = Date.parse("2027-04-01T00:00:01Z"); // a new month
+    now = Date.parse("2027-04-01T07:00:01Z"); // a new month in US Pacific time
     await limits.reserve("d", "render");
   });
 
@@ -59,6 +60,44 @@ for (const [kind, make] of Object.entries(stores)) {
     assert.equal(await limits.takeBytes(101), false);
   });
 }
+
+test("every request is metered, and the month closes on each of its limits", async () => {
+  for (const [set, calls] of [[{ monthRequests: 2 }, 2], [{ dayRequests: 3 }, 3], [{ monthSeconds: 17 }, 2], [{ monthBytes: 350 }, 3]]) {
+    const c = cfg();
+    Object.assign(c.quota, set);
+    const limits = new Limits(new MemoryStore(), c);
+    for (let i = 0; i < calls; i++) await limits.admit(); // not settled: the reply reservation stays held
+    await assert.rejects(limits.admit(), /free limit/, JSON.stringify(set));
+  }
+});
+
+test("a settled request gives back the reply bytes it did not send", async () => {
+  const c = cfg();
+  c.quota.monthBytes = 250;
+  const limits = new Limits(new MemoryStore(), c);
+  for (let i = 0; i < 5; i++) await (await limits.admit())(10, 0.1);
+  await (await limits.admit())(200, 0.1);
+  await assert.rejects(limits.admit(), /month is used up/);
+});
+
+test("the same bytes count every time they are sent", async () => {
+  const limits = new Limits(new MemoryStore(), cfg());
+  assert.equal(await limits.takeBytes(400), true);
+  assert.equal(await limits.takeBytes(400), true);
+  assert.equal(await limits.takeBytes(400), false);
+});
+
+test("a render that could not be downloaded is not started", async () => {
+  const limits = new Limits(new MemoryStore(), cfg());
+  await assert.rejects(limits.reserve("a", "render", 1, 1001), /month is used up/);
+});
+
+test("when the counts cannot be read, the caller is refused", async () => {
+  const limits = new Limits({ transact: async () => { throw new Error("store down"); } }, cfg());
+  await assert.rejects(limits.admit(), /store down/);
+  await assert.rejects(limits.reserve("a", "render"), /store down/);
+  await assert.rejects(limits.takeBytes(1), /store down/);
+});
 
 test("counters survive a restart (file store)", async () => {
   const d = dir();

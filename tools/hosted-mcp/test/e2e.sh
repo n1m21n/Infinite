@@ -34,5 +34,9 @@ up "$@"; node test/quota.js $URL 1 | grep "refused: You have used today"
 echo "== monthly stop"
 up -e AUTH_MODE=keys -e API_KEYS=$E2E_KEY -e MONTHLY_RENDERS=2
 said=$(node test/quota.js $URL 3); echo "$said"
-echo "$said" | grep -q "refused: .*this month"
+echo "$said" | grep -q "refused: The free limit for this month"
+
+echo "== the meter on every request, and repeat downloads"
+up -e AUTH_MODE=keys -e API_KEYS=$E2E_KEY -e MONTHLY_OUT_MB=2
+node test/meter.js $URL
 echo "== all end-to-end checks passed"

@@ -28,6 +28,7 @@ function definitions(cfg) {
 
   const field = (name, extra = {}) => {
     const t = fromStdio(name);
+    t.description = t.description.replace(/\bWAV\b/g, "MP3");
     Object.assign(t.inputSchema.properties, extra);
     return t;
   };
@@ -40,7 +41,7 @@ function definitions(cfg) {
       description: "Check a new or edited .inf patch with the engine and show the graph it builds (every node, changed parameter and wire), or the errors with line numbers. To edit a patch, change its text and run this again.",
       inputSchema: { type: "object", properties: { patch_text: patchProp }, required: ["patch_text"] } },
     { name: "infinite_render_sound",
-      description: "Render a patch's sound to a WAV file. Returns measured loudness, peaks and spectrum, a download link for the WAV, and the .inf patch file.",
+      description: "Render a patch's sound to an MP3 file (192 kbps stereo). Returns measured loudness and peaks, a download link for the MP3, and the .inf patch file. The installed app gives lossless WAV.",
       inputSchema: { type: "object", properties: { patch_text: patchProp, duration: sound }, required: ["patch_text"] } },
     { name: "infinite_render_picture",
       description: "Render one still picture from a patch that has an Output node. Returns a small preview, a download link for the PNG, and the .inf patch file.",
@@ -69,6 +70,10 @@ function number(value, def, lo, hi, what) {
   if (!Number.isFinite(n) || n < lo || n > hi) throw new InputError(`${what} must be between ${lo} and ${hi} on the hosted server. The installed app has no such limit: ${APP}`);
   return n;
 }
+
+// What a render is likely to send when downloaded, checked against what is left of the month.
+const PICTURE_BYTES = 1500000;
+const soundBytes = (seconds) => Math.min(30, Math.max(0.1, Number(seconds) || 3)) * 24000 + 50000;
 
 const text = (s) => ({ type: "text", text: s });
 const reply = (obj, extra = [], isError = false) => ({ content: [text(JSON.stringify(obj, null, 2)), ...extra], ...(isError ? { isError: true } : {}) });
@@ -99,6 +104,15 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
   const links = (id, names) =>
     Object.fromEntries(names.map((n) => [n, `${cfg.baseUrl}/files/${signer.seal("file", { id, n }, cfg.linkSeconds)}/${n}`]));
 
+  // Downloads are the smallest free allowance, so sound leaves as MP3: about an eighth of the WAV.
+  async function encode(wav) {
+    const res = await engine.run((d) => ({ program: cfg.engine.encoder, files: { "in.wav": wav },
+      args: ["--quiet", "-b", "192", "-q", "2", `${d}/in.wav`, `${d}/out.mp3`], outputs: ["out.mp3"] }));
+    const mp3 = res.outputs["out.mp3"];
+    if (res.code !== 0 || !mp3) throw new Error(`the MP3 encoder failed (${res.killed || res.code}): ${res.stderr.slice(-300)}`);
+    return mp3;
+  }
+
   async function renderSound(patch, original, args) {
     const duration = number(args.duration, 3, 0.1, cfg.max.soundSeconds, "duration");
     const res = await runEngine(patch, (d) => ["--audio-summary", `${d}/patch.inf`, `${d}/out.json`, "--wav", `${d}/out.wav`, "--duration", String(duration), "--timeout", String(cfg.engine.timeoutSec)], ["out.wav", "out.json"]);
@@ -106,8 +120,9 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
     if (!res.status.ok || !wav) return fail("the patch did not render", { problems: issues(res.status, res.dir) });
     let summary = null;
     try { summary = JSON.parse(res.outputs["out.json"].toString("utf-8")); delete summary.spectrum; delete summary.loudness_per_second; } catch {}
-    const id = await artifacts.put(original, wav);
-    return { id, file: "sound.wav", info: { seconds: duration, bytes: wav.length, measured: summary?.audio_summary || summary, warnings: issues(res.status, res.dir) } };
+    const mp3 = await encode(wav);
+    const id = await artifacts.put(original, mp3);
+    return { id, file: "sound.mp3", info: { seconds: duration, format: "MP3 192 kbps", bytes: mp3.length, measured: summary?.audio_summary || summary, warnings: issues(res.status, res.dir) } };
   }
 
   async function renderPicture(patch, original, args) {
@@ -120,8 +135,7 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
     const res = await runEngine(patch, (d) => ["--frame", `${d}/patch.inf`, String(time), `${d}/out.png`, ...size, "--timeout", String(cfg.engine.timeoutSec)], ["out.png"]);
     const png = res.outputs["out.png"];
     if (!res.status.ok || !png) return fail("the patch did not render", { problems: issues(res.status, res.dir) });
-    let small = preview(png);
-    if (small && !(await limits.takeBytes(Math.ceil(small.length * 1.34)))) small = null;
+    const small = preview(png);
     const id = await artifacts.put(original, png);
     const stats = res.status.frame_stats?.[0];
     if (stats) delete stats.luma_histogram;
@@ -129,9 +143,9 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
   }
 
   // Wraps a render: limits, then the work, then the reply with links and the patch file.
-  async function render(person, patch, work) {
+  async function render(person, patch, outBytes, work) {
     const clean = checkPatch(patch, cfg, catalogue);
-    const hold = await limits.reserve(person, "render");
+    const hold = await limits.reserve(person, "render", 1, outBytes);
     let refund = false;
     try {
       const out = await work(clean);
@@ -169,8 +183,8 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
           await hold.settle();
         }
       }
-      if (name === "infinite_render_sound") return await render(person, args.patch_text, (clean) => renderSound(clean, args.patch_text, args));
-      if (name === "infinite_render_picture") return await render(person, args.patch_text, (clean) => renderPicture(clean, args.patch_text, args));
+      if (name === "infinite_render_sound") return await render(person, args.patch_text, soundBytes(args.duration), (clean) => renderSound(clean, args.patch_text, args));
+      if (name === "infinite_render_picture") return await render(person, args.patch_text, PICTURE_BYTES, (clean) => renderPicture(clean, args.patch_text, args));
 
       if (!defs.some((d) => d.name === name)) return fail(`unknown tool: ${name}`);
       // The field tools: the patch comes from the stdio package's own template.
@@ -183,7 +197,7 @@ function makeTools({ cfg, engine, limits, artifacts, signer, catalogue }) {
         height: Math.round(number(args.height, 720, 16, cfg.max.pictureSide, "height")),
         duration: undefined,
       });
-      return await render(person, patch, (clean) => (isSound ? renderSound(clean, patch, args) : renderPicture(clean, patch, {})));
+      return await render(person, patch, isSound ? soundBytes(args.duration) : PICTURE_BYTES, (clean) => (isSound ? renderSound(clean, patch, args) : renderPicture(clean, patch, {})));
     } catch (err) {
       if (err instanceof PolicyError || err instanceof LimitError || err instanceof InputError || err instanceof JobError) return fail(err.message);
       console.error(`tool ${name} failed: ${err.stack || err}`);

@@ -50,21 +50,21 @@ class Engine {
     else this.free.push(slot);
   }
 
-  // plan(dir) -> { files: {name: text}, args: [...], outputs: [names] }
+  // plan(dir) -> { files: {name: text or bytes}, args: [...], outputs: [names], program? (default: the engine) }
   async run(plan) {
     const slot = await this.slot();
     const uid = FIRST_UID + slot;
     let dir = null;
     try {
       dir = path.join(this.cfg.jobsDir, crypto.randomBytes(12).toString("hex"));
-      const { files = {}, args, outputs = [] } = plan(dir);
+      const { files = {}, args, outputs = [], program } = plan(dir);
       fs.mkdirSync(dir, { mode: 0o700 });
       for (const sub of ["home", "tmp"]) {
         fs.mkdirSync(path.join(dir, sub), { mode: 0o700 });
         fs.chownSync(path.join(dir, sub), uid, uid);
       }
-      for (const [name, text] of Object.entries(files)) {
-        fs.writeFileSync(path.join(dir, name), text, { mode: 0o600 });
+      for (const [name, data] of Object.entries(files)) {
+        fs.writeFileSync(path.join(dir, name), data, { mode: 0o600 });
         fs.chownSync(path.join(dir, name), uid, uid);
       }
       // Each job gets its own copy of the shader cache, so one job cannot poison another's.
@@ -74,7 +74,7 @@ class Engine {
         chownTree(cache, uid);
       }
       fs.chownSync(dir, uid, uid);
-      const result = await this.exec(dir, uid, args);
+      const result = await this.exec(dir, uid, args, program || this.cfg.binary);
       result.outputs = {};
       for (const name of outputs) {
         const data = this.collect(path.join(dir, name), uid);
@@ -101,7 +101,7 @@ class Engine {
     }
   }
 
-  exec(dir, uid, args) {
+  exec(dir, uid, args, program) {
     const c = this.cfg;
     const home = path.join(dir, "home");
     // Nothing from the server's environment (secrets, tokens) reaches a job.
@@ -126,7 +126,7 @@ class Engine {
       "--threads", String(c.threads), "--rw", dir];
     for (const p of READABLE) jail.push("--ro", p);
     if (c.needLandlock) jail.push("--need-landlock");
-    jail.push("--", c.binary, ...args);
+    jail.push("--", program, ...args);
 
     return new Promise((resolve, reject) => {
       const started = Date.now();

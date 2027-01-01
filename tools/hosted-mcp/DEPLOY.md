@@ -3,11 +3,38 @@
 Needs the owner: a Google Cloud account with billing, and the choices marked [ ]. Use one Tier 1 US
 region for everything (us-central1 below): the free amounts are counted there.
 
-## 1. Money safety first
+## 1. Money: what stops, and what can still be charged
 
-Create a budget with a **spend cap** (Billing → Budgets → spend caps), e.g. $1. It pauses Cloud Run when
-reached; a plain budget alert only emails. Cap coverage of other services and of download traffic is
-limited, and billing data lags, so keep the server's own stops (`MONTHLY_*`) as well.
+**The server stops itself.** It counts every request, its seconds, every byte it sends (each repeat
+download too), renders and their storage, and refuses before a limit is passed. If it cannot read or
+write its counts, it refuses. Months and days are US Pacific, like Google's.
+
+**That is not a guarantee of a zero bill.** No setting on Google's side is one either, once a paid
+billing account is attached. Still possible:
+
+- **Requests that arrive after the stop.** Google bills the compute and the request even when the server
+  only says no. Normal use stays small; someone flooding the address all day could cost about $5 a day.
+  The spend cap below is what stops that.
+- **Downloads from outside North America.** Google words the free 1 GB as "from North America" on one
+  page and "within North America" on another. If the second applies, other people's downloads cost about
+  $0.12 per GB, and the server's own stop keeps that near $0.10 a month (about $0.20 for China or Australia).
+- **Other use of the same billing account**, which shares the free allowances. Use an account with
+  nothing else on it.
+- A second image kept in Artifact Registry, or very many cold starts reading secrets: cents.
+
+**Set a spend cap** (Billing → Budgets & alerts → Create → *Spend cap enforcement*, this project,
+service Cloud Run): **$4**. It counts list price before the free tier is taken off, and the free 90,000
+instance-seconds are about $5.20 at list price, so $4 pauses the service while it is still free.
+Per Google's documentation it is not instant (overage is billed), covers only the one service (not
+storage, database or registry), and does not stop work already running.
+
+Google's other option, a script that removes billing from the project when a budget is passed, is also
+delayed and may delete data. The only state in which Google says "you aren't billed" is a Free Trial
+account that has not been upgraded, which ends after 90 days.
+
+Sources: docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps,
+docs.cloud.google.com/free/docs/free-cloud-features,
+docs.cloud.google.com/billing/docs/how-to/disable-billing-with-notifications (read 2027-01-01).
 
 ## 2. Create the pieces
 
@@ -73,4 +100,8 @@ version is about 0.26 GB.
 
 All are environment variables; defaults are in `src/config.js`. The ones worth knowing:
 `DAILY_RENDERS` (20 per person), `MONTHLY_SECONDS` (70000), `MONTHLY_RENDERS` (4500, under Cloud
-Storage's 5,000 free writes), `MONTHLY_DOWNLOAD_MB` (900, under the 1 GiB free), `JOB_TIMEOUT` (60 s).
+Storage's 5,000 free writes), `MONTHLY_OUT_MB` (850, under the free 1 GB, downloads and replies
+together), `MONTHLY_REQUESTS` (30000), `DAILY_REQUESTS` (2000, keeps Firestore under its free daily
+writes), `JOB_TIMEOUT` (60 s). Keep `--max-instances 1`: it bounds what a flood can cost.
+
+The image includes the LAME MP3 encoder (LGPL), Ubuntu's package, unmodified.

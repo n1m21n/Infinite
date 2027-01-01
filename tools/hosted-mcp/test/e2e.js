@@ -92,13 +92,13 @@ async function main() {
   await test("renders a sound, with working download links", async () => {
     const res = await good("infinite_render_sound", { patch_text: AUDIO, duration: 3 });
     const out = json(res);
-    const wav = await fetched(out.download["sound.wav"]);
-    assert.strictEqual(wav.subarray(0, 4).toString(), "RIFF");
-    assert(wav.length > 500000);
+    const mp3 = await fetched(out.download["sound.mp3"]);
+    assert(mp3[0] === 0xff && (mp3[1] & 0xe0) === 0xe0, "an MP3 frame");
+    assert(mp3.length > 60000 && mp3.length < 90000, `3 s at 192 kbps is about 72 KB, got ${mp3.length}`);
     assert.strictEqual((await fetched(out.download["patch.inf"])).toString(), AUDIO);
     assert(words(res).includes("node 2 Synths Wavetable"), "the patch is in the reply");
     assert(JSON.stringify(res).length < 150000);
-    const tampered = out.download["sound.wav"].replace(/files\/(.)/, (_, c) => `files/${c === "a" ? "b" : "a"}`);
+    const tampered = out.download["sound.mp3"].replace(/files\/(.)/, (_, c) => `files/${c === "a" ? "b" : "a"}`);
     assert.strictEqual((await fetch(tampered)).status, 404);
   });
   await test("renders a picture with a preview", async () => {
@@ -178,7 +178,7 @@ async function main() {
     assert.strictEqual((await raw({ authorization: `Bearer ${KEY}` }, "x".repeat(600000))).status, 413);
   });
   await test("no way up the file tree from the download route", async () => {
-    for (const p of ["/files/../../etc/passwd", "/files/x/patch.inf", "/files/%2e%2e%2f/sound.wav"]) assert.notStrictEqual((await fetch(URL_ + p)).status, 200);
+    for (const p of ["/files/../../etc/passwd", "/files/x/patch.inf", "/files/%2e%2e%2f/sound.mp3"]) assert.notStrictEqual((await fetch(URL_ + p)).status, 200);
   });
 
   await client?.close();
