@@ -1,0 +1,237 @@
+infinite-patch 1
+# Test room for the Linux GPU renderer: everything in it is generated, nothing is private.
+node 1 3D Cube
+  id floor
+  pos 1420 920
+  f posX 0
+  f posY -0.1
+  f posZ 0
+  f scaleX 8.4
+  f scaleY 0.2
+  f scaleZ 8.4
+  c color 0.25 0.26 0.3
+  f roughness 0.25
+end
+node 2 3D Cube
+  id ceil
+  pos 1920 0
+  f posX 0
+  f posY 5.1
+  f posZ 0
+  f scaleX 8.4
+  f scaleY 0.2
+  f scaleZ 8.4
+  c color 0.7 0.7 0.72
+  f roughness 0.6
+end
+node 3 3D Cube
+  id back
+  pos 1920 430
+  f posX 0
+  f posY 2.5
+  f posZ -4.1
+  f scaleX 8.4
+  f scaleY 5
+  f scaleZ 0.2
+  c color 0.75 0.72 0.68
+  f roughness 0.6
+end
+node 4 3D Cube
+  id front
+  pos 1920 860
+  f posX 0
+  f posY 2.5
+  f posZ 4.1
+  f scaleX 8.4
+  f scaleY 5
+  f scaleZ 0.2
+  c color 0.75 0.72 0.68
+  f roughness 0.6
+end
+node 5 3D Cube
+  id left
+  pos 2380 0
+  f posX -4.1
+  f posY 2.5
+  f posZ 0
+  f scaleX 0.2
+  f scaleY 5
+  f scaleZ 8.4
+  c color 0.7 0.2 0.18
+  f roughness 0.6
+end
+node 6 3D Cube
+  id right
+  pos 2380 430
+  f posX 4.1
+  f posY 2.5
+  f posZ 0
+  f scaleX 0.2
+  f scaleY 5
+  f scaleZ 8.4
+  c color 0.2 0.55 0.3
+  f roughness 0.6
+end
+node 7 3D Cube
+  id lamp
+  pos 2380 860
+  f posY 4.96
+  f scaleX 2.4
+  f scaleY 0.05
+  f scaleZ 2.4
+  c color 1 0.95 0.85
+  c emissionColor 1 0.92 0.8
+  f emission 6
+end
+node 8 Source FieldPixel
+  id tiles
+  pos 460 0
+  i domain 1
+  s code g = step(0.5, fract(UV.x * 6.0)) + step(0.5, fract(UV.y * 6.0))\nbase = mix(vec3(0.05, 0.08, 0.2), vec3(0.75, 0.6, 0.25), abs(g - 1.0))\nroughness = 0.12 + 0.5 * abs(g - 1.0)
+end
+node 9 3D Cube
+  id plinthbox
+  pos 460 490
+  f posY 0.3
+  f scaleX 2.2
+  f scaleY 0.6
+  f scaleZ 2.2
+end
+node 10 3D Material
+  id plinth
+  pos 2840 0
+  c color 0.8 0.8 0.8
+end
+node 11 3D Torus Knot
+  id knot
+  pos 2840 630
+  f posY 1.9
+  f scale 1.35
+  c color 0.03 0.18 0.85
+  f metallic 0.75
+  f roughness 0.18
+  f clearcoat 1
+  c emissionColor 0.1 0.4 1
+  f emission 0.12
+end
+node 12 3D Sphere
+  id shell
+  pos 0 0
+  f posY 1.9
+  f scale 1.7
+end
+node 13 3D Distribute Points on Faces
+  id pts
+  pos 460 920
+  f density 30
+  f seed 3
+end
+node 14 3D Cube
+  id scale
+  pos 960 0
+end
+node 15 3D Instance on Points
+  id scales
+  pos 2840 1060
+  i maxPoints 600
+  f instanceScale 0.08
+  c color 0.25 0.6 1
+  f metallic 0.9
+  f roughness 0.25
+  b inheritMaterial 0
+end
+node 16 3D Sphere
+  id head
+  pos 1420 0
+  f posX 1.7
+  f posY 1.1
+  f posZ 1.4
+  f scale 0.55
+end
+node 17 Source FieldPixel
+  id ramp
+  pos 1420 430
+  s code col = vec3(uv.y, 0.25, 1.0 - uv.y)
+end
+node 18 3D Set Vertex Color
+  id painted
+  pos 3780 0
+  i source 2
+end
+node 19 3D Sphere
+  id glass
+  pos 3320 0
+  f posX -1.8
+  f posY 0.75
+  f posZ 1.2
+  f scale 0.75
+  f transmission 1
+  f roughness 0.02
+  f ior 1.5
+  c color 0.9 0.97 1
+end
+node 20 3D Group 3D
+  id room
+  pos 3780 430
+end
+node 21 3D Group 3D
+  id things
+  pos 3780 860
+end
+node 22 3D Camera
+  id cam
+  pos 4240 0
+  f distance 3.6
+  f azimuth 20
+  f elevation 8
+  f targetY 1.7
+  f fov 65
+  f orbitPerBeat 0.12
+end
+node 23 3D Light
+  id key
+  pos 4240 430
+  f azimuth 35
+  f elevation 55
+  f distance 2.6
+  f intensity 1
+end
+node 24 3D Render 3D
+  id r3d
+  pos 4700 0
+  f width 540
+  f height 675
+  i engine 3
+  i ptSamples 64
+  i ptBounces 5
+  f bloom 0.35
+  b motionBlur 1
+end
+node 25 Utility Output
+  id out
+  pos 5220 0
+end
+geo plinth 0 plinthbox
+cable plinth 12 tiles
+geo pts 0 shell
+geo scales 0 pts
+geo scales 1 scale
+geo painted 0 head
+cable painted 1 ramp
+geo room 0 floor
+geo room 1 ceil
+geo room 2 back
+geo room 3 front
+geo room 4 left
+geo room 5 right
+geo room 6 lamp
+geo things 0 plinth
+geo things 1 knot
+geo things 2 scales
+geo things 3 glass
+geo r3d 0 room
+geo r3d 1 things
+geo r3d 2 painted
+geo r3d 4 cam
+geo r3d 5 key
+cable out 0 r3d
