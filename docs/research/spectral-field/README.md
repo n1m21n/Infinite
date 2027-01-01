@@ -1,11 +1,11 @@
 ---
 title: "Spectral Field: A Lock-Free STFT Bin-Kernel VM with Automatic Phase-Mode Selection"
 slug: "spectral-field"
-status: "pre-registered"
+status: "measuring"
 owner: "namansoni"
 date: "2026-11-21"
-prior_art: "pending: docs/prior-art/<date>-spectral-field.md not written yet (named so far: Laroche & Dolson 1999)"
-commit_sha: "pending-measurement"
+prior_art: "docs/prior-art/2027-01-01-spectral-field.md"
+commit_sha: "792ce043ea2b57db0a601b4e5cb071bc9473e018"
 ---
 
 # Spectral Field: A Lock-Free STFT Bin-Kernel VM with Automatic Phase-Mode Selection
@@ -38,12 +38,20 @@ commit_sha: "pending-measurement"
 
 ## 4. Phases & Gate Checklist
 - [x] **Implementation:** `SpectralFieldEngine`, `AudioSpectralFieldNode`, `SpectralFieldTests.cpp` (`INFINITE_SPECTRALFIELDTEST=1`).
-- [ ] **Phase 0 (Measure / Baseline):** Export CSV benchmarks (`data/spectral-bench.csv`) + `data/provenance.json` from `SpectralFieldTests.cpp`.
-- [ ] **Phase 1 (Held-Out & Ablation):** Evaluate H1–H3 on external dry stems and community kernels vs. `pfft~`/Csound `pvs` baselines.
+- [x] **Phase 0 (Prior Art & Baseline Export):** Prior-art survey written (`docs/prior-art/2027-01-01-spectral-field.md`); `scripts/run_all.sh` + `scripts/parse_bench.py` export `data/spectral-bench.csv`, `data/spectral-bench.log`, and `data/provenance.json` on the existing 3-size noise/preset rig. *(Extending `SpectralFieldTests.cpp` to $N \in \{1024, 4096\}$ + sine/impulse remains before H1 can be scored.)*
+- [ ] **Phase 1 (Full H1 Grid, Held-Out & H3 Ablation):** Extend `SpectralFieldTests.cpp` to all 5 FFT sizes $\times$ 3 signals, then evaluate H1–H3 on external dry stems and community kernels.
 - [ ] **Phase 2 (Publish):** Complete `ARTIFACT.md`, compile DAFx LaTeX (`paper/`), publish interactive Web Lab Note (`website/research/spectral-field.html`).
 
 ## 5. Results & Observations
-*(Pending CSV export from `SpectralFieldTests.cpp`.)*
+
+**Phase 0 baseline (`data/spectral-bench.csv`, `data/provenance.json`, Apple M2 8 GB, 48 kHz, 512-sample block = 10.67 ms budget, shipped Release binary `sha256:4544ebd0...`):**
+
+| Check | Measured (`data/spectral-bench.csv`) | Pre-registered bar | Status |
+|---|---|---|---|
+| H1 partial (noise, `Lcg` seed 12345, raw & vocoder) | **−139.0 dB** ($N=512$), **−138.6 dB** ($N=2048$), **−138.2 dB** ($N=8192$) | $\ge 95\text{ dB}$ SNR at all 5 $N \in \{512..8192\}$ $\times$ \{sine, noise, impulse\} | Measuring ($N=1024, 4096$ + sine/impulse + held-out stems pending) |
+| H2 heap allocations (`ProcessBlock`) | **0 allocations** across 200 stereo blocks $\times$ 3 presets (macOS default malloc zone) | 0 allocations | Measuring (held-out presets pending) |
+| H2 stereo CPU per 512-sample block (8 shipped presets) | **$N=2048$: 175.2–242.2 $\mu$s (1.64%–2.27%)**; **$N=8192$: 191.4–271.1 $\mu$s (1.79%–2.54%)** | $< 25\%$ of $10.67\text{ ms}$ ($< 2667\ \mu$s) | Measuring (10× below budget on shipped presets; held-out presets pending) |
+| H3 phase-locking transient ablation | Not yet run | Wilcoxon $p < 0.05$ on $N \ge 10$ external transient stems | Pending Phase 1 |
 
 ## 6. Threats to Validity & Caveats
 - **Internal validity:** Current `SpectralFieldTests.cpp` uses synthetic 48 kHz signals (`Lcg` noise and sine) and single-machine Apple Silicon timing. The zero-allocation check counts the macOS default malloc zone (`malloc_zone_statistics`): it sees nothing on Windows or Linux, and misses allocations from other zones.

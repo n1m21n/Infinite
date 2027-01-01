@@ -1,0 +1,14 @@
+{
+  "commit_sha": "792ce043ea2b57db0a601b4e5cb071bc9473e018",
+  "timestamp_utc": "2027-01-01T14:31:17Z",
+  "os": "Darwin 27.2.0 arm64",
+  "cpu": "Apple M2, 8 cores, 8 GB RAM",
+  "compiler": "Apple clang (shipped Infinite.app binary)",
+  "build_flags": "Release binary; sha256=4544ebd0c9a4b3a4fe6891f92518ebba255558058ff724e27bd9540cc5cf66bf",
+  "command": "INFINITE_BIN=<path-to-Infinite> ./docs/research/spectral-field/scripts/run_all.sh",
+  "seed": 12345,
+  "outputs": [
+    "spectral-bench.csv",
+    "spectral-bench.log"
+  ]
+}
