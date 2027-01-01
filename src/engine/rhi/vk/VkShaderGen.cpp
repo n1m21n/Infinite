@@ -27,6 +27,7 @@ namespace
 const std::string kHead = std::string(R"(#version 450
 #extension GL_EXT_scalar_block_layout : require
 #extension GL_EXT_samplerless_texture_functions : require
+#extension GL_EXT_nonuniform_qualifier : require
 struct LightU { vec4 vec; vec4 aim; vec4 color; vec4 terms; vec4 spot; };
 struct FrameU
 {
@@ -154,8 +155,8 @@ vec2 mapUv(MapX x, vec3 b, vec3 n)
 vec4 tapG(int s, int wrap, vec2 uv, vec2 gx, vec2 gy, float lod)
 {
    if (lod >= 0.0)
-      return wrap == 1 ? textureLod(sampler2D(maps[s], sR), uv, lod) : wrap == 2 ? textureLod(sampler2D(maps[s], sM), uv, lod) : textureLod(sampler2D(maps[s], sC), uv, lod);
-   return wrap == 1 ? textureGrad(sampler2D(maps[s], sR), uv, gx, gy) : wrap == 2 ? textureGrad(sampler2D(maps[s], sM), uv, gx, gy) : textureGrad(sampler2D(maps[s], sC), uv, gx, gy);
+      return wrap == 1 ? textureLod(sampler2D(maps[nonuniformEXT(s)], sR), uv, lod) : wrap == 2 ? textureLod(sampler2D(maps[nonuniformEXT(s)], sM), uv, lod) : textureLod(sampler2D(maps[nonuniformEXT(s)], sC), uv, lod);
+   return wrap == 1 ? textureGrad(sampler2D(maps[nonuniformEXT(s)], sR), uv, gx, gy) : wrap == 2 ? textureGrad(sampler2D(maps[nonuniformEXT(s)], sM), uv, gx, gy) : textureGrad(sampler2D(maps[nonuniformEXT(s)], sC), uv, gx, gy);
 }
 float brkHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float brkNoise(vec2 p)
@@ -189,7 +190,7 @@ vec3 mapTangent(int s, MapX x, bool bump, float strength, vec2 uv, vec2 gx, vec2
    vec3 r;
    if (bump)
    {
-      vec2 px = exp2(max(lod, 0.0)) / vec2(textureSize(maps[s], 0));
+      vec2 px = exp2(max(lod, 0.0)) / vec2(textureSize(maps[nonuniformEXT(s)], 0));
       vec3 lum = vec3(0.2126, 0.7152, 0.0722);
       float hl = dot(mapTap(s, x, uv - vec2(px.x, 0.0), gx, gy, lod).rgb, lum), hr = dot(mapTap(s, x, uv + vec2(px.x, 0.0), gx, gy, lod).rgb, lum);
       float hd = dot(mapTap(s, x, uv - vec2(0.0, px.y), gx, gy, lod).rgb, lum), hu = dot(mapTap(s, x, uv + vec2(0.0, px.y), gx, gy, lod).rgb, lum);
@@ -268,7 +269,7 @@ void main()
    if (m.mapNormal > 0.5 && (int(m.wrapBump + 0.5) & 4) != 0 && mx.space == 0 && mx.brk <= 0.001)
    {
       int hs = int(m.mapNormal) - 1;
-      vec2 tsz = vec2(textureSize(maps[hs], 0));
+      vec2 tsz = vec2(textureSize(maps[nonuniformEXT(hs)], 0));
       float rho = max(length(mbx.xy * tsz), length(mby.xy * tsz));
       pomScale = 4.0 * m.normalStrength / tsz.x * (1.0 - smoothstep(4.0, 8.0, rho));
       vec3 dp2perp = cross(dp2, n), dp1perp = cross(n, dp1);
@@ -477,6 +478,63 @@ layout(location = 0) out vec4 oC;
 void main() { oC = vec4(pc.c.rgb, 1.0); }
 )";
 
+// Bloom (MetalDevice.mm bl_pre / bl_down / bl_up / bl_comp as one kernel; pc.a.x threshold, y radius mix or amount).
+const char* kBloom = R"(
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0) uniform sampler2D t0;
+layout(set = 0, binding = 1) uniform sampler2D t1;
+layout(set = 0, binding = 2, rgba16f) uniform writeonly image2D oI;
+layout(push_constant) uniform PC { vec4 a; vec4 m; } pc;
+vec3 tap(sampler2D t, vec2 uv) { return textureLod(t, uv, 0.0).rgb; }
+vec3 expand(vec3 c) { vec3 l = toLinear(c); return l / max(1.0 - l, vec3(1.0 / 64.0)); }
+vec3 down13(vec2 uv, vec2 tx)
+{
+   vec3 a = tap(t0, uv + tx * vec2(-2, -2)), b = tap(t0, uv + tx * vec2(0, -2)), c = tap(t0, uv + tx * vec2(2, -2));
+   vec3 d = tap(t0, uv + tx * vec2(-2, 0)), e = tap(t0, uv), f = tap(t0, uv + tx * vec2(2, 0));
+   vec3 g = tap(t0, uv + tx * vec2(-2, 2)), h = tap(t0, uv + tx * vec2(0, 2)), i = tap(t0, uv + tx * vec2(2, 2));
+   vec3 j = tap(t0, uv + tx * vec2(-1, -1)), k = tap(t0, uv + tx * vec2(1, -1));
+   vec3 l = tap(t0, uv + tx * vec2(-1, 1)), m = tap(t0, uv + tx * vec2(1, 1));
+   return e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+}
+void main()
+{
+   ivec2 sz = imageSize(oI), px = ivec2(gl_GlobalInvocationID.xy);
+   if (px.x >= sz.x || px.y >= sz.y) return;
+   vec2 uv = (vec2(px) + 0.5) / vec2(sz);
+   vec2 tx = 1.0 / vec2(textureSize(t0, 0));
+   int mode = int(pc.m.x + 0.5);
+   vec4 o = vec4(0.0, 0.0, 0.0, 1.0);
+   if (mode == 0)
+   {
+      vec3 c = vec3(0.0);
+      for (int k = 0; k < 4; k++) // 4 bilinear taps over the 4x4 block, each expanded (and Karis-weighted against fireflies)
+      {
+         vec3 e = expand(tap(t0, uv + vec2((k & 1) != 0 ? 1.0 : -1.0, (k & 2) != 0 ? 1.0 : -1.0) * tx));
+         c += e / (1.0 + dot(e, vec3(0.2126, 0.7152, 0.0722)) * 0.25);
+      }
+      c *= 0.25;
+      float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      o.rgb = c * (max(lum - pc.a.x, 0.0) / max(lum, 1e-4));
+   }
+   else if (mode == 1)
+      o.rgb = down13(uv, tx);
+   else if (mode == 2)
+   {
+      vec3 t = tap(t0, uv) * 4.0;
+      t += (tap(t0, uv + vec2(tx.x, 0)) + tap(t0, uv - vec2(tx.x, 0)) + tap(t0, uv + vec2(0, tx.y)) + tap(t0, uv - vec2(0, tx.y))) * 2.0;
+      t += tap(t0, uv + tx) + tap(t0, uv - tx) + tap(t0, uv + vec2(tx.x, -tx.y)) + tap(t0, uv + vec2(-tx.x, tx.y));
+      o.rgb = mix(texelFetch(t1, px, 0).rgb, t / 16.0, pc.a.y);
+   }
+   else
+   {
+      vec4 src = texelFetch(t0, px, 0);
+      vec3 e = expand(src.rgb) + pc.a.y * tap(t1, uv);
+      o = vec4(toSrgb(e / (1.0 + e)), src.a);
+   }
+   imageStore(oI, px, o);
+}
+)";
+
 bool Put(const std::string& dir, const char* name, const std::string& text)
 {
    const std::string p = dir + "/" + name;
@@ -506,5 +564,23 @@ int main(int argc, char** argv)
    const bool okPt = Put(d, "pt.comp", comp + vkpt::kTrace + vkpt::kPtMain) && Put(d, "dnprep.comp", comp + vkpt::kDnPrep) &&
                      Put(d, "dnatrous.comp", comp + vkpt::kDnAtrous) &&
                      Put(d, "caus.comp", comp + vkpt::kTrace + vkpt::kCausMain) && Put(d, "ptres.frag", frag + vkpt::kBind + vkpt::kPtRes);
-   return ok && okPt ? 0 : 1;
+   // The same two tracing kernels for a device with hardware ray query (the extension line must follow #version).
+   const auto rq = [](std::string s) {
+      const std::string v = "#version 450\n";
+      return "#version 460\n#extension GL_EXT_ray_query : require\n#define RQ 1\n" + s.substr(v.size());
+   };
+   const bool okRq = Put(d, "pt_rq.comp", rq(comp + vkpt::kTrace + vkpt::kPtMain)) &&
+                     Put(d, "caus_rq.comp", rq(comp + vkpt::kTrace + vkpt::kCausMain));
+   // The path tracer's source goes into the app too: a patch with Field materials compiles its own kernel at run time.
+   std::string src = "// generated by VkShaderGen\n";
+   const auto bytes = [&](const char* name, const std::string& text) {
+      src += "static const char " + std::string(name) + "[] = {";
+      for (size_t i = 0; i < text.size(); i++)
+         src += std::to_string((int)(signed char)text[i]) + (i % 40 == 39 ? ",\n" : ",");
+      src += "0};\n";
+   };
+   bytes("kVkPtSrc", comp + vkpt::kTrace + vkpt::kPtMain);
+   bytes("kVkPtRqSrc", rq(comp + vkpt::kTrace + vkpt::kPtMain));
+   const bool okBloom = Put(d, "bloom.comp", std::string("#version 450\n") + R3D_SRGB_SRC + kBloom);
+   return ok && okPt && okRq && okBloom && Put(d, "pt_src.h", src) ? 0 : 1;
 }

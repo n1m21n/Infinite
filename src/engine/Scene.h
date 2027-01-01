@@ -23,7 +23,7 @@ namespace engine
       // reads one of them; empty = none (all read 0). traceWear: the same over the trace mesh, when there is one.
       std::vector<float> wear, traceWear;
       // Linear r g b per vertex, multiplied into the material's colour; empty = none. traceTint: over the trace mesh.
-      // Drawn only by instances with `tint` set. Metal draws it; Vulkan does not yet.
+      // Drawn only by instances with `tint` set. The ray tracers draw it; the Vulkan raster does not yet.
       std::vector<float> tint, traceTint;
    };
 
@@ -225,6 +225,9 @@ namespace engine
       // none; the backend rebuilds its pipelines when fieldMslKey changes. fieldTime is the programs' t.
       std::string fieldMsl;
       unsigned long long fieldMslKey = 0;
+      // The same library in GLSL (Vulkan backend builds only).
+      std::string fieldGlsl;
+      unsigned long long fieldGlslKey = 0;
       float fieldTime = 0.0f;
       // Optional native out-of-core tile/region rendering (0 = full frame)
       int tileX = 0, tileY = 0, fullW = 0, fullH = 0;

@@ -924,6 +924,9 @@ bool Render3DNode::CookEngine(int frameId)
                fieldUsesTime = fieldUsesTime || e->usesTime;
          }
       fr.fieldMsl = Field::BuildMaterialLibrary(ids, Field::MaterialLang::Msl, fr.fieldMslKey);
+#ifdef INFINITE_VULKAN
+      fr.fieldGlsl = Field::BuildMaterialLibrary(ids, Field::MaterialLang::Glsl, fr.fieldGlslKey);
+#endif
       fr.fieldTime = (float)Transport::Instance().Seconds();
    }
 

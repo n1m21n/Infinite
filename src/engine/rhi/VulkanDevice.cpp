@@ -1,10 +1,13 @@
-// Real-time engine on Vulkan (OPUS_PLAN rows 9.2, 9.3): the raster renderer. Design and the Metal -> Vulkan table:
-// docs/plans/realtime-engine/designs/9-vulkan.md. Built only with INFINITE_VULKAN (Vulkan 1.3; MoltenVK on macOS,
-// picked with INFINITE_RHI=vulkan), so without it this file is empty and Metal / RhiStub.cpp stay the backends.
-// Sections follow MetalDevice.mm in order: context, shared image, raster renderer, device.
-// The picture is MetalDevice.mm's no-ray direct pass (raster.frag, written by vk/VkShaderGen.cpp from the same
-// shading source) plus its shadow map and HDRI background. Not here yet: ray passes (row 9.4), hair, Field material
-// programs, the light froxels past 8 lights, fog, instance batches, depth of field, bloom.
+// Real-time engine on Vulkan (OPUS_PLAN rows 9.2, 9.3): the raster renderer and the path tracer. Design and the
+// Metal -> Vulkan table: docs/plans/realtime-engine/designs/9-vulkan.md. Built only with INFINITE_VULKAN (Vulkan 1.3;
+// MoltenVK on macOS, picked with INFINITE_RHI=vulkan), so without it this file is empty and Metal / RhiStub.cpp stay
+// the backends. Sections follow MetalDevice.mm in order: context, shared image, raster renderer, device.
+// The raster picture is MetalDevice.mm's no-ray direct pass (raster.frag, written by vk/VkShaderGen.cpp from the same
+// shading source) plus its shadow map and HDRI background. The path tracer (vk/VkPtShaders.h) traces with hardware
+// ray query when the device has it (vk/VkAccel.inl; INFINITE_VK_RAYQUERY=0 turns it off) and walks a CPU-built BVH
+// otherwise; it draws Field materials (compiled at run time with glslangValidator) and mesh colours, and bloom
+// (vk/VkBloom.inl) goes over both engines' pictures. Not here yet: the raster ray passes, hair, the light froxels
+// past 8 lights, raster fog, instance batches, depth of field.
 // Orientation: no y flip. Vulkan's framebuffer row 0 is memory row 0, which GL reads as its bottom row, so a GL
 // projection lands in memory as Metal's flipped one does; the GL counter-clockwise front face reads clockwise here.
 // MoltenVK ships arm64 only, so a universal macOS build has no Vulkan in its x86_64 slice.
@@ -21,17 +24,30 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <map>
 #include <memory>
 #include <vector>
 
 #include <vulkan/vulkan.h>
+#ifdef _WIN32
+#include <process.h>
+#define getpid _getpid
+#else
+#include <unistd.h>
+#endif
 
 #include "vkshaders/bg_frag.h"
 #include "vkshaders/bg_vert.h"
+#include "vkshaders/bloom_comp.h"
 #include "vkshaders/caus_comp.h"
+#include "vkshaders/caus_rq_comp.h"
 #include "vkshaders/dnatrous_comp.h"
 #include "vkshaders/dnprep_comp.h"
 #include "vkshaders/pt_comp.h"
+#include "vkshaders/pt_rq_comp.h"
+#include "vkshaders/pt_src.h"
 #include "vkshaders/ptres_frag.h"
 #include "vkshaders/raster_frag.h"
 #include "vkshaders/raster_vert.h"
@@ -69,6 +85,14 @@ namespace
       VkPhysicalDeviceMemoryProperties mem = {};
       VkPhysicalDeviceProperties props = {};
       std::string name;
+      // Hardware ray query (VK_KHR_ray_query with acceleration structures built on the device); off = the compute BVH.
+      bool rayQuery = false;
+      VkDeviceSize scratchAlign = 256;
+      PFN_vkCreateAccelerationStructureKHR createAS = nullptr;
+      PFN_vkDestroyAccelerationStructureKHR destroyAS = nullptr;
+      PFN_vkGetAccelerationStructureBuildSizesKHR sizeAS = nullptr;
+      PFN_vkCmdBuildAccelerationStructuresKHR buildAS = nullptr;
+      PFN_vkGetAccelerationStructureDeviceAddressKHR addressAS = nullptr;
       // The test triangle's pipelines, one per target format.
       VkPipelineLayout triLayout = VK_NULL_HANDLE;
       VkPipeline triPso[2] = { VK_NULL_HANDLE, VK_NULL_HANDLE };
@@ -133,47 +157,113 @@ namespace
       }
    };
 
-   // A host-visible buffer (unified memory on Apple; on a discrete GPU this is the upload heap).
+   // Buffers live where they are used: Upload = written by the CPU every frame (the GPU's own memory when it shows a
+   // window to the CPU, else system memory), Device = the GPU's own memory, filled by a copy (what a discrete GPU reads
+   // fast: meshes, the BVH, acceleration structures), Readback = read by the CPU (cached).
+   enum class Heap { Upload, Device, Readback };
    struct Buf
    {
       VkBuffer buf = VK_NULL_HANDLE;
       VkDeviceMemory mem = VK_NULL_HANDLE;
-      void* map = nullptr;
+      void* map = nullptr; // null for Heap::Device
       VkDeviceSize size = 0;
    };
-   bool MakeBuf(const Ctx& c, VkDeviceSize size, VkBufferUsageFlags use, Buf& b)
+   bool MakeBuf(const Ctx& c, VkDeviceSize size, VkBufferUsageFlags use, Buf& b, Heap heap = Heap::Upload)
    {
       size = std::max<VkDeviceSize>(size, 16);
+      if (heap == Heap::Device)
+         use |= VK_BUFFER_USAGE_TRANSFER_DST_BIT;
       VkBufferCreateInfo bi = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
       bi.size = size; bi.usage = use; bi.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
       if (vkCreateBuffer(c.dev, &bi, nullptr, &b.buf) != VK_SUCCESS)
          return false;
       VkMemoryRequirements mr;
       vkGetBufferMemoryRequirements(c.dev, b.buf, &mr);
-      const int mt = c.MemType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-      VkMemoryAllocateInfo ai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
-      ai.allocationSize = mr.size; ai.memoryTypeIndex = (uint32_t)std::max(mt, 0);
-      if (mt < 0 || vkAllocateMemory(c.dev, &ai, nullptr, &b.mem) != VK_SUCCESS)
+      const VkMemoryPropertyFlags vis = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+      VkMemoryPropertyFlags want[2] = { vis, vis };
+      if (heap == Heap::Upload) want[0] = vis | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+      else if (heap == Heap::Readback) want[0] = vis | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+      else want[0] = want[1] = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+      VkMemoryAllocateFlagsInfo fi = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO };
+      fi.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
+      for (int k = 0; k < 2 && !b.mem; k++)
+      {
+         const int mt = c.MemType(mr.memoryTypeBits, want[k]);
+         if (mt < 0)
+            continue;
+         VkMemoryAllocateInfo ai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+         ai.allocationSize = mr.size; ai.memoryTypeIndex = (uint32_t)mt;
+         if (use & VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT)
+            ai.pNext = &fi;
+         if (vkAllocateMemory(c.dev, &ai, nullptr, &b.mem) != VK_SUCCESS)
+            b.mem = VK_NULL_HANDLE; // the small CPU-visible window is full: the next kind
+      }
+      if (!b.mem)
          return false;
       vkBindBufferMemory(c.dev, b.buf, b.mem, 0);
-      vkMapMemory(c.dev, b.mem, 0, VK_WHOLE_SIZE, 0, &b.map);
+      if (heap != Heap::Device)
+         vkMapMemory(c.dev, b.mem, 0, VK_WHOLE_SIZE, 0, &b.map);
       b.size = size;
-      return b.map != nullptr;
+      return heap == Heap::Device || b.map != nullptr;
    }
    void FreeBuf(const Ctx& c, Buf& b)
    {
-      if (b.mem) { vkUnmapMemory(c.dev, b.mem); vkFreeMemory(c.dev, b.mem, nullptr); }
+      if (b.map) vkUnmapMemory(c.dev, b.mem);
+      if (b.mem) vkFreeMemory(c.dev, b.mem, nullptr);
       if (b.buf) vkDestroyBuffer(c.dev, b.buf, nullptr);
       b = Buf{};
    }
-   bool BufWith(const Ctx& c, const void* data, size_t bytes, VkBufferUsageFlags use, Buf& b)
+   // Makes every earlier write visible to all later work (a copy or a build that the next submission reads).
+   void MemBarrier(VkCommandBuffer cb)
    {
-      if (!MakeBuf(c, bytes, use, b))
-         return false;
-      if (data && bytes) std::memcpy(b.map, data, bytes);
-      else std::memset(b.map, 0, (size_t)b.size);
-      return true;
+      VkMemoryBarrier mb = { VK_STRUCTURE_TYPE_MEMORY_BARRIER };
+      mb.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT; mb.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+      vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 1, &mb, 0, nullptr, 0, nullptr);
    }
+   // Puts bytes into a buffer: straight in when mapped, else through a staging buffer (submits; not while recording).
+   bool Write(const Ctx& c, Buf& b, const void* data, size_t bytes)
+   {
+      if (!data || !bytes)
+         return true;
+      if (b.map)
+      {
+         std::memcpy(b.map, data, bytes);
+         return true;
+      }
+      Buf st;
+      if (!MakeBuf(c, bytes, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, st))
+         return false;
+      std::memcpy(st.map, data, bytes);
+      VkCommandBuffer cb = c.Begin();
+      const VkBufferCopy r = { 0, 0, bytes };
+      vkCmdCopyBuffer(cb, st.buf, b.buf, 1, &r);
+      MemBarrier(cb);
+      const bool ok = c.Submit(cb);
+      FreeBuf(c, st);
+      return ok;
+   }
+   bool BufWith(const Ctx& c, const void* data, size_t bytes, VkBufferUsageFlags use, Buf& b, Heap heap = Heap::Upload)
+   {
+      if (!MakeBuf(c, bytes, use, b, heap))
+         return false;
+      if (data && bytes)
+         return Write(c, b, data, bytes);
+      if (b.map)
+      {
+         std::memset(b.map, 0, (size_t)b.size);
+         return true;
+      }
+      const std::vector<uint8_t> zeros((size_t)b.size, 0);
+      return Write(c, b, zeros.data(), zeros.size());
+   }
+   VkDeviceAddress Address(const Ctx& c, const Buf& b)
+   {
+      VkBufferDeviceAddressInfo ai = { VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO };
+      ai.buffer = b.buf;
+      return vkGetBufferDeviceAddress(c.dev, &ai);
+   }
+
+#include "engine/rhi/vk/VkAccel.inl"
 
    // A device-local image with its view and the layout it was last left in.
    struct Img
@@ -300,6 +390,47 @@ namespace
       if (m & 0x1000u) h++; // round to nearest
       return (uint16_t)h;
    }
+   // GLSL compute source to SPIR-V with glslangValidator (INFINITE_GLSLANG overrides the program), for kernels that
+   // depend on the patch (Field materials). Empty result = failed, `err` says why.
+   std::vector<uint32_t> CompileComp(const std::string& glsl, std::string& err)
+   {
+      std::vector<uint32_t> out;
+      std::error_code ec;
+      const std::filesystem::path dir = std::filesystem::temp_directory_path(ec);
+      static int serial = 0;
+      const std::string base = (dir / ("infinite-pt-" + std::to_string((long long)getpid()) + "-" + std::to_string(serial++))).string();
+      const std::string src = base + ".comp", spv = base + ".spv", log = base + ".log";
+      {
+         std::ofstream f(src, std::ios::binary);
+         f << glsl;
+         if (!f)
+         {
+            err = "cannot write " + src;
+            return out;
+         }
+      }
+      const char* tool = getenv("INFINITE_GLSLANG");
+      const std::string cmd = std::string("\"") + (tool && *tool ? tool : "glslangValidator") +
+                              "\" -V --target-env vulkan1.3 -S comp \"" + src + "\" -o \"" + spv + "\" > \"" + log + "\" 2>&1";
+      const int rc = std::system(cmd.c_str());
+      if (rc == 0)
+      {
+         std::ifstream f(spv, std::ios::binary);
+         const std::vector<char> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+         out.resize(b.size() / 4);
+         if (!out.empty()) std::memcpy(out.data(), b.data(), out.size() * 4);
+      }
+      if (out.empty())
+      {
+         std::ifstream f(log, std::ios::binary);
+         std::string line;
+         while (std::getline(f, line) && err.size() < 600)
+            if (line.find("ERROR") != std::string::npos || line.find("not found") != std::string::npos) err += line + " ";
+         if (err.empty()) err = "glslangValidator failed (is glslang-tools installed?)";
+      }
+      for (const std::string& p : { src, spv, log }) std::filesystem::remove(p, ec);
+      return out;
+   }
    VkShaderModule Module(const Ctx& c, const uint32_t* code, size_t bytes)
    {
       VkShaderModuleCreateInfo ci = { VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
@@ -372,6 +503,8 @@ namespace
       vkCmdSetScissor(cb, 0, 1, &s);
    }
 
+#include "engine/rhi/vk/VkBloom.inl"
+
    // ---- shared image (MetalImage): the IOSurface GL samples, filled from a Vulkan colour image after each frame.
    // A copy (image -> buffer -> surface), not the zero-copy import (VK_EXT_metal_objects); the copy is what works on
    // every driver, and 9.3's gate is the picture.
@@ -381,8 +514,9 @@ namespace
       VulkanImage(std::shared_ptr<Ctx> c, int w, int h, Format f) : mC(std::move(c)), mW(w), mH(h), mHalf(f == Format::RGBA16F)
       {
          const Ctx& C = *mC;
-         if (!MakeImg(C, w, h, Fmt(), 1, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, mImg) ||
-             !MakeBuf(C, (VkDeviceSize)w * h * Bpp(), VK_BUFFER_USAGE_TRANSFER_DST_BIT, mRead))
+         if (!MakeImg(C, w, h, Fmt(), 1, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                                               VK_IMAGE_USAGE_SAMPLED_BIT, mImg) ||
+             !MakeBuf(C, (VkDeviceSize)w * h * Bpp(), VK_BUFFER_USAGE_TRANSFER_DST_BIT, mRead, Heap::Readback))
             return;
 #ifdef __APPLE__
          NSDictionaryLess();
@@ -658,6 +792,7 @@ namespace
          WriteSet(mSet[0], shadow ? mShadow : mShadowDum);
          WriteSet(mSet[1], mShadowDum);
 
+         const bool bloom = fr.bloom > 0.0f && mBloom.Prepare(C, img.Target());
          VkCommandBuffer cb = C.Begin();
          if (mQuery) { vkCmdResetQueryPool(cb, mQuery, 0, 2); vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, mQuery, 0); }
          if (shadow)
@@ -707,6 +842,7 @@ namespace
             vkCmdDrawIndexed(cb, g.count, r.second, 0, 0, r.first);
          }
          vkCmdEndRendering(cb);
+         if (bloom) mBloom.Record(cb, img.Target(), fr);
          img.RecordReadback(cb);
          if (mQuery) vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mQuery, 1);
          if (!C.Submit(cb))
@@ -725,7 +861,7 @@ namespace
       // Row 9.4: MetalRaster::PathTrace on compute. MoltenVK has no ray query, so rays walk a BVH built here on the
       // CPU (binned SAH over world-space triangles, rebuilt when meshes, transforms or shadow flags change); pt.comp
       // adds one sample per dispatch to the running sums, dnprep / dnatrous denoise them, ptres.frag resolves.
-      // Not ported (as the raster): Field material programs, motion blur, instance clusters / batches, bloom.
+      // Not ported (as the raster): instance batches (raster only in Metal too).
       bool PathTrace(SharedImage& target, const engine::Frame& fr, int spp, int bounces, bool reset, double* gpuMs) override
       {
          if (!mOk)
@@ -815,6 +951,8 @@ namespace
                return false;
          }
          PtWriteSet(envLight);
+         const VkPipeline kernel = PtKernel(fr); // may compile (not while recording)
+         const bool bloom = fr.bloom > 0.0f && mBloom.Prepare(C, img.Target());
 
          VkCommandBuffer cb = C.Begin();
          if (mQuery) { vkCmdResetQueryPool(cb, mQuery, 0, 2); vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, mQuery, 0); }
@@ -828,7 +966,7 @@ namespace
          };
          const uint32_t gx = (uint32_t)(W + 7) / 8, gy = (uint32_t)(H + 7) / 8;
          FramePush pc = {};
-         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, mPtPso);
+         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, kernel);
          for (int s = 0; s < std::max(1, spp); s++)
          {
             if (caus)
@@ -842,7 +980,7 @@ namespace
                vkCmdPushConstants(cb, mPtLayout, pcs, 0, sizeof(cpc), &cpc);
                vkCmdDispatch(cb, 32, 32, 1);
                barrier(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
-               vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, mPtPso);
+               vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_COMPUTE, kernel);
             }
             pc.bg[0] = (float)mPtN; pc.bg[1] = (float)(mPtFrame++);
             vkCmdPushConstants(cb, mPtLayout, pcs, 0, sizeof(pc), &pc);
@@ -871,6 +1009,7 @@ namespace
          }
          barrier(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
          PtResolve(cb, img, fr, dnIdx >= 0 ? 1.0f : 0.0f, std::max(dnIdx, 0));
+         if (bloom) mBloom.Record(cb, img.Target(), fr);
          img.RecordReadback(cb);
          if (mQuery) vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, mQuery, 1);
          if (!C.Submit(cb))
@@ -915,7 +1054,7 @@ namespace
             for (Buf& b : mCleanB)
             {
                FreeBuf(C, b);
-               if (!MakeBuf(C, len, VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, b)) { why = "out of memory"; return false; }
+               if (!MakeBuf(C, len, VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, b, Heap::Readback)) { why = "out of memory"; return false; }
             }
          }
          VkBufferImageCopy cp = {};
@@ -953,11 +1092,13 @@ namespace
             auto ms = [](auto x, auto y) { return std::chrono::duration<double, std::milli>(y - x).count(); };
             std::fprintf(stderr, "ENGINE_PROF clean prepare=%.0fms denoise=%.0fms mix=%.0fms\n", ms(t0, t1), ms(t1, t2), ms(t2, t3));
          }
+         const bool bloom = fr.bloom > 0.0f && mBloom.Prepare(C, img.Target()); // may submit: before recording
          cb = C.Begin();
          ToLayout(cb, mPtImg[3], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL); // a denoiser image, written anew by every PathTrace
          vkCmdCopyBufferToImage(cb, mCleanB[0].buf, mPtImg[3].img, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &cp);
          ToLayout(cb, mPtImg[3], VK_IMAGE_LAYOUT_GENERAL);
          PtResolve(cb, img, fr, 2.0f, 0);
+         if (bloom) mBloom.Record(cb, img.Target(), fr);
          img.RecordReadback(cb);
          if (!C.Submit(cb)) { why = "the GPU failed"; return false; }
          img.Publish();
@@ -991,6 +1132,7 @@ namespace
          vkCmdEndRendering(cb);
       }
       Buf mCleanB[3]; // colour, albedo, normal: mClean works on this memory
+      BloomPass mBloom;
       CleanSession mClean;
       std::vector<float> mCleanRaw, mCleanVar, mCleanDist;
       struct Gpu
@@ -1006,10 +1148,11 @@ namespace
          const Ctx& C = *mC;
          const VkBufferUsageFlags vu = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
          const size_t nv = m.posNormal.size() / 6;
-         if (!BufWith(C, m.posNormal.data(), m.posNormal.size() * 4, vu, g.vb) ||
-             !BufWith(C, m.indices.data(), m.indices.size() * 4, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, g.ib) ||
-             !BufWith(C, m.uv.size() == nv * 2 ? m.uv.data() : nullptr, std::max<size_t>(nv * 8, 8), vu, g.uvb) ||
-             !BufWith(C, m.wear.size() == nv * 3 ? m.wear.data() : nullptr, std::max<size_t>(nv * 12, 12), vu, g.wb))
+         if (!BufWith(C, m.posNormal.data(), m.posNormal.size() * 4, vu, g.vb, Heap::Device) ||
+             !BufWith(C, m.indices.data(), m.indices.size() * 4, VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, g.ib,
+                      Heap::Device) ||
+             !BufWith(C, m.uv.size() == nv * 2 ? m.uv.data() : nullptr, std::max<size_t>(nv * 8, 8), vu, g.uvb, Heap::Device) ||
+             !BufWith(C, m.wear.size() == nv * 3 ? m.wear.data() : nullptr, std::max<size_t>(nv * 12, 12), vu, g.wb, Heap::Device))
             return false;
          g.count = (uint32_t)m.indices.size();
          for (int k = 0; k < 3; k++) { g.lo[k] = 1e30f; g.hi[k] = -1e30f; }
@@ -1298,7 +1441,7 @@ namespace
       // The rays' copy of a mesh: the trace mesh when the source gave one (row 4.3), else the drawn one.
       struct Cpu
       {
-         std::vector<float> pn, uv;
+         std::vector<float> pn, uv, wear, tint; // wear and tint: 3 per vertex, empty = none
          std::vector<uint32_t> ix;
          bool trace = false;
       };
@@ -1309,59 +1452,126 @@ namespace
          c.ix = c.trace ? m.traceIndices : m.indices;
          const std::vector<float>& uv = c.trace ? m.traceUv : m.uv;
          c.uv = uv.size() == c.pn.size() / 6 * 2 ? uv : std::vector<float>();
+         const size_t nv = c.pn.size() / 6;
+         const std::vector<float>& wear = c.trace ? m.traceWear : m.wear;
+         const std::vector<float>& tint = c.trace ? m.traceTint : m.tint;
+         c.wear = wear.size() == nv * 3 ? wear : std::vector<float>();
+         c.tint = tint.size() == nv * 3 ? tint : std::vector<float>();
       }
       // Grows a host-visible storage buffer as needed and copies bytes in (the GPU is idle between frames).
-      bool PtBuf(Buf& b, const void* data, size_t bytes)
+      bool PtBuf(Buf& b, const void* data, size_t bytes, Heap heap = Heap::Upload, VkBufferUsageFlags use = 0)
       {
          if (b.size < std::max<size_t>(bytes, 16))
          {
             vkDeviceWaitIdle(mC->dev);
             FreeBuf(*mC, b);
-            if (!MakeBuf(*mC, std::max<size_t>(bytes, 16) * 3 / 2, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, b))
+            if (!MakeBuf(*mC, std::max<size_t>(bytes, 16) * 3 / 2, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | use, b, heap))
                return false;
          }
-         if (data && bytes) std::memcpy(b.map, data, bytes);
-         return true;
+         return Write(*mC, b, data, bytes);
       }
       static void Xf(const float* m, const float* a, float* o)
       {
          for (int k = 0; k < 3; k++) o[k] = m[k] * a[0] + m[4 + k] * a[1] + m[8 + k] * a[2] + m[12 + k];
       }
       static float AsF(uint32_t u) { float f; std::memcpy(&f, &u, 4); return f; }
-      // Mesh streams (object space, all meshes end to end) and the BVH over every instance's world-space triangles,
-      // rebuilt only when what they depend on changes.
-      bool PtGeometry(const engine::Frame& fr)
+      bool PtStreams()
       {
-         uint64_t key = 1469598103934665603ull;
-         const auto mix = [&](const void* p, size_t n) {
-            const uint8_t* b = (const uint8_t*)p;
-            for (size_t i = 0; i < n; i++) { key ^= b[i]; key *= 1099511628211ull; }
-         };
-         mix(&mMeshGen, sizeof(mMeshGen));
-         for (const engine::Instance& in : fr.instances)
-         {
-            mix(&in.mesh, sizeof(in.mesh)); mix(in.model, 64);
-            const uint8_t cs = in.castShadow ? 1 : 0; mix(&cs, 1);
-         }
-         if (key == mBvhKey && mNodeB.buf)
+         if (mStreamGen == mMeshGen && mVtxB.buf && mRanges.size() == mCpu.size())
             return true;
-         // Mesh streams: vertex v of mesh m is global vertex vOff[m] + v; indices are stored already offset.
-         std::vector<size_t> vOff(mCpu.size()), iOff(mCpu.size());
-         std::vector<float> vb, ub;
+         vkDeviceWaitIdle(mC->dev);
+         // Vertex v of mesh m is global vertex vOff + v; indices are stored already offset.
+         mRanges.assign(mCpu.size(), BlasRange{});
+         std::vector<float> vb, ub, wb, cb;
          std::vector<uint32_t> ib;
          for (size_t m = 0; m < mCpu.size(); m++)
          {
             const Cpu& c = mCpu[m];
             const size_t nv = c.pn.size() / 6;
-            vOff[m] = vb.size() / 6; iOff[m] = ib.size();
+            if (c.wear.empty()) wb.insert(wb.end(), nv * 3, 0.0f);
+            else wb.insert(wb.end(), c.wear.begin(), c.wear.end());
+            if (c.tint.empty()) cb.insert(cb.end(), nv * 3, 1.0f);
+            else cb.insert(cb.end(), c.tint.begin(), c.tint.end());
+            const size_t vOff = vb.size() / 6;
+            mRanges[m].firstIndex = (uint32_t)ib.size();
             vb.insert(vb.end(), c.pn.begin(), c.pn.begin() + (ptrdiff_t)(nv * 6));
             if (c.uv.empty()) ub.insert(ub.end(), nv * 2, 0.0f);
             else ub.insert(ub.end(), c.uv.begin(), c.uv.end());
-            for (size_t t = 0; t + 2 < c.ix.size(); t += 3)
+            for (size_t t = 0; nv && t + 2 < c.ix.size(); t += 3)
                for (int k = 0; k < 3; k++)
-                  ib.push_back(c.ix[t + k] < nv ? (uint32_t)(vOff[m] + c.ix[t + k]) : (uint32_t)vOff[m]);
+                  ib.push_back(c.ix[t + k] < nv ? (uint32_t)(vOff + c.ix[t + k]) : (uint32_t)vOff);
+            mRanges[m].tris = (uint32_t)((ib.size() - mRanges[m].firstIndex) / 3);
          }
+         const VkBufferUsageFlags as = mC->rayQuery
+            ? VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT : 0;
+         if (!PtBuf(mVtxB, vb.data(), vb.size() * 4, Heap::Device, as) || !PtBuf(mIdxB, ib.data(), ib.size() * 4, Heap::Device, as) ||
+             !PtBuf(mUvB, ub.data(), ub.size() * 4, Heap::Device) || !PtBuf(mWearB, wb.data(), wb.size() * 4, Heap::Device) ||
+             !PtBuf(mTintB, cb.data(), cb.size() * 4, Heap::Device))
+            return false;
+         if (mC->rayQuery)
+         {
+            if (!PtBuf(mTriB, nullptr, 16) || !BuildBlas(*mC, mVtxB, (uint32_t)(vb.size() / 6), mIdxB, mRanges, mBlas))
+               return false;
+         }
+         mStreamGen = mMeshGen;
+         return true;
+      }
+      // Mesh streams (object space, all meshes end to end) follow the mesh set; what the rays walk (the top level
+      // structure, or the BVH over every object's world-space triangles) follows where the objects are.
+      bool PtGeometry(const engine::Frame& fr)
+      {
+         const bool rq = mC->rayQuery;
+         if (!PtStreams())
+            return false;
+         uint64_t key = 1469598103934665603ull;
+         const auto mix = [&](const void* p, size_t n) {
+            const uint8_t* b = (const uint8_t*)p;
+            for (size_t i = 0; i < n; i++) { key ^= b[i]; key *= 1099511628211ull; }
+         };
+         mix(&mStreamGen, sizeof(mStreamGen));
+         const size_t count = fr.instances.size();
+         mix(&count, sizeof(count));
+         for (const engine::Instance& in : fr.instances)
+         {
+            mix(&in.mesh, sizeof(in.mesh)); mix(in.model, 64);
+            const uint8_t cs = in.castShadow ? 1 : 0; mix(&cs, 1);
+         }
+         if (key == mBvhKey && (rq ? mTlas.as.as != VK_NULL_HANDLE : mNodeB.buf != VK_NULL_HANDLE))
+            return true;
          std::vector<uint32_t> base(fr.instances.size() * 4 + 4, 0u);
+         for (size_t i = 0; i < fr.instances.size(); i++)
+         {
+            const int m = fr.instances[i].mesh;
+            if (m < 0 || m >= (int)mCpu.size())
+               continue;
+            base[i * 4] = mRanges[(size_t)m].firstIndex; base[i * 4 + 1] = mCpu[(size_t)m].uv.empty() ? 0u : 1u;
+         }
+         if (!PtBuf(mBaseB, base.data(), base.size() * 4, Heap::Device))
+            return false;
+         if (rq)
+         {
+            std::vector<VkAccelerationStructureInstanceKHR> items;
+            items.reserve(fr.instances.size());
+            for (size_t i = 0; i < fr.instances.size() && i < (1u << 24); i++)
+            {
+               const engine::Instance& in = fr.instances[i];
+               if (in.mesh < 0 || in.mesh >= (int)mBlas.size() || !mBlas[(size_t)in.mesh].as)
+                  continue;
+               VkAccelerationStructureInstanceKHR e = {};
+               for (int r = 0; r < 3; r++)
+                  for (int col = 0; col < 4; col++)
+                     e.transform.matrix[r][col] = in.model[col * 4 + r];
+               e.instanceCustomIndex = (uint32_t)i;
+               e.mask = in.castShadow ? 0x03 : 0x02; // shadow rays ask for bit 0, every other ray for any
+               e.flags = VK_GEOMETRY_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT_KHR;
+               e.accelerationStructureReference = mBlas[(size_t)in.mesh].addr;
+               items.push_back(e);
+            }
+            if (!BuildTlas(*mC, items, mTlas) || !PtBuf(mNodeB, nullptr, 16))
+               return false;
+            mBvhKey = key;
+            return true;
+         }
          // World-space triangles with their instance, primitive and shadow flag.
          struct Ref { float lo[3], hi[3], c[3]; };
          std::vector<float> tv; // 9 floats per triangle: v0, e1, e2
@@ -1373,7 +1583,6 @@ namespace
             if (in.mesh < 0 || in.mesh >= (int)mCpu.size())
                continue;
             const Cpu& c = mCpu[(size_t)in.mesh];
-            base[i * 4] = (uint32_t)iOff[(size_t)in.mesh]; base[i * 4 + 1] = c.uv.empty() ? 0u : 1u;
             const size_t nv = c.pn.size() / 6;
             for (size_t t = 0; t + 2 < c.ix.size(); t += 3)
             {
@@ -1493,8 +1702,7 @@ namespace
             for (int a = 0; a < 3; a++) { o[a] = tv[t * 9 + a]; o[4 + a] = tv[t * 9 + 3 + a]; o[8 + a] = tv[t * 9 + 6 + a]; }
             o[3] = AsF(tinfo[t * 3]); o[7] = AsF(tinfo[t * 3 + 1]); o[11] = AsF(tinfo[t * 3 + 2]);
          }
-         if (!PtBuf(mVtxB, vb.data(), vb.size() * 4) || !PtBuf(mIdxB, ib.data(), ib.size() * 4) || !PtBuf(mUvB, ub.data(), ub.size() * 4) ||
-             !PtBuf(mBaseB, base.data(), base.size() * 4) || !PtBuf(mTriB, tb.data(), tb.size() * 4) || !PtBuf(mNodeB, nb.data(), nb.size() * 4))
+         if (!PtBuf(mTriB, tb.data(), tb.size() * 4, Heap::Device) || !PtBuf(mNodeB, nb.data(), nb.size() * 4, Heap::Device))
             return false;
          mBvhKey = key;
          return true;
@@ -1548,7 +1756,7 @@ namespace
          }
          if (!ems.empty()) ems.back().p0[3] = 1.0f;
          mEmCount = (int)ems.size();
-         PtBuf(mEmB, ems.data(), ems.size() * sizeof(EmTriH));
+         PtBuf(mEmB, ems.data(), ems.size() * sizeof(EmTriH), Heap::Device);
          int analytic = 0;
          for (const engine::Light& l : fr.lights) analytic += l.type != engine::LightType::Ambient ? 1 : 0;
          return ems.empty() ? 0.0f : (analytic > 0 ? 0.5f : 1.0f);
@@ -1651,6 +1859,34 @@ namespace
          mPtN = 0;
          return mC->Submit(cb);
       }
+      // The path tracing kernel for this frame: the plain one, or one with the patch's Field materials compiled in.
+      VkPipeline PtKernel(const engine::Frame& fr)
+      {
+         if (fr.fieldGlslKey == 0 || fr.fieldGlsl.empty())
+            return mPtPso;
+         auto it = mFieldPso.find(fr.fieldGlslKey);
+         if (it == mFieldPso.end())
+         {
+            std::string src = mC->rayQuery ? kVkPtRqSrc : kVkPtSrc, err;
+            const size_t at = src.find("//@FIELD_LIB");
+            VkPipeline p = VK_NULL_HANDLE;
+            if (at != std::string::npos)
+            {
+               src.insert(at, fr.fieldGlsl);
+               const std::vector<uint32_t> spv = CompileComp(src, err);
+               if (!spv.empty())
+               {
+                  VkShaderModule m = Module(*mC, spv.data(), spv.size() * 4);
+                  p = Compute(m);
+                  vkDestroyShaderModule(mC->dev, m, nullptr);
+               }
+            }
+            if (!p)
+               VulkanFail("vulkan: Field materials not compiled, drawn without them: " + err);
+            it = mFieldPso.emplace(fr.fieldGlslKey, p).first;
+         }
+         return it->second ? it->second : mPtPso;
+      }
       VkPipeline Compute(VkShaderModule m)
       {
          VkComputePipelineCreateInfo ci = { VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO };
@@ -1668,22 +1904,23 @@ namespace
          if (!mPtSetLayout)
          {
             const VkShaderStageFlags cf = VK_SHADER_STAGE_COMPUTE_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-            VkDescriptorSetLayoutBinding b[20] = {};
-            for (uint32_t i = 0; i < 20; i++)
+            VkDescriptorSetLayoutBinding b[22] = {};
+            for (uint32_t i = 0; i < 22; i++)
             {
                b[i].binding = i; b[i].descriptorCount = 1; b[i].stageFlags = cf;
-               b[i].descriptorType = i <= 8 || i >= 18 ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
+               b[i].descriptorType = i == 4 && C.rayQuery ? VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR
+                                     : i <= 8 || i >= 18 ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER
                                      : i <= 10       ? VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE
                                                      : VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
             }
             VkDescriptorSetLayoutCreateInfo li = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
-            li.bindingCount = 20; li.pBindings = b;
+            li.bindingCount = 22; li.pBindings = b;
             if (vkCreateDescriptorSetLayout(C.dev, &li, nullptr, &mPtSetLayout) != VK_SUCCESS)
                return false;
-            const VkDescriptorPoolSize ps[3] = { { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 11 }, { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 2 },
-                                                 { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 7 } };
+            const VkDescriptorPoolSize ps[4] = { { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 13 }, { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, 2 },
+                                                 { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 7 }, { VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR, 1 } };
             VkDescriptorPoolCreateInfo pi = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
-            pi.maxSets = 1; pi.poolSizeCount = 3; pi.pPoolSizes = ps;
+            pi.maxSets = 1; pi.poolSizeCount = C.rayQuery ? 4 : 3; pi.pPoolSizes = ps;
             if (vkCreateDescriptorPool(C.dev, &pi, nullptr, &mPtPool) != VK_SUCCESS)
                return false;
             VkDescriptorSetAllocateInfo ai = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
@@ -1696,18 +1933,28 @@ namespace
             pl.setLayoutCount = 2; pl.pSetLayouts = two; pl.pushConstantRangeCount = 1; pl.pPushConstantRanges = &pr;
             if (vkCreatePipelineLayout(C.dev, &pl, nullptr, &mPtLayout) != VK_SUCCESS)
                return false;
-            if (!MakeBuf(C, 64 * sizeof(uint32_t), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, mHistB) ||
-                !MakeBuf(C, (VkDeviceSize)(1u << 19) * 16, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT, mCausB))
+            if (!MakeBuf(C, 64 * sizeof(uint32_t), VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, mHistB, Heap::Readback) ||
+                !MakeBuf(C, (VkDeviceSize)(1u << 19) * 16, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, mCausB, Heap::Device))
                return false;
             const float zero = 0.0f;
             if (!MakeImg(C, 1, 1, VK_FORMAT_R32_SFLOAT, 1, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, mCdfDummy) ||
                 !UploadMipped(C, mCdfDummy, &zero, 4))
                return false;
          }
-         if (!mPtPso) { VkShaderModule m = Module(C, kVkPtComp, sizeof(kVkPtComp)); mPtPso = Compute(m); vkDestroyShaderModule(C.dev, m, nullptr); }
+         if (!mPtPso)
+         {
+            VkShaderModule m = C.rayQuery ? Module(C, kVkPtRqComp, sizeof(kVkPtRqComp)) : Module(C, kVkPtComp, sizeof(kVkPtComp));
+            mPtPso = Compute(m);
+            vkDestroyShaderModule(C.dev, m, nullptr);
+         }
          if (!mDnPrepPso) { VkShaderModule m = Module(C, kVkDnprepComp, sizeof(kVkDnprepComp)); mDnPrepPso = Compute(m); vkDestroyShaderModule(C.dev, m, nullptr); }
          if (!mDnAtrousPso) { VkShaderModule m = Module(C, kVkDnatrousComp, sizeof(kVkDnatrousComp)); mDnAtrousPso = Compute(m); vkDestroyShaderModule(C.dev, m, nullptr); }
-         if (!mCausPso) { VkShaderModule m = Module(C, kVkCausComp, sizeof(kVkCausComp)); mCausPso = Compute(m); vkDestroyShaderModule(C.dev, m, nullptr); } // row 4.4; none = no caustics
+         if (!mCausPso) // row 4.4; none = no caustics
+         {
+            VkShaderModule m = C.rayQuery ? Module(C, kVkCausRqComp, sizeof(kVkCausRqComp)) : Module(C, kVkCausComp, sizeof(kVkCausComp));
+            mCausPso = Compute(m);
+            vkDestroyShaderModule(C.dev, m, nullptr);
+         }
          if (!mPtResPso[fi])
          {
             VkShaderModule bv = Module(C, kVkBgVert, sizeof(kVkBgVert)), rf = Module(C, kVkPtresFrag, sizeof(kVkPtresFrag));
@@ -1727,7 +1974,7 @@ namespace
       void PtWriteSet(bool envLight)
       {
          const Buf* bufs[9] = { &mPtUB, &mLightB, &mEmB, &mBaseB, &mTriB, &mNodeB, &mVtxB, &mIdxB, &mUvB };
-         VkDescriptorBufferInfo bi[11];
+         VkDescriptorBufferInfo bi[11], extra[2] = { { mWearB.buf, 0, VK_WHOLE_SIZE }, { mTintB.buf, 0, VK_WHOLE_SIZE } };
          for (int i = 0; i < 9; i++) bi[i] = { bufs[i]->buf, 0, VK_WHOLE_SIZE };
          bi[9] = { mHistB.buf, 0, VK_WHOLE_SIZE };
          bi[10] = { mCausB.buf, 0, VK_WHOLE_SIZE };
@@ -1735,27 +1982,39 @@ namespace
                                          { VK_NULL_HANDLE, mELut.view, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL } };
          VkDescriptorImageInfo ii[7];
          for (int i = 0; i < 7; i++) ii[i] = { VK_NULL_HANDLE, mPtImg[i].view, VK_IMAGE_LAYOUT_GENERAL };
-         VkWriteDescriptorSet w[20] = {};
-         for (uint32_t i = 0; i < 20; i++)
+         VkWriteDescriptorSet w[22] = {};
+         for (uint32_t i = 0; i < 22; i++)
          {
             w[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET; w[i].dstSet = mPtSet; w[i].dstBinding = i; w[i].descriptorCount = 1;
-            if (i <= 8) { w[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; w[i].pBufferInfo = &bi[i]; }
+            if (i >= 20) { w[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; w[i].pBufferInfo = &extra[i - 20]; }
+            else if (i <= 8) { w[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; w[i].pBufferInfo = &bi[i]; }
             else if (i >= 18) { w[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; w[i].pBufferInfo = &bi[i - 9]; }
             else if (i <= 10) { w[i].descriptorType = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE; w[i].pImageInfo = &si[i - 9]; }
             else { w[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE; w[i].pImageInfo = &ii[i - 11]; }
          }
-         vkUpdateDescriptorSets(mC->dev, 20, w, 0, nullptr);
+         VkWriteDescriptorSetAccelerationStructureKHR wa = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET_ACCELERATION_STRUCTURE_KHR };
+         if (mC->rayQuery)
+         {
+            wa.accelerationStructureCount = 1; wa.pAccelerationStructures = &mTlas.as.as;
+            w[4].descriptorType = VK_DESCRIPTOR_TYPE_ACCELERATION_STRUCTURE_KHR; w[4].pBufferInfo = nullptr; w[4].pNext = &wa;
+         }
+         vkUpdateDescriptorSets(mC->dev, 22, w, 0, nullptr);
       }
       void PtFree()
       {
          const Ctx& C = *mC;
          mClean.Rest();
+         mBloom.Free(C);
          for (Buf& b : mCleanB) FreeBuf(C, b);
-         for (Buf* b : { &mPtUB, &mLightB, &mEmB, &mBaseB, &mTriB, &mNodeB, &mVtxB, &mIdxB, &mUvB, &mHistB, &mCausB }) FreeBuf(C, *b);
+         for (Buf* b : { &mPtUB, &mLightB, &mEmB, &mBaseB, &mTriB, &mNodeB, &mVtxB, &mIdxB, &mUvB, &mWearB, &mTintB, &mHistB, &mCausB }) FreeBuf(C, *b);
          for (Img& m : mPtImg) FreeImg(C, m);
+         for (Accel& a : mBlas) FreeAccel(C, a);
+         FreeTlas(C, mTlas);
          FreeImg(C, mCdf); FreeImg(C, mCdfDummy); FreeImg(C, mELut);
          for (VkPipeline p : { mPtPso, mDnPrepPso, mDnAtrousPso, mCausPso, mPtResPso[0], mPtResPso[1] })
             if (p) vkDestroyPipeline(C.dev, p, nullptr);
+         for (auto& kv : mFieldPso)
+            if (kv.second) vkDestroyPipeline(C.dev, kv.second, nullptr);
          if (mPtLayout) vkDestroyPipelineLayout(C.dev, mPtLayout, nullptr);
          if (mPtPool) vkDestroyDescriptorPool(C.dev, mPtPool, nullptr);
          if (mPtSetLayout) vkDestroyDescriptorSetLayout(C.dev, mPtSetLayout, nullptr);
@@ -1767,14 +2026,16 @@ namespace
       {
          using std::swap;
          swap(mCpu, o.mCpu); swap(mMeshGen, o.mMeshGen); swap(mBvhKey, o.mBvhKey);
+         swap(mStreamGen, o.mStreamGen); swap(mRanges, o.mRanges); swap(mBlas, o.mBlas); swap(mTlas, o.mTlas);
          swap(mMeshes, o.mMeshes); swap(mHash, o.mHash); swap(mSpares, o.mSpares);
          swap(mPtSetLayout, o.mPtSetLayout); swap(mPtPool, o.mPtPool); swap(mPtSet, o.mPtSet); swap(mPtLayout, o.mPtLayout);
          swap(mPtPso, o.mPtPso); swap(mDnPrepPso, o.mDnPrepPso); swap(mDnAtrousPso, o.mDnAtrousPso);
          swap(mCausPso, o.mCausPso); swap(mPtResPso, o.mPtResPso);
          swap(mPtUB, o.mPtUB); swap(mLightB, o.mLightB); swap(mEmB, o.mEmB); swap(mBaseB, o.mBaseB); swap(mTriB, o.mTriB);
          swap(mNodeB, o.mNodeB); swap(mVtxB, o.mVtxB); swap(mIdxB, o.mIdxB); swap(mUvB, o.mUvB);
+         swap(mWearB, o.mWearB); swap(mTintB, o.mTintB); swap(mFieldPso, o.mFieldPso);
          swap(mHistB, o.mHistB); swap(mCausB, o.mCausB); // cleared before every use
-         swap(mClean, o.mClean); swap(mCleanB, o.mCleanB);
+         swap(mClean, o.mClean); swap(mCleanB, o.mCleanB); swap(mBloom, o.mBloom);
          swap(mCdf, o.mCdf); swap(mCdfDummy, o.mCdfDummy); swap(mELut, o.mELut); swap(mCdfRev, o.mCdfRev);
          swap(mSetLayout, o.mSetLayout); swap(mPool, o.mPool); swap(mSet, o.mSet); swap(mLayout, o.mLayout);
          swap(mPso, o.mPso); swap(mBgPso, o.mBgPso); swap(mShPso, o.mShPso);
@@ -1832,12 +2093,18 @@ namespace
       std::vector<Kept> mSpares;
       std::vector<Cpu> mCpu;
       uint64_t mMeshGen = 0, mBvhKey = 0;
+      uint64_t mStreamGen = ~0ull;     // the mesh generation the streams (and mesh structures) hold
+      std::vector<BlasRange> mRanges;  // each mesh's place in the streams
+      std::vector<Accel> mBlas;        // ray query only
+      Tlas mTlas;
       VkDescriptorSetLayout mPtSetLayout = VK_NULL_HANDLE;
       VkDescriptorPool mPtPool = VK_NULL_HANDLE;
       VkDescriptorSet mPtSet = VK_NULL_HANDLE;
       VkPipelineLayout mPtLayout = VK_NULL_HANDLE;
       VkPipeline mPtPso = VK_NULL_HANDLE, mDnPrepPso = VK_NULL_HANDLE, mDnAtrousPso = VK_NULL_HANDLE, mCausPso = VK_NULL_HANDLE, mPtResPso[2] = {};
-      Buf mPtUB, mLightB, mEmB, mBaseB, mTriB, mNodeB, mVtxB, mIdxB, mUvB, mHistB, mCausB;
+      Buf mPtUB, mLightB, mEmB, mBaseB, mTriB, mNodeB, mVtxB, mIdxB, mUvB, mWearB, mTintB, mHistB, mCausB;
+      // Path tracer kernels with a patch's Field materials compiled in, by library key (null = failed: plain kernel).
+      std::map<unsigned long long, VkPipeline> mFieldPso;
       Img mPtImg[7]; // acc, aux, gd, dnC0, dnC1, dnG, dnA (set 1, bindings 11..17)
       Img mCdf, mCdfDummy, mELut;
       unsigned long long mCdfRev = ~0ull - 1;
@@ -1922,11 +2189,19 @@ namespace
       vkEnumeratePhysicalDevices(c->inst, &n, nullptr);
       std::vector<VkPhysicalDevice> pds(n);
       vkEnumeratePhysicalDevices(c->inst, &n, pds.data());
+      // The fastest kind wins: a discrete GPU over an integrated one over a virtual one over the CPU (lavapipe).
+      int best = -1;
       for (VkPhysicalDevice pd : pds)
       {
          VkPhysicalDeviceProperties p;
          vkGetPhysicalDeviceProperties(pd, &p);
          if (p.apiVersion < VK_API_VERSION_1_3)
+            continue;
+         const int score = p.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU     ? 3
+                           : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 2
+                           : p.deviceType == VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU    ? 1
+                                                                                    : 0;
+         if (score <= best)
             continue;
          uint32_t qn = 0;
          vkGetPhysicalDeviceQueueFamilyProperties(pd, &qn, nullptr);
@@ -1935,11 +2210,9 @@ namespace
          for (uint32_t q = 0; q < qn; q++)
             if (qf[q].queueFlags & VK_QUEUE_GRAPHICS_BIT)
             {
-               c->phys = pd; c->qfam = q; c->props = p;
+               c->phys = pd; c->qfam = q; c->props = p; best = score;
                break;
             }
-         if (c->phys)
-            break;
       }
       if (!c->phys)
       {
@@ -1960,8 +2233,18 @@ namespace
       f12.pNext = &f13;
       VkPhysicalDeviceFeatures2 f2 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 };
       f2.pNext = &f12;
+      // Hardware ray query, when the device has it (INFINITE_VK_RAYQUERY=0 keeps the compute BVH, for an A/B).
+      VkPhysicalDeviceRayQueryFeaturesKHR fq = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR };
+      VkPhysicalDeviceAccelerationStructureFeaturesKHR fa = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR };
+      const bool rqExt = HasExt(de, "VK_KHR_acceleration_structure") && HasExt(de, "VK_KHR_ray_query") &&
+                         HasExt(de, "VK_KHR_deferred_host_operations");
+      if (rqExt)
+      {
+         fa.pNext = &fq;
+         f13.pNext = &fa;
+      }
       vkGetPhysicalDeviceFeatures2(c->phys, &f2);
-      if (!f12.scalarBlockLayout || !f13.dynamicRendering || !f2.features.shaderSampledImageArrayDynamicIndexing)
+      if (!f12.scalarBlockLayout || !f13.dynamicRendering || !f2.features.shaderSampledImageArrayDynamicIndexing || !f12.shaderSampledImageArrayNonUniformIndexing)
       {
          VulkanFail("vulkan: device lacks scalar block layout, dynamic rendering or sampled-image array indexing");
          return nullptr;
@@ -1970,6 +2253,22 @@ namespace
       w13.dynamicRendering = VK_TRUE;
       VkPhysicalDeviceVulkan12Features w12 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES };
       w12.pNext = &w13; w12.scalarBlockLayout = VK_TRUE;
+      w12.shaderSampledImageArrayNonUniformIndexing = VK_TRUE;
+      VkPhysicalDeviceRayQueryFeaturesKHR wq = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR };
+      VkPhysicalDeviceAccelerationStructureFeaturesKHR wa = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR };
+      const char* rqOff = getenv("INFINITE_VK_RAYQUERY");
+      c->rayQuery = rqExt && fq.rayQuery && fa.accelerationStructure && f12.bufferDeviceAddress && !(rqOff && atoi(rqOff) == 0);
+      if (c->rayQuery)
+      {
+         dext.push_back("VK_KHR_acceleration_structure");
+         dext.push_back("VK_KHR_ray_query");
+         dext.push_back("VK_KHR_deferred_host_operations");
+         w12.bufferDeviceAddress = VK_TRUE;
+         wq.rayQuery = VK_TRUE;
+         wa.accelerationStructure = VK_TRUE;
+         wa.pNext = &wq;
+         w13.pNext = &wa;
+      }
       VkPhysicalDeviceFeatures2 w2 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 };
       w2.pNext = &w12;
       w2.features.samplerAnisotropy = f2.features.samplerAnisotropy;
@@ -1987,6 +2286,25 @@ namespace
          return nullptr;
       }
       vkGetDeviceQueue(c->dev, c->qfam, 0, &c->queue);
+      if (c->rayQuery)
+      {
+         c->createAS = (PFN_vkCreateAccelerationStructureKHR)vkGetDeviceProcAddr(c->dev, "vkCreateAccelerationStructureKHR");
+         c->destroyAS = (PFN_vkDestroyAccelerationStructureKHR)vkGetDeviceProcAddr(c->dev, "vkDestroyAccelerationStructureKHR");
+         c->sizeAS = (PFN_vkGetAccelerationStructureBuildSizesKHR)vkGetDeviceProcAddr(c->dev, "vkGetAccelerationStructureBuildSizesKHR");
+         c->buildAS = (PFN_vkCmdBuildAccelerationStructuresKHR)vkGetDeviceProcAddr(c->dev, "vkCmdBuildAccelerationStructuresKHR");
+         c->addressAS = (PFN_vkGetAccelerationStructureDeviceAddressKHR)vkGetDeviceProcAddr(c->dev, "vkGetAccelerationStructureDeviceAddressKHR");
+         c->rayQuery = c->createAS && c->destroyAS && c->sizeAS && c->buildAS && c->addressAS;
+         VkPhysicalDeviceAccelerationStructurePropertiesKHR ap = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_PROPERTIES_KHR };
+         VkPhysicalDeviceProperties2 p2 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+         p2.pNext = &ap;
+         vkGetPhysicalDeviceProperties2(c->phys, &p2);
+         c->scratchAlign = std::max<VkDeviceSize>(ap.minAccelerationStructureScratchOffsetAlignment, 1);
+      }
+      std::fprintf(stderr, "vulkan: %s (%s), ray query %s\n", c->props.deviceName,
+                   c->props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? "discrete GPU"
+                   : c->props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU        ? "CPU"
+                                                                               : "integrated GPU",
+                   c->rayQuery ? "on" : "off");
       VkCommandPoolCreateInfo pi = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO };
       pi.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT; pi.queueFamilyIndex = c->qfam;
       if (vkCreateCommandPool(c->dev, &pi, nullptr, &c->pool) != VK_SUCCESS)

@@ -29,8 +29,12 @@ layout(scalar, set = 1, binding = 3) readonly buffer BaseB { uvec4 ibase[]; };
 // The integer fields are uint, not bits inside a float: small integers are denormal floats and a GPU may flush them to 0.
 struct BTri { vec3 a; uint inst; vec3 e1; uint prim; vec3 e2; uint flags; };
 struct BNode { vec3 lo; uint first; vec3 hi; uint cnt; };
+#ifdef RQ
+layout(set = 1, binding = 4) uniform accelerationStructureEXT tlas;
+#else
 layout(scalar, set = 1, binding = 4) readonly buffer TriB { BTri btri[]; };
 layout(scalar, set = 1, binding = 5) readonly buffer NodeB { BNode bnode[]; };
+#endif
 layout(scalar, set = 1, binding = 6) readonly buffer VtxB { float vbuf[]; };
 layout(scalar, set = 1, binding = 7) readonly buffer IdxB { uint ibuf[]; };
 layout(scalar, set = 1, binding = 8) readonly buffer UvB { float ubuf[]; };
@@ -45,6 +49,8 @@ layout(set = 1, binding = 16, rgba32f) uniform image2D dnG;
 layout(set = 1, binding = 17, rgba32f) uniform image2D dnA;
 layout(std430, set = 1, binding = 18) buffer HistB { uint hist[64]; };
 layout(std430, set = 1, binding = 19) buffer CausB { uint caus[]; }; // row 4.4: the photon grid, 4 uints a cell
+layout(scalar, set = 1, binding = 20) readonly buffer WearB { float wbuf[]; }; // curvature, cavity, attr per vertex
+layout(scalar, set = 1, binding = 21) readonly buffer TintB { float cbuf[]; }; // mesh colours, linear, per vertex
 )";
 
 const char* kTrace = R"(
@@ -60,6 +66,21 @@ vec2 slab(vec3 lo, vec3 hi, vec3 o, vec3 inv, float tmax)
    return vec2(max(max(l.x, l.y), max(l.z, 0.0)), min(min(h.x, h.y), min(h.z, tmax)));
 }
 // Closest hit along o + d t, t in (0, tmax). casters: only triangles that cast shadows (Metal's mask bit 0).
+#ifdef RQ
+bool trace(vec3 o, vec3 d, float tmax, bool casters, out Hit hit)
+{
+   hit.t = tmax; hit.inst = 0u; hit.prim = 0u; hit.bc = vec2(0.0);
+   rayQueryEXT q;
+   rayQueryInitializeEXT(q, tlas, gl_RayFlagsOpaqueEXT, casters ? 0x01u : 0xffu, o, 0.0, d, tmax);
+   while (rayQueryProceedEXT(q)) {}
+   if (rayQueryGetIntersectionTypeEXT(q, true) != gl_RayQueryCommittedIntersectionTriangleEXT) return false;
+   hit.t = rayQueryGetIntersectionTEXT(q, true);
+   hit.inst = uint(rayQueryGetIntersectionInstanceCustomIndexEXT(q, true));
+   hit.prim = uint(rayQueryGetIntersectionPrimitiveIndexEXT(q, true));
+   hit.bc = rayQueryGetIntersectionBarycentricsEXT(q, true);
+   return true;
+}
+#else
 bool trace(vec3 o, vec3 d, float tmax, bool casters, out Hit hit)
 {
    hit.t = tmax; hit.inst = 0u; hit.prim = 0u; hit.bc = vec2(0.0);
@@ -114,10 +135,13 @@ bool trace(vec3 o, vec3 d, float tmax, bool casters, out Hit hit)
    }
    return found;
 }
+#endif
 uvec3 triIx(uint iid, uint prim) { uint b = ibase[iid].x + prim * 3u; return uvec3(ibuf[b], ibuf[b + 1u], ibuf[b + 2u]); }
 vec3 vP(uint v) { return vec3(vbuf[v * 6u], vbuf[v * 6u + 1u], vbuf[v * 6u + 2u]); }
 vec3 vN(uint v) { return vec3(vbuf[v * 6u + 3u], vbuf[v * 6u + 4u], vbuf[v * 6u + 5u]); }
 vec2 vT(uint v) { return vec2(ubuf[v * 2u], ubuf[v * 2u + 1u]); }
+vec3 vW(uint v) { return vec3(wbuf[v * 3u], wbuf[v * 3u + 1u], wbuf[v * 3u + 2u]); }
+vec3 vC(uint v) { return vec3(cbuf[v * 3u], cbuf[v * 3u + 1u], cbuf[v * 3u + 2u]); }
 bool hasUv(uint iid) { return ibase[iid].y != 0u; }
 vec3 ptF(float c, vec3 f0) { return f0 + (vec3(1.0) - f0) * ptS5(c); }
 vec3 ptMs(vec3 f0, float rough, float nV)
@@ -425,6 +449,17 @@ void causAdd(uint key, vec3 e)
 
 // pt_fs as a compute kernel: one sample per pixel per dispatch, added to the running sums in place.
 const char* kPtMain = R"(
+//@FIELD_LIB
+#if FLD_MAT_ANY
+// What img(slot, uv) reads in a Field material: fld slot index + 1 (0 none) into the maps, set before each dispatch.
+vec4 gFldI = vec4(0.0); float gFldLod = 0.0;
+vec4 fldImg(int slot, vec2 uv)
+{
+   int t = int(gFldI[clamp(slot, 0, 3)] + 0.5) - 1;
+   if (t < 0 || t > 15) return vec4(1.0);
+   return textureLod(sampler2D(maps[nonuniformEXT(t)], sR), uv, gFldLod);
+}
+#endif
 layout(local_size_x = 8, local_size_y = 8) in;
 void main()
 {
@@ -542,15 +577,22 @@ void main()
       }
       vec3 p = o + d * h.t;
       vec3 base = hairM ? hairAlbedo(inst[iid].mat.hairSigma, -inst[iid].mat.hairRadialNeg) : inst[iid].mat.base;
+      if (!hairM && inst[iid].mat.tint > 0.5) base *= vC(ix.x) * w3.x + vC(ix.y) * w3.y + vC(ix.z) * w3.z; // mesh colours
       float metal = hairM ? 0.0 : clamp(inst[iid].mat.metallic, 0.0, 1.0);
       float rough = clamp(inst[iid].mat.roughness, 0.045, 1.0);
       vec3 ns = n;
       vec3 emMap = vec3(1.0); float shW = hairM ? 0.0 : inst[iid].mat.sheen, ccW = hairM ? 0.0 : inst[iid].mat.coat;
+#if FLD_MAT_ANY
+      vec3 fldEm = vec3(0.0); bool fldEmSet = false;
+      bool fldOn = abs(inst[iid].mat.program) > 0.5;
+#else
+      const bool fldOn = false;
+#endif
       bool uvOk = hasUv(iid);
       vec2 t0 = uvOk ? vT(ix.x) : vec2(0.0), t1 = uvOk ? vT(ix.y) : vec2(0.0), t2 = uvOk ? vT(ix.z) : vec2(0.0);
       if (inst[iid].mat.mapAlbedo > 0.5 || inst[iid].mat.mapRoughness > 0.5 || inst[iid].mat.mapMetallic > 0.5 || inst[iid].mat.mapNormal > 0.5 ||
           inst[iid].mat.mapAo > 0.5 || inst[iid].mat.mapEmission > 0.5 || inst[iid].mat.mapSheen > 0.5 || inst[iid].mat.mapOpacity > 0.5 ||
-          inst[iid].mat.mapCoat > 0.5 || inst[iid].mat.mapTransmission > 0.5 || inst[iid].mat.hairShift > 0.5)
+          inst[iid].mat.mapCoat > 0.5 || inst[iid].mat.mapTransmission > 0.5 || inst[iid].mat.hairShift > 0.5 || fldOn)
       {
          vec2 uv = t0 * w3.x + t1 * w3.y + t2 * w3.z;
          vec3 lp = p0 * w3.x + q1 * w3.y + q2 * w3.z;
@@ -567,6 +609,43 @@ void main()
          float alpha = 1.0 - inst[iid].mat.clear;
          if (inst[iid].mat.mapOpacity > 0.5) alpha *= MAPT(inst[iid].mat.mapOpacity).r;
 #undef MAPT
+#if FLD_MAT_ANY
+         // Field material program (MetalDevice.mm pt_fs): after the maps, before the cut; it replaces what it writes.
+         vec3 fldNrm = vec3(0.0, 0.0, 1.0);
+         vec2 fldDh = vec2(0.0); vec3 fldE1 = vec3(0.0), fldE2 = vec3(0.0);
+         if (fldOn)
+         {
+            FldMat fo;
+            fo.base = base; fo.roughness = rough; fo.metallic = metal; fo.normal = vec3(0.0, 0.0, 1.0); fo.height = 0.0;
+            fo.emission = inst[iid].mat.emission * emMap; fo.opacity = alpha; fo.mask = 1.0;
+            fo.prm0 = vec4(inst[iid].mat.p0, inst[iid].mat.p1, inst[iid].mat.p2, inst[iid].mat.p3);
+            fo.prm1 = vec4(inst[iid].mat.p4, inst[iid].mat.p5, inst[iid].mat.p6, inst[iid].mat.p7);
+            fo.prm2 = vec4(inst[iid].mat.p8, inst[iid].mat.p9, inst[iid].mat.p10, inst[iid].mat.p11);
+            fo.prm3 = vec4(inst[iid].mat.p12, inst[iid].mat.p13, inst[iid].mat.p14, inst[iid].mat.p15);
+            vec3 fldW = vW(ix.x) * w3.x + vW(ix.y) * w3.y + vW(ix.z) * w3.z;
+            vec4 fldG = vec4(backHit ? 1.0 : 0.0, inst[iid].mat.objRand, fldW.x, fldW.y);
+            vec4 fldA = vec4(fldW.z, 0.0, 0.0, 0.0);
+            gFldI = vec4(inst[iid].mat.fimg0, inst[iid].mat.fimg1, inst[iid].mat.fimg2, inst[iid].mat.fimg3);
+            gFldLod = lod;
+            int pid = int(abs(inst[iid].mat.program) + 0.5);
+            fldMatDispatch(pid, fo, lp, n, uv, f.fld.x, p, -d, fldG, fldA);
+            if (b == 0 && !hairM && fldMatHasHeight(pid))
+            {
+               // No screen derivatives at a ray hit: the height is read twice more, a step along each triangle edge.
+               vec3 le1 = q1 - p0, le2 = q2 - p0;
+               vec3 we1 = (NM * vec4(le1, 0.0)).xyz, we2 = (NM * vec4(le2, 0.0)).xyz;
+               float stp = max(h.t, 1e-3) * 1e-3;
+               float k1 = stp / max(length(we1), 1e-12), k2 = stp / max(length(we2), 1e-12);
+               FldMat fa = fo, fb = fo;
+               fldMatDispatch(pid, fa, lp + le1 * k1, n, uv + (t1 - t0) * k1, f.fld.x, p + we1 * k1, -d, fldG, fldA);
+               fldMatDispatch(pid, fb, lp + le2 * k2, n, uv + (t2 - t0) * k2, f.fld.x, p + we2 * k2, -d, fldG, fldA);
+               fldDh = vec2(fa.height - fo.height, fb.height - fo.height);
+               fldE1 = we1 * k1; fldE2 = we2 * k2;
+            }
+            base = fo.base; rough = clamp(fo.roughness, 0.045, 1.0); metal = clamp(fo.metallic, 0.0, 1.0);
+            fldEm = fo.emission; fldEmSet = true; alpha = fo.mask < 0.5 ? 0.0 : fo.opacity; fldNrm = fo.normal;
+         }
+#endif
          float cut = inst[iid].mat.alphaCutoff;
          if (alpha < 1.0 && skips < 16 && alpha < (cut > 0.0 ? cut : rnd(seed)))
          {
@@ -592,6 +671,33 @@ void main()
                n = normalize(tg * s.x + bt * s.y + n * s.z);
             }
          }
+#if FLD_MAT_ANY
+         if (fldOn && !hairM && fldNrm != vec3(0.0, 0.0, 1.0))
+         {
+            // The program's tangent-space normal in the triangle's mesh-uv frame.
+            vec3 e1 = q1 - p0, e2 = q2 - p0;
+            vec2 d1 = t1 - t0, d2 = t2 - t0;
+            float det = d1.x * d2.y - d2.x * d1.y;
+            if (abs(det) > 1e-12)
+            {
+               vec3 tg = normalize((NM * vec4((e1 * d2.y - e2 * d1.y) / det, 0.0)).xyz);
+               vec3 bgv = (NM * vec4((e2 * d1.x - e1 * d2.x) / det, 0.0)).xyz;
+               tg = normalize(tg - n * dot(n, tg));
+               vec3 bt = cross(n, tg);
+               if (dot(bt, bgv) < 0.0) bt = -bt;
+               if (backHit) { tg = -tg; bt = -bt; }
+               n = normalize(tg * fldNrm.x + bt * fldNrm.y + n * fldNrm.z);
+            }
+         }
+         if (fldDh != vec2(0.0))
+         {
+            // The same surface gradient as the raster: n' = |det| n - sign(det) (dh1 r1 + dh2 r2).
+            vec3 r1 = cross(fldE2, n), r2 = cross(n, fldE1);
+            float det = dot(fldE1, r1);
+            vec3 nb = abs(det) * n - sign(det) * (fldDh.x * r1 + fldDh.y * r2);
+            if (dot(nb, nb) > 1e-30) n = normalize(nb);
+         }
+#endif
       }
       // Rounded edges, then the micro-surface on top of them (Render3DMicro.h), as MetalDevice.mm's pt_fs.
       cone += coneA * h.t;
@@ -632,7 +738,11 @@ void main()
       coneA += 0.25 * rough * rough; // the next hit is seen through this lobe: its grain is that much coarser
       if (b == 0) { alb0 = base; n0 = n; dist0 = h.t; }
       vec3 emis = inst[iid].mat.emission;
-      if (anyPos(emis))
+      vec3 emisM = emis * emMap;
+#if FLD_MAT_ANY
+      if (fldEmSet) emisM = fldEm;
+#endif
+      if (anyPos(emisM))
       {
          float wE = 1.0;
          if (b > 0 && nEm > 0 && inst[iid].mat.emTri >= 0.0)
@@ -643,7 +753,7 @@ void main()
             float pL = pEm * t.e1.w * h.t * h.t / max(cosL, 1e-6);
             wE = lastPdfB * lastPdfB / max(lastPdfB * lastPdfB + pL * pL, 1e-20);
          }
-         vec3 eHit = T * emis * emMap * wE;
+         vec3 eHit = T * emisM * wE;
          if (b == 0) L0 += eHit; else L += eHit;
       }
       vec3 V = -d; float nDotV = max(dot(n, V), 1e-4);

@@ -175,8 +175,28 @@ bool Platform::MakeOffscreenGl(const char*& why)
    why = "this EGL cannot work without a screen";
    if (!platformDisplay || !start || !bind || !choose || !create || !current)
       return false;
-   // Mesa answers to "surfaceless", NVIDIA's own driver to its first device.
-   void* display = platformDisplay(kSurfaceless, nullptr, nullptr);
+   // An NVIDIA GPU is taken by its device: where Mesa is installed too (a cloud notebook), "surfaceless" answers with
+   // Mesa's CPU renderer and the GPU would sit idle.
+   const auto deviceText = Get<const char* (*)(void*, int)>("eglQueryDeviceStringEXT");
+   void* display = nullptr;
+   if (devices != nullptr && deviceText != nullptr)
+   {
+      void* list[16] = {};
+      int count = 0;
+      if (devices(16, list, &count))
+         for (int i = 0; i < count && display == nullptr; i++)
+         {
+            const char* ext = deviceText(list[i], 0x3055 /* EGL_EXTENSIONS */);
+            if (ext == nullptr || std::strstr(ext, "EGL_NV_device") == nullptr)
+               continue;
+            void* const d = platformDisplay(kDevice, list[i], nullptr);
+            if (d != nullptr && start(d, nullptr, nullptr))
+               display = d;
+         }
+   }
+   // Mesa answers to "surfaceless", other drivers to their first device.
+   if (display == nullptr)
+      display = platformDisplay(kSurfaceless, nullptr, nullptr);
    if (display == nullptr || !start(display, nullptr, nullptr))
    {
       void* device = nullptr;

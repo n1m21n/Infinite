@@ -1477,10 +1477,11 @@ if(INFINITE_VULKAN)
     target_compile_features(VkShaderGen PRIVATE cxx_std_17)
     set(_vkgen "${CMAKE_CURRENT_BINARY_DIR}/vkshaders")
     set(_vkheaders)
-    set(_vkstages raster.vert raster.frag shadow.vert bg.vert bg.frag tri.vert tri.frag pt.comp dnprep.comp dnatrous.comp caus.comp ptres.frag)
+    set(_vkstages raster.vert raster.frag shadow.vert bg.vert bg.frag tri.vert tri.frag pt.comp dnprep.comp dnatrous.comp caus.comp pt_rq.comp caus_rq.comp bloom.comp ptres.frag)
     # One run writes them all: a run per stage let one glslang read a file another run was rewriting.
     set(_vksrc ${_vkstages})
     list(TRANSFORM _vksrc PREPEND "${_vkgen}/")
+    list(APPEND _vksrc "${_vkgen}/pt_src.h")
     add_custom_command(OUTPUT ${_vksrc}
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${_vkgen}"
         COMMAND VkShaderGen "${_vkgen}"
