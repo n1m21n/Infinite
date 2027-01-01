@@ -1143,6 +1143,7 @@ namespace
                   if (V2Key(Scene2DNode::AdjName(a)) == V2Key(t))
                      l.adjType = a;
                l.adjAmt = l.adjTo = Scene2DNode::AdjDefault(l.adjType);
+               Scene2DNode::StartColours(l);
             }
             nid = l.id;
          }

@@ -3881,6 +3881,32 @@ void RunView2DTest()
       Check("Sweep: every adjustment changes the picture when set", noChange.empty());
       Check("Sweep: the neutral adjustments change nothing at their defaults", notNeutral.empty());
       Check("Sweep: no adjustment or effect touches alpha", badAlpha.empty());
+      // Half-see-through pixels too, and a document saved before the fix keeps its old (thicker) edges.
+      {
+         Scene2DNode d;
+         d.Layers();
+         d.Doc().w = d.Doc().h = 8;
+         d.Commit();
+         const std::vector<uint8_t> half(8 * 8 * 4, 128);
+         const int pic = d.AddFileLayer(0, "half", 0, 0, 8, 8, half);
+         Layer& a = d.AddLayer(Kind::Adjust, 0, pic);
+         a.adjType = S::kAdjInvert;
+         a.adjAmt = a.adjTo = 1.0f;
+         const int aid = a.id;
+         d.Commit();
+         std::vector<uint8_t> now, before;
+         Cook(&d);
+         d.RenderSet({ pic, aid }, ++sFrame, now);
+         std::string old = d.DocText();
+         const size_t at = old.find("adjfix 1\n");
+         if (at != std::string::npos)
+            old.erase(at, 9);
+         d.SetDocText(old);
+         Cook(&d);
+         d.RenderSet({ pic, aid }, ++sFrame, before);
+         Check("Sweep: an adjustment keeps half alpha", now.size() == 8 * 8 * 4 && std::abs((int)now[3] - 128) <= 1);
+         Check("Sweep: an older document keeps its look", at != std::string::npos && before.size() == 8 * 8 * 4 && std::abs((int)before[3] - 192) <= 2);
+      }
       Check("Sweep: every adjustment and effect stays finite", badFinite.empty());
       Check("Sweep: every adjustment and effect looks the same after save and reopen", badSave.empty());
       Check("Sweep: an effect looks like the same adjustment layer", badEffect.empty());

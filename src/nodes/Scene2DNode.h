@@ -516,6 +516,9 @@ public:
       bool guidesLocked = false;             // View > Guides > Lock Guides: guides cannot be dragged
       float fps = 60.0f, seconds = 10.0f;    // Render Animation
       bool linear = true, headroom = true;   // composite in linear light, light above 1.0 survives
+      // Adjustment layers keep the transparency under them, and blurs ignore the colour of empty pixels. Off for
+      // documents saved before the fix, so they keep their look.
+      bool adjFix = true;
       uint64_t camUid = 0;                   // a Camera node for 3D layers; 0 = the default 50 mm camera
       int symmetry = 0;                      // painting: 0 off, 1 left-right, 2 top-bottom, 3 both, 4 radial
       int symN = 6;                          // radial copies
@@ -570,6 +573,8 @@ public:
    int SlotFor(int layer, int field, bool make);
    // A new layer above `above` (0: top of the document), inside the same parent.
    Layer& AddLayer(Kind kind, uint64_t uid, int above = 0);
+   // The colours a new adjustment starts with: Photo Filter opens on Photoshop's Warming Filter (85), not on black.
+   static void StartColours(Layer& l);
    void RemoveLayer(int id, bool settleClips = true);   // a group takes its children with it; false: a scratch layer goes
    void Commit();                    // call after changing a Layer or the Document
 
@@ -1731,6 +1736,7 @@ private:
       int blend = 0;
       float opacity = 1.0f;
       bool clipMode = false;
+      bool adjust = false;          // an adjustment layer: changes the colour under it, never the alpha
       bool nearest = false;
       bool srgb = true;             // the texture holds display colours (decode in linear mode)
       unsigned int mask = 0;

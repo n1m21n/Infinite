@@ -1137,6 +1137,7 @@ void AddAdjust(Scene2DNode* doc, int type)
       std::copy(a0, a0 + 4, l.colorA);
       std::copy(b0, b0 + 4, l.colorB);
    }
+   Scene2DNode::StartColours(l);
    const int id = l.id;
    doc->Commit();
    if (doc->HasSelection() && !doc->quickMask && doc->MaskFromSelection(id))

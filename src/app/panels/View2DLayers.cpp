@@ -2198,6 +2198,7 @@ void DrawLayerTab(Scene2DNode* doc, int part)
       {
          l->adjType = type;
          l->adjAmt = l->adjTo = Scene2DNode::AdjDefault(type);
+         Scene2DNode::StartColours(*l);
       }
       if (l->adjType != Scene2DNode::kAdjGradientMap)
       {

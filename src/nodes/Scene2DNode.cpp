@@ -204,6 +204,14 @@ float Scene2DNode::AdjDefault(int type)
    return kDef[std::clamp(type, 0, kAdjCount - 1)];
 }
 
+void Scene2DNode::StartColours(Layer& l)
+{
+   if (l.adjType != kAdjPhotoFilter)
+      return;
+   const float warm[4] = { 0.93f, 0.54f, 0.13f, 1.0f };
+   std::copy(warm, warm + 4, l.colorA);
+}
+
 void Scene2DNode::AdjRange(int type, float& lo, float& hi)
 {
    static const float kLo[kAdjCount] = { 1.0f, 2.0f, 2.0f, 0.0f, 0.0f, 2.0f, -1.0f, -1.0f, -180.0f, 0.0f, -4.0f, 0.0f, 0.1f, 0.0f,
@@ -671,6 +679,7 @@ namespace
             "uniform int uKind;\n"
             "uniform int uMode;\n"
             "uniform int uClip;\n"
+            "uniform int uAdj;\n"
             "uniform int uNearest;\n"
             "uniform int uArea;\n"
             "uniform int uLinear;\n"
@@ -785,6 +794,8 @@ namespace
            "      layer = inBox ? texture(uTex, gUv) : vec4(0.0);\n"
            "      if (layer.a > 1e-5) layer.rgb /= layer.a;\n"
            "   } else layer = layerAt(uvb, uv, p);\n"
+           // an adjustment's picture carries the alpha below: its strength must not
+           "   if (uAdj == 1 && layer.a > 0.0) layer.a = 1.0;\n"
            "   if (uLinear == 1 && uSrgb == 1) layer.rgb = SrgbDecode(layer.rgb);\n"
            "   if (uHasMask == 1) {\n"
            "      vec4 m = texture(uMask, uv);\n"
@@ -819,6 +830,11 @@ namespace
            "   vec3 cr = uClip == 1 ? mix(A, cs, amt) : (ar > 1e-5) ? (cs * amt + A * acc.a * (1.0 - amt)) / ar : vec3(0.0);\n"
            "   if (uGamma != 1.0) cr = pow(max(cr, vec3(0.0)), vec3(1.0 / uGamma));\n"
            "   fragColor = uClip == 1 ? vec4(cr, acc.a) : vec4(cr, ar);\n"
+           "   if (uAdj == 1) {\n"
+           "      vec3 k = mix(A, blended, amt);\n"
+           "      if (uGamma != 1.0) k = pow(max(k, vec3(0.0)), vec3(1.0 / uGamma));\n"
+           "      fragColor = vec4(k, acc.a);\n"
+           "   }\n"
            "   if (uHead == 0) fragColor = clamp(fragColor, 0.0, 1.0);\n"
            "}\n";
       return src;
@@ -856,6 +872,7 @@ namespace
          "uniform int uType;\n"
          "uniform float uAmt;\n"
          "uniform int uMap;\n"
+         "uniform int uFix;\n"
          "uniform int uGmDither;\n"
          "uniform vec4 uColA;\n"
          "uniform vec4 uColB;\n"
@@ -1026,12 +1043,14 @@ namespace
          "   if (uType == 0) {\n"   // pixelate: 4x4 box-averaged mosaic cell (no thin-line flicker)
          "      float b = max(1.0, uAmt);\n"
          "      vec2 base = floor(px / b) * b;\n"
-         "      vec3 acc = vec3(0.0);\n"
+         "      vec3 acc = vec3(0.0); float wsum = 0.0;\n"
          "      for (int jy = 0; jy < 4; jy++) for (int jx = 0; jx < 4; jx++) {\n"
          "         vec2 q = base + (vec2(float(jx), float(jy)) + 0.5) * (b * 0.25);\n"
-         "         acc += Disp(texture(uSrc, clamp(q / uDoc, vec2(0.0), vec2(1.0))));\n"
+         "         vec4 t = texture(uSrc, clamp(q / uDoc, vec2(0.0), vec2(1.0)));\n"
+         "         float w = uFix == 1 ? t.a : 1.0;\n"   // empty pixels have no colour to average
+         "         acc += Disp(t) * w; wsum += w;\n"
          "      }\n"
-         "      c = acc * 0.0625;\n"
+         "      c = wsum > 0.0 ? acc / wsum : Disp(src);\n"
          "   } else if (uType == 1) {\n"   // halftone: custom angle, Dot/Line/Diamond, mono or CMY colour screens
          "      float cell = max(2.0, uAmt), ang0 = radians(uP[0]);\n"
          "      int shape = int(clamp(uP[1] + 0.5, 0.0, 2.0));\n"
@@ -1398,6 +1417,7 @@ namespace
          "      float cc = uHasDepth == 1 ? uAmt * clamp((abs(dc - focus) - band) * 2.0, 0.0, 1.0) : uAmt;\n"
          "      vec3 lc = uLinear == 1 ? max(src.rgb, 0.0) : SrgbDecode(clamp(src.rgb, 0.0, 1.0));\n"
          "      float w0 = 1.0 / max(cc * cc, 1.0);\n"
+         "      if (uFix == 1) w0 *= src.a;\n"
          "      vec3 acc = lc * w0; float wsum = w0;\n"
          "      if (uAmt >= 0.5) for (int k = 0; k < 96; k++) {\n"
          "         float th = float(k) * 2.39996323, rr = sqrt((float(k) + 0.5) / 96.0) * uAmt;\n"
@@ -1409,9 +1429,10 @@ namespace
          "         if (ds < dc) cs = min(cs, cc);\n"   // what lies behind never spills over what is in front
          "         float w = smoothstep(rr - 1.0, rr + 1.0, cs) / max(cs * cs, 1.0);\n"
          "         vec4 sv = texture(uSrc, q);\n"
+         "         if (uFix == 1) w *= sv.a;\n"
          "         acc += (uLinear == 1 ? max(sv.rgb, 0.0) : SrgbDecode(clamp(sv.rgb, 0.0, 1.0))) * w; wsum += w;\n"
          "      }\n"
-         "      c = SrgbEncode(max(acc / wsum, 0.0));\n"
+         "      c = SrgbEncode(wsum > 0.0 ? max(acc / wsum, 0.0) : lc);\n"
          "   }\n"
          "   if (uType == 4 || (uMap == 1 && uType != 29)) c = gradAt(clamp(LumaPs(c), 0.0, 1.0), uColA, uColB).rgb;\n"
          "   if (uType == 4 && uGmDither == 1) c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;\n"
@@ -3230,6 +3251,8 @@ void Scene2DNode::Serialize()
      << d.bgColor[2] << " " << +d.ratioLock << " " << +d.rulers << " " << +d.grid << " " << +d.snap << " "
      << +d.guidesOn << " " << d.gridSize << " " << d.gridSubdiv << " " << d.fps << " " << d.seconds << " "
      << +d.linear << " " << +d.headroom << "\n";
+   if (d.adjFix)
+      o << "adjfix 1\n";
    if (d.dpi != 72.0f)
       o << "dpi " << d.dpi << "\n";
    if (!d.name.empty())
@@ -3562,7 +3585,10 @@ void Scene2DNode::Parse()
          d.gridSubdiv = std::clamp(d.gridSubdiv, 1, 16);
          d.gridSize = d.gridSize >= 1.0f ? std::min(d.gridSize, 100000.0f) : 1.0f;
          d.background = std::clamp(d.background, 0, 3);
+         d.adjFix = false;   // until an "adjfix" line says otherwise
       }
+      else if (key == "adjfix")
+         mDoc.adjFix = true;
       else if (key == "qmask")
          quickMask = true;
       else if (key == "selapron")
@@ -4331,7 +4357,7 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
       int uGeoDepth = -1, uHasGeoDepth = -1, uGeoNF = -1, uGeoUv = -1, uDepthIn = -1;
       int uBif = -1, uBifT = -1, uBifU = -1;
       int uBox = -1, uCrop = -1, uTexSize = -1;
-      int uKind = -1, uMode = -1, uClip = -1, uNearest = -1, uArea = -1;
+      int uKind = -1, uMode = -1, uClip = -1, uAdj = -1, uNearest = -1, uArea = -1;
       int uLinear = -1, uSrgb = -1, uHasMask = -1, uMaskChan = -1, uMaskInv = -1, uHead = -1;
       int uOpacity = -1, uMaskDensity = -1, uGamma = -1, uFillNoise = -1;
       int uColA = -1, uColB = -1, uFillAngle = -1, uFillScale = -1, uFillOff = -1, uStopN = -1;
@@ -4371,6 +4397,7 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
       sLoc.uKind = GLUtil::UniformLoc(prog, "uKind");
       sLoc.uMode = GLUtil::UniformLoc(prog, "uMode");
       sLoc.uClip = GLUtil::UniformLoc(prog, "uClip");
+      sLoc.uAdj = GLUtil::UniformLoc(prog, "uAdj");
       sLoc.uNearest = GLUtil::UniformLoc(prog, "uNearest");
       sLoc.uArea = GLUtil::UniformLoc(prog, "uArea");
       sLoc.uLinear = GLUtil::UniformLoc(prog, "uLinear");
@@ -4446,6 +4473,7 @@ void Scene2DNode::Pass(int depth, const PassArgs& a)
       glUniform1i(sLoc.uKind, a.kind);
       glUniform1i(sLoc.uMode, a.blend);
       glUniform1i(sLoc.uClip, a.clipMode ? 1 : 0);
+      glUniform1i(sLoc.uAdj, a.adjust ? 1 : 0);
       glUniform1i(sLoc.uNearest, a.nearest ? 1 : 0);
       glUniform1i(sLoc.uArea, needsArea ? 1 : 0);
       glUniform1i(sLoc.uLinear, mDoc.linear ? 1 : 0);
@@ -4944,6 +4972,7 @@ void Scene2DNode::DrawLayer(const Layer& l, int depth, int frameId, float opacit
       a.texW = mAdjFbo.w;
       a.texH = mAdjFbo.h;
       a.srgb = false;   // already in working space
+      a.adjust = mDoc.adjFix;
    }
    else if (l.kind == Kind::Vector || l.kind == Kind::Text)
    {
@@ -5206,6 +5235,7 @@ bool Scene2DNode::RunAdjust(const Layer& l, unsigned src)
       glUniform1i(GLUtil::UniformLoc(prog, "uType"), l.adjType);
       glUniform1f(GLUtil::UniformLoc(prog, "uAmt"), AdjAmount(l));
       glUniform1i(GLUtil::UniformLoc(prog, "uMap"), l.adjMap ? 1 : 0);
+      glUniform1i(GLUtil::UniformLoc(prog, "uFix"), mDoc.adjFix ? 1 : 0);
       glUniform1i(GLUtil::UniformLoc(prog, "uGmDither"), l.adjDither ? 1 : 0);
       glUniform4fv(GLUtil::UniformLoc(prog, "uColA"), 1, l.colorA);
       glUniform4fv(GLUtil::UniformLoc(prog, "uColB"), 1, l.colorB);
