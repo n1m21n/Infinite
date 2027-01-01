@@ -1,4 +1,7 @@
 // DSP self-test fixtures, part 2: sampler..granular (moved verbatim from main.cpp).
+#include "nodes/GeometryOpNodes.h"
+#include "nodes/ShapeTune.h"
+#include "audio/dsp/ModalTracker.h"
 #include "app/AppShared.h"
 #include "core/CurveEdit.h"
 #include "core/CurveLibrary.h"
@@ -1609,6 +1612,285 @@ bool RunMpeFixture()
    return ok;
 }
 
+namespace
+{
+   // A 30 x 20 plate whose width, height and object scale a test moves: same triangles, moving vertices.
+   class TestPlate : public IGeometrySource
+   {
+   public:
+      explicit TestPlate(float width = 1.5f) { Set(width); }
+      void Set(float width)
+      {
+         const int nx = 30, ny = 20;
+         mMesh.vertices.assign((size_t)(nx + 1) * (ny + 1), Vertex());
+         mMesh.indices.clear();
+         for (int j = 0; j <= ny; j++)
+            for (int i = 0; i <= nx; i++)
+            {
+               Vertex& v = mMesh.vertices[(size_t)j * (nx + 1) + i];
+               v.px = width * (float)i / nx;
+               v.py = (float)j / ny;
+            }
+         for (int j = 0; j < ny; j++)
+            for (int i = 0; i < nx; i++)
+            {
+               const unsigned int v = (unsigned int)(j * (nx + 1) + i);
+               mMesh.indices.insert(mMesh.indices.end(), { v, v + 1, v + nx + 2, v, v + nx + 2, v + nx + 1 });
+            }
+         mRevision = NextMeshRevision();
+      }
+      const Mesh& GetMesh() override { return mMesh; }
+      unsigned long long MeshRevision() override { return mRevision; }
+      Mat4 GetModelMatrix() const override { return Mat4::Scale(scale, scale, scale); }
+      Material GetMaterial() const override { return Material(); }
+      float scale = 1.0f;
+
+   private:
+      Mesh mMesh;
+      unsigned long long mRevision = 0;
+   };
+
+   std::vector<float> PositionsOf(const Mesh& mesh)
+   {
+      std::vector<float> out;
+      for (const Vertex& v : mesh.vertices)
+         out.insert(out.end(), { v.px, v.py, v.pz });
+      return out;
+   }
+
+   MeshModalSolver::Modes SolveMesh(const Mesh& mesh, MeshModalSolver::Basis* basis = nullptr)
+   {
+      const std::vector<float> p = PositionsOf(mesh);
+      return MeshModalSolver::Solve(p.data(), (int)mesh.vertices.size(), mesh.indices.data(), (int)mesh.indices.size(),
+                                    MeshModalSolver::kMaxModes, 3000, basis);
+   }
+
+   // Worst pitch error, in cents, of the lowest `count` tracked modes against a fresh full solve.
+   double WorstCents(const MeshModalSolver::Modes& tracked, const MeshModalSolver::Modes& full, int count)
+   {
+      std::vector<float> a(tracked.lambda, tracked.lambda + tracked.count);
+      std::sort(a.begin(), a.end());
+      double worst = 0.0;
+      for (int i = 0; i < count; i++)
+         worst = std::max(worst, std::fabs(600.0 * std::log2((double)a[i] / full.lambda[i])));
+      return worst;
+   }
+
+   bool RunShapeMorphTests(const EffectDef& def)
+   {
+      bool ok = true;
+
+      // Accuracy against the full solver, first with the starting basis only (no background refresh).
+      {
+         GeometryNode torus;
+         torus.shape = 4;
+         torus.tubeRadius = 0.30f;
+         MeshModalSolver::Basis basis;
+         const auto first = SolveMesh(torus.GetMesh(), &basis);
+         ModalTracker tracker;
+         tracker.Reset(std::move(basis), first);
+         for (const float tube : { 0.33f, 0.38f, 0.45f })
+         {
+            torus.tubeRadius = tube;
+            const Mesh& mesh = torus.GetMesh();
+            MeshModalSolver::Modes tracked;
+            const auto t0 = std::chrono::steady_clock::now();
+            const bool good = tracker.Update(PositionsOf(mesh).data(), tracked);
+            const auto t1 = std::chrono::steady_clock::now();
+            const auto full = SolveMesh(mesh);
+            const auto t2 = std::chrono::steady_clock::now();
+            const double c8 = good ? WorstCents(tracked, full, 8) : 1e9;
+            const double c16 = good ? WorstCents(tracked, full, 16) : 1e9;
+            const bool pass = c8 < (tube < 0.34f ? 10.0 : 60.0);
+            printf("SHAPERESONATORTEST track torus tube 0.30->%.2f: worst of 8 modes %.1f cents, of 16 %.1f cents; "
+                   "%.1f ms against %.1f ms full %s\n",
+                   tube, c8, c16, std::chrono::duration<double, std::milli>(t1 - t0).count(),
+                   std::chrono::duration<double, std::milli>(t2 - t1).count(), pass ? "OK" : "FAIL");
+            ok = ok && pass;
+         }
+      }
+
+      // Identity through a crossing: the mode that runs along the width stays in slot 0 (pitch (pi/w)^2) while the
+      // plate goes from wider than tall to taller than wide, where it stops being the lowest one. Signs hold too.
+      {
+         TestPlate plate(1.4f);
+         MeshModalSolver::Basis basis;
+         const auto first = SolveMesh(plate.GetMesh(), &basis);
+         ModalTracker tracker;
+         tracker.Reset(std::move(basis), first);
+         MeshModalSolver::Modes prev = first, now;
+         double worstSlot = 0.0, worstSign = 1.0;
+         const int steps = 40;
+         for (int s = 1; s <= steps; s++)
+         {
+            const float w = 1.4f + (0.72f - 1.4f) * (float)s / steps;
+            plate.Set(w);
+            if (s % 8 == 0)
+            {
+               MeshModalSolver::Basis fresh;
+               SolveMesh(plate.GetMesh(), &fresh);
+               tracker.Rebase(std::move(fresh));
+            }
+            if (!tracker.Update(PositionsOf(plate.GetMesh()).data(), now))
+            {
+               worstSlot = 1e9;
+               break;
+            }
+            const double want = std::pow(3.14159265358979 / w, 2.0);
+            worstSlot = std::max(worstSlot, std::fabs(600.0 * std::log2(now.lambda[0] / want)));
+            double dot = 0.0, na = 0.0, nb = 0.0;
+            for (int k = 0; k < MeshModalSolver::kPickPoints; k++)
+            {
+               dot += prev.shape[0][k] * now.shape[0][k];
+               na += prev.shape[0][k] * prev.shape[0][k];
+               nb += now.shape[0][k] * now.shape[0][k];
+            }
+            worstSign = std::min(worstSign, dot / std::sqrt(std::max(na * nb, 1e-12)));
+            prev = now;
+         }
+         const bool pass = worstSlot < 20.0 && worstSign > 0.9;
+         printf("SHAPERESONATORTEST crossing: slot 0 off its own pitch by at most %.1f cents, shape overlap step to step at "
+                "least %.3f %s\n",
+                worstSlot, worstSign, pass ? "OK" : "FAIL");
+         ok = ok && pass;
+      }
+
+      // The kernel while a shape moves fast (width 1.5 -> 0.8 in half a second) under a held tone: nothing broadband.
+      {
+         const double sr = 48000.0;
+         const int block = 512;
+         auto render = [&](bool moving, int& updates) {
+            TestPlate plate(1.5f);
+            ShapeResonatorKernel kernel;
+            kernel.PrepareToPlay(sr, block);
+            AudioEffectNode node(def);
+            node.geometry = &plate;
+            *node.ParamPtr("tune") = 200.0f;
+            *node.ParamPtr("decay") = 1.0f;
+            *node.ParamPtr("modes") = 8.0f;
+            *node.ParamPtr("pos") = 0.12f;
+            node.mix = 1.0f;
+            auto settle = [&]() {
+               for (int t = 0; t < 2000; t++)
+               {
+                  kernel.PushParams(node, sr);
+                  if (!kernel.Preparing())
+                     break;
+                  std::this_thread::sleep_for(std::chrono::milliseconds(1));
+               }
+               kernel.PushParams(node, sr);
+            };
+            settle();
+            std::vector<float> iL(block), oL(block), oR(block), rec;
+            float* iCh[2] = { iL.data(), iL.data() };
+            float* oCh[2] = { oL.data(), oR.data() };
+            AudioBuffer inBuf { iCh, 2, block };
+            AudioBuffer outBuf { oCh, 2, block };
+            updates = 0;
+            for (int b = 0; b < 94; b++)
+            {
+               if (moving && b >= 20 && b < 67)
+               {
+                  plate.Set(1.5f - 0.7f * (float)(b - 19) / 47.0f);
+                  settle();
+                  updates++;
+               }
+               for (int i = 0; i < block; i++)
+                  iL[i] = 0.002f * (float)std::sin(2.0 * M_PI * 210.0 * (double)(b * block + i) / sr);
+               kernel.ProcessBlock(inBuf, nullptr, outBuf);
+               rec.insert(rec.end(), oL.begin(), oL.end());
+            }
+            return rec;
+         };
+         // Third difference: 18 dB an octave of tilt against the tone and its modes, so a step stands out.
+         auto roughness = [](const std::vector<float>& x) {
+            float worst = 0.0f, peak = 0.0f;
+            for (size_t i = 24000 / 4; i + 3 < x.size(); i++)
+            {
+               worst = std::max(worst, std::fabs(x[i + 3] - 3.0f * x[i + 2] + 3.0f * x[i + 1] - x[i]));
+               peak = std::max(peak, std::fabs(x[i]));
+            }
+            return worst / std::max(peak, 1e-9f);
+         };
+         int n0 = 0, n1 = 0;
+         const auto still = render(false, n0), moved = render(true, n1);
+         const float a = roughness(still), b = roughness(moved);
+         bool finite = true;
+         for (float v : moved)
+            finite = finite && std::isfinite(v) && std::fabs(v) < 4.0f;
+         const bool pass = finite && b < a * 4.0f + 0.0002f;
+         printf("SHAPERESONATORTEST morph clicks: %d updates, third difference over peak %.5f moving against %.5f still %s\n",
+                n1, b, a, pass ? "OK" : "FAIL");
+         ok = ok && pass;
+      }
+
+      // "size changes pitch": off, twice the size sounds the same; on, an octave lower.
+      {
+         auto firstHz = [&](float scale, bool sizePitch) {
+            TestPlate plate(1.0f);
+            plate.scale = scale;
+            ShapeResonatorKernel kernel;
+            kernel.PrepareToPlay(48000.0, 512);
+            AudioEffectNode node(def);
+            node.geometry = &plate;
+            *node.ParamPtr("tune") = 220.0f;
+            *node.ParamPtr("sizePitch") = sizePitch ? 1.0f : 0.0f;
+            float f[MeshModalSolver::kMaxModes] = {};
+            for (int t = 0; t < 400 && kernel.ModeFrequencies(f, 1) == 0; t++)
+            {
+               kernel.PushParams(node, 48000.0);
+               std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+            return f[0];
+         };
+         const float off1 = firstHz(1.0f, false), off2 = firstHz(2.0f, false);
+         const float on1 = firstHz(1.0f, true), on2 = firstHz(2.0f, true);
+         const bool pass = std::fabs(off1 - 220.0f) < 0.01f && std::fabs(off2 - 220.0f) < 0.01f &&
+                           std::fabs(on1 / 220.0f - 1.0f) < 0.01f && std::fabs(on2 / on1 - 0.5f) < 0.005f;
+         printf("SHAPERESONATORTEST size: off %.1f / %.1f Hz, on %.1f / %.1f Hz at scale 1 / 2 %s\n", off1, off2, on1, on2,
+                pass ? "OK" : "FAIL");
+         ok = ok && pass;
+      }
+
+      // Shape tuning: a Transform's scale on a plate; one target set it can reach and one it cannot.
+      {
+         auto run = [&](float t2, float t3, float& worst, bool& reached, int& evals) {
+            TestPlate plate(1.0f);
+            GeometryOpNode transform;
+            transform.op = GeometryOpNode::kTransform;
+            transform.offsetX = 0.0f;
+            transform.input = &plate;
+            AudioEffectNode node(def);
+            node.geometry = &transform;
+            const float targets[3] = { 200.0f, t2, t3 };
+            ShapeTune tune(node, targets, t3 > 0.0f ? 3 : 2);
+            for (int frame = 1; frame < 20000 && tune.Running(); frame++)
+            {
+               transform.CookIfNeeded(frame);
+               tune.Step(node);
+               std::this_thread::sleep_for(std::chrono::microseconds(500));
+            }
+            for (const std::string& line : tune.Report())
+               printf("SHAPERESONATORTEST   %s\n", line.c_str());
+            worst = tune.WorstCents();
+            reached = !tune.Running() && tune.Reached();
+            evals = tune.Evaluations();
+         };
+         float worst = 0.0f;
+         bool reached = false;
+         int evals = 0;
+         run(250.0f, 320.0f, worst, reached, evals);
+         const bool pass1 = reached;
+         printf("SHAPERESONATORTEST tune 200/250/320: worst %.1f cents after %d shapes %s\n", worst, evals, pass1 ? "OK" : "FAIL");
+         run(1500.0f, 0.0f, worst, reached, evals);
+         const bool pass2 = !reached && worst > 100.0f;
+         printf("SHAPERESONATORTEST tune 200/1500 (out of reach): says not reached, %.0f cents %s\n", worst, pass2 ? "OK" : "FAIL");
+         ok = ok && pass1 && pass2;
+      }
+      return ok;
+   }
+}
+
 bool RunShapeResonatorFixture()
 {
    bool ok = true;
@@ -1737,6 +2019,8 @@ bool RunShapeResonatorFixture()
       printf("SHAPERESONATORTEST level: impulse peak %.3f %s\n", peak, pass ? "OK" : "FAIL");
       ok = ok && pass;
    }
+
+   ok = RunShapeMorphTests(*def) && ok;
 
    // 5. decay, damping and modes each change the ring (the generic param sweep
    //    cannot see them: the solve is asynchronous, so its short rig hears silence).

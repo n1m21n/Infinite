@@ -866,6 +866,7 @@ set(COMMON_SOURCES
     src/audio/dsp/ShapeResonatorKernel.cpp
     src/audio/dsp/ConvolutionKernel.cpp
     src/audio/dsp/MeshModalSolver.cpp
+    src/audio/dsp/ModalTracker.cpp
     src/nodes/ImageSourceNode.cpp
     src/nodes/SlideshowNode.cpp
     src/nodes/ShapeNode.cpp
@@ -1040,6 +1041,7 @@ set(COMMON_SOURCES
     src/nodes/PianoNode.cpp
     src/nodes/MembraneNode.cpp
     src/nodes/AudioEffectNode.cpp
+    src/nodes/ShapeTune.cpp
     src/nodes/SamplerNode.cpp
     src/nodes/LooperNode.cpp
     src/nodes/MpcNode.cpp

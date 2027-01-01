@@ -925,6 +925,12 @@ namespace
          def.params.push_back({ "damping", 0.0f, 1.0f, 0.5f });
          def.params.push_back({ "pos", 0.0f, 1.0f, 0.3f });
          def.params.push_back({ "modes", 1.0f, 32.0f, 16.0f });
+         // Appended, off by default: saved patches keep their pitch.
+         def.params.push_back({ "sizePitch", 0.0f, 1.0f, 0.0f });
+         // "Tune shape" targets for modes 1-3, Hz; 0 leaves that mode free.
+         def.params.push_back({ "target1", 20.0f, 2000.0f, 220.0f });
+         def.params.push_back({ "target2", 0.0f, 8000.0f, 330.0f });
+         def.params.push_back({ "target3", 0.0f, 8000.0f, 0.0f });
          def.makeKernel = []() { return std::make_unique<ShapeResonatorKernel>(); };
          defs.push_back(std::move(def));
       }

@@ -8,6 +8,7 @@
 
 #include "IEffectKernel.h"
 #include "audio/dsp/MeshModalSolver.h"
+#include "audio/dsp/ModalTracker.h"
 
 class AudioEffectNode;
 
@@ -24,10 +25,16 @@ class AudioEffectNode;
 // The solve (about 0.3 s for 1000 vertices) runs on a worker thread, never the
 // audio thread; the audio thread only ever sees finished resonator
 // coefficients, handed over through a lock-free triple buffer.
+//
+// A mesh that moves but keeps its triangles is not re-solved from scratch each
+// time: ModalTracker re-solves it in the span of the last full solve (a few ms,
+// on its own worker), and a new full solve runs behind it at most every 400 ms.
+// Each resonator stays with one mode shape by overlap, not by pitch order.
 class ShapeResonatorKernel : public IEffectKernel
 {
 public:
    static constexpr int kMaxModes = MeshModalSolver::kMaxModes;
+   static constexpr int kMaxSlots = MeshModalSolver::kMaxSlots; // resonators; at most kMaxModes sound at once
    static constexpr int kMaxChannels = 2;
 
    ShapeResonatorKernel();
@@ -43,8 +50,9 @@ public:
    // Main thread only: the last finished solve had this many modes, or 0 while
    // the first solve is still running.
    int SolvedModeCount() const { return mModes.valid ? mModes.count : 0; }
-   bool Solving() const { return mJobRunning; }
-   bool Preparing() const override { return !mHaveRequest || mJobRunning; }
+   // Main thread only (UI): a solve with nothing to play meanwhile. A background refresh of a moving shape is not one.
+   bool Solving() const { return mJobRunning && !mTracker.Valid() && !mTrackRunning; }
+   bool Preparing() const override { return !mHaveRequest || mJobRunning || mTrackRunning || mHaveRefresh; }
 
 private:
    struct Coeffs
@@ -54,16 +62,19 @@ private:
       // turns by (c, s) = r (cos w, sin w) per sample. Unlike a direct-form
       // two-pole, its stored energy does not depend on w, so moving tune
       // while a mode rings only bends its pitch instead of rescaling it.
-      float bIn[kMaxModes] = {};
-      float c[kMaxModes] = {};
-      float s[kMaxModes] = {};
-      float gOut[kMaxModes] = {};
+      float bIn[kMaxSlots] = {};
+      float c[kMaxSlots] = {};
+      float s[kMaxSlots] = {};
+      float gOut[kMaxSlots] = {};
    };
 
    // What the worker solves: triangles, a point cloud (no indices) or a curve.
    enum class Kind { kMesh, kCloud, kCurve };
    void StartSolve(Kind kind, bool closed, std::vector<float> positions, std::vector<uint32_t> indices);
    void CollectSolve();
+   void StartTrack(std::vector<float> positions, unsigned long long rev);
+   void CollectTrack();
+   void DropTracking();
    void Publish(const Coeffs& c);
 
    double mSampleRate = 44100.0;
@@ -82,6 +93,24 @@ private:
    std::thread mWorker;
    std::atomic<bool> mJobDone { false };
    MeshModalSolver::Modes mJobResult;
+   MeshModalSolver::Basis mJobBasis;
+
+   // Moving mesh. The tracker belongs to the track worker while mTrackRunning.
+   ModalTracker mTracker;
+   const void* mTopoGeo = nullptr;  // source, vertex count and triangles of the basis being tracked
+   int mTopoVertices = 0;
+   std::vector<uint32_t> mTopoIndices;
+   unsigned long long mShownRev = 0; // shape revision mModes belongs to
+   std::thread mTrackWorker;
+   std::atomic<bool> mTrackDone { false };
+   bool mTrackRunning = false;
+   bool mTrackOk = false;
+   unsigned long long mTrackRev = 0;
+   MeshModalSolver::Modes mTrackResult;
+   MeshModalSolver::Basis mRefresh;  // a finished background solve waiting for the track worker to be free
+   bool mHaveRefresh = false;
+   bool mSounding[kMaxSlots] = {};
+
    float mFreqs[kMaxModes] = {};
    int mFreqCount = 0;
 
@@ -93,6 +122,6 @@ private:
 
    // --- audio thread ---
    Coeffs mCur, mTarget;
-   float mRe[kMaxChannels][kMaxModes] = {};
-   float mIm[kMaxChannels][kMaxModes] = {};
+   float mRe[kMaxChannels][kMaxSlots] = {};
+   float mIm[kMaxChannels][kMaxSlots] = {};
 };

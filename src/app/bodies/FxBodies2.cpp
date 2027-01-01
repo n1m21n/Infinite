@@ -1,4 +1,5 @@
 // Modulation/spectral effect bodies + visualizers (moved verbatim from main.cpp).
+#include "nodes/ShapeTune.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiInteract.h"
@@ -2171,6 +2172,11 @@ namespace app
          ShapeResonatorBodyRow::Knob("modes", [](AudioEffectNode* n) { return n->ParamPtr("modes"); }, params::fx::modes_lo, params::fx::modes_hi).Fmt("%.0f"),
          ShapeResonatorBodyRow::Knob<&AudioEffectNode::mix>("mix", 0.0f, 1.0f).Fmt("%.2f"),
       };
+      const ShapeResonatorBodyRow kShapeResonatorBodyRows3[] = {
+         ShapeResonatorBodyRow::Knob("target 1", [](AudioEffectNode* n) { return n->ParamPtr("target1"); }, params::fx::shape_target_1_lo, params::fx::shape_target_hi_1).Fmt("%.0f Hz"),
+         ShapeResonatorBodyRow::Knob("target 2", [](AudioEffectNode* n) { return n->ParamPtr("target2"); }, params::fx::shape_target_lo, params::fx::shape_target_hi).Fmt("%.0f Hz"),
+         ShapeResonatorBodyRow::Knob("target 3", [](AudioEffectNode* n) { return n->ParamPtr("target3"); }, params::fx::shape_target_lo, params::fx::shape_target_hi).Fmt("%.0f Hz"),
+      };
    }
 
    void DrawShapeResonatorBody(GraphNode& gn, AudioEffectNode* n)
@@ -2199,6 +2205,38 @@ namespace app
          AudioKnobRow row(tok::fx_shape_resonator_body_audio_knob_row_layout);
          Ui::DrawKnobs(row, n, kShapeResonatorBodyRows2);
          row.End();
+      }
+      {
+         AudioKnobRow row(tok::fx_shape_resonator_body_audio_knob_row_layout, tok::fx_row_layout_lg, 0.0f, false);
+         bool sizePitch = n->Param("sizePitch") != 0.0f;
+         bool userChanged = false;
+         if (row.Checkbox("size changes pitch##shapeSize", &sizePitch, &userChanged))
+         {
+            if (userChanged) // a cable flip writes the value but never checkpoints
+               PushUndoCheckpoint();
+            *n->ParamPtr("sizePitch") = sizePitch ? 1.0f : 0.0f;
+         }
+         row.End();
+      }
+      {
+         AudioKnobRow row(tok::fx_shape_resonator_body_audio_knob_row_layout);
+         Ui::DrawKnobs(row, n, kShapeResonatorBodyRows3);
+         row.End();
+      }
+      {
+         const ShapeTune* tuning = n->ShapeTuning();
+         AudioKnobRow row(tok::fx_shape_resonator_body_audio_knob_row_layout, tok::fx_row_layout_lg, 0.0f, false);
+         if (row.Button(tuning && tuning->Running() ? "tuning...##shapeTune" : "tune shape##shapeTune") &&
+             !(tuning && tuning->Running()))
+         {
+            PushUndoCheckpoint(); // the search writes the shape's parameters and Tune
+            n->StartShapeTune();
+         }
+         row.End();
+         tuning = n->ShapeTuning();
+         if (tuning && !tuning->Running())
+            for (const std::string& line : tuning->Report())
+               ImGui::TextDisabled("%s", line.c_str());
       }
 
       EndAudioBody();
