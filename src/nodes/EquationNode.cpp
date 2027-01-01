@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "audio/dsp/SwitchFade.h"
 #include "audio/AudioBuffer.h"
 #include "audio/AudioNode.h"
 #include "audio/AudioVoice.h"
@@ -116,6 +117,8 @@ public:
 
    void PrepareToPlay(double sampleRate, int maxBlockSize) override
    {
+      mSwitch.Prepare(sampleRate);
+      mSwitch.Reset();
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       for (int v = 0; v < kMaxVoices; v++)
@@ -207,10 +210,12 @@ public:
       mBankSlot.SwapIn();
       const EquationDsp::EquationBank& bank = *mBankSlot.Active();
 
-      const int unison = mUnison.load(std::memory_order_relaxed);
+      // Unison count and filter type step the output if they change under a
+      // sounding note, so a change is faded across (see the Tick below).
+      const int switchKey = mUnison.load(std::memory_order_relaxed) | (mFilterType.load(std::memory_order_relaxed) << 8);
+      int activeKey = mSwitch.Primed() ? mSwitch.Active() : switchKey;
       const int octave = mOctave.load(std::memory_order_relaxed);
       const int semi = mSemi.load(std::memory_order_relaxed);
-      const int filterType = mFilterType.load(std::memory_order_relaxed);
       const float filterAmount = mFilterAmount.load(std::memory_order_relaxed);
 
       const float ampA = mAmpAdsr[0].load(std::memory_order_relaxed);
@@ -301,6 +306,11 @@ public:
          float frameSumL = 0.0f;
          float frameSumR = 0.0f;
 
+         if (mSwitch.Tick(switchKey))
+            activeKey = mSwitch.Active();
+         const int unison = activeKey & 0xff;
+         const int filterType = activeKey >> 8;
+
          const bool glideActive = glide > 0.001f;
          const float glideCoef = glideActive
             ? expf(-1.0f / (float)(mSampleRate * glide))
@@ -354,6 +364,9 @@ public:
                frameSumR += vOutR * gain;
             }
          }
+
+         frameSumL *= mSwitch.Gain();
+         frameSumR *= mSwitch.Gain();
 
          if (drive > 0.01f)
          {
@@ -545,6 +558,7 @@ private:
    std::atomic<float> mFilterAdsr[4]{ 5.0f, 300.0f, 0.4f, 250.0f };
 
    Voice mVoices[kMaxVoices];
+   SwitchFade mSwitch;
    uint64_t mAgeCounter = 0;
    float mLastNoteHz = 0.0f;
    bool mHasLastNote = false;
