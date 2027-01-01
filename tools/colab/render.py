@@ -67,6 +67,7 @@ def build(cache, jobs):
 
 def engine_env(traced):
     env = dict(os.environ, INFINITE_RHI="vulkan", INFINITE_RUNUP_DRAFT="1")
+    env["INFINITE_NO_SCREEN"] = "1"  # EGL on the GPU, no X server
     env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
     if traced:
@@ -111,10 +112,14 @@ def app(binary, args, env, log, tick=None):
             return p.returncode
         time.sleep(1)
 
+def size_args(a):
+    # --render-size makes the 3D nodes of that shape render at it; --size alone only rescales the finished picture.
+    return ["--render-size", a.size, "--size", a.size] if a.size else []
+
 def frames(binary, a, env):
     total = max(1, round(a.seconds * a.fps))
     os.makedirs(a.out, exist_ok=True)
-    name = lambda i: "frame_%05d.png" % i
+    name = lambda i: "%06d.png" % i  # the app's own sequence names
     first = 0
     while first < total and whole_png(os.path.join(a.out, name(first))):
         first += 1
@@ -145,8 +150,7 @@ def frames(binary, a, env):
     log = Log()
     t0 = time.time()
     args = ["--frames-dir", a.patch, local, "--range", "%d-%d" % (first, total - 1), "--fps", str(a.fps), "--timeout", "86400"]
-    if a.size:
-        args += ["--size", a.size]
+    args += size_args(a)
     rc = app(binary, args, env, log, save)
     save(True)
     if state["saved"]:
@@ -163,8 +167,7 @@ def still(binary, a, env):
     if os.path.exists(local):
         os.remove(local)
     args = ["--frame", a.patch, str(a.time), local, "--timeout", "86400"]
-    if a.size:
-        args += ["--size", a.size]
+    args += size_args(a)
     t0 = time.time()
     rc = app(binary, args, env, Log())
     if not whole_png(local):
