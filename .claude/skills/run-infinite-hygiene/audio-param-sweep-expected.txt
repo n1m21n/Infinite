@@ -503,4 +503,3 @@ Field Notes|publishScalarOutput|shows or hides the publish modulator pin; main-t
 Spectral Field|field_nextParamId|same as Field Synth|field_nextParamId above - Field::ParamTable's internal id-allocator bookkeeping counter
 Audio Filter|oldSound|compatibility flag set only by loading a pre-rev-4 patch (no control); it changes the resting comb and the drawn curve, and the sweep's default type is not a comb
 Delay|oldSound|compatibility flag set only by loading a pre-rev-4 patch (no control); it changes only a nonzero tone and synced times of 4 s or more, both absent at the sweep's defaults
-Bitcrush|oldSound|compatibility flag set only by loading a pre-rev-4 patch (no control); it removes only the 8 Hz DC blocker, which barely moves the signal within the one block the sweep reads
