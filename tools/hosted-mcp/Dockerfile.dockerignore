@@ -14,6 +14,10 @@ external/vst3sdk
 rust/target
 !worker/license
 !tools/field_patcher_presets.py
+!tools/field_patcher_check.cpp
+!tools/field_preset_check.cpp
+!tools/make-drumkit.py
+!tools/bughunt/coverage.py
 !tools/hosted-mcp
 tools/hosted-mcp/node_modules
 !tools/npm/infinite-engine/lib
