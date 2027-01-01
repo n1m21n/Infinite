@@ -1052,6 +1052,33 @@ jobs:
   # Clang only, Release, x86_64 - per phase-05-release.md 5.1. Independent of
   # the `linux` job above (own build, own toolchain floor) so a change to the
   # dev/test image never silently regresses the release build's glibc floor.
+  # The Colab notebook's own script on the Colab machine's Ubuntu, with software Vulkan: it must compile, render,
+  # and start again from its kept build. Manual runs only; correctness, not speed.
+  linux-vulkan:
+    name: Linux Vulkan (Colab script)
+    needs: detect
+    if: github.event_name == 'workflow_dispatch' && (inputs.only == 'all' || inputs.only == 'linux')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: sudo tools/linux/deps-apt.sh
+
+      - name: Build and render the test room
+        run: python3 -u tools/colab/render.py --patch tools/colab/test_room.inf --out artifacts-vk --still --size 136x170 --cache "$PWD/vk-cache"
+
+      - name: Render again from the kept build
+        run: |
+          rm -rf build-colab
+          python3 -u tools/colab/render.py --patch tools/colab/test_room.inf --out artifacts-vk2 --seconds 1 --fps 2 --size 136x170 --cache "$PWD/vk-cache"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-vulkan-pictures
+          path: artifacts-vk*
+
   linux-appimage:
     name: Linux AppImage (x86_64)
     needs: detect
