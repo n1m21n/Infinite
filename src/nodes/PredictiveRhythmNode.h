@@ -51,6 +51,7 @@ public:
    float mix = 1.0f;      // 0 = silent (no generated output), 1 = full generated pattern
    int root = 60;          // MIDI note pitch is measured relative to; auto-set when Learn finishes
    std::string model;     // NoteModel::EncodeEvents of the learned example, relPitch-populated
+   int phraseBars = 0;    // 0 = none, else 4, 8 or 16: builds, then fills into the turn (audio/Phrase.h)
 
    NoteCable noteInput;
 

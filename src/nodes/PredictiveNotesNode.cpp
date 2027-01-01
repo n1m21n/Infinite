@@ -15,6 +15,8 @@
 #include "audio/AudioNode.h"
 #include "audio/NoteEventQueue.h"
 #include "audio/NoteTheory.h"
+#include "audio/Phrase.h"
+#include "audio/SongChords.h"
 #include "core/Transport.h"
 #include "platform/AppPaths.h"
 
@@ -242,16 +244,22 @@ public:
                         slot = &p;
                         break;
                      }
+                  // The phrase's last beat belongs to its ending, and a quiet stretch leaves gaps.
+                  const Phrase::At ph = Phrase::Locate(mNext.onsetBeats, bpb, mPhraseBars.load(std::memory_order_relaxed));
+                  if (ph.on && (ph.left <= 1.0 + 1e-6 || Phrase::Drop(ph, mNext.onsetBeats, (uint32_t)mSeed.load(std::memory_order_relaxed))))
+                     slot = nullptr;
                   if (slot != nullptr)
                   {
                      const bool useGlobal = mUseGlobalScale.load(std::memory_order_relaxed);
                      int outNote = mNext.note;
                      if (useGlobal)
                         outNote = MusicTime::SnapToScaleInRange(outNote, Transport::Instance().Key(), Transport::Instance().Scale(), mParams.lowNote, mParams.highNote);
+                     if (mFollowChords.load(std::memory_order_relaxed))
+                        outNote = SongChords::Follow(outNote, mNext.onsetBeats, mParams.lowNote, mParams.highNote);
 
                      NoteEvent on;
                      on.note = outNote;
-                     on.velocity = mNext.velocity;
+                     on.velocity = std::clamp(mNext.velocity * Phrase::Gain(ph), 0.0f, 1.0f);
                      on.isNoteOn = true;
                      on.frameOffset = std::clamp(f0 + (int)((mNext.onsetBeats - s0) / bps), f0, f1 - 1);
                      on.source = this;
@@ -266,6 +274,7 @@ public:
                   mPrevOnset = mNext.onsetBeats;
                   mPlayer.Next(*T, mParams, mPrevOnset, bpb, mNext);
                }
+               EndPhrase(s0, s1, f0, f1, bpb, bps, out, nOut);
                for (Pending& p : mPending)
                   if (p.active && p.offBeat < s1 && nOut < kMaxBlockEvents)
                   {
@@ -320,6 +329,8 @@ public:
       mHi.store(n.rangeHigh, std::memory_order_relaxed);
       mSeed.store(n.seed, std::memory_order_relaxed);
       mUseGlobalScale.store(n.useGlobalScale, std::memory_order_relaxed);
+      mFollowChords.store(n.followChords, std::memory_order_relaxed);
+      mPhraseBars.store(n.phraseBars, std::memory_order_relaxed);
       mLearning.store(learning, std::memory_order_relaxed);
    }
 
@@ -390,6 +401,50 @@ private:
       uint64_t stamp;
    };
 
+   // A beat before each phrase ends, one note comes home and holds to the turn: the key note
+   // nearest the last one played (the chord's root, when following a progression).
+   void EndPhrase(double s0, double s1, int f0, int f1, double bpb, double bps, NoteEvent* out, int& nOut)
+   {
+      const int bars = mPhraseBars.load(std::memory_order_relaxed);
+      if (bars <= 0 || bpb <= 0.0)
+         return;
+      const double length = bars * bpb;
+      const double at = std::ceil((s0 + 1.0) / length - 1e-9) * length - 1.0;
+      if (at < s0 - 1e-9 || at >= s1 || nOut >= kMaxBlockEvents - 1)
+         return;
+      const Transport& tr = Transport::Instance();
+      int pitchClass = tr.Key(), degree = 0, type = 0;
+      if (mFollowChords.load(std::memory_order_relaxed) && tr.SongChordAt(at, degree, type))
+         SongChords::Mask(tr.Key(), tr.Scale(), degree, type, pitchClass);
+      const int last = std::clamp(mLastNote.load(std::memory_order_relaxed), mParams.lowNote, mParams.highNote);
+      int note = -1;
+      for (int d = 0; d < 12 && note < 0; d++)
+         for (const int n : { last - d, last + d })
+            if (note < 0 && n >= mParams.lowNote && n <= mParams.highNote && n % 12 == pitchClass)
+               note = n;
+      if (note < 0)
+         return;
+      for (Pending& p : mPending)
+      {
+         if (p.active)
+            continue;
+         NoteEvent on;
+         on.note = note;
+         on.velocity = 0.85f;
+         on.isNoteOn = true;
+         on.frameOffset = std::clamp(f0 + (int)((at - s0) / bps), f0, f1 - 1);
+         on.source = this;
+         on.voiceId = NextVoiceId();
+         out[nOut++] = on;
+         p.active = true;
+         p.note = note;
+         p.voiceId = on.voiceId;
+         p.offBeat = at + 0.95;
+         mLastNote.store(note, std::memory_order_relaxed);
+         return;
+      }
+   }
+
    // A note's end goes before another's start on the same sample, so a repeated pitch attacks cleanly.
    static void InTimeOrder(NoteEvent* out, int nOut)
    {
@@ -440,6 +495,8 @@ private:
 
    std::atomic<float> mStray { 0.5f }, mLenSpread { 0.25f }, mVelSpread { 0.25f };
    std::atomic<int> mMemory { 4 }, mLo { 36 }, mHi { 96 }, mSeed { 1 };
+   std::atomic<int> mPhraseBars { 0 };
+   std::atomic<bool> mFollowChords { false };
    std::atomic<int> mSourceMode { 0 };
    std::atomic<bool> mUseGlobalScale { false };
    std::atomic<bool> mLearning { false };
@@ -625,6 +682,8 @@ void PredictiveNotesNode::VisitParams(ParamVisitor& v)
    v.Int("rangeHigh", rangeHigh);
    v.Int("seed", seed);
    v.Bool("useGlobalScale", useGlobalScale);
+   v.Bool("followChords", followChords);
+   v.Int("phraseBars", phraseBars);
    v.Text("model", model);
 }
 

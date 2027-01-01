@@ -4928,3 +4928,16 @@ Semitones added to the note that strikes it.	Полутоны, добавляе�
 How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	Насколько выгнута пластина. Чем выше купол, тем выше кольцевые тоны. Изменение обрывает то, что ещё звучит.
 What you strike with: a soft mallet up to a stick tip.	Чем бьёте: от мягкой колотушки до кончика палочки.
 Where you strike: centre to edge. The edge wakes more of the plate.	Куда бьёте: от центра к краю. Край будит больше пластины.
+Play inside the song's chords: chord tones on the beat, the scale between.	Играет по аккордам песни: на долях — звуки аккорда, между ними — гамма.
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	Одна последовательность аккордов для всего патча, по аккорду на такт. Её используют все модули, следующие аккордам.
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	Играет фразами такой длины: каждая нарастает и перед следующей даёт сбивку или разрешается в тонику.
+follow chords	за аккордами
+song chords	аккорды песни
+phrase	фраза
+4 bars	4 такта
+8 bars	8 тактов
+16 bars	16 тактов
+no chords	без аккордов
+make instrument	создать инструмент
+instrument made	инструмент создан
+puts the loop's steadiest note in a Sampler, in tune on the keys	помещает самую устойчивую ноту лупа в сэмплер, настроенной по клавишам

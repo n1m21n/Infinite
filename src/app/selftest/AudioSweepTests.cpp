@@ -201,7 +201,10 @@ namespace AudioParamSweep
    // so aliasing every slot to one source buffer is safe).
    // Seconds of transport time one block advances a SweepNeedsClock rig. 16x real time, so the
    // 12-block probe window spans several beats (a real one is a quarter of a beat: no onset in it).
+   // A note node restarts its walk when the clock moves further than the block it renders (that is a
+   // seek), so its rig covers the same span with kNoteClockSteps real-time blocks in a row.
    inline float SweepClockDt(int numFrames) { return 16.0f * (float)numFrames / 48000.0f; }
+   constexpr int kNoteClockSteps = 16;
 
    struct Rig
    {
@@ -327,8 +330,12 @@ namespace AudioParamSweep
       return true;
    }
 
+   inline Signature RunNoteWindow(Rig& rig, int blockSize, int numBlocks);
+
    inline Signature RunOneBlock(Rig& rig, int numFrames)
    {
+      if (rig.advanceClock && rig.mode == ReadMode::kNoteOutbox)
+         return RunNoteWindow(rig, numFrames, 1);
       float* outChans[2] = { rig.scratchL, rig.scratchR };
       AudioBuffer out;
       out.channels = outChans;
@@ -365,6 +372,9 @@ namespace AudioParamSweep
       }
       else
          rig.audio->ProcessBlock(rig.numInputs > 0 ? rig.driveInputs : nullptr, rig.numInputs, out);
+      // A feedback node plays what was latched after the block before; without this it is silent.
+      if (rig.audio->IsFeedbackNode() && rig.numInputs > 0)
+         rig.audio->LatchFeedback(rig.driveInputs[0], numFrames, 2);
 
       switch (rig.mode)
       {
@@ -469,10 +479,11 @@ namespace AudioParamSweep
       s.valid = true;
       double noteAccum = 0.0, velAccum = 0.0, timeAccum = 0.0;
       int totalCount = 0;
-      for (int b = 0; b < numBlocks; b++)
+      const int steps = rig.advanceClock ? numBlocks * kNoteClockSteps : numBlocks;
+      for (int b = 0; b < steps; b++)
       {
          if (rig.advanceClock)
-            Transport::Instance().Tick(SweepClockDt(blockSize));
+            Transport::Instance().Tick((float)blockSize / 48000.0f);
          rig.audio->ProcessBlock(rig.numInputs > 0 ? rig.driveInputs : nullptr, rig.numInputs, out);
          NoteEventQueue* outbox = rig.audio->NoteOutbox();
          if (outbox == nullptr)

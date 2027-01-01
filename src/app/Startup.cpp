@@ -24,6 +24,8 @@ namespace app { void LoadUserFonts(); void NoteDialogParentWindow(); }
 #include <map>
 #include <vector>
 
+bool RunOneSongTest(); // app/selftest/OneSongTest.cpp
+
 namespace app
 {
 bool RunLightMoveTest(const char* folder); // selftest/LightMoveTest.cpp
@@ -1067,6 +1069,11 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return PredictiveNotes::RunPredMidiTest() ? 0 : 1;
    if (getenv("INFINITE_PREDCOLORTEST") != nullptr)
       return PredictiveColoring::RunPredColorTest() ? 0 : 1;
+   if (getenv("INFINITE_ONESONGTEST") != nullptr)
+   {
+      RegisterNodes();
+      return RunOneSongTest() ? 0 : 1;
+   }
    if (getenv("INFINITE_PREDQUANTIZETEST") != nullptr)
       return PredictiveQuantize::RunPredQuantizeTest() ? 0 : 1;
    if (getenv("INFINITE_PREDVELOCITYTEST") != nullptr)

@@ -4921,3 +4921,16 @@ Semitones added to the note that strikes it.	Semitonos que se suman a la nota qu
 How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	Cuánto se abomba la placa. Una cúpula más alta sube los tonos en anillo. Cambiarlo detiene lo que esté sonando.
 What you strike with: a soft mallet up to a stick tip.	Con qué golpeas: de una maza blanda a la punta de una baqueta.
 Where you strike: centre to edge. The edge wakes more of the plate.	Dónde golpeas: del centro al borde. El borde despierta más placa.
+Play inside the song's chords: chord tones on the beat, the scale between.	Toca dentro de los acordes de la canción: notas del acorde en el pulso, la escala entre medias.
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	Una progresión de acordes para todo el patch, un acorde por compás. La usan todos los módulos que siguen acordes.
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	Toca en frases de estos compases: cada una crece y acaba con un relleno o resolviendo antes de la siguiente.
+follow chords	seguir acordes
+song chords	acordes de la canción
+phrase	frase
+4 bars	4 compases
+8 bars	8 compases
+16 bars	16 compases
+no chords	sin acordes
+make instrument	crear instrumento
+instrument made	instrumento creado
+puts the loop's steadiest note in a Sampler, in tune on the keys	pone la nota más estable del bucle en un Sampler, afinada en el teclado

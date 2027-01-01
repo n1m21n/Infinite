@@ -410,6 +410,14 @@ static void WriteBody(std::ostream& file, const Data& data)
    file << "transport " << FloatToString(data.transport.bpm) << " "
         << data.transport.timeSigNum << " " << data.transport.timeSigDen << " "
         << data.transport.key << " " << data.transport.scale << "\n";
+   // Only when set, so a patch without a progression saves as it did before.
+   if (data.transport.chordSteps > 0)
+   {
+      file << "songchords " << data.transport.chordSteps;
+      for (int i = 0; i < data.transport.chordSteps && i < 8; i++)
+         file << " " << data.transport.chordDegree[i] << " " << data.transport.chordType[i];
+      file << "\n";
+   }
    for (const GestureRecord& g : data.gestures)
    {
       file << "gesture " << g.dstIndex << " " << g.dstParam << " "
@@ -983,6 +991,24 @@ bool ReadStream(std::istream& file, Data& outData, std::string& outError)
          // failed-extraction behaviour, same precedent as "flags"/"mod" above.
          in >> outData.transport.bpm >> outData.transport.timeSigNum >> outData.transport.timeSigDen
             >> outData.transport.key >> outData.transport.scale;
+      }
+      else if (tag == "songchords")
+      {
+         int steps = 0;
+         in >> steps;
+         steps = std::clamp(steps, 0, 8);
+         for (int i = 0; i < steps; i++)
+         {
+            int degree = 0, type = 0;
+            if (!(in >> degree >> type))
+               steps = i;
+            else
+            {
+               outData.transport.chordDegree[i] = std::clamp(degree, -1, 11);
+               outData.transport.chordType[i] = std::clamp(type, 0, 15);
+            }
+         }
+         outData.transport.chordSteps = steps;
       }
       else if (tag == "gesture")
       {

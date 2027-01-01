@@ -26,6 +26,7 @@ namespace ParamHelp
          "Arpeggiator", "Bouncing Balls", "Chorder", "Keyboard", "MIDI File", "MIDI Notes", "Note Echo",
          "Note Filter", "Note Router", "Note Sequencer", "Note Strum", "Piano Roll", "Quantizer",
          "Random Note Generator", "Velocity Curve", "Humanizer", "Note Capturer", "Note Stack", "Note Switcher",
+         "Predictive Notes", "Predictive Rhythm",
       };
       const char* const kModulators[] = {
          "LFO", "Random", "MSEG", "Math", "Range to Range", "Smoothing", "Invert", "MIDI CC", "Note Expression",
@@ -196,6 +197,9 @@ namespace ParamHelp
       { "Chorder", "oct up", I18N_KEY("Chance that a chord gets an extra note an octave up.") },
       { "Chorder", "notes", I18N_KEY("How many notes stack into each chord.") },
       { "Chorder", "length", I18N_KEY("How many chords play before the progression loops.") },
+      { "Chorder|Arpeggiator|Random Note Generator|Predictive Notes", "follow chords", I18N_KEY("Play inside the song's chords: chord tones on the beat, the scale between.") },
+      { "Chorder|Arpeggiator|Random Note Generator|Predictive Notes", "song chords", I18N_KEY("One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.") },
+      { "Predictive Notes|Predictive Rhythm", "phrase", I18N_KEY("Play in phrases of this many bars: each one builds, then fills or lands home before the next.") },
       { "Note Echo", "decay", I18N_KEY("How much quieter each repeat gets.") },
       { "Note Echo", "repeats", I18N_KEY("How many times each note repeats.") },
       { "@fx", "decay", I18N_KEY("How long the effect keeps ringing after the sound stops.") },

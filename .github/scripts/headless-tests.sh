@@ -124,6 +124,7 @@ check_verdict INFINITE_UNICODEPATHTEST "UNICODEPATHTEST OK"
 # E1: quantized restart on Note Sequencer, Arpeggiator and MIDI File.
 check_verdict INFINITE_RESTARTTEST "RESTARTTEST ALL OK"
 check_verdict INFINITE_CHORDPROGTEST "CHORDPROGTEST ALL OK"
+check_verdict INFINITE_ONESONGTEST "ONESONGTEST ALL OK"
 # The modelled instruments: tuning, silence, runaway, loudness by sample rate, note timing.
 check_verdict INFINITE_STRINGTEST "STRINGTEST OK"
 check_verdict INFINITE_PHYSMODELTEST "PHYSMODELTEST OK"

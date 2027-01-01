@@ -4922,3 +4922,16 @@ Semitones added to the note that strikes it.	打つノートに加える半音�
 How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	プレートのドームの高さ。高くするほど輪状の音が上がります。変えると鳴っている音は止まります。
 What you strike with: a soft mallet up to a stick tip.	何で打つか：柔らかいマレットからスティックの先まで。
 Where you strike: centre to edge. The edge wakes more of the plate.	どこを打つか：中心から縁まで。縁ほど板の多くが目を覚まします。
+Play inside the song's chords: chord tones on the beat, the scale between.	曲のコードに沿って演奏します。拍ではコードの音、その間はスケールの音です。
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	パッチ全体で共通のコード進行です（1小節に1コード）。コードに追従するすべてのモジュールが使います。
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	この小節数のフレーズで演奏します。だんだん盛り上がり、次のフレーズの前にフィルか解決で締めます。
+follow chords	コード追従
+song chords	曲のコード
+phrase	フレーズ
+4 bars	4小節
+8 bars	8小節
+16 bars	16小節
+no chords	コードなし
+make instrument	音源にする
+instrument made	音源を作成しました
+puts the loop's steadiest note in a Sampler, in tune on the keys	ループで一番安定した音を、鍵盤に合わせてSamplerに入れます

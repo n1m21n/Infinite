@@ -779,6 +779,7 @@ public:
    float gatePercent = 80.0f; // 0..100, percent of the step the note stays on
    int stepGates = 0xFF;      // bit i = step i enabled; all on by default
    bool useGlobalScale = false;
+   bool followChords = false; // follow the song's chord progression (audio/SongChords.h)
    // Steps land on their own sample (1) or at the start of the block that
    // crossed them (0: patches saved before the step-timing fix, set by
    // BeforeLoadParams). Not a control.
@@ -906,6 +907,7 @@ public:
    float rateSeconds = 0.2f;
    int maxStep = 4; // semitones, max wander per step
    bool useGlobalScale = true; // follow Transport key/scale by default
+   bool followChords = false; // follow the song's chord progression (audio/SongChords.h)
    float groove = 0.0f; // 0..1 swing amount: delays every odd step by groove * 0.5 * rateBeats (MPC-style swing)
    // 1 = the swing delay is honoured past the block it starts in; 0 = capped at one block (patches saved before
    // the fix, set by BeforeLoadParams). Not a control.
@@ -957,6 +959,7 @@ public:
    float humanizeVelocity = 15.0f;
    float upperHarmonics = 20.0f; // 0..100 percent chance of an extra note an octave above
    bool useGlobalScale = true; // follow Transport key/scale by default
+   bool followChords = false; // follow the song's chord progression (audio/SongChords.h)
    // Steps land on their own sample (1) or at the start of the block that
    // crossed them (0: patches saved before the step-timing fix, set by
    // BeforeLoadParams). Not a control.

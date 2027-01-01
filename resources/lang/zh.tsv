@@ -4922,3 +4922,16 @@ Semitones added to the note that strikes it.	在敲击音符上增加的半音�
 How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	板面隆起的高度。隆起越高，环形振型的音越高。改变它会停止正在鸣响的声音。
 What you strike with: a soft mallet up to a stick tip.	用什么敲：从软槌到鼓棒尖。
 Where you strike: centre to edge. The edge wakes more of the plate.	敲在哪里：从中心到边缘。边缘能让板的更多部分振动。
+Play inside the song's chords: chord tones on the beat, the scale between.	按歌曲的和弦演奏：拍点上用和弦音，其余用音阶音。
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	整个工程共用的和弦进行，每小节一个和弦。所有跟随和弦的模块都使用它。
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	按这个小节数分句演奏：每句逐渐推进，在下一句之前用加花或解决收尾。
+follow chords	跟随和弦
+song chords	歌曲和弦
+phrase	乐句
+4 bars	4小节
+8 bars	8小节
+16 bars	16小节
+no chords	无和弦
+make instrument	制作乐器
+instrument made	乐器已制作
+puts the loop's steadiest note in a Sampler, in tune on the keys	把循环中最稳定的音放进 Sampler，并按键盘调好音高

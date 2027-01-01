@@ -13,6 +13,7 @@ void Render3DTrimEngines(); // Render3DEngine.cpp
 #include "core/SpawnSeed.h"
 #include "core/MovementStats.h"
 #include "core/CoverageFlush.h"
+#include "app/graph/GenerateSamplesNode.h"
 #include <atomic>
 #if defined(__APPLE__)
 #include <malloc/malloc.h>
@@ -885,6 +886,14 @@ static void PrimeOfflineStart(int& frameId, double startSeconds)
    for (GraphNode& gn : gNodes)
       if (!gn.node->bypassed)
          gn.node->CookIfNeeded(frameId);
+   // Generate Samples makes its sound on a worker thread; a take that started without it would be silent.
+   for (GraphNode& gn : gNodes)
+      if (auto* gen = dynamic_cast<GenerateSamplesNode*>(gn.node.get()))
+         for (int i = 0; i < 6000 && gen->GetState() == GenerateSamplesNode::State::Generating; i++)
+         {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            gen->Poll();
+         }
    ForceAudioRepare();
    RebuildAudioTopology();
 }

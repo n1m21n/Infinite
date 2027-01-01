@@ -52,6 +52,8 @@ public:
    int rangeHigh = 96;
    int seed = 1;
    bool useGlobalScale = false; // snap generated notes to Transport's key/scale
+   bool followChords = false;   // follow the song's chord progression (audio/SongChords.h)
+   int phraseBars = 0;          // 0 = none, else 4, 8 or 16: builds, thins and resolves (audio/Phrase.h)
    std::string model;         // NoteModel::EncodeEvents of the learned notes
 
    NoteCable noteInput;

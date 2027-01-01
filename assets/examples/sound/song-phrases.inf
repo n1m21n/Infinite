@@ -1,0 +1,86 @@
+infinite-patch 1
+# Phrases: an eight bar melody that builds and comes home, drums that fill into the turn.
+transport 100 4 4 0 0
+songchords 4 0 0 4 0 5 0 3 0
+node 1 Notes Chorder
+  id chords
+  pos 0 0
+  b followChords 1
+  f rateBeats 4
+end
+node 2 Prediction Predictive Notes
+  id melody
+  pos 0 1160
+  b followChords 1
+  i phraseBars 8
+  f stray 0.45
+  i rangeLow 60
+  i rangeHigh 84
+  s model UE0BCgBIZAAAAAAKAEpQAgAMAAoATGQEAAwACgBPZAgAGAAKAExkDAAYAAoASmQAABgACgBIUAIADAAKAEVkBAAMAAoASGQIABgACgBKZAwAGAAKAA==
+end
+node 3 Prediction Predictive Rhythm
+  id drum
+  pos 520 1322
+  i phraseBars 8
+  f stray 0.1
+  i root 36
+  s model UE0BBgAkbgAAAAAGACRQAwASAAYAJFAGABIABgAkbggADAAGACRQCgAMAAYAJFAOABgABgA=
+end
+node 4 Synths Analog
+  id pad
+  pos 500 0
+  f volume 0.2
+  f attack 200
+  f release 600
+  f cutoff 2000
+end
+node 5 Synths Analog
+  id lead
+  pos 1360 0
+  f volume 0.35
+  f decay 200
+  f sustain 0.4
+  f cutoff 4000
+end
+node 6 Synths Analog
+  id thump
+  pos 2220 0
+  f volume 0.7
+  i wave1 0
+  f attack 0
+  f decay 90
+  f sustain 0
+  f release 60
+  f cutoff 700
+end
+node 7 Utility Mixer
+  id mix
+  pos 3080 0
+  i channels 3
+  f gain0 -6
+  f gain1 -2
+  f gain2 0
+end
+node 8 Utility Audio Out
+  id speakers
+  pos 3980 0
+end
+node 9 Compositing Comment
+  pos -480 0
+  s text Press play and listen for eight bars. The melody starts sparse, builds, and lands on the chord before the next phrase.
+  f width 320
+  f height 148
+end
+node 10 Compositing Comment
+  pos 520 1160
+  s text The drum part was learned from a one bar figure. At the end of each phrase it rolls into the next one.
+  f width 320
+  f height 126
+end
+note pad 0 chords
+note lead 0 melody
+note thump 0 drum
+aud mix 0 pad
+aud mix 1 lead
+aud mix 2 thump
+aud speakers 0 mix

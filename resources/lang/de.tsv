@@ -4921,3 +4921,16 @@ Semitones added to the note that strikes it.	Halbtöne, die zur anschlagenden No
 How high the plate is domed. A higher dome raises the ring-shaped tones. Changing it stops what is ringing.	Wie hoch die Platte gewölbt ist. Eine höhere Wölbung hebt die ringförmigen Töne an. Eine Änderung stoppt, was gerade klingt.
 What you strike with: a soft mallet up to a stick tip.	Womit geschlagen wird: vom weichen Schlägel bis zur Stockspitze.
 Where you strike: centre to edge. The edge wakes more of the plate.	Wo geschlagen wird: von der Mitte zum Rand. Der Rand weckt mehr von der Platte.
+Play inside the song's chords: chord tones on the beat, the scale between.	Spielt in den Akkorden des Songs: Akkordtöne auf dem Schlag, dazwischen die Tonleiter.
+One chord progression for the whole patch, a chord a bar. Every module that follows chords uses it.	Eine Akkordfolge für den ganzen Patch, ein Akkord pro Takt. Alle Module, die Akkorden folgen, nutzen sie.
+Play in phrases of this many bars: each one builds, then fills or lands home before the next.	Spielt in Phrasen dieser Länge: jede baut sich auf und endet mit Fill oder Auflösung vor der nächsten.
+follow chords	Akkorden folgen
+song chords	Song-Akkorde
+phrase	Phrase
+4 bars	4 Takte
+8 bars	8 Takte
+16 bars	16 Takte
+no chords	keine Akkorde
+make instrument	Instrument erstellen
+instrument made	Instrument erstellt
+puts the loop's steadiest note in a Sampler, in tune on the keys	legt den ruhigsten Ton des Loops in einen Sampler, auf den Tasten gestimmt

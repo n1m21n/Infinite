@@ -13,6 +13,7 @@
 #include <thread>
 
 #include "audio/AudioBuffer.h"
+#include "audio/Phrase.h"
 #include "audio/AudioNode.h"
 #include "audio/NoteEventQueue.h"
 #include "core/Transport.h"
@@ -161,7 +162,11 @@ public:
                   {
                      NoteEvent on;
                      on.note = mNext.note;
-                     on.velocity = std::clamp(mNext.velocity * mixv, 0.0f, 1.0f);
+                     const Phrase::At ph = Phrase::Locate(mNext.onsetBeats, bpb, mPhraseBars.load(std::memory_order_relaxed));
+                     float gain = Phrase::Gain(ph);
+                     if (ph.on && ph.into < 0.05)
+                        gain = 1.25f; // the new phrase lands
+                     on.velocity = std::clamp(mNext.velocity * mixv * gain, 0.0f, 1.0f);
                      on.isNoteOn = true;
                      on.frameOffset = std::clamp(f0 + (int)((mNext.onsetBeats - s0) / bps), f0, f1 - 1);
                      on.source = this;
@@ -171,6 +176,7 @@ public:
                      slot->note = mNext.note;
                      slot->voiceId = on.voiceId;
                      slot->offBeat = mNext.onsetBeats + mNext.durBeats;
+                     mLastHit = mNext.note;
                   }
                   mPrevOnset = mNext.onsetBeats;
                   // The root can change live (the user re-picks it, or it's modulated) - re-read it each
@@ -178,6 +184,7 @@ public:
                   const int rootNow = mRoot.load(std::memory_order_relaxed);
                   mPlayer.NextRhythm(*T, mParams, mPrevOnset, bpb, rootNow, mNext);
                }
+               Fill(s0, s1, f0, f1, bpb, bps, mixv, out, nOut);
                for (Pending& p : mPending)
                   if (p.active && p.offBeat < s1 && nOut < kMaxBlockEvents)
                   {
@@ -229,6 +236,7 @@ public:
       mStray.store(n.stray, std::memory_order_relaxed);
       mMemory.store(n.memory, std::memory_order_relaxed);
       mMix.store(n.mix, std::memory_order_relaxed);
+      mPhraseBars.store(n.phraseBars, std::memory_order_relaxed);
       mRoot.store(std::clamp(n.root, 0, 127), std::memory_order_relaxed);
       mLearning.store(learning, std::memory_order_relaxed);
    }
@@ -284,6 +292,41 @@ public:
    int RetiredCount() const { return (int)mRetired.size(); }
 
 private:
+   // The roll into the turn: sixteenths over a phrase's last beat, getting louder, on whatever
+   // was hit last.
+   void Fill(double s0, double s1, int f0, int f1, double bpb, double bps, float mixv, NoteEvent* out, int& nOut)
+   {
+      const int bars = mPhraseBars.load(std::memory_order_relaxed);
+      if (bars <= 0)
+         return;
+      for (double at = std::ceil(s0 * 4.0 - 1e-9) / 4.0; at < s1; at += 0.25)
+      {
+         const Phrase::At ph = Phrase::Locate(at, bpb, bars);
+         if (!ph.on || ph.left > 1.0 + 1e-6 || nOut >= kMaxBlockEvents - 1)
+            continue;
+         for (Pending& p : mPending)
+         {
+            if (p.active)
+               continue;
+            NoteEvent on;
+            on.note = mLastHit >= 0 ? mLastHit : mRoot.load(std::memory_order_relaxed);
+            on.velocity = std::clamp((0.45f + 0.5f * (float)(1.0 - ph.left)) * mixv, 0.0f, 1.0f);
+            on.isNoteOn = true;
+            on.frameOffset = std::clamp(f0 + (int)((at - s0) / bps), f0, f1 - 1);
+            on.source = this;
+            on.voiceId = NextVoiceId();
+            out[nOut++] = on;
+            p.active = true;
+            p.note = on.note;
+            p.voiceId = on.voiceId;
+            p.offBeat = at + 0.12;
+            break;
+         }
+      }
+   }
+
+   std::atomic<int> mPhraseBars { 0 };
+   int mLastHit = -1;
    struct Pending { bool active = false; int note = 0; int voiceId = 0; double offBeat = 0.0; };
    struct Retired { Tables* tables; uint64_t stamp; };
 
@@ -523,6 +566,7 @@ void PredictiveRhythmNode::VisitParams(ParamVisitor& v)
    v.Int("memory", memory);
    v.Float("mix", mix);
    v.Int("root", root);
+   v.Int("phraseBars", phraseBars);
    v.Text("model", model);
 }
 

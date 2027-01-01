@@ -1,0 +1,69 @@
+infinite-patch 1
+# A generated bass note made into an instrument, playing the song's chord roots.
+transport 100 4 4 0 0
+songchords 4 0 0 4 0 5 0 3 0
+node 1 Notes Random Note Generator
+  id bass
+  pos 0 0
+  b followChords 1
+  i rangeLow 55
+  i rangeHigh 65
+  f rateBeats 1
+end
+node 2 Synths Generate Samples
+  id inst
+  pos 500 162
+  i seed 11
+  i part 6
+  b generated 1
+  f pitch 4
+  f finetune -0.08
+  f start 0.0541007
+  f position 0.0541007
+  f end 0.219769
+  b loop 1
+  f fadeIn 0
+  f fadeOut 0
+end
+node 3 Notes Chorder
+  id chords
+  pos 0 410
+  b followChords 1
+  f rateBeats 4
+end
+node 4 Synths Analog
+  id pad
+  pos 1360 0
+  f volume 0.2
+  f attack 200
+  f release 600
+  f cutoff 2500
+end
+node 5 Utility Mixer
+  id mix
+  pos 2220 0
+  i channels 2
+  f gain0 -9
+  f gain1 -8
+end
+node 6 Utility Audio Out
+  id speakers
+  pos 3120 0
+end
+node 7 Compositing Comment
+  pos -480 0
+  s text The bass is one note cut from a generated loop, looped and tuned, then played by the notes. It follows the song chords.
+  f width 320
+  f height 148
+end
+node 8 Compositing Comment
+  pos 500 0
+  s text To make your own: generate a loop, then press make instrument. You get a Sampler in tune on the keys.
+  f width 320
+  f height 126
+end
+note inst 0 bass
+note pad 0 chords
+aud mix 0 inst
+aud mix 1 pad
+aud speakers 0 mix
