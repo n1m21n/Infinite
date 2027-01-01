@@ -25,6 +25,24 @@ jobs:
       - name: Rebuild blog, sitemap and llms.txt
         run: |
           python3 tools/seo/build_blog.py
+          python3 - <<'PY'
+          import pathlib, re, sys
+          missing = []
+          for p in sorted(pathlib.Path("tools/seo/posts").glob("*.md")):
+              txt = p.read_text(encoding="utf-8")
+              parts = txt.split("---", 2)
+              if len(parts) < 3: continue
+              fm = parts[1]
+              if not re.search(r"^status:\s*published\b", fm, re.M): continue
+              m = re.search(r"^image:\s*(\S+)", fm, re.M)
+              if not m: continue
+              img = pathlib.Path("website") / m.group(1)
+              if not img.exists() and not img.with_name(img.name + ".b64").exists():
+                  missing.append(f"{p.name} -> {m.group(1)}")
+          if missing:
+              print("Missing blog thumbnails:", *missing, sep="\n  ", file=sys.stderr)
+              sys.exit(1)
+          PY
           if git status --porcelain website/blog | grep -q .; then
             python3 tools/website/gen_seo.py
             echo "changed=true" >> "$GITHUB_ENV"
