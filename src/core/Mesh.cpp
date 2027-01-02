@@ -2809,7 +2809,19 @@ namespace MeshOps
          if (a != b) parent[a] = b;
       };
 
-      std::map<std::pair<unsigned int, unsigned int>, std::vector<unsigned int>> edgeTris;
+      auto packEdge = [](unsigned int a, unsigned int b) -> uint64_t {
+         const uint32_t lo = a < b ? a : b;
+         const uint32_t hi = a < b ? b : a;
+         return ((uint64_t)lo << 32) | hi;
+      };
+      struct EdgeTris
+      {
+         int count = 0;
+         unsigned int t[2] = { 0, 0 };
+         int extraIdx = -1;
+      };
+      std::vector<std::vector<unsigned int>> extraEdgeTris;
+      FlatU64Map<EdgeTris> edgeTris(faces * 2 + 16);
       for (size_t f = 0; f < faces; f++)
       {
          if (!in.FaceSelected(f))
@@ -2818,44 +2830,60 @@ namespace MeshOps
          {
             const unsigned int a = in.indices[f * 3 + k];
             const unsigned int b = in.indices[f * 3 + (k + 1) % 3];
-            const auto key = std::minmax(a, b);
-            edgeTris[{ key.first, key.second }].push_back((unsigned int)f);
+            EdgeTris& et = edgeTris.GetOrInsert(packEdge(a, b));
+            if (et.count < 2)
+               et.t[et.count] = (unsigned int)f;
+            else
+            {
+               if (et.extraIdx < 0)
+               {
+                  et.extraIdx = (int)extraEdgeTris.size();
+                  extraEdgeTris.push_back({ et.t[0], et.t[1], (unsigned int)f });
+               }
+               else
+                  extraEdgeTris[(size_t)et.extraIdx].push_back((unsigned int)f);
+            }
+            et.count++;
          }
       }
-      for (auto& entry : edgeTris)
+      for (const auto& slot : edgeTris.slots)
       {
-         const auto& tris = entry.second;
-         if (tris.size() != 2)
+         if (slot.key == ~0ull || slot.val.count != 2)
             continue;
-         const auto& n0 = faceNormals[tris[0]];
-         const auto& n1 = faceNormals[tris[1]];
+         const auto& n0 = faceNormals[slot.val.t[0]];
+         const auto& n1 = faceNormals[slot.val.t[1]];
          const float dot = n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2];
          if (dot > 0.9998f)
-            unite((int)tris[0], (int)tris[1]);
+            unite((int)slot.val.t[0], (int)slot.val.t[1]);
       }
 
       // Region normal + centroid, averaged from every triangle merged into it.
-      std::map<int, std::array<float, 3>> regionNormal;
-      std::map<int, std::array<double, 3>> regionCentroidSum;
-      std::map<int, int> regionCentroidCount;
+      // Region ids are union-find roots in [0, faces), so direct arrays replace 3 std::maps.
+      std::vector<std::array<float, 3>> regionNormal(faces, { 0.0f, 0.0f, 0.0f });
+      std::vector<std::array<double, 3>> regionCentroidSum(faces, { 0.0, 0.0, 0.0 });
+      std::vector<int> regionCentroidCount(faces, 0);
+      std::vector<int> faceRegion(faces, -1);
       for (size_t f = 0; f < faces; f++)
       {
          if (!in.FaceSelected(f))
             continue;
          const int r = find((int)f);
-         auto& rn = regionNormal[r];
+         faceRegion[f] = r;
+         auto& rn = regionNormal[(size_t)r];
          rn[0] += faceNormals[f][0]; rn[1] += faceNormals[f][1]; rn[2] += faceNormals[f][2];
-         auto& cs = regionCentroidSum[r];
+         auto& cs = regionCentroidSum[(size_t)r];
          for (int k = 0; k < 3; k++)
          {
             const Vertex& v = in.vertices[in.indices[f * 3 + k]];
             cs[0] += v.px; cs[1] += v.py; cs[2] += v.pz;
-            regionCentroidCount[r]++;
+            regionCentroidCount[(size_t)r]++;
          }
       }
-      for (auto& entry : regionNormal)
+      for (size_t r = 0; r < faces; r++)
       {
-         auto& n = entry.second;
+         if (regionCentroidCount[r] == 0)
+            continue;
+         auto& n = regionNormal[r];
          const float len = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
          if (len > 1e-8f) { n[0] /= len; n[1] /= len; n[2] /= len; }
       }
@@ -2881,15 +2909,18 @@ namespace MeshOps
       // Cap vertices (inset toward the region centroid, lifted along the
       // region normal) and rim vertices (original position), both keyed
       // per-region so neighbouring regions don't bleed into each other.
-      std::map<std::pair<int, unsigned int>, unsigned int> regionCap;
+      struct RegVertVal { unsigned int idx = ~0u; };
+      auto packRegVert = [](int region, unsigned int srcIndex) -> uint64_t {
+         return ((uint64_t)(uint32_t)region << 32) | srcIndex;
+      };
+      FlatU64Map<RegVertVal> regionCap(in.vertices.size() + 16);
       auto capVertex = [&](int region, unsigned int srcIndex) {
-         const auto key = std::make_pair(region, srcIndex);
-         const auto it = regionCap.find(key);
-         if (it != regionCap.end())
-            return it->second;
-         const auto& n = regionNormal[region];
-         const auto& cs = regionCentroidSum[region];
-         const int count = regionCentroidCount[region];
+         RegVertVal& slot = regionCap.GetOrInsert(packRegVert(region, srcIndex));
+         if (slot.idx != ~0u)
+            return slot.idx;
+         const auto& n = regionNormal[(size_t)region];
+         const auto& cs = regionCentroidSum[(size_t)region];
+         const int count = regionCentroidCount[(size_t)region];
          const float cx = (float)(cs[0] / count), cy = (float)(cs[1] / count), cz = (float)(cs[2] / count);
          Vertex v = in.vertices[srcIndex];
          v.px += (cx - v.px) * inset + n[0] * distance;
@@ -2897,27 +2928,26 @@ namespace MeshOps
          v.pz += (cz - v.pz) * inset + n[2] * distance;
          const unsigned int idx = (unsigned int)out.vertices.size();
          out.vertices.push_back(v);
-         regionCap[key] = idx;
+         slot.idx = idx;
          return idx;
       };
-      std::map<std::pair<int, unsigned int>, unsigned int> regionRim;
+      FlatU64Map<RegVertVal> regionRim(in.vertices.size() + 16);
       auto rimVertex = [&](int region, unsigned int srcIndex) {
-         const auto key = std::make_pair(region, srcIndex);
-         const auto it = regionRim.find(key);
-         if (it != regionRim.end())
-            return it->second;
+         RegVertVal& slot = regionRim.GetOrInsert(packRegVert(region, srcIndex));
+         if (slot.idx != ~0u)
+            return slot.idx;
          const unsigned int idx = (unsigned int)out.vertices.size();
          out.vertices.push_back(in.vertices[srcIndex]);
-         regionRim[key] = idx;
+         slot.idx = idx;
          return idx;
       };
 
       // Top caps, using each region's own triangulation.
       for (size_t f = 0; f < faces; f++)
       {
-         if (!in.FaceSelected(f))
+         const int region = faceRegion[f];
+         if (region < 0)
             continue;
-         const int region = find((int)f);
          const unsigned int cap0 = capVertex(region, in.indices[f * 3]);
          const unsigned int cap1 = capVertex(region, in.indices[f * 3 + 1]);
          const unsigned int cap2 = capVertex(region, in.indices[f * 3 + 2]);
@@ -2929,19 +2959,30 @@ namespace MeshOps
       // diagonals introduced by triangulating an n-gon.
       for (size_t f = 0; f < faces; f++)
       {
-         if (!in.FaceSelected(f))
+         const int region = faceRegion[f];
+         if (region < 0)
             continue;
-         const int region = find((int)f);
          for (int k = 0; k < 3; k++)
          {
             const unsigned int a = in.indices[f * 3 + k];
             const unsigned int b = in.indices[f * 3 + (k + 1) % 3];
-            const auto key = std::minmax(a, b);
-            const auto& tris = edgeTris[{ key.first, key.second }];
+            const EdgeTris* et = edgeTris.Find(packEdge(a, b));
             int sameRegionCount = 0;
-            for (unsigned int t : tris)
-               if (find((int)t) == region)
-                  sameRegionCount++;
+            if (et != nullptr)
+            {
+               if (et->extraIdx < 0)
+               {
+                  for (int i = 0; i < et->count; i++)
+                     if (faceRegion[et->t[i]] == region)
+                        sameRegionCount++;
+               }
+               else
+               {
+                  for (unsigned int t : extraEdgeTris[(size_t)et->extraIdx])
+                     if (faceRegion[t] == region)
+                        sameRegionCount++;
+               }
+            }
             if (sameRegionCount != 1)
                continue;
 
@@ -2962,7 +3003,10 @@ namespace MeshOps
       Mesh out;
       const float t = std::max(0.001f, thickness);
       // Each edge becomes a thin box. Cheap, and reads correctly at a distance.
-      std::map<std::pair<unsigned int, unsigned int>, bool> seen;
+      const size_t estEdges = std::min<size_t>(in.indices.size() / 2 + 16, 37500);
+      out.vertices.reserve(estEdges * 8);
+      out.indices.reserve(estEdges * 24);
+      FlatU64Map<uint8_t> seen(in.indices.size() / 2 + 16);
       for (size_t i = 0; i + 2 < in.indices.size(); i += 3)
       {
          const unsigned int tri[3] = { in.indices[i], in.indices[i + 1], in.indices[i + 2] };
@@ -2970,10 +3014,11 @@ namespace MeshOps
          {
             const unsigned int a = tri[e];
             const unsigned int b = tri[(e + 1) % 3];
-            auto key = std::minmax(a, b);
-            if (seen.count({ key.first, key.second }))
+            const uint64_t ek = ((uint64_t)(a < b ? a : b) << 32) | (a < b ? b : a);
+            uint8_t& flag = seen.GetOrInsert(ek);
+            if (flag)
                continue;
-            seen[{ key.first, key.second }] = true;
+            flag = 1;
             if (out.indices.size() / 3 > 300000)
                return RecalculateNormals(out, true, false);
 
@@ -3518,9 +3563,11 @@ namespace MeshOps
             int faces[2] = { -1, -1 };
             int faceCount = 0;
          };
-         std::map<std::pair<unsigned int, unsigned int>, size_t> edgeIndex;
-         std::vector<EdgeInfo> edgeList;
+         struct EdgeIdxVal { size_t idx = ~size_t(0); };
          const int faces = (int)(in.indices.size() / 3);
+         FlatU64Map<EdgeIdxVal> edgeIndex((size_t)faces * 2 + 16);
+         std::vector<EdgeInfo> edgeList;
+         edgeList.reserve((size_t)faces * 2);
          for (int f = 0; f < faces; f++)
          {
             if (!in.FaceSelected((size_t)f))
@@ -3530,17 +3577,16 @@ namespace MeshOps
             const unsigned int tri[3] = { weldMap[rawTri[0]], weldMap[rawTri[1]], weldMap[rawTri[2]] };
             for (int e = 0; e < 3; e++)
             {
-               auto key = std::minmax(tri[e], tri[(e + 1) % 3]);
-               auto it = edgeIndex.find(key);
-               size_t idx;
-               if (it == edgeIndex.end())
+               const unsigned int lo = tri[e] < tri[(e + 1) % 3] ? tri[e] : tri[(e + 1) % 3];
+               const unsigned int hi = tri[e] < tri[(e + 1) % 3] ? tri[(e + 1) % 3] : tri[e];
+               EdgeIdxVal& slot = edgeIndex.GetOrInsert(((uint64_t)lo << 32) | hi);
+               size_t idx = slot.idx;
+               if (idx == ~size_t(0))
                {
                   idx = edgeList.size();
-                  edgeIndex[key] = idx;
-                  edgeList.push_back({ key.first, key.second });
+                  slot.idx = idx;
+                  edgeList.push_back({ lo, hi });
                }
-               else
-                  idx = it->second;
 
                EdgeInfo& info = edgeList[idx];
                if (info.faceCount < 2)
