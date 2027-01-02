@@ -1,0 +1,187 @@
+{
+  "seed": 20261125,
+  "fps": 24,
+  "duration_s": 2,
+  "trials": [
+    {
+      "trial": 1,
+      "id": "B-125",
+      "fps": 24,
+      "meas_db_F1": -14.3,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 2,
+      "id": "B-077",
+      "fps": 24,
+      "meas_db_F1": -21.81,
+      "needed_F": 2,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 3,
+      "id": "B-045",
+      "fps": 24,
+      "meas_db_F1": -32.13,
+      "needed_F": 4,
+      "pred_F": 4,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 4,
+      "id": "B-019",
+      "fps": 24,
+      "meas_db_F1": -11.38,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 5,
+      "id": "B-197",
+      "fps": 24,
+      "meas_db_F1": -24.27,
+      "needed_F": 8,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 6,
+      "id": "B-192",
+      "fps": 24,
+      "meas_db_F1": -18.0,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 7,
+      "id": "B-186",
+      "fps": 24,
+      "meas_db_F1": -25.02,
+      "needed_F": 8,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 8,
+      "id": "B-164",
+      "fps": 24,
+      "meas_db_F1": -26.14,
+      "needed_F": 8,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 9,
+      "id": "B-051",
+      "fps": 24,
+      "meas_db_F1": -37.11,
+      "needed_F": 2,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 10,
+      "id": "B-060",
+      "fps": 24,
+      "meas_db_F1": -23.65,
+      "needed_F": 8,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 11,
+      "id": "B-064",
+      "fps": 24,
+      "meas_db_F1": -33.41,
+      "needed_F": 4,
+      "pred_F": 4,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 12,
+      "id": "B-092",
+      "fps": 24,
+      "meas_db_F1": -16.04,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 13,
+      "id": "B-150",
+      "fps": 24,
+      "meas_db_F1": -29.18,
+      "needed_F": 4,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 14,
+      "id": "B-050",
+      "fps": 24,
+      "meas_db_F1": -8.86,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 15,
+      "id": "B-031",
+      "fps": 24,
+      "meas_db_F1": -23.27,
+      "needed_F": 8,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 16,
+      "id": "B-159",
+      "fps": 24,
+      "meas_db_F1": -27.86,
+      "needed_F": 4,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 17,
+      "id": "B-178",
+      "fps": 24,
+      "meas_db_F1": -17.04,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 18,
+      "id": "B-120",
+      "fps": 24,
+      "meas_db_F1": -30.3,
+      "needed_F": 4,
+      "pred_F": 16,
+      "shutter_side": "left"
+    },
+    {
+      "trial": 19,
+      "id": "B-009",
+      "fps": 24,
+      "meas_db_F1": -16.38,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "right"
+    },
+    {
+      "trial": 20,
+      "id": "B-115",
+      "fps": 24,
+      "meas_db_F1": -8.86,
+      "needed_F": 16,
+      "pred_F": 16,
+      "shutter_side": "left"
+    }
+  ]
+}

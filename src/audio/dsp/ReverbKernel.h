@@ -255,6 +255,8 @@ public:
          d.Reset();
       mInputLpfL.Reset();
       mInputLpfR.Reset();
+      mInputSatL.Reset();
+      mInputSatR.Reset();
       std::fill(mPredelayL.begin(), mPredelayL.end(), 0.0f);
       std::fill(mPredelayR.begin(), mPredelayR.end(), 0.0f);
       mPredelayWrite = 0;
@@ -303,6 +305,7 @@ private:
    ReverbDsp::AllpassDiffuser mDiffuserL[ReverbDsp::kNumDiffusionStages];
    ReverbDsp::AllpassDiffuser mDiffuserR[ReverbDsp::kNumDiffusionStages];
    AnalogDsp::OnePoleLP mInputLpfL, mInputLpfR;
+   AnalogDsp::AsymTanhAdaa mInputSatL, mInputSatR;
    AnalogDsp::DriftLfo mLfo[ReverbDsp::kNumLines];
    // Live-path LFO state (ProcessBlockSimd), one array per field so the
    // 16-line update vectorises. mLfo above stays for ProcessBlockScalar

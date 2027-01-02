@@ -1,7 +1,7 @@
 ---
 title: "Natural vocal pitch correction"
 slug: "natural-pitch"
-status: "validated"
+status: "published"
 owner: "namansoni"
 date: "2026-12-03"
 prior_art: "docs/prior-art/2026-12-03-natural-pitch.md"

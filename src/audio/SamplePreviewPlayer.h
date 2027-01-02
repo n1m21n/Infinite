@@ -26,11 +26,8 @@ class SamplePreviewPlayer
 public:
    void PrepareToPlay(double deviceSampleRate)
    {
-      mDeviceSampleRate = deviceSampleRate > 0.0 ? deviceSampleRate : 44100.0;
-      mEnvelope.SetSampleRate(mDeviceSampleRate);
-      // Instant decay/sustain at 1.0 - this envelope exists only for the
-      // click-free fade in/out, not for shaping the sample itself.
-      mEnvelope.SetADSR(kFadeMs, 0.0f, 1.0f, kFadeMs);
+      const double sr = deviceSampleRate > 0.0 ? deviceSampleRate : 44100.0;
+      mPendingSampleRate.store(sr, std::memory_order_release);
    }
 
    // Main thread. Hands ownership of `decoded` to the audio thread; a
@@ -74,6 +71,16 @@ public:
    // on top of whatever the graph itself produced this block.
    void ProcessBlock(AudioBuffer& out)
    {
+      const double pendingSr = mPendingSampleRate.exchange(0.0, std::memory_order_acq_rel);
+      if (pendingSr > 0.0)
+      {
+         mDeviceSampleRate = pendingSr;
+         mEnvelope.SetSampleRate(mDeviceSampleRate);
+         // Instant decay/sustain at 1.0 - this envelope exists only for the
+         // click-free fade in/out, not for shaping the sample itself.
+         mEnvelope.SetADSR(kFadeMs, 0.0f, 1.0f, kFadeMs);
+      }
+
       if (mSlot.SwapIn())
       {
          mActiveBuffer = mSlot.Active();
@@ -177,10 +184,11 @@ private:
    SampleSlot mSlot;
    Platform::SampleBuffer* mActiveBuffer = nullptr; // audio thread only
    double mPos = 0.0;                               // audio thread only, frames in the source buffer's own rate
-   double mDeviceSampleRate = 44100.0;               // audio thread only, set from PrepareToPlay before Start()
-   Envelope mEnvelope;                                // audio thread only
-   bool mEndReleaseTriggered = false;                  // audio thread only
+   double mDeviceSampleRate = 44100.0;              // audio thread only, updated via mPendingSampleRate
+   Envelope mEnvelope;                              // audio thread only
+   bool mEndReleaseTriggered = false;               // audio thread only
 
+   std::atomic<double> mPendingSampleRate { 0.0 };
    std::atomic<bool> mStopRequested { false };
    std::atomic<bool> mPlayingPublished { false };
    std::atomic<float> mPositionSecondsPublished { 0.0f };

@@ -78,8 +78,8 @@ bool AudioEngine::Start(std::string& outError)
       mDeviceOpen.store(false, std::memory_order_release);
       return false;
    }
-   mSampleRate.store(sampleRate, std::memory_order_relaxed);
-   mStartedAtMs.store(NowMs(), std::memory_order_relaxed);
+   mSampleRate.store(sampleRate, std::memory_order_release);
+   mStartedAtMs.store(NowMs(), std::memory_order_release);
    mPreviewPlayer.PrepareToPlay(sampleRate);
    Transport::Instance().NotifyAudioEngineStarted(sampleRate);
    return true;
@@ -1725,19 +1725,26 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
    AudioWorkerPool::FlushDenormalsToZero();
    INFINITE_RT_SCOPE();
 
-   const double sampleRate = mSampleRate.load(std::memory_order_relaxed);
+   const double sampleRate = mSampleRate.load(std::memory_order_acquire);
    if (sampleRate > 0.0 && mNodeCostOn.load(std::memory_order_relaxed))
       mBlockBudgetMs.store((float)(1000.0 * numFrames / sampleRate), std::memory_order_relaxed);
-   const double nowMs = NowMs();
-   const double lastMs = mLastCallbackMs.load(std::memory_order_relaxed);
-   if (lastMs >= 0.0 && sampleRate > 0.0)
+   // Only arm and check callback-gap timing once Start() has published the
+   // negotiated sample rate: a callback firing during AudioDeviceOpen() before
+   // mSampleRate > 0 would otherwise stamp mLastCallbackMs early and cause the
+   // first post-Start callback to measure the setup window as a false gap.
+   if (sampleRate > 0.0)
    {
-      const double expectedGapMs = 1000.0 * (double)numFrames / sampleRate;
-      const double actualGapMs = nowMs - lastMs;
-      if (actualGapMs > expectedGapMs * kXrunGapMultiplier)
-         mCallbackGaps.fetch_add(1, std::memory_order_relaxed);
+      const double nowMs = NowMs();
+      const double lastMs = mLastCallbackMs.load(std::memory_order_relaxed);
+      if (lastMs >= 0.0)
+      {
+         const double expectedGapMs = 1000.0 * (double)numFrames / sampleRate;
+         const double actualGapMs = nowMs - lastMs;
+         if (actualGapMs > expectedGapMs * kXrunGapMultiplier)
+            mCallbackGaps.fetch_add(1, std::memory_order_relaxed);
+      }
+      mLastCallbackMs.store(nowMs, std::memory_order_relaxed);
    }
-   mLastCallbackMs.store(nowMs, std::memory_order_relaxed);
 
    AudioBuffer buffer;
    buffer.channels = buffers;

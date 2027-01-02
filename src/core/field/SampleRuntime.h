@@ -167,9 +167,17 @@ namespace Field
       const float qv = (q == q) ? (q < 0.1f ? 0.1f : (q > 20.0f ? 20.0f : q)) : 0.707f;
       const float xin = (x == x) ? x : 0.0f;
 
+      const float ratio = fc / sr;
+      if (ratio != s[2])
+      {
+         s[2] = ratio;
+         s[3] = tanf((float)M_PI * ratio);
+      }
+
       DspMath::TptSvf svf;
-      svf.SetSampleRate((double)sr);
-      svf.SetCutoff(fc, qv);
+      svf.sampleRate = sr;
+      svf.g = s[3];
+      svf.k = 1.0f / qv;
       svf.s1 = s[0];
       svf.s2 = s[1];
       const DspMath::TptSvf::Outputs o = svf.Process(xin);
@@ -186,8 +194,13 @@ namespace Field
       const float maxFc = 0.48f * sr;
       const float fc = (cutoff == cutoff) ? (cutoff < 1.0f ? 1.0f : (cutoff > maxFc ? maxFc : cutoff)) : 1.0f;
       const float xin = (x == x) ? x : 0.0f;
-      const float a = std::exp(-2.0f * (float)M_PI * fc / sr);
-      const float z = xin + (s[0] - xin) * a;
+      const float ratio = fc / sr;
+      if (ratio != s[1])
+      {
+         s[1] = ratio;
+         s[2] = std::exp(-2.0f * (float)M_PI * ratio);
+      }
+      const float z = xin + (s[0] - xin) * s[2];
       s[0] = DspMath::FlushDenormal(z);
       return s[0];
    }
@@ -196,8 +209,13 @@ namespace Field
    {
       if (!(sr > 0.0f)) sr = 48000.0f;
       const float xin = (x == x) ? x : 0.0f;
+      if (sr != s[2])
+      {
+         s[2] = sr;
+         s[3] = (float)std::exp(-2.0 * M_PI * DspMath::DcBlocker::kCutoffHz / (double)sr);
+      }
       DspMath::DcBlocker dc;
-      dc.SetSampleRate((double)sr);
+      dc.r = s[3];
       dc.prevIn = s[0];
       dc.prevOut = s[1];
       const float y = dc.Process(xin);

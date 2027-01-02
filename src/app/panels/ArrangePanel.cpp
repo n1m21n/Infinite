@@ -1708,7 +1708,7 @@ namespace app
          ArrangeParts::LaneWell(wdl, w0, w1, wellLight);
       }
       PushDockedPanelStyle(/*isChild=*/true);
-      ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
+      Ui::PushChildBg(ImVec4(0, 0, 0, 0));
       Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
       // Cmd/Ctrl+wheel zooms (above); it must not also scroll the lanes.
       ImGui::BeginChild("##arrangetimelinescroll", ImVec2(timelineChildWidth, 0), ImGuiChildFlags_AlwaysUseWindowPadding,
@@ -2643,9 +2643,8 @@ namespace app
          }
          else
          {
-            ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleColor(ImGuiCol_Header, tok::Role(tok::col::ink_black, 0));
+            Ui::PushHeaderTones(tok::Role(tok::col::ink_black, 0), tok::Role(tok::col::ink_black, 0),
+                                tok::Role(tok::col::ink_black, 0));
             Ui::PushFramePad(ImVec2(tok::space_1, tok::space_1));
             ListRow::Selectable(ArrangeGroupDisplayName(*grp).c_str(), false, ImGuiSelectableFlags_None,
                               ImVec2(grpNameW, kLaneHeight - tok::space_2));
@@ -2962,9 +2961,8 @@ namespace app
          }
          else
          {
-            ImGui::PushStyleColor(ImGuiCol_HeaderHovered, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleColor(ImGuiCol_HeaderActive, tok::Role(tok::col::ink_black, 0));
-            ImGui::PushStyleColor(ImGuiCol_Header, tok::Role(tok::col::ink_black, 0));
+            Ui::PushHeaderTones(tok::Role(tok::col::ink_black, 0), tok::Role(tok::col::ink_black, 0),
+                                tok::Role(tok::col::ink_black, 0));
             Ui::PushFramePad(ImVec2(tok::space_1, tok::space_0_5));
             ListRow::Selectable(lane.name.c_str(), false, ImGuiSelectableFlags_None, nameBoxSize);
             ImGui::PopStyleVar();

@@ -147,10 +147,10 @@ void DrawPopupsB(FrameCtx& fc)
       }
       const float commentZoom = std::max(0.1f, gCommentEditZoom > 0.0f ? gCommentEditZoom : ed::GetCurrentZoom());
       Ui::PushWindowPad(ImVec2(0.0f, 0.0f));
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-      ImGui::PushStyleColor(ImGuiCol_PopupBg, tok::RoleV4(tok::col::ink_black, 0.0f));
-      ImGui::PushStyleColor(ImGuiCol_Border, tok::RoleV4(tok::col::ink_black, 0.0f));
+      Ui::PushWindowRounding(0.0f);
+      Ui::PushWindowBorder(0.0f);
+      Ui::PushPopupBg(tok::RoleV4(tok::col::ink_black, 0.0f));
+      Ui::PushBorderTone(tok::RoleV4(tok::col::ink_black, 0.0f));
 
       if (ImGui::BeginPopup("##commentedit", ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
                                              ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar))
@@ -173,7 +173,7 @@ void DrawPopupsB(FrameCtx& fc)
 
             const float fontScale = CommentFontScale(c->fontSize);
             Ui::PushTextTone(textCol);
-            ImGui::PushStyleColor(ImGuiCol_FrameBg, tok::RoleV4(tok::col::ink_black, 0.0f));
+            Ui::PushFrameFill(tok::RoleV4(tok::col::ink_black, 0.0f));
             Ui::PushFrameBorder(0.0f);
             Ui::PushFramePad(ImVec2(tok::stage_popups_b_ratio * commentZoom, tok::stage_popups_b_ratio * commentZoom));
             // The one scrollbar look, inked black on a light note and white on a dark one (4 colours + 1 var,
@@ -285,7 +285,7 @@ void DrawPopupsB(FrameCtx& fc)
          }
          // The accent ring ImGui draws on the nav-focused row (the first item of each opened category)
          // is dropped here; the row keeps its quiet header wash, which only shows while the keyboard drives.
-         ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(0, 0, 0, 0));
+         Ui::PushNavCursorTone(ImVec4(0, 0, 0, 0));
          // Same search field as the Library panel (rounded well, our own magnifier glyph, clear button).
          // SetKeyboardFocusHere() targets the next item, which is its InputText.
          if (searchJustOpened)

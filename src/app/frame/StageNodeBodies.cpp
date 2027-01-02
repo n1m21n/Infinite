@@ -909,7 +909,7 @@ void DrawNodeBodies(FrameCtx& fc)
          // A node in an off group reads like a bypassed one: it is not cooking.
          const bool dimmed = gn.node->bypassed || gn.node->blockOff;
          if (dimmed)
-            ImGui::PushStyleVar(ImGuiStyleVar_Alpha, ImGui::GetStyle().Alpha * tok::node_dimmed_alpha);
+            Ui::PushAlpha(ImGui::GetStyle().Alpha * tok::node_dimmed_alpha);
 
          const bool isAudioBody = IsAudioBodyNode(gn.node.get());
          auto* mixerNode = dynamic_cast<MixerNode*>(gn.node.get());

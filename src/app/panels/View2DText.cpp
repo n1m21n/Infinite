@@ -604,10 +604,9 @@ void DrawTextEditor(Scene2DNode* doc)
    }
    const ImU32 clear = tok::U32(tok::transparent);
    Ui::PushTextTone(clear);
-   ImGui::PushStyleColor(ImGuiCol_FrameBg, clear);
-   ImGui::PushStyleColor(ImGuiCol_Border, clear);
-   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, clear);
-   ImGui::PushStyleColor(ImGuiCol_InputTextCursor, clear);
+   Ui::PushFrameFill(clear);
+   Ui::PushBorderTone(clear);
+   Ui::PushTextInputTones(clear, clear);
    Ui::PushFrameBorder(0.0f);
    const ImGuiID editId = ImGui::GetID("##v2dtextedit");
    const bool changed = FieldWell::InputTextMultiline("##v2dtextedit", &sTextBuf, ImVec2(w, h), ImGuiInputTextFlags_NoHorizontalScroll);

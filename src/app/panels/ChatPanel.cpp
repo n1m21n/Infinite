@@ -4746,7 +4746,7 @@ namespace app
          ImGui::SetNextWindowPos(ImVec2(anchor.x, anchor.y - tok::space_1), ImGuiCond_Always, ImVec2(0.0f, 1.0f));
          ImGui::SetNextWindowSize(ImVec2(width, h));
          Ui::PushWindowPad(ImVec2(tok::space_1, tok::space_1));
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, tok::radius_control);
+         Ui::PushWindowRounding(tok::radius_control);
          Ui::PushItemGap(ImVec2(0.0f, 0.0f));
          const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
                                         ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoBringToFrontOnFocus;
@@ -4877,9 +4877,9 @@ namespace app
       void BeginMenuStyle()
       {
          Ui::PushWindowPad(ImVec2(tok::space_2, tok::space_2));
-         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, tok::radius_container);
+         Ui::PushWindowRounding(tok::radius_container);
          Ui::PushItemGap(ImVec2(0.0f, tok::space_0_5));
-         ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, tok::chat_popup_border);
+         Ui::PushPopupBorder(tok::chat_popup_border);
       }
 
       void EndMenuStyle() { ImGui::PopStyleVar(4); }
@@ -5295,7 +5295,7 @@ namespace app
          ImGui::SetCursorScreenPos(fieldAt);
          Ui::PushFramePad(ImVec2(0.0f, padY));
          Ui::PushFrameBorder(0.0f);
-         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
+         Ui::PushFrameFill(ImVec4(0, 0, 0, 0));
          if (sRefocus)
          {
             UiInteract::FocusHere();

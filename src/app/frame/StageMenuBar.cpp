@@ -686,14 +686,12 @@ void DrawMenuBar(FrameCtx& fc)
          const bool isTransportPlaying = transport.IsPlaying();
 
          // Top bar controls styling: clean, symmetrical, unboxed with pixel-perfect alignment.
-         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_hovered_alpha));
-         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_active_alpha));
-         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_hovered_alpha));
-         ImGui::PushStyleColor(ImGuiCol_ButtonActive, tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_active_alpha));
+         const ImVec4 barHov = tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_hovered_alpha);
+         const ImVec4 barAct = tok::RoleV4(tok::col::ink_white, tok::stage_menu_bar_frame_bg_active_alpha);
+         Ui::PushFrameTones(ImVec4(0, 0, 0, 0), barHov, barAct);
+         Ui::PushButtonTones(ImVec4(0, 0, 0, 0), barHov, barAct);
          Ui::PushFrameBorder(0.0f);
-         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, tok::radius_control);
+         Ui::PushFrameRounding(tok::radius_control);
          // 24 pt controls (tok::control_h) on one centre line; the cursor Y below pins them in the bar.
          Ui::PushFramePad(ImVec2(tok::space_2, (tok::control_h - ImGui::GetFontSize()) * 0.5f));
          Ui::PushItemGap(ImVec2(tok::space_1, tok::space_1));
@@ -1171,9 +1169,7 @@ void DrawMenuBar(FrameCtx& fc)
                // The top bar flattens every frame colour to transparent; a
                // slider needs its real theme frame back to be findable.
                const ImGuiStyle& base = ImGui::GetStyle();
-               ImGui::PushStyleColor(ImGuiCol_FrameBg, base.Colors[ImGuiCol_FrameBg]);
-               ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, base.Colors[ImGuiCol_FrameBgHovered]);
-               ImGui::PushStyleColor(ImGuiCol_FrameBgActive, base.Colors[ImGuiCol_FrameBgActive]);
+               Ui::PushFrameTones(base.Colors[ImGuiCol_FrameBg], base.Colors[ImGuiCol_FrameBgHovered], base.Colors[ImGuiCol_FrameBgActive]);
                ImGui::SetNextItemWidth(tok::stage_menu_bar_field_w_sm);
                const bool volChanged = FieldWell::Slider(L("volume##metronomeVol"), &gMetronomeVolume, 0.0f, 1.0f, "%.2f");
                ImGui::PopStyleColor(3);

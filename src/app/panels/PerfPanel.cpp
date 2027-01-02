@@ -1205,10 +1205,8 @@ namespace app
          // its FrameBg/Border pushes would otherwise paint a second frame on
          // top of the manual one, which is the "double box" the user sees
          // (loudest in light mode, where the border is opaque).
-         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
+         Ui::PushFrameTones(ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0));
+         Ui::PushBorderTone(ImVec4(0, 0, 0, 0));
          Ui::PushFrameBorder(0.0f);
          const bool numMoved = FieldWell::Drag<float>("##numbox", &v, speed, minV, maxV, (std::abs(maxV - minV) > 10.0f) ? UiFmt::Spec::F1 : UiFmt::Spec::F3);
          ImGui::PopStyleVar();
