@@ -388,6 +388,8 @@ namespace tok
    constexpr float live_code_w = 560.0f;
    constexpr float live_popup_w = 240.0f;
    constexpr float live_head_w = 132.0f;
+   constexpr float live_input_w = 300.0f;
+   constexpr float live_history_most = 4.0f;
    constexpr float live_note_seconds = 8.0f;
    constexpr float live_names_ratio = 0.14f;
    constexpr float live_lanes_top = 96.0f;

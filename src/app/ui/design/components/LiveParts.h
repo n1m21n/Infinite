@@ -143,11 +143,11 @@ namespace LiveParts
    }
    inline void Clip(ImDrawList* dl, const UiLayout::Rect& r) { dl->PushClipRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), true); }
    inline void Unclip(ImDrawList* dl) { dl->PopClipRect(); }
-   // A word in the accent colour, so "changing" is found without relying on anything but its wording.
-   inline void Flag(ImDrawList* dl, ImVec2 at, const char* text)
-   {
-      dl->AddText(at, ImGui::GetColorU32(app::AccentEmphasisSelected()), text);
-   }
+   // A layer's state in a plain word.
+   inline void Flag(ImDrawList* dl, ImVec2 at, const char* text) { dl->AddText(at, Ink(1.0f), text); }
+
+   // Focus that the keyboard is using, not the focus a click leaves behind.
+   inline bool KeyFocus() { return ImGui::IsItemFocused() && ImGui::GetIO().NavVisible; }
 
    // A clickable area over something already drawn, with a hand cursor and a plain outline on hover.
    inline bool Hit(ImDrawList* dl, const char* id, const UiLayout::Rect& r)
@@ -157,7 +157,7 @@ namespace LiveParts
       const ImVec2 back = ImGui::GetCursorScreenPos();
       ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
       const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
-      if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
+      if (ImGui::IsItemHovered() || KeyFocus())
       {
          ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
          dl->AddRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Surface::Ink(Surface::Tone::Hover), tok::radius_control);
@@ -180,7 +180,7 @@ namespace LiveParts
    inline float PanelEnd()
    {
       const float used = ImGui::GetCursorPosY() + tok::space_2;
-      ImGui::EndChild();
+      EndChildSafe();
       return used;
    }
    // A square icon button, its name on hover. `on` fills it with `onCol`.
@@ -190,7 +190,7 @@ namespace LiveParts
       const ImVec2 back = ImGui::GetCursorScreenPos();
       ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
       const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
-      const bool hover = ImGui::IsItemHovered() || ImGui::IsItemFocused();
+      const bool hover = ImGui::IsItemHovered() || KeyFocus();
       const ImVec2 q(r.Right(), r.Bottom());
       if (on)
          dl->AddRectFilled(ImVec2(r.x, r.y), q, onCol != 0 ? onCol : ImGui::GetColorU32(app::AccentEmphasisSelected()), tok::radius_control);
@@ -209,7 +209,7 @@ namespace LiveParts
       const ImVec2 back = ImGui::GetCursorScreenPos();
       ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
       const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
-      const bool hover = ImGui::IsItemHovered() || ImGui::IsItemFocused();
+      const bool hover = ImGui::IsItemHovered() || KeyFocus();
       ArrangeParts::MixToggle(ImGui::GetWindowDrawList(), ImVec2(r.x, r.y), r.h, letter, on, hover ? 1.0f : 0.0f, ImGui::ColorConvertU32ToFloat4(onCol));
       if (hover)
          Tip::Show("%s", tip);
@@ -219,6 +219,17 @@ namespace LiveParts
 
    // A silenced layer's colour: still there, no longer loud.
    inline ImU32 Faded(ImU32 c) { return (c & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, (int)(255.0f * tok::alpha_head * 0.5f)); }
+
+   // The cursor, and a scrolling region inside a strip; returns where its first row starts.
+   inline void MoveTo(float x, float y) { ImGui::SetCursorScreenPos(ImVec2(x, y)); }
+   inline void Take(float w, float h) { ImGui::Dummy(ImVec2(w, h)); }
+   inline ImVec2 ScrollBegin(const char* id, const UiLayout::Rect& r)
+   {
+      MoveTo(r.x, r.y);
+      ImGui::BeginChild(id, ImVec2(r.w, r.h), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
+      return ImGui::GetCursorScreenPos();
+   }
+   inline void ScrollEnd() { EndChildSafe(); }
 
    inline bool Typing() { return ImGui::GetIO().WantTextInput; }
 

@@ -34,7 +34,7 @@ namespace app::live
       {
          const ImVec2 at = ImGui::GetCursorScreenPos();
          const float high = h > 0.0f ? h : RowHeight();
-         ImGui::Dummy(ImVec2(w, high));
+         LiveParts::Take(w, high);
          return { at.x, at.y, w, high };
       }
 
@@ -57,9 +57,9 @@ namespace app::live
          LiveParts::Text(ImGui::GetWindowDrawList(), ImVec2(r.x, r.y + tok::space_1), name, 1.0f, UiType::Size::Body, UiType::Weight::Regular,
                          r.w - Switch::kW - tok::space_2);
          const ImVec2 back = ImGui::GetCursorScreenPos();
-         ImGui::SetCursorScreenPos(ImVec2(r.Right() - Switch::kW, r.y + tok::space_0_5));
+         LiveParts::MoveTo(r.Right() - Switch::kW, r.y + tok::space_0_5);
          const bool changed = Switch::Box(id, &value);
-         ImGui::SetCursorScreenPos(back);
+         LiveParts::MoveTo(back.x, back.y);
          return changed;
       }
 
@@ -76,10 +76,10 @@ namespace app::live
       void Header(float w, const std::string& title)
       {
          const UiLayout::Rect r = Row(w);
-         const float bw = TextButton::WidthFor(I18n::T("Close"));
+         const float bw = tok::control_h;
          LiveParts::Text(ImGui::GetWindowDrawList(), ImVec2(r.x, r.y + tok::space_1), title, 1.0f, UiType::Size::Body, UiType::Weight::Semibold,
                          r.w - bw - tok::space_2);
-         if (TextButton::Draw("live.side.close", { r.Right() - bw, r.y, bw, tok::control_h }, I18n::T("Close")))
+         if (LiveParts::Icon("live.side.close", { r.Right() - bw, r.y, bw, bw }, IconsInfinite::Close, I18n::T("Close")))
             ShowSide(Side::None);
       }
 
@@ -89,9 +89,9 @@ namespace app::live
          Header(w, I18n::T("Settings"));
          const char* sizes[] = { I18n::T("Small"), I18n::T("Medium"), I18n::T("Large") };
          if (Cycle("live.set.size", w, I18n::T("Layer size"), sizes[s.size]))
-            s.size = (s.size + 1) % 3;
+            s.size = (s.size + 1) % IM_ARRAYSIZE(sizes);
          if (Cycle("live.set.bars", w, I18n::T("History bars"), std::to_string(s.barsBack)))
-            s.barsBack = s.barsBack >= 4 ? 1 : s.barsBack * 2;
+            s.barsBack = s.barsBack >= tok::live_history_most ? 1 : s.barsBack + s.barsBack;
          const char* takes[] = { I18n::T("Sound"), I18n::T("Picture"), I18n::T("Both") };
          if (!Recording() && Cycle("live.record.what", w, I18n::T("Record takes"), takes[s.take]))
             s.take = (s.take + 1) % 3;
@@ -123,7 +123,7 @@ namespace app::live
          if (sources.empty())
             Label(I18n::T("Nothing in the patch makes sound yet"), w, UiType::Weight::Regular, tok::alpha_head);
          for (const Source& s : sources)
-            if (Press(("live.add." + std::to_string(s.uid)).c_str(), w, s.name == s.type ? s.name : s.name + "  ·  " + s.type))
+            if (Press(("live.add." + std::to_string(s.uid)).c_str(), w, s.name == s.type ? s.name : s.name + "  (" + s.type + ")"))
             {
                SetPinned(s.uid, true);
                Prefs().layers = true;
@@ -137,7 +137,7 @@ namespace app::live
       void KnobCell(uint64_t uid, const Control& c, const UiLayout::Rect& cell)
       {
          ImGui::PushID(c.key.c_str());
-         ImGui::SetCursorScreenPos(ImVec2(cell.x, cell.y));
+         LiveParts::MoveTo(cell.x, cell.y);
          const bool whole = c.kind == "int";
          float v = c.value;
          const bool changed = app::KnobFloat(c.label.c_str(), &v, c.min, c.max, whole ? UiFmt::Spec::F0 : UiFmt::Spec::F2, kKnobStd,
@@ -182,10 +182,9 @@ namespace app::live
 
       void KnobGrid(uint64_t uid, const LayerInfo& info, const UiLayout::Rect& r)
       {
-         ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
-         ImGui::BeginChild("##liveknobs", ImVec2(r.w, r.h), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
-         const ImVec2 at = ImGui::GetCursorScreenPos();
-         const int columns = std::max(1, (int)(ImGui::GetContentRegionAvail().x / tok::live_knob_cell));
+         ImVec2 at = LiveParts::ScrollBegin("##liveknobs", r);
+         at.y += tok::space_1;   // room for the ring round a knob
+         const int columns = std::max(1, (int)(r.w / tok::live_knob_cell));
          const float rowH = kKnobStd + tok::space_2 + ImGui::GetTextLineHeight() + ImGui::GetTextLineHeight() + tok::space_1;
          int n = 0;
          for (const Control& c : info.controls)
@@ -198,19 +197,22 @@ namespace app::live
                KnobCell(uid, c, cell);
             n++;
          }
-         // An Audio In: which microphone or input it hears.
+         // An Audio In: which microphone or input it hears, in columns beside its trim.
+         const int perColumn = std::max(1, (int)(r.h / RowHeight()));
+         const float listX = at.x + (float)std::min(n, columns) * tok::live_knob_cell + tok::space_3;
          for (int i = 0; info.input && i < (int)info.inputs.size(); i++)
          {
-            const float y = at.y + (float)((n + columns - 1) / columns) * rowH + (float)i * RowHeight();
-            const std::string name = i == info.chosen ? info.inputs[i] + "  (" + I18n::T("in use") + ")" : info.inputs[i];
-            const float w = std::min(ImGui::GetContentRegionAvail().x, TextButton::WidthFor(name.c_str()));
-            if (TextButton::Draw(("live.in." + std::to_string(i)).c_str(), { at.x, y, w, tok::control_h }, name.c_str()))
+            const float x = listX + (float)(i / perColumn) * tok::live_input_w;
+            const float y = at.y + (float)(i % perColumn) * RowHeight();
+            const float w = std::min((float)tok::live_input_w - tok::space_2, TextButton::WidthFor(info.inputs[i].c_str()));
+            if (TextButton::Draw(("live.in." + std::to_string(i)).c_str(), { x, y, w, tok::control_h }, info.inputs[i].c_str(),
+                                 i == info.chosen ? TextButton::Kind::Primary : TextButton::Kind::Quiet))
                PersonChooseInput(uid, i);
          }
-         ImGui::SetCursorScreenPos(at);
+         LiveParts::MoveTo(at.x, at.y);
          const int rows = (n + columns - 1) / columns;
-         ImGui::Dummy(ImVec2(1.0f, (float)rows * rowH + (info.input ? (float)info.inputs.size() * RowHeight() : 0.0f)));
-         ImGui::EndChild();
+         LiveParts::Take(tok::space_1, (float)rows * rowH);
+         LiveParts::ScrollEnd();
       }
 
       void CodePane(uint64_t uid, const LayerInfo& info, const UiLayout::Rect& r)
@@ -219,7 +221,7 @@ namespace app::live
          if (sTextOf != uid || !sEdited)
             sText = info.code, sTextOf = uid, sEdited = false;
          const float foot = tok::control_h + tok::space_2;
-         ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+         LiveParts::MoveTo(r.x, r.y);
          if (FieldWell::InputTextMultiline("##livecode", &sText, ImVec2(r.w, r.h - foot), ImGuiInputTextFlags_AllowTabInput))
             sEdited = true, SetHeld(uid, true);
          const float y = r.Bottom() - tok::control_h;
@@ -250,25 +252,27 @@ namespace app::live
          LiveParts::Text(ImGui::GetWindowDrawList(), ImVec2(r.x, r.y + tok::space_1), info.name, 1.0f, UiType::Size::Body,
                          UiType::Weight::Semibold, name);
          float x = r.x + name + tok::space_3;
+         ImGui::PushID("dock");   // the same buttons stand on the layer too
          x += DrawLayerButtons(x, r.y, sLayer, info.sound) + tok::space_3;
+         ImGui::PopID();
          const float s = tok::control_h;
          if (info.sound)
          {
-            if (LiveParts::Icon("live.layer.hide", { x, r.y, s, s }, Hidden(sLayer) ? glyph::EyeOff : glyph::Eye,
+            if (LiveParts::Icon("live.layer.hide", { x, r.y, s, s }, Hidden(sLayer) ? IconsInfinite::EyeOff : IconsInfinite::Eye,
                                 Hidden(sLayer) ? I18n::T("Show layer") : I18n::T("Hide layer")))
                SetHidden(sLayer, !Hidden(sLayer));
             x += s + tok::space_1;
             if (Pinned(sLayer))
             {
-               if (LiveParts::Icon("live.layer.unpin", { x, r.y, s, s }, glyph::Trash, I18n::T("Take off the screen")))
+               if (LiveParts::Icon("live.layer.unpin", { x, r.y, s, s }, IconsInfinite::Trash, I18n::T("Take off the screen")))
                   SetPinned(sLayer, false);
                x += s + tok::space_1;
             }
          }
          bool gone = false;
-         if (LiveParts::Icon("live.layer.open", { x, r.y, s, s }, glyph::PopOut, I18n::T("Open in the patch")))
+         if (LiveParts::Icon("live.layer.open", { x, r.y, s, s }, IconsInfinite::PopOut, I18n::T("Open in the patch")))
             OpenInPatch(sLayer), gone = true;
-         if (LiveParts::Icon("live.side.close", { r.Right() - s, r.y, s, s }, glyph::Close, I18n::T("Close")))
+         if (LiveParts::Icon("live.side.close", { r.Right() - s, r.y, s, s }, IconsInfinite::Close, I18n::T("Close")))
             ShowSide(Side::None), gone = true;
          return gone;
       }
@@ -288,8 +292,8 @@ namespace app::live
             SetSoloed(uid, !Soloed(uid));
          at += s + gap;
          const bool rec = RecordingLayer() == uid;
-         if (LiveParts::Icon(("##r" + id).c_str(), { at, y, s, s }, rec ? glyph::StopFill : glyph::Record,
-                             rec ? I18n::T("Stop recording") : I18n::T("Record this layer"), rec, tok::Role(tok::col::state_err)))
+         if (LiveParts::Letter(("##r" + id).c_str(), { at, y, s, s }, "R", rec ? I18n::T("Stop recording") : I18n::T("Record this layer"), rec,
+                               tok::Role(tok::col::state_err)))
          {
             const bool was = rec;
             StopTake();
@@ -302,7 +306,7 @@ namespace app::live
          at += s + gap;
       }
       const bool mine = Held(uid);
-      if (LiveParts::Icon(("##h" + id).c_str(), { at, y, s, s }, glyph::Lock,
+      if (LiveParts::Icon(("##h" + id).c_str(), { at, y, s, s }, IconsInfinite::Lock,
                           mine ? I18n::T("Yours: the agent leaves it alone") : I18n::T("Keep the agent off this layer"), mine))
          SetHeld(uid, !mine);
       return at + s - x;
