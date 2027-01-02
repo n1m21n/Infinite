@@ -12,25 +12,27 @@ namespace
       float lo[3] = { 1e30f, 1e30f, 1e30f };
       float hi[3] = { -1e30f, -1e30f, -1e30f };
 
-      void Expand(const float p[3])
+      inline void Expand(const float p[3])
       {
-         for (int k = 0; k < 3; k++)
-         {
-            if (p[k] < lo[k]) lo[k] = p[k];
-            if (p[k] > hi[k]) hi[k] = p[k];
-         }
+         lo[0] = std::min(lo[0], p[0]);
+         lo[1] = std::min(lo[1], p[1]);
+         lo[2] = std::min(lo[2], p[2]);
+         hi[0] = std::max(hi[0], p[0]);
+         hi[1] = std::max(hi[1], p[1]);
+         hi[2] = std::max(hi[2], p[2]);
       }
 
-      void Expand(const Bounds3& b)
+      inline void Expand(const Bounds3& b)
       {
-         for (int k = 0; k < 3; k++)
-         {
-            if (b.lo[k] < lo[k]) lo[k] = b.lo[k];
-            if (b.hi[k] > hi[k]) hi[k] = b.hi[k];
-         }
+         lo[0] = std::min(lo[0], b.lo[0]);
+         lo[1] = std::min(lo[1], b.lo[1]);
+         lo[2] = std::min(lo[2], b.lo[2]);
+         hi[0] = std::max(hi[0], b.hi[0]);
+         hi[1] = std::max(hi[1], b.hi[1]);
+         hi[2] = std::max(hi[2], b.hi[2]);
       }
 
-      float Area() const
+      inline float Area() const
       {
          const float dx = std::max(0.0f, hi[0] - lo[0]);
          const float dy = std::max(0.0f, hi[1] - lo[1]);
@@ -46,114 +48,63 @@ namespace
       int index = 0;
    };
 
-   inline bool IntersectAabb(const float minB[3], const float maxB[3],
-                             const float o[3], const float invD[3],
-                             float tMin, float tMax, float& outNear)
+   struct RaySlab
    {
-      const float eps = 1e-5f;
-      float t0 = tMin;
-      float t1 = tMax;
-      for (int a = 0; a < 3; a++)
+      float invD[3];
+      float oLo[3];
+      float oHi[3];
+
+      inline void Init(const float o[3], const float d[3])
       {
-         const float b0 = (minB[a] - eps - o[a]) * invD[a];
-         const float b1 = (maxB[a] + eps - o[a]) * invD[a];
-         const float nearT = b0 < b1 ? b0 : b1;
-         const float farT = b0 > b1 ? b0 : b1;
-         if (nearT > t0) t0 = nearT;
-         if (farT < t1) t1 = farT;
-         if (t0 > t1)
-            return false;
+         constexpr float eps = 1e-5f;
+         for (int a = 0; a < 3; a++)
+         {
+            const float da = std::fabs(d[a]) > 1e-20f ? d[a] : (d[a] >= 0.0f ? 1e-20f : -1e-20f);
+            const float inv = 1.0f / da;
+            invD[a] = inv;
+            oLo[a] = (o[a] + eps) * inv;
+            oHi[a] = (o[a] - eps) * inv;
+         }
       }
+   };
+
+   inline bool IntersectAabb(const float minB[3], const float maxB[3],
+                             const RaySlab& slab, float tMin, float tMax, float& outNear)
+   {
+      const float x0 = minB[0] * slab.invD[0] - slab.oLo[0];
+      const float x1 = maxB[0] * slab.invD[0] - slab.oHi[0];
+      float t0 = std::max(tMin, std::min(x0, x1));
+      float t1 = std::min(tMax, std::max(x0, x1));
+
+      const float y0 = minB[1] * slab.invD[1] - slab.oLo[1];
+      const float y1 = maxB[1] * slab.invD[1] - slab.oHi[1];
+      t0 = std::max(t0, std::min(y0, y1));
+      t1 = std::min(t1, std::max(y0, y1));
+
+      const float z0 = minB[2] * slab.invD[2] - slab.oLo[2];
+      const float z1 = maxB[2] * slab.invD[2] - slab.oHi[2];
+      t0 = std::max(t0, std::min(z0, z1));
+      t1 = std::min(t1, std::max(z0, z1));
+
       outNear = t0;
-      return true;
+      return t0 <= t1;
    }
 
-   int BuildSahRecursive(std::vector<PrimBuildInfo>& prims, int start, int end,
+   struct StackEntry
+   {
+      int idx;
+      float tNear;
+   };
+
+   int BuildSahRecursive(PrimBuildInfo* __restrict prims, int start, int end,
+                         const Bounds3& nodeBounds, const Bounds3& centBounds,
                          int maxLeafPrims, float costTrav, float costIsect,
                          std::vector<float>& nodeTexels)
    {
       const int nodeIdx = (int)(nodeTexels.size() / 8);
-      nodeTexels.resize(nodeTexels.size() + 8, 0.0f);
-
-      Bounds3 nodeBounds;
-      Bounds3 centBounds;
-      for (int i = start; i < end; i++)
-      {
-         nodeBounds.Expand(prims[i].bounds);
-         centBounds.Expand(prims[i].centroid);
-      }
+      nodeTexels.resize(nodeTexels.size() + 8);
 
       const int count = end - start;
-      int bestAxis = -1;
-      int bestBin = -1;
-      float bestCost = (float)count * costIsect;
-
-      if (count > maxLeafPrims)
-      {
-         const float parentArea = std::max(nodeBounds.Area(), 1e-20f);
-         for (int axis = 0; axis < 3; axis++)
-         {
-            const float extent = centBounds.hi[axis] - centBounds.lo[axis];
-            if (extent <= 1e-7f)
-               continue;
-
-            Bounds3 binBounds[Blas::kBins];
-            int binCount[Blas::kBins] = {};
-            const float scale = (float)Blas::kBins / extent;
-            const float base = centBounds.lo[axis];
-
-            for (int i = start; i < end; i++)
-            {
-               int b = (int)((prims[i].centroid[axis] - base) * scale);
-               if (b < 0) b = 0;
-               if (b >= Blas::kBins) b = Blas::kBins - 1;
-               binCount[b]++;
-               binBounds[b].Expand(prims[i].bounds);
-            }
-
-            Bounds3 leftB[Blas::kBins - 1];
-            Bounds3 rightB[Blas::kBins - 1];
-            int leftN[Blas::kBins - 1] = {};
-            int rightN[Blas::kBins - 1] = {};
-
-            Bounds3 curL;
-            int sumL = 0;
-            for (int b = 0; b < Blas::kBins - 1; b++)
-            {
-               sumL += binCount[b];
-               if (binCount[b] > 0)
-                  curL.Expand(binBounds[b]);
-               leftN[b] = sumL;
-               leftB[b] = curL;
-            }
-
-            Bounds3 curR;
-            int sumR = 0;
-            for (int b = Blas::kBins - 1; b > 0; b--)
-            {
-               sumR += binCount[b];
-               if (binCount[b] > 0)
-                  curR.Expand(binBounds[b]);
-               rightN[b - 1] = sumR;
-               rightB[b - 1] = curR;
-            }
-
-            for (int b = 0; b < Blas::kBins - 1; b++)
-            {
-               if (leftN[b] == 0 || rightN[b] == 0)
-                  continue;
-               const float cost = costTrav +
-                  (leftB[b].Area() * (float)leftN[b] + rightB[b].Area() * (float)rightN[b]) * (costIsect / parentArea);
-               if (cost < bestCost || bestAxis < 0)
-               {
-                  bestCost = cost;
-                  bestAxis = axis;
-                  bestBin = b;
-               }
-            }
-         }
-      }
-
       if (count <= maxLeafPrims)
       {
          float* dst = &nodeTexels[(size_t)nodeIdx * 8];
@@ -168,27 +119,137 @@ namespace
          return nodeIdx;
       }
 
+      int bestAxis = -1;
+      int bestBin = -1;
+      float bestCost = (float)count * costIsect;
+
+      // Single-pass fused 3-axis SAH binning (3x less memory traffic than per-axis scans).
+      const float ext0 = centBounds.hi[0] - centBounds.lo[0];
+      const float ext1 = centBounds.hi[1] - centBounds.lo[1];
+      const float ext2 = centBounds.hi[2] - centBounds.lo[2];
+      const bool validAxis[3] = { ext0 > 1e-7f, ext1 > 1e-7f, ext2 > 1e-7f };
+      if (validAxis[0] || validAxis[1] || validAxis[2])
+      {
+         Bounds3 binBounds[3][Blas::kBins];
+         int binCount[3][Blas::kBins] = {};
+         const float scale[3] = {
+            validAxis[0] ? (float)Blas::kBins / ext0 : 0.0f,
+            validAxis[1] ? (float)Blas::kBins / ext1 : 0.0f,
+            validAxis[2] ? (float)Blas::kBins / ext2 : 0.0f
+         };
+         const float base[3] = { centBounds.lo[0], centBounds.lo[1], centBounds.lo[2] };
+
+         for (int i = start; i < end; i++)
+         {
+            const PrimBuildInfo& p = prims[i];
+            if (validAxis[0])
+            {
+               int b = (int)((p.centroid[0] - base[0]) * scale[0]);
+               b = b < 0 ? 0 : (b >= Blas::kBins ? Blas::kBins - 1 : b);
+               binCount[0][b]++;
+               binBounds[0][b].Expand(p.bounds);
+            }
+            if (validAxis[1])
+            {
+               int b = (int)((p.centroid[1] - base[1]) * scale[1]);
+               b = b < 0 ? 0 : (b >= Blas::kBins ? Blas::kBins - 1 : b);
+               binCount[1][b]++;
+               binBounds[1][b].Expand(p.bounds);
+            }
+            if (validAxis[2])
+            {
+               int b = (int)((p.centroid[2] - base[2]) * scale[2]);
+               b = b < 0 ? 0 : (b >= Blas::kBins ? Blas::kBins - 1 : b);
+               binCount[2][b]++;
+               binBounds[2][b].Expand(p.bounds);
+            }
+         }
+
+         const float costScale = costIsect / std::max(nodeBounds.Area(), 1e-20f);
+         for (int axis = 0; axis < 3; axis++)
+         {
+            if (!validAxis[axis])
+               continue;
+
+            float leftArea[Blas::kBins - 1];
+            int leftN[Blas::kBins - 1];
+            Bounds3 curL;
+            int sumL = 0;
+            for (int b = 0; b < Blas::kBins - 1; b++)
+            {
+               sumL += binCount[axis][b];
+               if (binCount[axis][b] > 0)
+                  curL.Expand(binBounds[axis][b]);
+               leftN[b] = sumL;
+               leftArea[b] = curL.Area();
+            }
+
+            Bounds3 curR;
+            int sumR = 0;
+            for (int b = Blas::kBins - 1; b > 0; b--)
+            {
+               sumR += binCount[axis][b];
+               if (binCount[axis][b] > 0)
+                  curR.Expand(binBounds[axis][b]);
+               const int ln = leftN[b - 1];
+               if (ln == 0 || sumR == 0)
+                  continue;
+               const float cost = costTrav + (leftArea[b - 1] * (float)ln + curR.Area() * (float)sumR) * costScale;
+               if (cost < bestCost || bestAxis < 0)
+               {
+                  bestCost = cost;
+                  bestAxis = axis;
+                  bestBin = b - 1;
+               }
+            }
+         }
+      }
+
       int mid = (start + end) / 2;
+      Bounds3 leftBounds, leftCent, rightBounds, rightCent;
       if (bestAxis >= 0)
       {
          const float extent = centBounds.hi[bestAxis] - centBounds.lo[bestAxis];
          const float scale = (float)Blas::kBins / extent;
          const float base = centBounds.lo[bestAxis];
-         auto it = std::partition(prims.begin() + start, prims.begin() + end,
-            [&](const PrimBuildInfo& p)
+         int i = start;
+         int j = end - 1;
+         while (i <= j)
+         {
+            int b = (int)((prims[i].centroid[bestAxis] - base) * scale);
+            b = b < 0 ? 0 : (b >= Blas::kBins ? Blas::kBins - 1 : b);
+            if (b <= bestBin)
             {
-               int b = (int)((p.centroid[bestAxis] - base) * scale);
-               if (b < 0) b = 0;
-               if (b >= Blas::kBins) b = Blas::kBins - 1;
-               return b <= bestBin;
-            });
-         mid = (int)(it - prims.begin());
+               leftBounds.Expand(prims[i].bounds);
+               leftCent.Expand(prims[i].centroid);
+               i++;
+            }
+            else
+            {
+               rightBounds.Expand(prims[i].bounds);
+               rightCent.Expand(prims[i].centroid);
+               std::swap(prims[i], prims[j]);
+               j--;
+            }
+         }
+         mid = i;
          if (mid == start || mid == end)
+         {
             mid = (start + end) / 2;
+            leftBounds = Bounds3(); leftCent = Bounds3();
+            rightBounds = Bounds3(); rightCent = Bounds3();
+            for (int k = start; k < mid; k++) { leftBounds.Expand(prims[k].bounds); leftCent.Expand(prims[k].centroid); }
+            for (int k = mid; k < end; k++) { rightBounds.Expand(prims[k].bounds); rightCent.Expand(prims[k].centroid); }
+         }
+      }
+      else
+      {
+         for (int k = start; k < mid; k++) { leftBounds.Expand(prims[k].bounds); leftCent.Expand(prims[k].centroid); }
+         for (int k = mid; k < end; k++) { rightBounds.Expand(prims[k].bounds); rightCent.Expand(prims[k].centroid); }
       }
 
-      const int leftChild = BuildSahRecursive(prims, start, mid, maxLeafPrims, costTrav, costIsect, nodeTexels);
-      const int rightChild = BuildSahRecursive(prims, mid, end, maxLeafPrims, costTrav, costIsect, nodeTexels);
+      const int leftChild = BuildSahRecursive(prims, start, mid, leftBounds, leftCent, maxLeafPrims, costTrav, costIsect, nodeTexels);
+      const int rightChild = BuildSahRecursive(prims, mid, end, rightBounds, rightCent, maxLeafPrims, costTrav, costIsect, nodeTexels);
 
       float* dst = &nodeTexels[(size_t)nodeIdx * 8];
       dst[0] = nodeBounds.lo[0];
@@ -213,27 +274,30 @@ void Blas::Build(const Mesh& mesh, int materialId)
       return;
 
    std::vector<PrimBuildInfo> prims((size_t)numTris);
+   Bounds3 rootBounds, rootCent;
    for (int t = 0; t < numTris; t++)
    {
       const Vertex& v0 = mesh.vertices[mesh.indices[(size_t)t * 3 + 0]];
       const Vertex& v1 = mesh.vertices[mesh.indices[(size_t)t * 3 + 1]];
       const Vertex& v2 = mesh.vertices[mesh.indices[(size_t)t * 3 + 2]];
-      const float p0[3] = { v0.px, v0.py, v0.pz };
-      const float p1[3] = { v1.px, v1.py, v1.pz };
-      const float p2[3] = { v2.px, v2.py, v2.pz };
 
       PrimBuildInfo& info = prims[(size_t)t];
       info.index = t;
-      info.bounds.Expand(p0);
-      info.bounds.Expand(p1);
-      info.bounds.Expand(p2);
-      info.centroid[0] = (p0[0] + p1[0] + p2[0]) * (1.0f / 3.0f);
-      info.centroid[1] = (p0[1] + p1[1] + p2[1]) * (1.0f / 3.0f);
-      info.centroid[2] = (p0[2] + p1[2] + p2[2]) * (1.0f / 3.0f);
+      info.bounds.lo[0] = std::min({ v0.px, v1.px, v2.px });
+      info.bounds.lo[1] = std::min({ v0.py, v1.py, v2.py });
+      info.bounds.lo[2] = std::min({ v0.pz, v1.pz, v2.pz });
+      info.bounds.hi[0] = std::max({ v0.px, v1.px, v2.px });
+      info.bounds.hi[1] = std::max({ v0.py, v1.py, v2.py });
+      info.bounds.hi[2] = std::max({ v0.pz, v1.pz, v2.pz });
+      info.centroid[0] = (v0.px + v1.px + v2.px) * (1.0f / 3.0f);
+      info.centroid[1] = (v0.py + v1.py + v2.py) * (1.0f / 3.0f);
+      info.centroid[2] = (v0.pz + v1.pz + v2.pz) * (1.0f / 3.0f);
+      rootBounds.Expand(info.bounds);
+      rootCent.Expand(info.centroid);
    }
 
    nodeTexels.reserve((size_t)numTris * 2 * 8);
-   BuildSahRecursive(prims, 0, numTris, kMaxLeafPrims, kCostTrav, kCostIsect, nodeTexels);
+   BuildSahRecursive(prims.data(), 0, numTris, rootBounds, rootCent, kMaxLeafPrims, kCostTrav, kCostIsect, nodeTexels);
 
    triTexels.resize((size_t)numTris * 12);
    for (int i = 0; i < numTris; i++)
@@ -332,20 +396,17 @@ Hit Blas::Intersect(const Ray& ray) const
       return hit;
 
    hit.t = ray.tMax;
-   const float invD[3] = {
-      1.0f / (std::fabs(ray.d[0]) > 1e-20f ? ray.d[0] : (ray.d[0] >= 0.0f ? 1e-20f : -1e-20f)),
-      1.0f / (std::fabs(ray.d[1]) > 1e-20f ? ray.d[1] : (ray.d[1] >= 0.0f ? 1e-20f : -1e-20f)),
-      1.0f / (std::fabs(ray.d[2]) > 1e-20f ? ray.d[2] : (ray.d[2] >= 0.0f ? 1e-20f : -1e-20f))
-   };
+   RaySlab slab;
+   slab.Init(ray.o, ray.d);
 
    const float* nodes = nodeTexels.data();
    const float* tris = triTexels.data();
 
    float rootNear = 0.0f;
-   if (!IntersectAabb(&nodes[0], &nodes[4], ray.o, invD, ray.tMin, hit.t, rootNear))
+   if (!IntersectAabb(&nodes[0], &nodes[4], slab, ray.tMin, hit.t, rootNear))
       return hit;
 
-   int stack[64];
+   StackEntry stack[64];
    int top = 0;
    int cur = 0;
 
@@ -370,9 +431,19 @@ Hit Blas::Intersect(const Ray& ray) const
                hit.v = v;
             }
          }
-         if (top == 0)
+         bool popped = false;
+         while (top > 0)
+         {
+            const StackEntry e = stack[--top];
+            if (e.tNear < hit.t)
+            {
+               cur = e.idx;
+               popped = true;
+               break;
+            }
+         }
+         if (!popped)
             break;
-         cur = stack[--top];
       }
       else
       {
@@ -382,19 +453,19 @@ Hit Blas::Intersect(const Ray& ray) const
          const float* rightNode = &nodes[(size_t)rightIdx * 8];
 
          float tNearL = 0.0f, tNearR = 0.0f;
-         const bool hitL = IntersectAabb(&leftNode[0], &leftNode[4], ray.o, invD, ray.tMin, hit.t, tNearL);
-         const bool hitR = IntersectAabb(&rightNode[0], &rightNode[4], ray.o, invD, ray.tMin, hit.t, tNearR);
+         const bool hitL = IntersectAabb(&leftNode[0], &leftNode[4], slab, ray.tMin, hit.t, tNearL);
+         const bool hitR = IntersectAabb(&rightNode[0], &rightNode[4], slab, ray.tMin, hit.t, tNearR);
 
          if (hitL && hitR)
          {
             if (tNearL <= tNearR)
             {
-               stack[top++] = rightIdx;
+               stack[top++] = { rightIdx, tNearR };
                cur = leftIdx;
             }
             else
             {
-               stack[top++] = leftIdx;
+               stack[top++] = { leftIdx, tNearL };
                cur = rightIdx;
             }
          }
@@ -408,9 +479,19 @@ Hit Blas::Intersect(const Ray& ray) const
          }
          else
          {
-            if (top == 0)
+            bool popped = false;
+            while (top > 0)
+            {
+               const StackEntry e = stack[--top];
+               if (e.tNear < hit.t)
+               {
+                  cur = e.idx;
+                  popped = true;
+                  break;
+               }
+            }
+            if (!popped)
                break;
-            cur = stack[--top];
          }
       }
    }
@@ -500,9 +581,15 @@ void Tlas::Build(const std::vector<Instance>& inInstances, const std::vector<con
       return;
 
    nodeTexels.reserve(prims.size() * 2 * 8);
+   Bounds3 rootBounds, rootCent;
+   for (const auto& p : prims)
+   {
+      rootBounds.Expand(p.bounds);
+      rootCent.Expand(p.centroid);
+   }
    // Each TLAS leaf holds 1 instance so w0 can be rewritten directly to its
    // original instance index without permuting `instances`.
-   BuildSahRecursive(prims, 0, (int)prims.size(), 1, kCostTrav, kCostIsect, nodeTexels);
+   BuildSahRecursive(prims.data(), 0, (int)prims.size(), rootBounds, rootCent, 1, kCostTrav, kCostIsect, nodeTexels);
 
    const int numNodes = NodeCount();
    for (int n = 0; n < numNodes; n++)
@@ -523,118 +610,141 @@ void Tlas::Build(const std::vector<Instance>& inInstances, const std::vector<Bla
    Build(inInstances, ptrs);
 }
 
-Hit Tlas::Intersect(const Ray& ray, const std::vector<const Blas*>& blases) const
+namespace
 {
-   Hit hit;
-   if (Empty())
-      return hit;
-
-   hit.t = ray.tMax;
-   const float invD[3] = {
-      1.0f / (std::fabs(ray.d[0]) > 1e-20f ? ray.d[0] : (ray.d[0] >= 0.0f ? 1e-20f : -1e-20f)),
-      1.0f / (std::fabs(ray.d[1]) > 1e-20f ? ray.d[1] : (ray.d[1] >= 0.0f ? 1e-20f : -1e-20f)),
-      1.0f / (std::fabs(ray.d[2]) > 1e-20f ? ray.d[2] : (ray.d[2] >= 0.0f ? 1e-20f : -1e-20f))
-   };
-
-   const float* nodes = nodeTexels.data();
-   float rootNear = 0.0f;
-   if (!IntersectAabb(&nodes[0], &nodes[4], ray.o, invD, ray.tMin, hit.t, rootNear))
-      return hit;
-
-   int stack[64];
-   int top = 0;
-   int cur = 0;
-
-   for (;;)
+   template <typename GetBlas>
+   Hit TlasIntersectImpl(const Tlas& tlas, const Ray& ray, GetBlas&& getBlas)
    {
-      const float* node = &nodes[(size_t)cur * 8];
-      const int32_t w0 = FloatAsInt(node[3]);
-      const int32_t w1 = FloatAsInt(node[7]);
+      Hit hit;
+      if (tlas.Empty())
+         return hit;
 
-      if (w1 > 0)
+      hit.t = ray.tMax;
+      RaySlab slab;
+      slab.Init(ray.o, ray.d);
+
+      const float* nodes = tlas.nodeTexels.data();
+      float rootNear = 0.0f;
+      if (!IntersectAabb(&nodes[0], &nodes[4], slab, ray.tMin, hit.t, rootNear))
+         return hit;
+
+      StackEntry stack[64];
+      int top = 0;
+      int cur = 0;
+
+      for (;;)
       {
-         const int instIdx = w0;
-         const Instance& inst = instances[(size_t)instIdx];
-         const Blas* blas = blases[(size_t)inst.blasIndex];
-         if (blas != nullptr)
+         const float* node = &nodes[(size_t)cur * 8];
+         const int32_t w0 = FloatAsInt(node[3]);
+         const int32_t w1 = FloatAsInt(node[7]);
+
+         if (w1 > 0)
          {
-            const float* m = inst.invTransform;
-            Ray localRay;
-            localRay.o[0] = m[0] * ray.o[0] + m[1] * ray.o[1] + m[2] * ray.o[2] + m[3];
-            localRay.o[1] = m[4] * ray.o[0] + m[5] * ray.o[1] + m[6] * ray.o[2] + m[7];
-            localRay.o[2] = m[8] * ray.o[0] + m[9] * ray.o[1] + m[10] * ray.o[2] + m[11];
-
-            localRay.d[0] = m[0] * ray.d[0] + m[1] * ray.d[1] + m[2] * ray.d[2];
-            localRay.d[1] = m[4] * ray.d[0] + m[5] * ray.d[1] + m[6] * ray.d[2];
-            localRay.d[2] = m[8] * ray.d[0] + m[9] * ray.d[1] + m[10] * ray.d[2];
-
-            localRay.tMin = ray.tMin;
-            localRay.tMax = hit.t;
-
-            const Hit localHit = blas->Intersect(localRay);
-            if (localHit.Valid() && localHit.t < hit.t)
+            const int instIdx = w0;
+            const Instance& inst = tlas.instances[(size_t)instIdx];
+            const Blas* blas = getBlas(inst.blasIndex);
+            if (blas != nullptr)
             {
-               hit = localHit;
-               hit.instanceIndex = instIdx;
-               if (inst.materialId >= 0)
-                  hit.materialId = inst.materialId;
-            }
-         }
-         if (top == 0)
-            break;
-         cur = stack[--top];
-      }
-      else
-      {
-         const int leftIdx = w0;
-         const int rightIdx = -w1;
-         const float* leftNode = &nodes[(size_t)leftIdx * 8];
-         const float* rightNode = &nodes[(size_t)rightIdx * 8];
+               const float* m = inst.invTransform;
+               Ray localRay;
+               localRay.o[0] = m[0] * ray.o[0] + m[1] * ray.o[1] + m[2] * ray.o[2] + m[3];
+               localRay.o[1] = m[4] * ray.o[0] + m[5] * ray.o[1] + m[6] * ray.o[2] + m[7];
+               localRay.o[2] = m[8] * ray.o[0] + m[9] * ray.o[1] + m[10] * ray.o[2] + m[11];
 
-         float tNearL = 0.0f, tNearR = 0.0f;
-         const bool hitL = IntersectAabb(&leftNode[0], &leftNode[4], ray.o, invD, ray.tMin, hit.t, tNearL);
-         const bool hitR = IntersectAabb(&rightNode[0], &rightNode[4], ray.o, invD, ray.tMin, hit.t, tNearR);
+               localRay.d[0] = m[0] * ray.d[0] + m[1] * ray.d[1] + m[2] * ray.d[2];
+               localRay.d[1] = m[4] * ray.d[0] + m[5] * ray.d[1] + m[6] * ray.d[2];
+               localRay.d[2] = m[8] * ray.d[0] + m[9] * ray.d[1] + m[10] * ray.d[2];
 
-         if (hitL && hitR)
-         {
-            if (tNearL <= tNearR)
-            {
-               stack[top++] = rightIdx;
-               cur = leftIdx;
+               localRay.tMin = ray.tMin;
+               localRay.tMax = hit.t;
+
+               const Hit localHit = blas->Intersect(localRay);
+               if (localHit.Valid() && localHit.t < hit.t)
+               {
+                  hit = localHit;
+                  hit.instanceIndex = instIdx;
+                  if (inst.materialId >= 0)
+                     hit.materialId = inst.materialId;
+               }
             }
-            else
+            bool popped = false;
+            while (top > 0)
             {
-               stack[top++] = leftIdx;
-               cur = rightIdx;
+               const StackEntry e = stack[--top];
+               if (e.tNear < hit.t)
+               {
+                  cur = e.idx;
+                  popped = true;
+                  break;
+               }
             }
-         }
-         else if (hitL)
-         {
-            cur = leftIdx;
-         }
-         else if (hitR)
-         {
-            cur = rightIdx;
+            if (!popped)
+               break;
          }
          else
          {
-            if (top == 0)
-               break;
-            cur = stack[--top];
+            const int leftIdx = w0;
+            const int rightIdx = -w1;
+            const float* leftNode = &nodes[(size_t)leftIdx * 8];
+            const float* rightNode = &nodes[(size_t)rightIdx * 8];
+
+            float tNearL = 0.0f, tNearR = 0.0f;
+            const bool hitL = IntersectAabb(&leftNode[0], &leftNode[4], slab, ray.tMin, hit.t, tNearL);
+            const bool hitR = IntersectAabb(&rightNode[0], &rightNode[4], slab, ray.tMin, hit.t, tNearR);
+
+            if (hitL && hitR)
+            {
+               if (tNearL <= tNearR)
+               {
+                  stack[top++] = { rightIdx, tNearR };
+                  cur = leftIdx;
+               }
+               else
+               {
+                  stack[top++] = { leftIdx, tNearL };
+                  cur = rightIdx;
+               }
+            }
+            else if (hitL)
+            {
+               cur = leftIdx;
+            }
+            else if (hitR)
+            {
+               cur = rightIdx;
+            }
+            else
+            {
+               bool popped = false;
+               while (top > 0)
+               {
+                  const StackEntry e = stack[--top];
+                  if (e.tNear < hit.t)
+                  {
+                     cur = e.idx;
+                     popped = true;
+                     break;
+                  }
+               }
+               if (!popped)
+                  break;
+            }
          }
       }
-   }
 
-   if (!hit.Valid())
-      hit.t = 1e30f;
-   return hit;
+      if (!hit.Valid())
+         hit.t = 1e30f;
+      return hit;
+   }
+}
+
+Hit Tlas::Intersect(const Ray& ray, const std::vector<const Blas*>& blases) const
+{
+   return TlasIntersectImpl(*this, ray, [&](int idx) -> const Blas* { return blases[(size_t)idx]; });
 }
 
 Hit Tlas::Intersect(const Ray& ray, const std::vector<Blas>& blases) const
 {
-   std::vector<const Blas*> ptrs(blases.size());
-   for (size_t i = 0; i < blases.size(); i++)
-      ptrs[i] = &blases[i];
-   return Intersect(ray, ptrs);
+   return TlasIntersectImpl(*this, ray, [&](int idx) -> const Blas* { return &blases[(size_t)idx]; });
 }
 }
