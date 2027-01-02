@@ -59,5 +59,29 @@ namespace app::live
 
    const score::Bar* LastBar();              // the newest rated bar, or null
 
+   // The lanes of the live screen: each instrument's sound against the beat, and what is coming.
+   struct Blip
+   {
+      double beat = 0.0, length = 0.0;
+      int pitch = 60;
+   };
+   struct Lane
+   {
+      std::string name;
+      bool changing = false;        // the waiting or latest edit reaches it
+      std::vector<float> peaks;     // 0..1, a column each from `from` to now
+      std::vector<float> again;     // from now on: the bar before, which is what plays if nothing changes
+      std::vector<Blip> notes;
+   };
+   struct Lanes
+   {
+      double from = 0.0, now = 0.0, to = 0.0, beatsPerBar = 4.0;
+      int columns = 0;              // across from..to
+      double change = -1.0;         // beat a waiting edit lands on; -1: none in sight
+      std::string changeSays;
+      std::vector<Lane> lanes;
+   };
+   Lanes ReadLanes();
+
    void DrawScreen();                        // LiveScreen.cpp
 }

@@ -106,3 +106,25 @@ Headless captures: [change waiting](shots/1-change-waiting.jpg), [change landed]
 Sample-accurate edits, a network stream, plugins in the offline measures, several people editing at once.
 
 Every bar also gets a score with what was played, heard and seen: [SCORE.md](SCORE.md).
+
+## When there is no picture
+
+A patch with only code and sound gets waveforms in the middle of the screen instead of an empty stage: one lane an
+instrument (numbered when two share a name), on the beat grid, with the playhead two thirds across.
+
+- **Left of the playhead:** each instrument's real output, with its notes (higher note, higher mark).
+- **Right of it:** outlines of the bar before, labelled as what plays if nothing changes. It is not a prediction
+  from the code.
+- **A waiting change:** its lanes are marked "about to change", and from the beat it lands on they are left empty.
+  That sound does not exist yet and is not drawn. Rendering it ahead would need a second engine running beside
+  the live one, which was not built.
+- **After it lands:** the lane stays coloured for two bars and the sound fills in as it plays.
+
+Each lane is scaled to its own loudest moment, so lanes do not compare in loudness. Lanes show an instrument
+before the effects after it, and silent parts are hidden. At most 6 lanes. Tested with three code-synth parts on
+Linux with a silent audio backend; not tested with samplers, drum kits, plug-ins, recorded audio, more than 6
+parts, macOS or Windows.
+
+![A change on its way](shots/6-no-picture-change-coming.jpg)
+![After it landed](shots/7-no-picture-changed.jpg)
+

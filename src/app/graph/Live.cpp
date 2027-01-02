@@ -5,6 +5,7 @@
 #include "audio/AudioEngine.h"
 #include "audio/AudioFileWriter.h"
 #include "audio/NoteTap.h"
+#include "audio/PartTap.h"
 #include "core/AudioSummary.h"
 #include "core/Transport.h"
 
@@ -70,6 +71,7 @@ namespace app::live
          bool on;
       };
       std::deque<Raw> sRaw;
+      std::deque<Raw> sShown;                // the last few bars of notes, for the lanes
       std::deque<score::Bar> sBars;
       std::vector<score::Frame> sFrames;
       uint64_t sNotesRead = 0;
@@ -135,9 +137,12 @@ namespace app::live
             if (s.seq.load(std::memory_order_acquire) != sNotesRead + 1)
                break;   // still being written: next frame
             sRaw.push_back({ s.queue.load(), s.beat.load(), s.note.load(), s.voice.load(), s.velocity.load(), s.on.load() });
+            sShown.push_back(sRaw.back());
          }
          while (sRaw.size() > NoteTap::kSlots)
             sRaw.pop_front();
+         while (!sShown.empty() && (sShown.size() > NoteTap::kSlots || sShown.front().beat < Transport::Instance().Beats() - BarBeats() * 4.0))
+            sShown.pop_front();
       }
 
       // The output picture made small on the GPU and read back, cheap enough to do thirty times a second.
@@ -180,7 +185,17 @@ namespace app::live
          return true;
       }
 
-      // Which node plays into each note queue, by title.
+      // A node's title, numbered when several share it ("field synth 2").
+      std::string PartName(const GraphNode& gn)
+      {
+         const std::string title = NodeTitle(gn);
+         int before = 0;
+         for (const GraphNode& other : gNodes)
+            before += other.index < gn.index && NodeTitle(other) == title ? 1 : 0;
+         return before > 0 ? title + " " + std::to_string(before + 1) : title;
+      }
+
+      // Which node plays into each note queue, by name.
       std::map<const void*, std::string> Voices()
       {
          std::map<const void*, std::string> out;
@@ -197,7 +212,7 @@ namespace app::live
                continue;
             for (int slot = 0; slot < AudioNode::kMaxNoteOutSlots; slot++)
                if (const NoteEventQueue* q = a->NoteOutbox(slot))
-                  out[q] = NodeTitle(gn);
+                  out[q] = PartName(gn);
          }
          return out;
       }
@@ -406,7 +421,7 @@ namespace app::live
             const bool code = it->first[0] == 's';
             if (code || q.edit.node.empty())
             {
-               q.edit.node = NodeTitle(*gn) + (code ? "" : "." + name);
+               q.edit.node = PartName(*gn) + (code ? "" : "." + name);
                // Saved text keeps its line breaks escaped; the screen shows lines.
                std::string old = it->second;
                for (size_t at = 0; (at = old.find("\\n", at)) != std::string::npos; at++)
@@ -812,6 +827,117 @@ namespace app::live
 
    bool ScreenShown() { return sScreen; }
    const Sensed& AgentSensed() { return sSensed; }
+
+   namespace
+   {
+      // Whether sound or notes get from one node to another along the cables.
+      bool Reaches(const INode* from, const INode* to, int depth = 0)
+      {
+         if (from == to)
+            return true;
+         if (to == nullptr || depth > (int)tok::live_edits_kept)
+            return false;
+         INode* node = const_cast<INode*>(to);
+         for (int slot = 0; slot < kMaxAudioSlots; slot++)
+            if (AudioCable* c = node->AudioInputSlot(slot); c != nullptr && c->IsConnected() && Reaches(from, c->GetSource(), depth + 1))
+               return true;
+         for (int slot = 0; slot < kMaxNoteSlots; slot++)
+            if (NoteCable* c = node->NoteInputSlot(slot); c != nullptr && c->IsConnected() && Reaches(from, c->GetSource(), depth + 1))
+               return true;
+         return false;
+      }
+   }
+
+   Lanes ReadLanes()
+   {
+      Lanes out;
+      const Transport& t = Transport::Instance();
+      out.beatsPerBar = BarBeats();
+      out.now = t.Beats();
+      out.from = out.now - out.beatsPerBar * (double)tok::live_bars_back;
+      out.to = out.now + out.beatsPerBar;
+      const double step = 1.0 / PartTap::kSlotsPerBeat;
+      out.columns = (int)std::lround((out.to - out.from) / step);
+
+      // The edit whose nodes get marked: the one waiting, else the one that just landed.
+      const Queued* edit = !sQueue.empty() ? &sQueue.front() : nullptr;
+      if (edit == nullptr && !sDone.empty() && out.now - sDone.back().edit.appliedBeat < out.beatsPerBar * 2.0)
+         edit = &sDone.back();
+      std::vector<const INode*> touched;
+      if (edit != nullptr)
+      {
+         for (const json& call : edit->calls)
+         {
+            const json p = call.value("params", json::object());
+            std::string error;
+            const int index = api::ResolveNode(p.contains("index") ? p["index"] : p.value("node", json()), error);
+            if (const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index))
+               touched.push_back(gn->node.get());
+         }
+         out.changeSays = edit->edit.label;
+         if (!sQueue.empty() && !sPaused)
+            out.change = edit->edit.target;
+      }
+
+      const int64_t first = (int64_t)std::floor(out.from / step);
+      const int64_t nowSlot = (int64_t)std::floor(out.now / step);
+      const int64_t bar = (int64_t)std::lround(out.beatsPerBar / step);
+      for (int i = 0; i < PartTap::kParts; i++)
+      {
+         const PartTap::Part& part = PartTap::gParts[i];
+         const AudioNode* audio = part.node.load();
+         if (audio == nullptr)
+            continue;
+         const GraphNode* owner = nullptr;
+         for (const GraphNode& gn : gNodes)
+         {
+            AudioNode* a = nullptr;
+            if (auto* s = dynamic_cast<IAudioSource*>(gn.node.get()))
+               a = s->GetAudioNode();
+            else if (auto* s2 = dynamic_cast<INoteSource*>(gn.node.get()))
+               a = s2->GetAudioNode();
+            if (a == nullptr)
+               a = gn.node->AudioNodeForNotePorts();
+            if (a == audio)
+            {
+               owner = &gn;
+               break;
+            }
+         }
+         if (owner == nullptr)
+            continue;
+         Lane lane;
+         lane.name = PartName(*owner);
+         for (const INode* node : touched)
+            lane.changing = lane.changing || Reaches(node, owner->node.get()) || Reaches(owner->node.get(), node);
+         bool sounds = false;
+         for (int64_t s = first; s < first + out.columns; s++)
+         {
+            const float peak = std::min(1.0f, PartTap::Read(i, s <= nowSlot ? s : s - bar));
+            (s <= nowSlot ? lane.peaks : lane.again).push_back(peak);
+            sounds = sounds || peak > 0.001f;
+         }
+         std::map<int, size_t> open;
+         for (const Raw& e : sShown)
+         {
+            bool mine = false;
+            for (const auto& q : part.queues)
+               mine = mine || (e.queue != nullptr && q.load() == e.queue);
+            if (!mine)
+               continue;
+            if (e.on && e.beat >= out.from)
+            {
+               open[e.voice] = lane.notes.size();
+               lane.notes.push_back({ e.beat, 0.0, e.pitch });
+            }
+            else if (!e.on && open.count(e.voice))
+               lane.notes[open[e.voice]].length = e.beat - lane.notes[open[e.voice]].beat, open.erase(e.voice);
+         }
+         if (sounds || !lane.notes.empty())
+            out.lanes.push_back(std::move(lane));
+      }
+      return out;
+   }
    const score::Bar* LastBar() { return sBars.empty() ? nullptr : &sBars.back(); }
    void ShowScreen(bool on) { sScreen = on; }
 
