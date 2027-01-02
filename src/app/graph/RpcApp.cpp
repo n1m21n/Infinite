@@ -199,6 +199,8 @@ namespace app
             Number("gridSize", &gGridSnap, 5.0f, 100.0f, SaveWorkspaceSettings),
             Number("zoomSensitivity", &gZoomSensitivity, 0.05f, 1.5f, SaveWorkspaceSettings),
             Toggle("pointerEmulation", &gPointerEmulation, SaveWorkspaceSettings),
+            Toggle("nodeDock", &gNodeDockEnabled, SaveWorkspaceSettings),
+            Number("nodeDockGroups", &gNodeDockGroups, 0, 31, SaveWorkspaceSettings),
             Toggle("minimap", &gMinimapEnabled, SaveWorkspaceSettings),
             Number("minimapCorner", &gMinimapCorner, 0, 3, SaveWorkspaceSettings),
             Number("minimapSize", &gMinimapSize, 120.0f, 360.0f, SaveWorkspaceSettings),

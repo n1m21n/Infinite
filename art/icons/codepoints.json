@@ -168,5 +168,7 @@
  "content-move": 59814,
  "expand": 59815,
  "flow": 59816,
- "pattern-stamp": 59817
+ "pattern-stamp": 59817,
+ "group-image": 59818,
+ "group-utility": 59819
 }

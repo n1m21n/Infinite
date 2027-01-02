@@ -26,7 +26,7 @@ namespace app
          case 1: origin = ImVec2(gGraphScreenTL.x + gGraphScreenSize.x - w - pad,
                                  gGraphScreenTL.y + pad); break;
          case 2: origin = ImVec2(gGraphScreenTL.x + pad,
-                                 gGraphScreenTL.y + gGraphScreenSize.y - h - pad); break;
+                                 gGraphScreenTL.y + gGraphScreenSize.y - h - pad - NodeDockLift()); break;   // above the node dock
          default: origin = ImVec2(gGraphScreenTL.x + gGraphScreenSize.x - w - pad,
                                   gGraphScreenTL.y + gGraphScreenSize.y - h - pad); break;
       }
@@ -73,7 +73,7 @@ namespace app
 
       // Own transparent overlay window (drawn while the editor is suspended): has its own draw list so
       // imgui-node-editor's splitter never overwrites or clips it, while every popup and menu still renders above it.
-      if (gGraphScreenSize.x < w + pad || gGraphScreenSize.y < h + pad)
+      if (gGraphScreenSize.x < w + pad || gGraphScreenSize.y < h + pad + (gMinimapCorner == 2 ? NodeDockLift() : 0.0f))
          return;
       if (!PanelFrame::BeginOverlay("##minimap_overlay", origin, ImVec2(w, h)))
          return;

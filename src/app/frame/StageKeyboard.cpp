@@ -1064,6 +1064,8 @@ void DrawKeyboard(FrameCtx& fc)
       ed::Suspend();
 
       DrawMinimap();
+      if (!fc.viewFill)
+         DrawNodeDock();
       DrawFind();
       DrawCookOverlay();
       DrawNotices();

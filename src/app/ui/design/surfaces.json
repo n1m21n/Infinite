@@ -1,6 +1,17 @@
 {
  "_doc": "Per-surface semantic sizes (owner rule A1, 2026-11-24): a thing's own width, height, radius, stroke, count, ratio or limit, named for what it is; tok::<surface>_<name>. surface = float, surface_i = int, surface_d = double (the literal's own C++ type). Written by tools/design/size_migrate.py; edit values here.",
  "surface": {
+  "node_dock": {
+   "own_size": {
+    "tile": 34.0,
+    "list_col_w": 190.0,
+    "list_max_h": 520.0,
+    "shadow_rings": 10.0
+   },
+   "ratio": {
+    "sheen_h_ratio": 0.5
+   }
+  },
   "action_button": {
    "own_size": {
     "glyph_box": 14.0,
@@ -3367,6 +3378,19 @@
   }
  },
  "surface_i": {
+  "node_dock": {
+   "off_scale": {
+    "fill_alpha": 252,
+    "highlight_white": 255,
+    "sheen_alpha_dark": 14,
+    "sheen_alpha_light": 90,
+    "rim_alpha_dark": 30,
+    "rim_alpha_light": 160,
+    "border_alpha": 120,
+    "shadow_alpha": 7,
+    "shadow_alpha_light": 2
+   }
+  },
   "colour_dropper": {
    "own_size": {
     "grid": 11
