@@ -142,12 +142,12 @@ namespace Terrain
 #endif
 
       // The frontier of the flood: lowest first, ties by point index. The levels
-      // taken from it only climb, so a radix heap gives the same order as a
-      // binary heap with far less moving about.
+      // taken from it only climb, so a compact 64-bucket radix heap gives the
+      // same order as a binary heap while staying L1-resident.
       class Climb
       {
       public:
-         static uint64_t Key(float h, int i)
+         static inline uint64_t Key(float h, int i)
          {
             uint32_t b;
             const float v = h + 0.0f;   // -0 sorts as 0
@@ -157,34 +157,53 @@ namespace Terrain
          }
          void Clear()
          {
-            for (auto& b : mBucket)
-               b.clear();
+            uint64_t u = mUsed;
+            while (u)
+            {
+               const int k = LowBit(u);
+               u &= u - 1;
+               mBucket[k].clear();
+            }
             mUsed = 0;
             mLast = 0;
          }
-         bool Empty() const { return mUsed == 0; }
+         inline bool Empty() const { return mUsed == 0; }
          // Always above the last key taken: keys are unique and levels climb.
-         void Push(uint64_t key)
+         inline void Push(uint64_t key)
          {
             const int k = HighBit(key ^ mLast);
-            if (!(mUsed >> k & 1))
-               mUsed |= 1ull << k, mLow[k] = key;
-            else
-               mLow[k] = std::min(mLow[k], key);
+            const uint64_t bit = 1ull << k;
+            if (!(mUsed & bit))
+               mUsed |= bit, mLow[k] = key;
+            else if (key < mLow[k])
+               mLow[k] = key;
             mBucket[k].push_back(key);
          }
          // The lowest key, left where it is: a later push may still go under it.
-         uint64_t Top() const { return mLow[LowBit(mUsed)]; }
-         void Pop()
+         inline uint64_t Top() const { return mLow[LowBit(mUsed)]; }
+         inline uint64_t Pop()
          {
             const int k = LowBit(mUsed);
             mUsed &= ~(1ull << k);
-            mLast = mLow[k];
-            mMove.swap(mBucket[k]);
-            for (uint64_t key : mMove)
-               if (key != mLast)
+            const uint64_t best = mLow[k];
+            mLast = best;
+            auto& bk = mBucket[k];
+            if (bk.size() == 1)
+            {
+               bk.clear();
+               return best;
+            }
+            mMove.swap(bk);
+            const uint64_t* __restrict ptr = mMove.data();
+            const size_t sz = mMove.size();
+            for (size_t idx = 0; idx < sz; ++idx)
+            {
+               const uint64_t key = ptr[idx];
+               if (key != best)
                   Push(key);
+            }
             mMove.clear();
+            return best;
          }
 
       private:
@@ -204,9 +223,9 @@ namespace Terrain
          Climb open;
 
          Water(int side, float size)
-            : n(side), cell(size / (float)(side - 1)), to((size_t)side * side), area((size_t)side * side), seen((size_t)side * side)
+            : n(side), cell(size / (float)(side - 1)), order((size_t)side * side), to((size_t)side * side),
+              pool((size_t)side * side), area((size_t)side * side), seen((size_t)side * side)
          {
-            order.reserve((size_t)side * side);
          }
 
          bool Edge(int i) const { const int x = i % n, y = i / n; return x == 0 || y == 0 || x == n - 1 || y == n - 1; }
@@ -215,14 +234,15 @@ namespace Terrain
          // the outlet, and leaves the points in climbing order.
          void Fill(std::vector<float>& h, float hair)
          {
-            pool.clear();
-            size_t head = 0;
-            std::memset(seen.data(), 0, seen.size());
-            order.clear();
+            const size_t total = h.size();
+            size_t head = 0, tail = 0, ordCount = 0;
+            std::memset(seen.data(), 0, total);
             open.Clear();
 
             float* __restrict hp = h.data();
             unsigned char* __restrict sp = seen.data();
+            int* __restrict ordOut = order.data();
+            int* __restrict poolPtr = pool.data();
             const int off[8] = { 1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1 };
             const bool isPow2 = (n & (n - 1)) == 0;
             const int mask = n - 1;
@@ -232,40 +252,62 @@ namespace Terrain
                for (int e : { i, (n - 1) * n + i, i * n, i * n + n - 1 })
                   if (!sp[e])
                      sp[e] = 1, open.Push(Climb::Key(hp[e], e));
-            while (head < pool.size() || !open.Empty())
+
+            while (head < tail || !open.Empty())
             {
                int i;
-               if (head < pool.size() && (open.Empty() || hp[pool[head]] <= hp[(uint32_t)open.Top()]))
-                  i = pool[head++];
-               else
-                  i = (int)(uint32_t)open.Top(), open.Pop();
-               if (head == pool.size())
-                  pool.clear(), head = 0;
-               order.push_back(i);
-               const float brim = hp[i] + hair;
-               auto visit = [&](int j) {
-                  if (sp[j])
-                     return;
-                  sp[j] = 1;
-                  if (hp[j] <= brim)
-                     hp[j] = brim, pool.push_back(j);
+               if (head < tail)
+               {
+                  if (open.Empty() || hp[poolPtr[head]] <= hp[(uint32_t)open.Top()])
+                     i = poolPtr[head++];
                   else
-                     open.Push(Climb::Key(hp[j], j));
-               };
+                     i = (int)(uint32_t)open.Pop();
+                  if (head == tail)
+                     head = tail = 0;
+               }
+               else
+               {
+                  i = (int)(uint32_t)open.Pop();
+               }
+
+               ordOut[ordCount++] = i;
+               const float brim = hp[i] + hair;
                const int x = isPow2 ? (i & mask) : (i % n);
                const int y = isPow2 ? (i >> shift) : (i / n);
                if (x > 0 && y > 0 && x < n - 1 && y < n - 1)
                {
                   for (int k = 0; k < 8; k++)
-                     visit(i + off[k]);
+                  {
+                     const int j = i + off[k];
+                     if (!sp[j])
+                     {
+                        sp[j] = 1;
+                        if (hp[j] <= brim)
+                           hp[j] = brim, poolPtr[tail++] = j;
+                        else
+                           open.Push(Climb::Key(hp[j], j));
+                     }
+                  }
                }
                else
+               {
                   for (int k = 0; k < 8; k++)
                   {
                      const int nx = x + kDx[k], ny = y + kDy[k];
                      if (nx >= 0 && ny >= 0 && nx < n && ny < n)
-                        visit(ny * n + nx);
+                     {
+                        const int j = ny * n + nx;
+                        if (!sp[j])
+                        {
+                           sp[j] = 1;
+                           if (hp[j] <= brim)
+                              hp[j] = brim, poolPtr[tail++] = j;
+                           else
+                              open.Push(Climb::Key(hp[j], j));
+                        }
+                     }
                   }
+               }
             }
          }
 
@@ -276,9 +318,6 @@ namespace Terrain
             const float* __restrict hp = h.data();
             int* __restrict top = to.data();
             const int off[8] = { 1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1 };
-            constexpr float kInvDiag = 1.0f / kDiagonal;
-            const float invD[8] = { 1.0f, 1.0f, 1.0f, 1.0f, kInvDiag, kInvDiag, kInvDiag, kInvDiag };
-            constexpr float kLuckStep = 0.25f / 15.0f;
 
             Rows(n, [&](int y) {
                const int rowBase = y * n;
