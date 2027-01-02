@@ -51,14 +51,16 @@ public:
    void Prepare(double sampleRate, float lookaheadMs)
    {
       mWindow = std::max(2, (int)std::ceil(lookaheadMs * 0.001 * sampleRate) + 1);
+      mInvWindow = 1.0 / (double)mWindow;
       mLatency = (mWindow - 1) + kTpLag;
       int size = 1;
-      while (size < std::max(mLatency + 1, std::max(kTpTaps, mWindow)))
+      while (size < std::max(mLatency + 1, std::max(kTpTaps, mWindow + 1)))
          size <<= 1;
       mMask = (unsigned)size - 1;
       for (int ch = 0; ch < kMaxChannels; ch++)
          mHistory[ch].assign((size_t)size, 0.0f);
-      mHoldIn.assign((size_t)size, 1.0f);
+      mDeqIdx.assign((size_t)size, 0u);
+      mDeqVal.assign((size_t)size, 1.0f);
       mEnvelope.assign((size_t)size, 1.0f);
       BuildCoefficients();
       Reset();
@@ -71,8 +73,12 @@ public:
          std::fill(mHistory[ch].begin(), mHistory[ch].end(), 0.0f);
          mPrevInterval[ch] = 0.0f;
       }
-      std::fill(mHoldIn.begin(), mHoldIn.end(), 1.0f);
+      mDeqHead = 0;
+      mDeqTail = 0;
       std::fill(mEnvelope.begin(), mEnvelope.end(), 1.0f);
+      mEnvRunSum = (double)mWindow;
+      mEnvEpochSum = 0.0;
+      mEnvEpochCount = 0;
       mEnv = 1.0f;
       mGain = 1.0f;
       mPos = 0;
@@ -114,24 +120,39 @@ public:
          mPrevInterval[ch] = interval;
       }
 
-      mHoldIn[pos & m] = (level > ceiling && level > 1.0e-9f) ? ceiling / level : 1.0f;
+      const float holdIn = (level > ceiling && level > 1.0e-9f) ? ceiling / level : 1.0f;
 
-      float hold = 1.0f;
-      for (int i = 0; i < mWindow; i++)
-         hold = std::min(hold, mHoldIn[(pos - (unsigned)i) & m]);
+      // O(1) amortized sliding-window minimum over the last mWindow holdIn values.
+      // Monotonic deque stored in pre-sized power-of-2 ring buffers (zero allocation).
+      unsigned* __restrict deqIdx = mDeqIdx.data();
+      float* __restrict deqVal = mDeqVal.data();
+      if (mDeqHead != mDeqTail && (pos - deqIdx[mDeqHead & m]) >= (unsigned)mWindow)
+         mDeqHead++;
+      while (mDeqHead != mDeqTail && deqVal[(mDeqTail - 1) & m] >= holdIn)
+         mDeqTail--;
+      deqIdx[mDeqTail & m] = pos;
+      deqVal[mDeqTail & m] = holdIn;
+      mDeqTail++;
+      const float hold = deqVal[mDeqHead & m];
 
       if (hold < mEnv)
          mEnv = hold;
       else
          mEnv = hold + (mEnv - hold) * releaseCoeff;
-      mEnvelope[pos & m] = mEnv;
 
-      // Summed afresh every frame (W adds) rather than as a running sum, so
-      // there is no accumulated rounding drift over a long session.
-      double sum = 0.0;
-      for (int i = 0; i < mWindow; i++)
-         sum += mEnvelope[(pos - (unsigned)i) & m];
-      mGain = (float)(sum / (double)mWindow);
+      // O(1) worst-case drift-free boxcar average over the last mWindow mEnv values:
+      // double running sum refreshed every mWindow frames from a pure-addition epoch sum.
+      const float oldEnv = mEnvelope[(pos - (unsigned)mWindow) & m];
+      mEnvelope[pos & m] = mEnv;
+      mEnvRunSum += (double)mEnv - (double)oldEnv;
+      mEnvEpochSum += (double)mEnv;
+      if (++mEnvEpochCount == mWindow)
+      {
+         mEnvRunSum = mEnvEpochSum;
+         mEnvEpochSum = 0.0;
+         mEnvEpochCount = 0;
+      }
+      mGain = (float)(mEnvRunSum * mInvWindow);
 
       const unsigned outPos = (pos - (unsigned)mLatency) & m;
       for (int ch = 0; ch < numChannels; ch++)
@@ -181,13 +202,20 @@ private:
    }
 
    int mWindow = 2;
+   double mInvWindow = 0.5;
    int mLatency = 1 + kTpLag;
    unsigned mMask = 0;
    unsigned mPos = 0;
 
    std::vector<float> mHistory[kMaxChannels]; // input history; also the audio delay line
-   std::vector<float> mHoldIn;                // t[k]
+   std::vector<unsigned> mDeqIdx;             // monotonic deque indices for O(1) min
+   std::vector<float> mDeqVal;                // monotonic deque values for O(1) min
+   unsigned mDeqHead = 0;
+   unsigned mDeqTail = 0;
    std::vector<float> mEnvelope;              // e[n]
+   double mEnvRunSum = 2.0;                   // O(1) running sum
+   double mEnvEpochSum = 0.0;                 // fresh epoch sum (swapped every mWindow frames)
+   int mEnvEpochCount = 0;
    float mPrevInterval[kMaxChannels] = {};
    float mCoef[kTpPhases][kTpTaps] = {};
    float mEnv = 1.0f;
