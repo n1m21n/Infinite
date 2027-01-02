@@ -228,16 +228,17 @@ namespace SpatialMaster
          mDeqTail++;
          const float wmin = mDeqVal[mDeqHead & m];
 
-         if (wmin < mEnvCur)
-            mEnvCur = wmin;
+         if ((double)wmin < mEnvCur)
+            mEnvCur = (double)wmin;
          else
-            mEnvCur += mRel * (wmin - mEnvCur);
+            mEnvCur += (double)mRel * ((double)wmin - mEnvCur);
 
          // O(1) worst-case drift-free boxcar average over the last mLook env values.
+         const float envF = (float)mEnvCur;
          const float old = mEnv[(mPos - (unsigned)mLook) & m];
-         mEnv[mPos & m] = mEnvCur;
-         mEnvSum += (double)mEnvCur - (double)old;
-         mEnvEpochSum += (double)mEnvCur;
+         mEnv[mPos & m] = envF;
+         mEnvSum += (double)envF - (double)old;
+         mEnvEpochSum += (double)envF;
          if (++mEnvEpochCount == mLook)
          {
             mEnvSum = mEnvEpochSum;
@@ -263,7 +264,7 @@ namespace SpatialMaster
       unsigned mDeqHead = 0, mDeqTail = 0;
       float mEnv[kRing] = {};
       float mX[2][3] = {};
-      float mEnvCur = 1.0f;
+      double mEnvCur = 1.0;
       double mEnvSum = 64.0, mEnvEpochSum = 0.0;
       int mEnvEpochCount = 0;
       float mBlockTp = 0.0f, mMinGain = 1.0f, mLastRedDb = 0.0f;

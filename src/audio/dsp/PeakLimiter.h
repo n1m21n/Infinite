@@ -147,17 +147,18 @@ public:
       mDeqTail++;
       const float hold = deqVal[mDeqHead & m];
 
-      if (hold < mEnv)
-         mEnv = hold;
+      if ((double)hold < mEnv)
+         mEnv = (double)hold;
       else
-         mEnv = hold + (mEnv - hold) * releaseCoeff;
+         mEnv = (double)hold + (mEnv - (double)hold) * (double)releaseCoeff;
 
       // O(1) worst-case drift-free boxcar average over the last mWindow mEnv values:
       // double running sum refreshed every mWindow frames from a pure-addition epoch sum.
+      const float envF = (float)mEnv;
       const float oldEnv = mEnvelope[(pos - (unsigned)mWindow) & m];
-      mEnvelope[pos & m] = mEnv;
-      mEnvRunSum += (double)mEnv - (double)oldEnv;
-      mEnvEpochSum += (double)mEnv;
+      mEnvelope[pos & m] = envF;
+      mEnvRunSum += (double)envF - (double)oldEnv;
+      mEnvEpochSum += (double)envF;
       if (++mEnvEpochCount == mWindow)
       {
          mEnvRunSum = mEnvEpochSum;
@@ -247,6 +248,6 @@ private:
    int mEnvEpochCount = 0;
    float mPrevInterval[kMaxChannels] = {};
    float mCoef[kTpPhases][kTpTaps] = {};
-   float mEnv = 1.0f;
+   double mEnv = 1.0;
    float mGain = 1.0f;
 };
