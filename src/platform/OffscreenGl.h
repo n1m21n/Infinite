@@ -12,6 +12,10 @@ namespace Platform
    bool MakeListingGl(const char*& why);
    // The same job on Linux and Windows needs no driver at all: every OpenGL function answers, and does nothing.
    void* PretendGlProc(const char* name);
+   // glad loader for a dormant plugin engine (app/PluginGraphics.h): every call does nothing and no
+   // object is ever handed out, so a texture or shader asked for early is asked for again once there
+   // are graphics. Not used on macOS, where GL is linked directly and does nothing with no context.
+   void* DormantGlProc(const char* name);
    // Looks up an OpenGL function; for the loader on Linux.
    void* OffscreenGlProc(const char* name);
 }

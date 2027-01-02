@@ -21,14 +21,23 @@ void ChorusKernel::PushParams(const AudioEffectNode& node, double sampleRate)
 void ChorusKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 2));
-   const int taps = mTaps.load(std::memory_order_relaxed);
+   const int modeTarget = (mTaps.load(std::memory_order_relaxed) << 1) |
+                          (mAnalog.load(std::memory_order_relaxed) != 0 ? 1 : 0);
    const bool sync = mSync.load(std::memory_order_relaxed) != 0;
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
-   const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
    const float lineCapacityMs = kMaxDelayMs - 4.0f;
 
    for (int i = 0; i < out.numFrames; i++)
    {
+      if (mSwitch.Tick(modeTarget))
+         for (int k = 0; k < 2; k++)
+         {
+            mFilterL[k].Reset();
+            mFilterR[k].Reset();
+         }
+      const int taps = mSwitch.Active() >> 1;
+      const bool analog = (mSwitch.Active() & 1) != 0;
+
       float delayMs = mMailbox.SmoothedValue(kDelayMs);
       if (!mDelaySlewInit)
       {
@@ -110,9 +119,9 @@ void ChorusKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
          mLineR.Write(inR + wetR * feedback);
       }
 
-      out.channels[0][i] = wetL;
+      out.channels[0][i] = wetL * mSwitch.Gain();
       if (numChannels >= 2)
-         out.channels[1][i] = wetR;
+         out.channels[1][i] = wetR * mSwitch.Gain();
       for (int ch = 2; ch < out.numChannels; ch++)
          out.channels[ch][i] = 0.0f;
    }

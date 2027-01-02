@@ -795,8 +795,8 @@ expr <dst> <param|key> <expression>        glob <name> <expression>
   `art/prism/gen_prism.py` is the easiest way to iterate.
 - **A missing key is today's default.** Leave out what you do not change: modulators get fps-independent
   maths and seeded S&H, samplers play at the right pitch on every device rate, and so on. Only a node with
-  a `flags` line, in a file with no `rev 3` line, loads as a patch the GUI saved before those fixes; if
-  you write `flags` (to bypass a node), put `rev 3` on the line after the header. LFO/Random
+  a `flags` line, in a file with no `rev 4` line, loads as a patch the GUI saved before those fixes; if
+  you write `flags` (to bypass a node), put `rev 4` on the line after the header. LFO/Random
   `i rateMode`: 1 synced to `f rateBeats`, 2 `f rateHz`. LFO `i phaseMode`: 0 transport, 1 free,
   2 retrigger (`trig` input).
   Always write `f seed <n>` on Random and on an S&H LFO: without it the seed is the session's next
@@ -952,12 +952,12 @@ R"AISKILL(| `HDRI` | none | out:environment | 61 | bypass |
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Audio Filter` | audio:audio | out:audio | 11 | bypass |
-| `Bitcrush` | audio:audio | out:audio | 5 | bypass |
+| `Audio Filter` | audio:audio | out:audio | 12 | bypass |
+| `Bitcrush` | audio:audio | out:audio | 6 | bypass |
 | `Chorus` | audio:audio | out:audio | 10 | bypass |
 | `Convolution Reverb` | audio:audio | out:audio | 8 | bypass |
 | `Cycle Shaper` | audio:audio | out:audio | 5 | bypass |
-| `Delay` | audio:audio | out:audio | 14 | bypass |
+| `Delay` | audio:audio | out:audio | 15 | bypass |
 | `Drive` | audio:audio | out:audio | 6 | bypass |
 | `Dynamics` | audio:audio, sidechain:audio | out:audio | 11 |  |
 | `EQ` | audio:audio | out:audio | 28 | bypass |
@@ -967,7 +967,7 @@ R"AISKILL(| `HDRI` | none | out:environment | 61 | bypass |
 | `Frequency Shifter` | audio:audio | out:audio | 6 | bypass |
 | `Key-Snap` | audio:audio | out:audio | 6 | bypass |
 | `Limiter` | audio:audio | out:audio | 5 | bypass |
-| `Phaser` | audio:audio | out:audio | 9 | bypass |
+| `Phaser` | audio:audio | out:audio | 10 | bypass |
 | `Pitch Shifter` | audio:audio | out:audio | 5 | bypass |
 | `Plugin` | in:audio | out:audio | 8 | bypass |
 | `Resonator Bank` | audio:audio | out:audio | 9 | bypass |

@@ -730,6 +730,8 @@ namespace DspMath
       {
          std::fill(std::begin(buffer), std::end(buffer), 0.0f);
          writePos = 0;
+         apState = 0.0f;
+         tunedFreq = -1.0f;
       }
 
       // freqHz sets the comb spacing (delay = 1/freqHz); feedbackAmount is
@@ -739,8 +741,60 @@ namespace DspMath
       {
          const float clampedFreq = std::clamp(freqHz, 20.0f, (float)(sampleRate * 0.5));
          delaySamples = std::clamp((int)std::lround(sampleRate / clampedFreq), 1, kMaxDelay - 1);
+         tunedFreq = -1.0f; // delaySamples no longer belongs to SetParamsTuned
          const float g = std::clamp(feedbackAmount, 0.0f, 0.995f);
          feedback = negativePolarity ? -g : g;
+      }
+
+      // The tuned form: SetParams rounds the loop to whole samples, which put
+      // a 7 kHz comb at 6857 Hz at 48 kHz and 7350 Hz at 44.1. Here a
+      // first-order allpass supplies the fraction, set so its delay is exact
+      // at the comb's first peak (freqHz, or freqHz / 2 for the negative
+      // comb). Its magnitude is flat, so the ring is not damped. It is run as
+      // a rotation of (input, state): that form cannot gain energy while the
+      // coefficient moves, where the one-multiply form reached 1e21 under a
+      // fast sweep at full resonance.
+      static void TunedDelay(float freqHz, bool negativePolarity, double sampleRate, int& whole, float& coeff)
+      {
+         const double freq = std::clamp((double)freqHz, 20.0, sampleRate * 0.48);
+         const double total = sampleRate / freq;
+         whole = std::clamp((int)std::floor(total - 0.1), 2, kMaxDelay - 1);
+         const double frac = std::max(0.05, total - (double)whole);
+         const double w = (negativePolarity ? 1.0 : 2.0) * M_PI * freq / sampleRate;
+         coeff = (float)(std::sin(0.5 * (1.0 - frac) * w) / std::sin(0.5 * (1.0 + frac) * w));
+      }
+
+      float apCoeff = 0.0f, apNorm = 1.0f, apState = 0.0f; // apNorm = sqrt(1 - apCoeff^2)
+      float tunedFreq = -1.0f; // the last TunedDelay inputs: its sines only on a change
+      double tunedRate = 0.0;
+      bool tunedNegative = false;
+
+      void SetParamsTuned(float freqHz, float feedbackAmount, bool negativePolarity, double sampleRate)
+      {
+         if (freqHz != tunedFreq || negativePolarity != tunedNegative || sampleRate != tunedRate)
+         {
+            tunedFreq = freqHz;
+            tunedNegative = negativePolarity;
+            tunedRate = sampleRate;
+            TunedDelay(freqHz, negativePolarity, sampleRate, delaySamples, apCoeff);
+            apNorm = std::sqrt(std::max(0.0f, 1.0f - apCoeff * apCoeff));
+         }
+         const float g = std::clamp(feedbackAmount, 0.0f, 0.995f);
+         feedback = negativePolarity ? -g : g;
+      }
+
+      float ProcessTuned(float in)
+      {
+         int readPos = writePos - delaySamples;
+         if (readPos < 0)
+            readPos += kMaxDelay;
+         const float delayed = buffer[readPos];
+         const float shifted = apCoeff * delayed + apNorm * apState;
+         apState = FlushDenormal(apNorm * delayed - apCoeff * apState);
+         const float out = in + feedback * shifted;
+         buffer[writePos] = out;
+         writePos = (writePos + 1 == kMaxDelay) ? 0 : writePos + 1;
+         return out;
       }
 
       float Process(float in)

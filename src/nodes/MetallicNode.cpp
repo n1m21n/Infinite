@@ -13,6 +13,7 @@
 #include "audio/NoteEventQueue.h"
 #include "audio/ParamMailbox.h"
 #include "audio/dsp/MetallicResonator.h"
+#include "audio/dsp/SwitchFade.h"
 
 namespace
 {
@@ -58,6 +59,8 @@ public:
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
    {
+      mSwitch.Prepare(sampleRate);
+      mSwitch.Reset();
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       mStealL.SetSampleRate(mSampleRate);
@@ -137,7 +140,9 @@ public:
       const int currentMaterial = mMaterial.load(std::memory_order_relaxed);
       const int currentOctave = mOctave.load(std::memory_order_relaxed);
       const int currentSemi = mSemi.load(std::memory_order_relaxed);
-      const int currentFilterType = mFilterType.load(std::memory_order_relaxed);
+      // A filter type changed under a ringing note is faded across.
+      const int wantedFilterType = mFilterType.load(std::memory_order_relaxed);
+      int currentFilterType = mSwitch.Primed() ? mSwitch.Active() : wantedFilterType;
       bool manualStrikePending = mManualStrikeTrigger.exchange(0, std::memory_order_acq_rel) != 0;
 
       const float tuningSemis = (float)(currentOctave * 12 + currentSemi);
@@ -294,6 +299,9 @@ public:
                mFilterR[stage].SetCutoff(cutoffHz, resQ);
             }
 
+            if (mSwitch.Tick(wantedFilterType))
+               currentFilterType = mSwitch.Active();
+
             float sL = mStealL.Next();
             float sR = mStealR.Next();
 
@@ -353,8 +361,8 @@ public:
                }
             }
 
-            sL *= masterVol;
-            sR *= masterVol;
+            sL *= masterVol * mSwitch.Gain();
+            sR *= masterVol * mSwitch.Gain();
             if (!std::isfinite(sL)) sL = 0.0f;
             if (!std::isfinite(sR)) sR = 0.0f;
 
@@ -432,6 +440,7 @@ private:
    std::atomic<int> mOctave{ 0 };
    std::atomic<int> mSemi{ 0 };
    std::atomic<int> mFilterType{ MetallicDsp::kFilterLP24 };
+   SwitchFade mSwitch;
    std::atomic<int> mManualStrikeTrigger{ 0 };
    std::atomic<int> mActiveVoiceCount{ 0 };
 };

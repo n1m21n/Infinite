@@ -55,6 +55,12 @@ public:
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
       mVoices.SetSampleRate(sampleRate);
+      for (int v = 0; v < kMaxVoices; v++)
+      {
+         mSteal[v].SetSampleRate(sampleRate);
+         mSteal[v].Reset();
+         mVoiceLast[v] = 0.0f;
+      }
       // Fast attack/release on the voice envelope to prevent click artifacts
       // on note trigger and on voice free. The kernel owns the sound's own
       // envelope: note-off only drops `gate`, and the voice envelope's release
@@ -230,6 +236,10 @@ public:
             if (evts[evtIdx].isNoteOn)
             {
                const int v = mVoices.NoteOn(evts[evtIdx].note, evts[evtIdx].velocity, evts[evtIdx].voiceId);
+               // A voice taken while it sounds has its state cleared below:
+               // let its last level fall away instead of stepping to it.
+               mSteal[v].Take(mVoiceLast[v]);
+               mVoiceLast[v] = 0.0f;
                mVoiceId[v] = evts[evtIdx].voiceId;
                mGateHeld[v] = true;
                mTailSamples[v] = -1;
@@ -289,7 +299,14 @@ public:
          for (int v = 0; v < mNumVoicesInUse; v++)
          {
             if (!mVoices.IsVoiceActive(v))
+            {
+               mVoiceLast[v] = 0.0f;
+               const float tail = mSteal[v].Next();
+               sampleAcc += tail;
+               if (polyOut && polyChans > 0)
+                  voiceLanes[v % polyChans] += tail;
                continue;
+            }
 
             Field::SampleRuntimeInput rin;
             rin.in = inVal;
@@ -315,7 +332,8 @@ public:
             const float kernelOut = Field::RunSampleProgram(*mActiveProgram, rin, regs);
             const float env = mVoices.EnvelopeAt(v).Process();
             const float vel = mVoices.VelocityAt(v);
-            const float voiceSample = kernelOut * env * vel;
+            mVoiceLast[v] = std::isfinite(kernelOut) ? kernelOut * env * vel : 0.0f;
+            const float voiceSample = kernelOut * env * vel + mSteal[v].Next();
             sampleAcc += voiceSample;
             if (polyOut && polyChans > 0)
                voiceLanes[v % polyChans] += voiceSample;
@@ -458,6 +476,8 @@ public:
 
 private:
    VoiceAllocator mVoices;
+   DspMath::StealFade mSteal[kMaxVoices];
+   float mVoiceLast[kMaxVoices] = {};
    int mVoiceId[kMaxVoices] = {};
    bool mGateHeld[kMaxVoices] = {};
 

@@ -4186,7 +4186,7 @@ float FilterVizDbToY(float db, float y0, float h);
 extern std::map<int, AudioSpectrumState> gAudioSpectrumCache;
 
 void ComputeFilterCurve(std::vector<float>& out, int numPoints, int type, float freq, float q, float gain,
-                           double sampleRate, float originX, float w);
+                           double sampleRate, float originX, float w, bool oldSound = false);
 
 void AddRateModeCells(AudioKnobRow& row, AudioEffectNode* n, const char* syncLabel,
                          float rateLo = 0.02f, float rateHi = 5.0f);

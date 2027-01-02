@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "IEffectKernel.h"
+#include "SwitchFade.h"
 #include "AnalogPrimitives.h"
 #include "audio/DspMath.h"
 #include "audio/MusicTime.h"
@@ -57,6 +58,7 @@ public:
    {
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
+      mSwitch.Prepare(sampleRate);
       Reset();
    }
 
@@ -68,6 +70,7 @@ public:
          mStagesR[i].Reset();
       }
       mPhase = 0.0;
+      mSwitch.Reset();
       mDriftLfo.Reset();
       mFbL = mFbR = 0.0f;
       mLastFcL = mLastFcR = -1.0f;
@@ -103,6 +106,8 @@ private:
    std::atomic<int> mSync { 0 };
    std::atomic<int> mRateDiv { MusicTime::kQuarter };
    std::atomic<int> mAnalog { 0 };
+   std::atomic<int> mOldSound { 0 };
+   SwitchFade mSwitch; // stage count and analog: (order << 1) | analog
 
    AllpassStage mStagesL[kMaxStages];
    AllpassStage mStagesR[kMaxStages];

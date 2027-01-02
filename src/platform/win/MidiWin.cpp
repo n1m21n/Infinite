@@ -517,8 +517,6 @@ namespace Platform
          return 0;
 
       const uint64_t w = gState.ringWrite.load(std::memory_order_acquire);
-      if (cursor == 0)
-         cursor = w; // fast-forward new consumers to the live edge
       if (w - cursor > kNoteRingCapacity)
          cursor = w - kNoteRingCapacity; // fell off the ring: drop what was missed
 

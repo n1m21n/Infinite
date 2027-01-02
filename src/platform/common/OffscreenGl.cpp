@@ -70,11 +70,35 @@ bool Platform::MakeListingGl(const char*&)
    return true;
 }
 
+namespace
+{
+   void PRETEND_GL DormantGen(int n, unsigned* out)
+   {
+      for (int i = 0; i < n; i++)
+         out[i] = 0;
+   }
+}
+
+void* Platform::DormantGlProc(const char* name)
+{
+   const auto is = [name](const char* s) { return std::strcmp(name, s) == 0; };
+   if (std::strncmp(name, "glGen", 5) == 0 && !is("glGenerateMipmap")) return (void*)DormantGen;
+   if (is("glCreateShader") || is("glCreateProgram")) return (void*)PretendNothing;
+   if (is("glGetString") || is("glGetStringi")) return (void*)PretendString;
+   if (is("glGetIntegerv")) return (void*)PretendGetInteger;
+   return (void*)PretendNothing;
+}
+
 #endif
 
 #if defined(__APPLE__)
 
 void* Platform::PretendGlProc(const char*)
+{
+   return nullptr;   // linked directly on macOS
+}
+
+void* Platform::DormantGlProc(const char*)
 {
    return nullptr;   // linked directly on macOS
 }

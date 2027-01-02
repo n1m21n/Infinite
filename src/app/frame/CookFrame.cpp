@@ -131,6 +131,13 @@ void RefreshParamDriverFlags()
       gn.hasExpressionParams = false;
       gn.hasPerfPanelParams = false;
       gn.hasGestureParams = false;
+      gn.hasHostParams = false;
+   }
+   // Host automation (HostSlots.cpp). A closed plugin window puts every node off screen.
+   for (const HostParamBinding& h : gHostParams)
+   {
+      if (GraphNode* target = FindNodeByUid(h.uid))
+         target->hasHostParams = true;
    }
    // Modulators, macros, triggers, predictors, number boxes: all Links().
    for (const auto& link : modulation.Links())

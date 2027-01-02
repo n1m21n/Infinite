@@ -8,7 +8,7 @@ to writing files.
 ## Files and line rules
 
 - First line: `infinite-patch 1`.
-- `rev <n>` (the GUI writes `rev 3`): what a missing key means, see the defaults rule below.
+- `rev <n>` (the GUI writes `rev 4`): what a missing key means, see the defaults rule below.
 - One record per line. Free-form text (type names, strings, expressions, labels) is always **last**
   on its line and runs to the end of the line.
 - Blank lines and lines starting with `#` are ignored.
@@ -40,8 +40,9 @@ end
   The one exception keeps old saves sounding as they did: a node with a `flags` line (the GUI has
   always written one) in a file with no `rev` line, or `rev 1`, was saved before some nodes fixed a
   behaviour, so a key it lacks means the old behaviour (`INode::BeforeLoadParams`; for example
-  Sampler `rateFix`, Arpeggiator `stepTiming`, LFO `maths`). If you write `flags` by hand, also write
-  `rev 3`. `--canonicalize` keeps a file's revision.
+  Sampler `rateFix`, Arpeggiator `stepTiming`, LFO `maths`). The same goes for the audio effects fixed
+  in rev 4 (Delay, Phaser, Bitcrush, Audio Filter: `oldSound`). If you write `flags` by hand, also write
+  `rev 4`. `--canonicalize` keeps a file's revision.
 - Find category, type name, keys, ranges and dropdown options with `Infinite --describe [type]`.
 - An `id` is a word: starts with a letter or `_`, then letters, digits and `_`. Ids are unique per file.
 

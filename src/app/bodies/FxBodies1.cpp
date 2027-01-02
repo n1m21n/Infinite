@@ -217,14 +217,14 @@ namespace app
    // Full-resolution response curve, exactly as the visualizer computes it -
    // the one definition both the cache and FILTERCURVECACHETEST use.
    void ComputeFilterCurve(std::vector<float>& out, int numPoints, int type, float freq, float q, float gain,
-                           double sampleRate, float originX, float w)
+                           double sampleRate, float originX, float w, bool oldSound)
    {
       out.resize(numPoints);
       for (int i = 0; i < numPoints; i++)
       {
          const float x = originX + (float)i * (w / (float)(numPoints - 1));
          const float f = FilterVizXToFreq(x, originX, w);
-         out[i] = AudioFilterDsp::MagnitudeDb(type, freq, q, gain, f, sampleRate);
+         out[i] = AudioFilterDsp::MagnitudeDb(type, freq, q, gain, f, sampleRate, oldSound);
       }
    }
 
@@ -301,7 +301,7 @@ namespace app
          cache.coarse = coarseNow;
          cache.lastOriginX = origin.x;
          cache.lastWidth = w;
-         ComputeFilterCurve(cache.curveDb, kNumPoints, (int)(type + 0.5f), freq, q, gain, sampleRate, origin.x, w);
+         ComputeFilterCurve(cache.curveDb, kNumPoints, (int)(type + 0.5f), freq, q, gain, sampleRate, origin.x, w, n->OldSound());
          ++gFilterCurveRecomputes;
          // Next slot this node may recompute in during a motion streak: on a
          // fixed kFilterCurveMotionSec grid whose phase is set per node when
