@@ -3,7 +3,9 @@
 // renders the live kernel and this one side by side, so every optimisation
 // of the live kernel is checked against the sound it replaced - bit-exact
 // for the exact changes, within -80 dBFS for the approximate ones. Do not
-// edit or optimise this file; it is the reference, not a second kernel.
+// edit or optimise this file; it is the reference, not a second kernel. The
+// one exception is a deliberate change of sound, which the reference follows
+// (so far only analog mode's anti-aliased input saturator).
 #include "ReverbKernel.h"
 
 #include "nodes/AudioEffectNode.h"
@@ -243,8 +245,10 @@ void ReverbKernel::ProcessBlockLegacy(const AudioBuffer& in, const AudioBuffer* 
 
       if (analog)
       {
-         diffusedL = AnalogDsp::AsymTanh(diffusedL, 0.12f);
-         diffusedR = AnalogDsp::AsymTanh(diffusedR, 0.12f);
+         // The one deliberate change since the freeze (5bd4f7fa): analog mode's input saturator is
+         // anti-aliased, so the reference uses it too and the A/B stays strict for everything else.
+         diffusedL = mInputSatL.Process(diffusedL, 0.12f);
+         diffusedR = mInputSatR.Process(diffusedR, 0.12f);
          mInputEnv += (std::fabs(inMono) - mInputEnv) * 0.001f;
          mInputEnv = DspMath::FlushDenormal(mInputEnv);
       }
