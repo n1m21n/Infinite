@@ -27,6 +27,7 @@ namespace PartTap
       // is needed and kept; `since` is where this node's sound starts in it.
       std::atomic<LiveTap*> ring { nullptr };
       std::atomic<uint64_t> since { 0 };
+      std::atomic<float> level { 0.0f };          // loudest sample sent on since the main thread last took it
    };
 
    inline Part gParts[kParts];

@@ -2,10 +2,12 @@
 
 #include "app/AppShared.h"
 #include "app/graph/ApiRegistry.h"
+#include "app/ui/design/UiFmt.h"
 #include "audio/AudioEngine.h"
 #include "audio/AudioFileWriter.h"
 #include "audio/NoteTap.h"
 #include "audio/PartTap.h"
+#include "nodes/LooperNode.h"
 #include "nodes/Scene2DNode.h"
 #include "nodes/Scene3DNode.h"
 #include "core/AudioSummary.h"
@@ -71,6 +73,30 @@ namespace app::live
       double sUsedAt = -1e9, sSawAt = -1e9;
       std::set<uint64_t> sHeld;
       std::set<uint64_t> sMuted, sSoloed;
+      std::set<std::pair<uint64_t, std::string>> sKnobs;   // turned by the person, theirs until released
+      std::map<uint64_t, Mix> sMix;
+      struct Meter
+      {
+         float level = 0.0f;
+         double at = 0.0, clipAt = -1e9;
+      };
+      std::map<uint64_t, Meter> sMeters;                   // 0: the whole mix
+      std::map<uint64_t, uint64_t> sLoops;                 // mic -> its looper
+
+      std::string Knob(const std::string& name) { return name.rfind("p.", 0) == 0 ? name.substr(2) : name; }
+
+      float Fall(uint64_t uid, float now, bool& clipped)
+      {
+         Meter& m = sMeters[uid];
+         const double t = ImGui::GetTime();
+         const float kept = m.level * std::pow(tok::live_meter_fall, (float)std::min(1.0, t - m.at));
+         m.level = std::max(now, kept < 0.001f ? 0.0f : kept);
+         m.at = t;
+         if (now >= 1.0f)
+            m.clipAt = t;
+         clipped = t - m.clipAt < tok::live_clip_seconds;
+         return m.level;
+      }
       bool sActing = false;                  // the person is making the change, so their holds do not apply
       Sensed sSensed;
       std::vector<LogEntry> sChanges;          // oldest first
@@ -870,8 +896,15 @@ namespace app::live
                   row["undone"] = true;
                changes.push_back(std::move(row));
             }
+         json knobs = json::object(), mixes = json::object();
+         for (const auto& [uid, name] : sKnobs)
+            if (const std::string layer = NodeName(uid); !layer.empty())
+               knobs[layer].push_back(name);
+         for (const auto& [uid, mix] : sMix)
+            if (const std::string layer = NodeName(uid); !layer.empty())
+               mixes[layer] = { { "volume_db", std::round(VolumeDb(mix.volume) * 10.0f) / 10.0f }, { "pan", std::round(mix.pan * 100.0f) / 100.0f } };
          out = { { "playing", t.IsPlaying() }, { "bpm", t.Tempo() }, { "beat", t.Beats() }, { "beats_per_bar", BarBeats() },
-                 { "seq", sNextChange - 1 }, { "changes", changes }, { "muted", Names(sMuted) }, { "soloed", Names(sSoloed) },
+                 { "seq", sNextChange - 1 }, { "changes", changes }, { "muted", Names(sMuted) }, { "soloed", Names(sSoloed) }, { "held_knobs", knobs }, { "mix", mixes },
                  { "paused", sPaused }, { "held", Names(sHeld) }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
                  { "audio_dropouts", AudioEngine::Instance().XrunDeadlineCount() + AudioEngine::Instance().XrunOsCount() } };
          return true;
@@ -917,12 +950,14 @@ namespace app::live
    namespace
    {
       void ApplySilence();
+      void ApplyMixes();
       bool Silenced(const GraphNode& gn);
    }
 
    void Tick()
    {
       ApplySilence();
+      ApplyMixes();
       const Transport& t = Transport::Instance();
       if (!sPaused && !sTaken && !sQueue.empty() &&
           (!t.IsPlaying() || t.Beats() + LeadBeats() >= sQueue.front().edit.target))
@@ -1233,6 +1268,29 @@ namespace app::live
 
       // Tells the audio thread which nodes to keep quiet. Only instruments are cut by a solo: what feeds and what
       // follows a soloed one keeps playing.
+      // The faders, onto the nodes that make each layer's sound.
+      void ApplyMixes()
+      {
+         if (!sScreen)
+            sMix.clear();
+         static bool sWasMixed = false;
+         if (sMix.empty() && !sWasMixed)
+            return;
+         for (const GraphNode& gn : gNodes)
+         {
+            auto* source = dynamic_cast<IAudioSource*>(gn.node.get());
+            AudioNode* audio = source != nullptr ? source->GetAudioNode() : nullptr;
+            if (audio == nullptr)
+               continue;
+            const auto it = sMix.find(gn.uid);
+            const Mix mix = it != sMix.end() ? it->second : Mix();
+            const float gain = std::pow(mix.volume / Mix::kUnity, 3.0f);
+            audio->mixLeft.store(gain * std::min(1.0f, 1.0f - mix.pan), std::memory_order_relaxed);
+            audio->mixRight.store(gain * std::min(1.0f, 1.0f + mix.pan), std::memory_order_relaxed);
+         }
+         sWasMixed = !sMix.empty();
+      }
+
       void ApplySilence()
       {
          if (!sScreen)
@@ -1373,6 +1431,8 @@ namespace app::live
          Lane lane;
          lane.uid = owner->uid;
          lane.held = Held(owner->uid);
+         lane.input = dynamic_cast<AudioInputNode*>(owner->node.get()) != nullptr;
+         lane.level = Fall(owner->uid, PartTap::gParts[i].level.exchange(0.0f), lane.clipped);
          lane.muted = Silenced(*owner);
          lane.name = PartName(*owner);
          for (const INode* node : touched)
@@ -1424,6 +1484,8 @@ namespace app::live
    {
       if (!on)
       {
+         for (auto it = sKnobs.lower_bound({ uid, std::string() }); it != sKnobs.end() && it->first == uid;)
+            it = sKnobs.erase(it);
          if (sHeld.erase(uid) > 0)
             Noted(uid, "gave it back to you");
          return;
@@ -1467,7 +1529,7 @@ namespace app::live
          // These rewrite the whole patch, held nodes included.
          for (const char* k : { "undo", "redo", "load_patch", "new_patch" })
             if (method == k)
-               return NodeName(*sHeld.begin());
+               return NodeName(!sHeld.empty() ? *sHeld.begin() : sKnobs.begin()->first);
          if (!edits || !params.is_object())
             return {};
          for (const char* key : { "index", "node", "dst", "id" })
@@ -1476,8 +1538,27 @@ namespace app::live
                continue;
             std::string error;
             const int index = api::ResolveNode(params[key], error);
-            if (const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index); gn != nullptr && Held(gn->uid))
+            const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index);
+            if (gn == nullptr)
+               continue;
+            if (Held(gn->uid))
                return PartName(*gn);
+            // Only a turned knob is theirs: the rest of the node may change, but not that one, and not the node's
+            // being there at all.
+            const auto first = sKnobs.lower_bound({ gn->uid, std::string() });
+            if (first == sKnobs.end() || first->first != gn->uid)
+               continue;
+            if (method == "delete_node" || method == "remove")
+               return PartName(*gn) + "'s " + first->second;
+            for (const char* named : { "name", "key", "param", "dstParam" })
+               if (const auto it = params.find(named); it != params.end() && it->is_string())
+               {
+                  std::string asked = it->get<std::string>();
+                  if (asked.find(' ') == 1)
+                     asked = asked.substr(2);
+                  if (sKnobs.count({ gn->uid, Knob(asked) }) > 0)
+                     return PartName(*gn) + "'s " + Knob(asked);
+               }
          }
          return {};
       }
@@ -1485,16 +1566,108 @@ namespace app::live
 
    bool Refused(const std::string& method, const json& params, std::string& error)
    {
-      if (sActing || sHeld.empty())
+      if (sActing || (sHeld.empty() && sKnobs.empty()))
          return false;
       for (auto it = sHeld.begin(); it != sHeld.end();)
          it = FindNodeByUid(*it) == nullptr ? sHeld.erase(it) : std::next(it);
-      if (sHeld.empty())
+      for (auto it = sKnobs.begin(); it != sKnobs.end();)
+         it = FindNodeByUid(it->first) == nullptr ? sKnobs.erase(it) : std::next(it);
+      if (sHeld.empty() && sKnobs.empty())
          return false;
       const std::string name = HeldIn(method, params);
       if (name.empty())
          return false;
       error = "the person is editing " + name + " by hand; leave it and change something else (live.status lists what they hold)";
+      return true;
+   }
+
+   void HoldKnob(uint64_t uid, const std::string& name)
+   {
+      if (FindNodeByUid(uid) != nullptr && sKnobs.insert({ uid, Knob(name) }).second)
+         Noted(uid, "took " + Knob(name) + ": leave it alone");
+   }
+
+   void ReleaseKnob(uint64_t uid, const std::string& name)
+   {
+      if (sKnobs.erase({ uid, Knob(name) }) > 0)
+         Noted(uid, "gave " + Knob(name) + " back to you");
+   }
+
+   bool KnobHeld(uint64_t uid, const std::string& name) { return sKnobs.count({ uid, Knob(name) }) > 0; }
+
+   Mix LayerMix(uint64_t uid)
+   {
+      const auto it = sMix.find(uid);
+      return it != sMix.end() ? it->second : Mix();
+   }
+
+   float VolumeDb(float position) { return position <= 0.0f ? -120.0f : std::max(-120.0f, 60.0f * std::log10(position / Mix::kUnity)); }
+
+   void SetLayerMix(uint64_t uid, Mix mix)
+   {
+      mix.volume = std::clamp(mix.volume, 0.0f, 1.0f);
+      mix.pan = std::clamp(mix.pan, -1.0f, 1.0f);
+      const Mix was = LayerMix(uid);
+      if (was.volume == mix.volume && was.pan == mix.pan)
+         return;
+      sMix[uid] = mix;
+      // One line in the list for as long as they are on this fader.
+      const bool volume = was.volume != mix.volume;
+      const std::string says = volume ? std::string("volume ") + UiFmt::DbOffset(VolumeDb(mix.volume)).c : std::string("pan ") + UiFmt::F2(mix.pan).c;
+      LogEntry* last = LastChange();
+      if (last != nullptr && last->person && !last->undoable && last->uid == uid && last->what.compare(0, 3, says, 0, 3) == 0)
+         last->what = says;
+      else
+         Noted(uid, says);
+   }
+
+   float MasterLevel(bool& clipped)
+   {
+      std::vector<float> l, r;
+      const double rate = AudioEngine::Instance().SampleRate();
+      float top = 0.0f;
+      if (rate > 0.0 && Transport::Instance().IsPlaying())
+      {
+         AudioEngine::Instance().Live().Read((size_t)(rate * tok::live_meter_seconds), l, r);
+         for (size_t i = 0; i < l.size(); i++)
+            top = std::max({ top, std::fabs(l[i]), std::fabs(r[i]) });
+      }
+      return Fall(0, top, clipped);
+   }
+
+   bool LoopTake(uint64_t mic, std::string& error)
+   {
+      Acting acting;
+      GraphNode* loop = sLoops.count(mic) > 0 ? FindNodeByUid(sLoops[mic]) : nullptr;
+      if (loop == nullptr)
+      {
+         const GraphNode* from = FindNodeByUid(mic);
+         if (from == nullptr)
+            return false;
+         const int src = from->index;
+         json out;
+         const auto make = [&](const json& params) { return HandleRpcCommandUnguarded("create_node", params, out, error) ? out.value("index", -1) : -1; };
+         const int looper = make({ { "typeName", "Looper" }, { "category", "Synths" } });
+         const int master = looper < 0 ? -1 : make({ { "typeName", "Audio Out" }, { "category", "Utility" } });
+         if (master < 0 ||
+             !HandleRpcCommandUnguarded("connect", { { "srcIndex", src }, { "srcOutput", 0 }, { "dstIndex", looper }, { "dstSlot", 0 } }, out, error) ||
+             !HandleRpcCommandUnguarded("connect", { { "srcIndex", looper }, { "srcOutput", 0 }, { "dstIndex", master }, { "dstSlot", 0 } }, out, error))
+            return false;
+         loop = FindNodeByIndex(looper);
+         if (loop == nullptr)
+            return false;
+         if (auto* node = dynamic_cast<LooperNode*>(loop->node.get()))
+            node->thru = false;   // the microphone is not played back at the singer
+         sLoops[mic] = loop->uid;
+         SetPinned(loop->uid, true);
+         SetHeld(loop->uid, true);
+         Noted(loop->uid, "is recording a loop of the microphone");
+      }
+      if (auto* node = dynamic_cast<LooperNode*>(loop->node.get()))
+      {
+         node->SetButtonLevel(LooperNode::kRec, true);
+         node->SetButtonLevel(LooperNode::kRec, false);
+      }
       return true;
    }
 
@@ -1541,9 +1714,9 @@ namespace app::api
           "calls:list! {as propose takes them} at:now|beat|bar=bar label:text=live_edit allow_silence:bool=false want:any {words such as brighter, busier or more colourful; live.status says how each went}",
           "id, lands_at_beat, in_beats", R"j({"label":"darker","calls":[{"method":"set_param","params":{"node":"tone","name":"volume","value":0.5}}]})j",
           Cost::Instant, live::Change);
-      add("live.status", "The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos and changed, dropouts",
+      add("live.status", "The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos, mixes and changed, dropouts",
           "since:int=0 {only changes newer than this id: pass back the seq from last time}",
-          "playing, bpm, beat, waiting, done, paused, taken_over, held, muted, soloed, changes, seq, audio_dropouts", "{}", Cost::Instant, live::Status);
+          "playing, bpm, beat, waiting, done, paused, taken_over, held, held_knobs, muted, soloed, mix, changes, seq, audio_dropouts", "{}", Cost::Instant, live::Status);
       add("live.score", "The live score of the last bars: notes and chords as played, and parts rated 0-100 from the real sound and picture",
           "bars:int[1,8]=1", "text, bars", R"j({"bars":2})j", Cost::Instant, live::Score);
       add("live.back", "Take back the last live edit, or everything after a change in live.status's list",

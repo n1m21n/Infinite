@@ -7,6 +7,7 @@
 #include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
+#include "app/graph/Live.h"
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/Keymap.h"
@@ -5905,7 +5906,11 @@ namespace app
          // Every control is the same glyph toggle, the same gap apart, the same inset from its edge.
          const float glyphW = tok::glyph_toggle_w, gap = tok::space_1, glyphY = at.y + (rowH - tok::compact_row) * 0.5f;
          static const char* const kToolIds[] = { "##chatflow", "##chatfill", "##chatpopout", "##chatterminal", "##chatnew" };
-         const float kTools = (float)IM_ARRAYSIZE(kToolIds);
+         // Beside the Live screen the panel's own window controls mean nothing; out of it, a patch that makes
+         // sound can be taken there.
+         const bool onLive = app::live::DrawingChat();
+         const bool toLive = !onLive && !app::live::SoundSources().empty();
+         const float kTools = onLive ? 2.0f : (float)IM_ARRAYSIZE(kToolIds) + (toLive ? 1.0f : 0.0f);
          ImGui::SetCursorScreenPos(ImVec2(at.x + tok::space_1, glyphY));
          if (GlyphToggle::Draw("##chathistory", IconsInfinite::History, IconsInfinite::History, sRail))
          {
@@ -5925,6 +5930,16 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", sFlowOpen ? T("Hide agent flow") : T("Show agent flow"));
          FormParts::Inline(0.0f, gap);
+         if (toLive)
+         {
+            if (GlyphToggle::Draw("##chatlive", IconsInfinite::Layers, IconsInfinite::Layers, false))
+               app::live::ShowScreen(true), app::live::ShowChat(true);
+            if (ImGui::IsItemHovered())
+               Tip::Show("%s", T("Mix it on the Live screen"));
+            FormParts::Inline(0.0f, gap);
+         }
+         if (!onLive)
+         {
          // Fullscreen: the chat takes the canvas's row; Esc gives it back
          if (GlyphToggle::Draw(kToolIds[1], IconsInfinite::Expand, IconsInfinite::Expand, gTerminalFill))
          {
@@ -5950,6 +5965,7 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Terminal"));
          FormParts::Inline(0.0f, gap);
+         }
          // New chat waits while a run is going: it shows dimmed then, never as a button that does nothing.
          if (GlyphToggle::Draw(kToolIds[4], IconsInfinite::Plus, IconsInfinite::Plus, false, glyphW, false, !Busy()))
             NewChat();
@@ -6048,6 +6064,9 @@ namespace app
 
    void DrawChatPanel()
    {
+      // Behind the Live screen only its own copy is drawn: one chat never draws twice in a frame.
+      if (app::live::ScreenShown() && !app::live::DrawingChat())
+         return;
       if (ImGui::GetCurrentWindow()->SkipItems)
          return;
       if (!sLoaded)
@@ -6200,6 +6219,15 @@ namespace app
    }
 
    // Settings shows and drives the same agents the chat does, so the two never disagree.
+   bool ChatAnyAgentReady()
+   {
+      ChatAgentsTick();
+      for (const CliSetup::Agent& a : CliSetup::Agents())
+         if (ViewOf(a.id).ready)
+            return true;
+      return false;
+   }
+
    void ChatAgentsTick()
    {
       const int frame = ImGui::GetFrameCount();

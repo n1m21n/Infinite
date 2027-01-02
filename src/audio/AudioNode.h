@@ -190,6 +190,30 @@ public:
          StartClean();
    }
 
+   // The Live screen's fader and pan for a layer: the person's mix, not a value of the patch. Set by the main
+   // thread, applied to what this node sends on, ramped over the block. Both 1: nothing is done.
+   std::atomic<float> mixLeft { 1.0f }, mixRight { 1.0f };
+   float mixNowLeft = 1.0f, mixNowRight = 1.0f;   // audio thread
+   void ApplyMix(AudioBuffer* const* outputs, int numOutputs, int numFrames)
+   {
+      const float l = mixLeft.load(std::memory_order_relaxed), r = mixRight.load(std::memory_order_relaxed);
+      if (l == 1.0f && r == 1.0f && mixNowLeft == 1.0f && mixNowRight == 1.0f)
+         return;
+      for (int o = 0; o < numOutputs; o++)
+      {
+         if (outputs[o] == nullptr || numFrames <= 0)
+            continue;
+         for (int ch = 0; ch < outputs[o]->numChannels; ch++)
+         {
+            const float to = ch == 1 ? r : l, from = ch == 1 ? mixNowRight : mixNowLeft;
+            const float step = (to - from) / (float)numFrames;
+            for (int i = 0; i < numFrames; i++)
+               outputs[o]->channels[ch][i] *= from + step * (float)(i + 1);
+         }
+      }
+      mixNowLeft = l, mixNowRight = r;
+   }
+
    // Must match kAudioMaxNodeInputs (AudioEngine.h) - a static_assert there
    // checks it. Can't reference that constant directly: AudioEngine.h is the
    // one that includes AudioNode.h, not the other way around.

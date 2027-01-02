@@ -1196,13 +1196,13 @@ Answers: png, history_png, history_beats, beat
 
 ### live.status
 
-The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos and changed, dropouts
+The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos, mixes and changed, dropouts
 
 | argument | type | |
 |---|---|---|
 | `since` | int | default 0; only changes newer than this id: pass back the seq from last time |
 
-Answers: playing, bpm, beat, waiting, done, paused, taken_over, held, muted, soloed, changes, seq, audio_dropouts
+Answers: playing, bpm, beat, waiting, done, paused, taken_over, held, held_knobs, muted, soloed, mix, changes, seq, audio_dropouts
 
 ```json
 {}

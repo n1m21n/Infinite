@@ -1705,6 +1705,22 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
                      std::fill(outputPtrs[o]->channels[ch], outputPtrs[o]->channels[ch] + numFrames, 0.0f);
             break;
          }
+   // A take of the layer (above) is before the fader, as on a desk; what is heard and metered is after it.
+   if (mOfflineTaps == nullptr)
+   {
+      entry.node->ApplyMix(outputPtrs, numOuts, numFrames);
+      if (entry.partSlot >= 0 && outputPtrs[0] != nullptr)
+      {
+         const AudioBuffer& o = *outputPtrs[0];
+         float top = 0.0f;
+         for (int ch = 0; ch < o.numChannels; ch++)
+            for (int i = 0; i < numFrames; i++)
+               top = std::max(top, std::fabs(o.channels[ch][i]));
+         std::atomic<float>& level = PartTap::gParts[entry.partSlot].level;
+         if (top > level.load(std::memory_order_relaxed))
+            level.store(top, std::memory_order_relaxed);
+      }
+   }
    if (mOfflineTaps != nullptr)
       for (OfflineTap& tap : *mOfflineTaps)
       {
