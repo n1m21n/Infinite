@@ -439,7 +439,7 @@ namespace app
    {
       const std::string samples = Samples(dir);
       AppPaths::EnsureDir(samples);
-      // The pictures every image node is shown on: the owner's own work, from website/assets/museum.
+      // The pictures every image node is shown on: all from one piece of the owner's, website/assets/museum/21.jpg.
       for (const char* name : { "art.jpg", "art-2.jpg", "cutout.png", "cutout-green.jpg" })
       {
          std::error_code ec;
