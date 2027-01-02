@@ -1763,6 +1763,8 @@ namespace Field
                   return false;
             }
          };
+         // (These say which of a, b, c hold a register; for some ops a is an index. A new SampleOp that
+         // reads a register must be listed, or the dead-code pass throws its input away.)
          auto usesRegA = [](SampleOp op) -> bool {
             switch (op)
             {
@@ -1779,7 +1781,8 @@ namespace Field
                case SampleOp::PhaseShape: case SampleOp::BlepSaw: case SampleOp::BlepPulse:
                case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
                case SampleOp::OnePole: case SampleOp::DcBlock: case SampleOp::AdaaTanh:
-               case SampleOp::BinAt:
+               case SampleOp::Round: case SampleOp::Sign: case SampleOp::Step: case SampleOp::Atan2: case SampleOp::SmoothStep:
+               case SampleOp::Allpass:
                   return true;
                default:
                   return false;
@@ -1798,6 +1801,7 @@ namespace Field
                case SampleOp::PhaseShape: case SampleOp::BlepSaw: case SampleOp::BlepPulse:
                case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
                case SampleOp::OnePole: case SampleOp::Allpass:
+               case SampleOp::Step: case SampleOp::Atan2: case SampleOp::SmoothStep: case SampleOp::BinAt:
                   return true;
                default:
                   return false;
@@ -1809,7 +1813,7 @@ namespace Field
                case SampleOp::StoreTable: case SampleOp::EmitNote: case SampleOp::Select:
                case SampleOp::Clamp: case SampleOp::BlepPulse:
                case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
-               case SampleOp::Allpass:
+               case SampleOp::Allpass: case SampleOp::SmoothStep:
                   return true;
                default:
                   return false;
@@ -1897,10 +1901,6 @@ namespace Field
                {
                   if (isConst[ins.b] && constVal[ins.b] == 1.0f) { alias[ins.dst] = ins.a; isConst[ins.dst] = isConst[ins.a]; constVal[ins.dst] = constVal[ins.a]; ins.op = SampleOp::Nop; continue; }
                   if (isConst[ins.a] && constVal[ins.a] == 1.0f) { alias[ins.dst] = ins.b; isConst[ins.dst] = isConst[ins.b]; constVal[ins.dst] = constVal[ins.b]; ins.op = SampleOp::Nop; continue; }
-                  if ((isConst[ins.b] && constVal[ins.b] == 0.0f) || (isConst[ins.a] && constVal[ins.a] == 0.0f))
-                  {
-                     ins.op = SampleOp::LoadImm; ins.a = ins.b = ins.c = 0; ins.imm = 0.0f;
-                  }
                }
                else if (ins.op == SampleOp::Div)
                {
@@ -1931,8 +1931,8 @@ namespace Field
                      case SampleOp::Floor: fv = floorf(a); folded = true; break;
                      case SampleOp::Ceil: fv = ceilf(a); folded = true; break;
                      case SampleOp::Fract: fv = a - floorf(a); folded = true; break;
-                     case SampleOp::Exp: fv = expf(a); folded = true; break;
-                     case SampleOp::Log: fv = logf(a > 1e-9f ? a : 1e-9f); folded = true; break;
+                     case SampleOp::Exp: fv = Rule::Exp(a); folded = true; break;
+                     case SampleOp::Log: fv = Rule::Log(a); folded = true; break;
                      default: break;
                   }
                }
@@ -1946,7 +1946,7 @@ namespace Field
                      case SampleOp::Mul: fv = a * b; folded = true; break;
                      case SampleOp::Div: fv = (b != 0.0f) ? a / b : 0.0f; folded = true; break;
                      case SampleOp::Mod: fv = (b != 0.0f) ? fmodf(a, b) : 0.0f; folded = true; break;
-                     case SampleOp::Pow: fv = powf(a, b); folded = true; break;
+                     case SampleOp::Pow: fv = Rule::Pow(a, b); folded = true; break;
                      case SampleOp::Min: fv = fminf(a, b); folded = true; break;
                      case SampleOp::Max: fv = fmaxf(a, b); folded = true; break;
                      case SampleOp::Lt: fv = (a < b) ? 1.0f : 0.0f; folded = true; break;

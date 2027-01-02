@@ -48,13 +48,18 @@ private:
    int mLastPoles = 8;
    std::atomic<uint32_t> mResetMask { 0 };
 
-   // Audio thread ramp state
+   // Audio thread ramp state (SoA, 16-byte aligned for 4-wide SIMD across poles)
    bool mFirstBlock = true;
-   PoleData mCurrent[kMaxPoles] = {};
+   alignas(16) float mCurG[kMaxPoles] = {};
+   alignas(16) float mCurK[kMaxPoles] = {};
+   alignas(16) float mCurPanL[kMaxPoles] = {};
+   alignas(16) float mCurPanR[kMaxPoles] = {};
    float mCurrentGainScale = 1.0f;
    PoleData mLastSnapshot[kMaxPoles] = {};
    int mCurrentActivePoles = 8;
    int mCurrentAnalog = 0;
 
-   DspMath::TptSvf mSvf[kMaxPoles];
+   // TPT SVF integrator states per pole (SoA)
+   alignas(16) float mS1[kMaxPoles] = {};
+   alignas(16) float mS2[kMaxPoles] = {};
 };

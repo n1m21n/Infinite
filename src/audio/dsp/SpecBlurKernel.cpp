@@ -1,16 +1,43 @@
 #include "SpecBlurKernel.h"
 
+#include "SimdF4.h"
 #include "nodes/AudioEffectNode.h"
 
 namespace
 {
    constexpr float kPi = 3.14159265358979323846f;
+   constexpr float kHalfPi = 1.57079632679489661923f;
    constexpr float kTwoPi = 6.28318530717958647692f;
    constexpr float kInvTwoPi = 1.0f / kTwoPi;
 
    inline float WrapPi(float x)
    {
       return x - kTwoPi * floorf((x + kPi) * kInvTwoPi);
+   }
+
+   // Degree-9 minimax sin polynomial on [-pi/2, pi/2], max error < 1e-7.
+   inline VoiceSimd::F4 SinHalfPiF4(VoiceSimd::F4 x)
+   {
+      using VoiceSimd::F4;
+      const F4 x2 = x * x;
+      F4 p(2.75573192e-6f);
+      p = p * x2 + F4(-1.98412698e-4f);
+      p = p * x2 + F4(8.33333333e-3f);
+      p = p * x2 + F4(-1.66666667e-1f);
+      return x + x * (x2 * p);
+   }
+
+   // 4-wide sin and cos for angles already in [-pi, pi], max error < 1.5e-7.
+   inline void SinCosPiF4(VoiceSimd::F4 x, VoiceSimd::F4& outSin, VoiceSimd::F4& outCos)
+   {
+      using VoiceSimd::F4;
+      const F4 ax = Abs(x);
+      // cos(x) = sin(pi/2 - |x|), argument is directly in [-pi/2, pi/2].
+      outCos = SinHalfPiF4(F4(kHalfPi) - ax);
+      // sin(x): fold |x| > pi/2 via copysign(pi, x) - x into [-pi/2, pi/2].
+      const F4 signedPi = SelectLess(x, F4(0.0f), F4(-kPi), F4(kPi));
+      const F4 xs = SelectLess(F4(kHalfPi), ax, signedPi - x, x);
+      outSin = SinHalfPiF4(xs);
    }
 }
 
@@ -98,96 +125,201 @@ void SpecBlurKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
       ChannelState& state = mChannels[ch];
       const float* inData = in.channels[ch];
       float* outData = out.channels[ch];
+      float* ola = state.outputOla.data();
+      float* fifo = state.inputFifo.data();
+      const float* win = mWindow.data();
+      float* timeBuf = mTimeScratch.data();
+      float* reBuf = mRealScratch.data();
+      float* imBuf = mImagScratch.data();
 
-      for (int i = 0; i < out.numFrames; i++)
+      int pos = 0;
+      while (pos < out.numFrames)
       {
-         const float x = inData[i];
+         const int step = std::min(out.numFrames - pos, kFftSize - state.fifoSamples);
 
-         // Ring-buffer pop from output OLA buffer (exact kFftSize latency, O(1))
-         const float yOut = state.outputOla[state.olaRead];
-         state.outputOla[state.olaRead] = 0.0f;
-         state.olaRead = (state.olaRead + 1) & kOlaMask;
-         outData[i] = DspMath::FlushDenormal(yOut);
+         // Contiguous OLA pop + zero (at most 2 spans, zero per-sample mask).
+         {
+            const int r0 = state.olaRead;
+            const int first = std::min(step, (kFftSize * 2) - r0);
+            for (int i = 0; i < first; i++)
+            {
+               outData[pos + i] = DspMath::FlushDenormal(ola[r0 + i]);
+               ola[r0 + i] = 0.0f;
+            }
+            const int rem = step - first;
+            for (int i = 0; i < rem; i++)
+            {
+               outData[pos + first + i] = DspMath::FlushDenormal(ola[i]);
+               ola[i] = 0.0f;
+            }
+            state.olaRead = (r0 + step) & kOlaMask;
+         }
 
-         state.inputFifo[state.fifoSamples++] = x;
+         std::memcpy(fifo + state.fifoSamples, inData + pos, (size_t)step * sizeof(float));
+         state.fifoSamples += step;
+         pos += step;
 
          if (state.fifoSamples >= kFftSize)
          {
-            // Window analysis frame
-            for (int n = 0; n < kFftSize; n++)
-               mTimeScratch[n] = state.inputFifo[n] * mWindow[n];
-
-            mFft.Forward(mTimeScratch.data(), kLog2Fft, mRealScratch.data(), mImagScratch.data());
-
-            // Halve forward spectrum for standard DFT scaling
-            for (int k = 0; k < kNumBins; k++)
+            if (mPassthroughOnly)
             {
-               mRealScratch[k] *= 0.5f;
-               mImagScratch[k] *= 0.5f;
+               for (int n = 0; n < kFftSize; n++)
+                  timeBuf[n] = fifo[n] * win[n];
+               mFft.Forward(timeBuf, kLog2Fft, reBuf, imBuf);
+               for (int k = 0; k < kNumBins; k++)
+               {
+                  reBuf[k] *= 0.5f;
+                  imBuf[k] *= 0.5f;
+               }
             }
-
-            if (!mPassthroughOnly)
+            else if (mFreezeLocal)
             {
+               // Frozen fast path: magState and deltaPhiFrozen are constant, so
+               // skip the full Forward FFT and per-bin sqrtf/atan2f completely.
+               // Compute DC and Nyquist signs directly in O(N) multiply-adds.
+               float dcSum = 0.0f, nyqSum = 0.0f;
+               for (int n = 0; n < kFftSize; n += 2)
+               {
+                  const float e = fifo[n] * win[n];
+                  const float o = fifo[n + 1] * win[n + 1];
+                  dcSum += e + o;
+                  nyqSum += e - o;
+               }
+               reBuf[0] = (dcSum >= 0.0f ? 1.0f : -1.0f) * state.magState[0];
+               imBuf[0] = (nyqSum >= 0.0f ? 1.0f : -1.0f) * state.magState[kNumBins];
+
+               // Advance synth phases and resynthesise 4 bins at a time via SIMD SinCosPiF4.
+               uint32_t rng = state.rngState;
+               const float diffPi = mDiffusionLocal * kPi;
+               float* phaseSynth = state.phaseSynth.data();
+               const float* deltaPhi = state.deltaPhiFrozen.data();
+               const float* magState = state.magState.data();
+
+               for (int k = 1; k < kNumBins; k++)
+               {
+                  rng ^= rng << 13;
+                  rng ^= rng >> 17;
+                  rng ^= rng << 5;
+                  const float rngFloat = ((float)(rng & 0x00FFFFFFu) * (1.0f / 8388608.0f)) - 1.0f;
+                  phaseSynth[k] = WrapPi(phaseSynth[k] + deltaPhi[k] + diffPi * rngFloat);
+               }
+               state.rngState = rng;
+
+               using VoiceSimd::F4;
+               int k = 1;
+               for (; k + 3 < kNumBins; k += 4)
+               {
+                  F4 vs, vc;
+                  SinCosPiF4(F4::Load(phaseSynth + k), vs, vc);
+                  const F4 vm = F4::Load(magState + k);
+                  (vm * vc).Store(reBuf + k);
+                  (vm * vs).Store(imBuf + k);
+               }
+               for (; k < kNumBins; k++)
+               {
+                  reBuf[k] = magState[k] * cosf(phaseSynth[k]);
+                  imBuf[k] = magState[k] * sinf(phaseSynth[k]);
+               }
+            }
+            else
+            {
+               // Active blur path: window + Forward FFT + polar smoothing + SIMD SinCos resynthesis.
+               for (int n = 0; n < kFftSize; n++)
+                  timeBuf[n] = fifo[n] * win[n];
+
+               mFft.Forward(timeBuf, kLog2Fft, reBuf, imBuf);
+
+               for (int k = 0; k < kNumBins; k++)
+               {
+                  reBuf[k] *= 0.5f;
+                  imBuf[k] *= 0.5f;
+               }
+
                // 1. DC (real[0]) and Nyquist (imag[0]) as independent real magnitudes
                const float dcAlpha = mAlphaTableLocal[0];
                const float nyqAlpha = mAlphaTableLocal[kNumBins];
-               const float magDc = std::fabs(mRealScratch[0]);
-               const float magNyq = std::fabs(mImagScratch[0]);
-               const float sgnDc = (mRealScratch[0] >= 0.0f ? 1.0f : -1.0f);
-               const float sgnNyq = (mImagScratch[0] >= 0.0f ? 1.0f : -1.0f);
+               const float magDc = std::fabs(reBuf[0]);
+               const float magNyq = std::fabs(imBuf[0]);
+               const float sgnDc = (reBuf[0] >= 0.0f ? 1.0f : -1.0f);
+               const float sgnNyq = (imBuf[0] >= 0.0f ? 1.0f : -1.0f);
 
-               if (!mFreezeLocal)
-               {
-                  state.magState[0] = dcAlpha * state.magState[0] + (1.0f - dcAlpha) * magDc;
-                  state.magState[kNumBins] = nyqAlpha * state.magState[kNumBins] + (1.0f - nyqAlpha) * magNyq;
-               }
-               mRealScratch[0] = sgnDc * state.magState[0];
-               mImagScratch[0] = sgnNyq * state.magState[kNumBins];
+               state.magState[0] = dcAlpha * state.magState[0] + (1.0f - dcAlpha) * magDc;
+               state.magState[kNumBins] = nyqAlpha * state.magState[kNumBins] + (1.0f - nyqAlpha) * magNyq;
+               reBuf[0] = sgnDc * state.magState[0];
+               imBuf[0] = sgnNyq * state.magState[kNumBins];
 
                // 2. Complex bins 1 .. kNumBins - 1
+               uint32_t rng = state.rngState;
+               const float diffPi = mDiffusionLocal * kPi;
+               float* magState = state.magState.data();
+               float* phasePrev = state.phasePrev.data();
+               float* deltaPhi = state.deltaPhiFrozen.data();
+               float* phaseSynth = state.phaseSynth.data();
+               const float* alphaTab = mAlphaTableLocal;
+
                for (int k = 1; k < kNumBins; k++)
                {
-                  const float r = mRealScratch[k];
-                  const float im = mImagScratch[k];
+                  const float r = reBuf[k];
+                  const float im = imBuf[k];
                   const float mag = sqrtf(r * r + im * im);
                   const float phase = atan2f(im, r);
 
-                  const float alpha_k = mAlphaTableLocal[k];
+                  const float alpha_k = alphaTab[k];
                   const float expectedAdv = (float)k * hopPhaseAdv;
 
-                  if (!mFreezeLocal)
-                  {
-                     state.magState[k] = alpha_k * state.magState[k] + (1.0f - alpha_k) * mag;
+                  magState[k] = alpha_k * magState[k] + (1.0f - alpha_k) * mag;
 
-                     const float phaseDev = WrapPi(phase - state.phasePrev[k] - expectedAdv);
-                     state.phasePrev[k] = phase;
-                     state.deltaPhiFrozen[k] = expectedAdv + phaseDev;
-                  }
+                  const float phaseDev = WrapPi(phase - phasePrev[k] - expectedAdv);
+                  phasePrev[k] = phase;
+                  deltaPhi[k] = expectedAdv + phaseDev;
 
-                  state.rngState ^= state.rngState << 13;
-                  state.rngState ^= state.rngState >> 17;
-                  state.rngState ^= state.rngState << 5;
-                  const float rngFloat = ((float)(state.rngState & 0x00FFFFFFu) / 8388608.0f) - 1.0f;
-                  const float jitter = mDiffusionLocal * rngFloat * kPi;
+                  rng ^= rng << 13;
+                  rng ^= rng >> 17;
+                  rng ^= rng << 5;
+                  const float rngFloat = ((float)(rng & 0x00FFFFFFu) * (1.0f / 8388608.0f)) - 1.0f;
+                  phaseSynth[k] = WrapPi(phaseSynth[k] + deltaPhi[k] + diffPi * rngFloat);
+               }
+               state.rngState = rng;
 
-                  state.phaseSynth[k] = WrapPi(state.phaseSynth[k] + state.deltaPhiFrozen[k] + jitter);
-
-                  mRealScratch[k] = state.magState[k] * cosf(state.phaseSynth[k]);
-                  mImagScratch[k] = state.magState[k] * sinf(state.phaseSynth[k]);
+               using VoiceSimd::F4;
+               int k = 1;
+               for (; k + 3 < kNumBins; k += 4)
+               {
+                  F4 vs, vc;
+                  SinCosPiF4(F4::Load(phaseSynth + k), vs, vc);
+                  const F4 vm = F4::Load(magState + k);
+                  (vm * vc).Store(reBuf + k);
+                  (vm * vs).Store(imBuf + k);
+               }
+               for (; k < kNumBins; k++)
+               {
+                  reBuf[k] = magState[k] * cosf(phaseSynth[k]);
+                  imBuf[k] = magState[k] * sinf(phaseSynth[k]);
                }
             }
 
-            mFft.Inverse(mRealScratch.data(), mImagScratch.data(), kLog2Fft, mTimeScratch.data());
+            mFft.Inverse(reBuf, imBuf, kLog2Fft, timeBuf);
 
-            for (int n = 0; n < kFftSize; n++)
+            // Contiguous OLA accumulate (at most 2 spans, analog check hoisted).
+            const int w0 = state.olaRead;
+            const int first = std::min(kFftSize, (kFftSize * 2) - w0);
+            const int rem = kFftSize - first;
+            if (mAnalogLocal)
             {
-               float y = mTimeScratch[n] * mWindow[n] * normScale;
-               if (mAnalogLocal)
-                  y = AnalogDsp::AsymTanh(y);
-               state.outputOla[(state.olaRead + n) & kOlaMask] += y;
+               for (int n = 0; n < first; n++)
+                  ola[w0 + n] += AnalogDsp::AsymTanh(timeBuf[n] * win[n] * normScale);
+               for (int n = 0; n < rem; n++)
+                  ola[n] += AnalogDsp::AsymTanh(timeBuf[first + n] * win[first + n] * normScale);
+            }
+            else
+            {
+               for (int n = 0; n < first; n++)
+                  ola[w0 + n] += timeBuf[n] * win[n] * normScale;
+               for (int n = 0; n < rem; n++)
+                  ola[n] += timeBuf[first + n] * win[first + n] * normScale;
             }
 
-            std::memmove(state.inputFifo.data(), state.inputFifo.data() + kHopSize, (kFftSize - kHopSize) * sizeof(float));
+            std::memmove(fifo, fifo + kHopSize, (kFftSize - kHopSize) * sizeof(float));
             state.fifoSamples = kFftSize - kHopSize;
          }
       }

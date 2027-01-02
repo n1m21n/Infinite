@@ -88,25 +88,46 @@ namespace Terrain
       }
 
       // To a finer grid, each point read a little off its place: a river that
-      // ran straight along the coarse grid comes out winding.
-      void Resize(const std::vector<float>& in, int from, int to, uint32_t seed, std::vector<float>& out)
+      // ran straight along the coarse grid comes out winding. Fused 3-map variant
+      // computes the warped noise coordinates ONCE per pixel instead of 3x.
+      void Resize3(const std::vector<float>& in0, const std::vector<float>& in1, const std::vector<float>& in2,
+                   int from, int to, uint32_t seed,
+                   std::vector<float>& out0, std::vector<float>& out1, std::vector<float>& out2)
       {
-         out.resize((size_t)to * to);
+         const size_t sz = (size_t)to * to;
+         out0.resize(sz);
+         out1.resize(sz);
+         out2.resize(sz);
          const float r = (float)(from - 1) / (float)(to - 1);
+         const float last = (float)(from - 1);
+         const int maxIdx = from - 2;
+         const float* __restrict s0 = in0.data();
+         const float* __restrict s1 = in1.data();
+         const float* __restrict s2 = in2.data();
+         float* __restrict d0 = out0.data();
+         float* __restrict d1 = out1.data();
+         float* __restrict d2 = out2.data();
          Rows(to, [&](int y) {
+            const float py = y * r;
+            const float pyBend = py * 0.31f;
+            const size_t rowOff = (size_t)y * to;
             for (int x = 0; x < to; x++)
             {
                constexpr float kWind = 0.9f, kBend = 0.31f;
-               const float px = x * r, py = y * r, last = (float)(from - 1);
-               const float fx = std::clamp(px + kWind * Noise(px * kBend, py * kBend, seed), 0.0f, last);
-               const float fy = std::clamp(py + kWind * Noise(px * kBend + 31.7f, py * kBend, seed), 0.0f, last);
-               const int iy = std::min((int)fy, from - 2);
+               const float px = x * r;
+               const float fx = std::clamp(px + kWind * Noise(px * kBend, pyBend, seed), 0.0f, last);
+               const float fy = std::clamp(py + kWind * Noise(px * kBend + 31.7f, pyBend, seed), 0.0f, last);
+               const int iy = std::min((int)fy, maxIdx);
                const float ty = fy - iy;
-               const int ix = std::min((int)fx, from - 2);
+               const float oty = 1.0f - ty;
+               const int ix = std::min((int)fx, maxIdx);
                const float tx = fx - ix;
-               const float* a = &in[(size_t)iy * from + ix];
-               const float* b = a + from;
-               out[(size_t)y * to + x] = (a[0] + (a[1] - a[0]) * tx) * (1 - ty) + (b[0] + (b[1] - b[0]) * tx) * ty;
+               const size_t base = (size_t)iy * from + ix;
+               const size_t baseB = base + from;
+               const size_t outIdx = rowOff + x;
+               d0[outIdx] = (s0[base] + (s0[base + 1] - s0[base]) * tx) * oty + (s0[baseB] + (s0[baseB + 1] - s0[baseB]) * tx) * ty;
+               d1[outIdx] = (s1[base] + (s1[base + 1] - s1[base]) * tx) * oty + (s1[baseB] + (s1[baseB + 1] - s1[baseB]) * tx) * ty;
+               d2[outIdx] = (s2[base] + (s2[base + 1] - s2[base]) * tx) * oty + (s2[baseB] + (s2[baseB + 1] - s2[baseB]) * tx) * ty;
             }
          });
       }
@@ -121,12 +142,12 @@ namespace Terrain
 #endif
 
       // The frontier of the flood: lowest first, ties by point index. The levels
-      // taken from it only climb, so a radix heap gives the same order as a
-      // binary heap with far less moving about.
+      // taken from it only climb, so a compact 64-bucket radix heap gives the
+      // same order as a binary heap while staying L1-resident.
       class Climb
       {
       public:
-         static uint64_t Key(float h, int i)
+         static inline uint64_t Key(float h, int i)
          {
             uint32_t b;
             const float v = h + 0.0f;   // -0 sorts as 0
@@ -136,34 +157,53 @@ namespace Terrain
          }
          void Clear()
          {
-            for (auto& b : mBucket)
-               b.clear();
+            uint64_t u = mUsed;
+            while (u)
+            {
+               const int k = LowBit(u);
+               u &= u - 1;
+               mBucket[k].clear();
+            }
             mUsed = 0;
             mLast = 0;
          }
-         bool Empty() const { return mUsed == 0; }
+         inline bool Empty() const { return mUsed == 0; }
          // Always above the last key taken: keys are unique and levels climb.
-         void Push(uint64_t key)
+         inline void Push(uint64_t key)
          {
             const int k = HighBit(key ^ mLast);
-            if (!(mUsed >> k & 1))
-               mUsed |= 1ull << k, mLow[k] = key;
-            else
-               mLow[k] = std::min(mLow[k], key);
+            const uint64_t bit = 1ull << k;
+            if (!(mUsed & bit))
+               mUsed |= bit, mLow[k] = key;
+            else if (key < mLow[k])
+               mLow[k] = key;
             mBucket[k].push_back(key);
          }
          // The lowest key, left where it is: a later push may still go under it.
-         uint64_t Top() const { return mLow[LowBit(mUsed)]; }
-         void Pop()
+         inline uint64_t Top() const { return mLow[LowBit(mUsed)]; }
+         inline uint64_t Pop()
          {
             const int k = LowBit(mUsed);
             mUsed &= ~(1ull << k);
-            mLast = mLow[k];
-            mMove.swap(mBucket[k]);
-            for (uint64_t key : mMove)
-               if (key != mLast)
+            const uint64_t best = mLow[k];
+            mLast = best;
+            auto& bk = mBucket[k];
+            if (bk.size() == 1)
+            {
+               bk.clear();
+               return best;
+            }
+            mMove.swap(bk);
+            const uint64_t* __restrict ptr = mMove.data();
+            const size_t sz = mMove.size();
+            for (size_t idx = 0; idx < sz; ++idx)
+            {
+               const uint64_t key = ptr[idx];
+               if (key != best)
                   Push(key);
+            }
             mMove.clear();
+            return best;
          }
 
       private:
@@ -177,12 +217,16 @@ namespace Terrain
       {
          int n;
          float cell;
-         std::vector<int> order, to;     // lowest first; the next point downstream, itself at the edge
-         std::vector<float> area;        // cells drained
+         std::vector<int> order, to, pool; // lowest first; the next point downstream, itself at the edge
+         std::vector<float> area;          // cells drained
          std::vector<unsigned char> seen;
          Climb open;
 
-         Water(int side, float size) : n(side), cell(size / (float)(side - 1)), to((size_t)side * side), area((size_t)side * side) {}
+         Water(int side, float size)
+            : n(side), cell(size / (float)(side - 1)), order((size_t)side * side), to((size_t)side * side),
+              pool((size_t)side * side), area((size_t)side * side), seen((size_t)side * side)
+         {
+         }
 
          bool Edge(int i) const { const int x = i % n, y = i / n; return x == 0 || y == 0 || x == n - 1 || y == n - 1; }
 
@@ -190,51 +234,80 @@ namespace Terrain
          // the outlet, and leaves the points in climbing order.
          void Fill(std::vector<float>& h, float hair)
          {
-            std::vector<int> pool;        // points inside a hollow need no sorting
-            size_t head = 0;
-            seen.assign(h.size(), 0);
-            order.clear();
-            order.reserve(h.size());
+            const size_t total = h.size();
+            size_t head = 0, tail = 0, ordCount = 0;
+            std::memset(seen.data(), 0, total);
             open.Clear();
+
+            float* __restrict hp = h.data();
+            unsigned char* __restrict sp = seen.data();
+            int* __restrict ordOut = order.data();
+            int* __restrict poolPtr = pool.data();
+            const int off[8] = { 1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1 };
+            const bool isPow2 = (n & (n - 1)) == 0;
+            const int mask = n - 1;
+            const int shift = isPow2 ? LowBit((uint64_t)n) : 0;
+
             for (int i = 0; i < n; i++)
                for (int e : { i, (n - 1) * n + i, i * n, i * n + n - 1 })
-                  if (!seen[e])
-                     seen[e] = 1, open.Push(Climb::Key(h[e], e));
-            while (head < pool.size() || !open.Empty())
+                  if (!sp[e])
+                     sp[e] = 1, open.Push(Climb::Key(hp[e], e));
+
+            while (head < tail || !open.Empty())
             {
                int i;
-               if (head < pool.size() && (open.Empty() || h[pool[head]] <= h[(uint32_t)open.Top()]))
-                  i = pool[head++];
-               else
-                  i = (int)(uint32_t)open.Top(), open.Pop();
-               if (head == pool.size())
-                  pool.clear(), head = 0;
-               order.push_back(i);
-               // Every edge point starts as seen, so an edge point's missing
-               // neighbours are the only ones that need a bounds test.
-               auto visit = [&](int j) {
-                  if (seen[j])
-                     return;
-                  seen[j] = 1;
-                  const float brim = h[i] + hair;
-                  if (h[j] <= brim)
-                     h[j] = brim, pool.push_back(j);
+               if (head < tail)
+               {
+                  if (open.Empty() || hp[poolPtr[head]] <= hp[(uint32_t)open.Top()])
+                     i = poolPtr[head++];
                   else
-                     open.Push(Climb::Key(h[j], j));
-               };
-               const int x = i % n, y = i / n;
+                     i = (int)(uint32_t)open.Pop();
+                  if (head == tail)
+                     head = tail = 0;
+               }
+               else
+               {
+                  i = (int)(uint32_t)open.Pop();
+               }
+
+               ordOut[ordCount++] = i;
+               const float brim = hp[i] + hair;
+               const int x = isPow2 ? (i & mask) : (i % n);
+               const int y = isPow2 ? (i >> shift) : (i / n);
                if (x > 0 && y > 0 && x < n - 1 && y < n - 1)
                {
                   for (int k = 0; k < 8; k++)
-                     visit(i + kDy[k] * n + kDx[k]);
+                  {
+                     const int j = i + off[k];
+                     if (!sp[j])
+                     {
+                        sp[j] = 1;
+                        if (hp[j] <= brim)
+                           hp[j] = brim, poolPtr[tail++] = j;
+                        else
+                           open.Push(Climb::Key(hp[j], j));
+                     }
+                  }
                }
                else
+               {
                   for (int k = 0; k < 8; k++)
                   {
                      const int nx = x + kDx[k], ny = y + kDy[k];
                      if (nx >= 0 && ny >= 0 && nx < n && ny < n)
-                        visit(ny * n + nx);
+                     {
+                        const int j = ny * n + nx;
+                        if (!sp[j])
+                        {
+                           sp[j] = 1;
+                           if (hp[j] <= brim)
+                              hp[j] = brim, poolPtr[tail++] = j;
+                           else
+                              open.Push(Climb::Key(hp[j], j));
+                        }
+                     }
                   }
+               }
             }
          }
 
@@ -242,33 +315,52 @@ namespace Terrain
          // all run along the grid's eight directions.
          void Route(const std::vector<float>& h, uint32_t chance)
          {
+            const float* __restrict hp = h.data();
+            int* __restrict top = to.data();
+            const int off[8] = { 1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1 };
+
             Rows(n, [&](int y) {
-               for (int x = 0; x < n; x++)
+               const int rowBase = y * n;
+               if (y == 0 || y == n - 1)
                {
-                  const int i = y * n + x;
-                  to[i] = i;
-                  if (x == 0 || y == 0 || x == n - 1 || y == n - 1)
-                     continue;
+                  for (int x = 0; x < n; x++) top[rowBase + x] = rowBase + x;
+                  return;
+               }
+               top[rowBase] = rowBase;
+               top[rowBase + n - 1] = rowBase + n - 1;
+               for (int x = 1; x < n - 1; x++)
+               {
+                  const int i = rowBase + x;
+                  const float hi = hp[i];
+                  int bestJ = i;
                   float best = 0.0f;
-                  const uint32_t r = Hash(x, y, chance);
-                  for (int k = 0; k < 8; k++)
+                  uint32_t r = Hash(x, y, chance);
+                  for (int k = 0; k < 8; k++, r >>= 4)
                   {
-                     const int j = i + kDy[k] * n + kDx[k];
-                     const float luck = 0.75f + 0.25f * (float)((r >> (k * 4)) & 15u) / 15.0f;
-                     const float d = (h[i] - h[j]) * luck / (k < 4 ? 1.0f : kDiagonal);
+                     const int j = i + off[k];
+                     const float luck = 0.75f + 0.25f * (float)(r & 15u) / 15.0f;
+                     const float d = (hi - hp[j]) * luck / (k < 4 ? 1.0f : kDiagonal);
                      if (d > best)
-                        best = d, to[i] = j;
+                        best = d, bestJ = j;
                   }
+                  top[i] = bestJ;
                }
             });
          }
 
          void Drain()
          {
-            std::fill(area.begin(), area.end(), 1.0f);
+            float* __restrict ap = area.data();
+            const int* __restrict top = to.data();
+            const int* __restrict ord = order.data();
+            std::fill(ap, ap + area.size(), 1.0f);
             for (size_t k = order.size(); k-- > 0;)
-               if (to[order[k]] != order[k])
-                  area[to[order[k]]] += area[order[k]];
+            {
+               const int i = ord[k];
+               const int j = top[i];
+               if (j != i)
+                  ap[j] += ap[i];
+            }
          }
 
          float Reach(int i) const { const int d = std::abs(i - to[i]); return cell * (d == 1 || d == n ? 1.0f : kDiagonal); }
@@ -277,57 +369,92 @@ namespace Terrain
       // One round: the land rises, rivers cut it, steep ground slides, and
       // part of what was cut settles where the water slows down.
       void Erode(const Settings& s, Water& w, const std::vector<float>& rise, std::vector<float>& h, std::vector<float>& soil,
-                 std::vector<float>& load, const std::vector<float>& hard, float hair, uint32_t chance)
+                 std::vector<float>& load, std::vector<float>& minUpH, const std::vector<float>& hard,
+                 const float* areaPowLut, int areaLutSize, float hair, uint32_t chance)
       {
          const int n = w.n;
          // The limit differs from place to place, as rock does, so no slope is a flat plane.
          const float steep = std::tan(s.steepest * kTau / 360.0f);
          const float cut = 0.12f * s.erosion * s.erosion;
+         const float cellOrth = w.cell;
+         const float cellDiag = w.cell * kDiagonal;
+
          // Rain and frost round off what the rivers leave sharp.
          load = h;
-         Rows(n, [&](int y) {
-            if (y == 0 || y == n - 1)
-               return;
-            for (int i = y * n + 1; i < (y + 1) * n - 1; i++)
-               h[i] += rise[i] + kCreep * (load[i - 1] + load[i + 1] + load[i - n] + load[i + n] - 4.0f * load[i]);
-         });
+         {
+            float* __restrict hp = h.data();
+            const float* __restrict lp = load.data();
+            const float* __restrict rp = rise.data();
+            Rows(n, [&](int y) {
+               if (y == 0 || y == n - 1)
+                  return;
+               for (int i = y * n + 1; i < (y + 1) * n - 1; i++)
+                  hp[i] += rp[i] + kCreep * (lp[i - 1] + lp[i + 1] + lp[i - n] + lp[i + n] - 4.0f * lp[i]);
+            });
+         }
          w.Fill(h, hair);
          w.Route(h, chance);
          w.Drain();
-         load.assign(h.size(), 0.0f);
-         for (int i : w.order)
+         load.resize(h.size());
+         std::memset(load.data(), 0, h.size() * sizeof(float));
+
+         float* __restrict hp = h.data();
+         float* __restrict lp = load.data();
+         float* __restrict sp = soil.data();
+         const float* __restrict ap = w.area.data();
+         const float* __restrict hardp = hard.data();
+         const int* __restrict top = w.to.data();
+         const int* __restrict ord = w.order.data();
+         const size_t ordSize = w.order.size();
+
+         for (size_t k = 0; k < ordSize; ++k)
          {
-            const int j = w.to[i];
+            const int i = ord[k];
+            const int j = top[i];
             if (j == i)
                continue;
-            const float reach = w.Reach(i);
-            // Water grows with the land it drains; the power 0.45 is what rivers show.
-            const float f = cut * std::pow(w.area[i] / ((float)n * n), 0.45f) * s.size / reach;
-            const float was = h[i];
-            h[i] = std::max(std::min((was + f * h[j]) / (1.0f + f), h[j] + steep * hard[i] * reach), h[j] + hair);
-            load[i] = std::max(0.0f, was - h[i]);
+            const int d = std::abs(i - j);
+            const bool isOrth = (d == 1 || d == n);
+            const float reach = isOrth ? cellOrth : cellDiag;
+            const float a = ap[i];
+            const int ai = (int)a;
+            const float p = (ai < areaLutSize) ? areaPowLut[ai] : std::pow(a / ((float)n * n), 0.45f);
+            const float f = cut * p * s.size / reach;
+            const float was = hp[i];
+            const float hj = hp[j];
+            const float nh = std::max(std::min((was + f * hj) / (1.0f + f), hj + steep * hardp[i] * reach), hj + hair);
+            hp[i] = nh;
+            lp[i] = std::max(0.0f, was - nh);
          }
          if (s.settle <= 0.0f)
             return;
-         for (size_t k = w.order.size(); k-- > 0;)
+
+         // Because reverse `order` visits every upstream cell `up` (to[up] == i)
+         // strictly before `i`, pushing `hp[i]` into `minUpH[j]` replaces the
+         // 8-neighbour random-access scan with a single edge push (100% identical).
+         constexpr float kNoUp = 1e30f;
+         minUpH.assign(h.size(), kNoUp);
+         float* __restrict upMin = minUpH.data();
+         const float settleAmt = s.settle;
+         for (size_t k = ordSize; k-- > 0;)
          {
-            const int i = w.order[k], j = w.to[i];
+            const int i = ord[k], j = top[i];
             if (j == i)
                continue;
-            const float slow = std::max(0.0f, 1.0f - (h[i] - h[j]) / (w.Reach(i) * 0.25f));
-            // Never above a neighbour that drains in here, so no dam forms.
-            float room = 0.0f;
-            bool fed = false;
-            for (int d = 0; d < 8; d++)
-            {
-               const int up = i + kDy[d] * n + kDx[d];
-               if (w.to[up] == i)
-                  room = fed ? std::min(room, h[up] - h[i]) : h[up] - h[i], fed = true;
-            }
-            const float drop = std::min(load[i] * s.settle * slow * slow, std::max(0.0f, room) * 0.5f);
-            h[i] += drop;
-            soil[i] = soil[i] * 0.9f + drop;
-            load[j] += load[i] - drop;
+            const float hi = hp[i];
+            const int d = std::abs(i - j);
+            const float reach = (d == 1 || d == n) ? cellOrth : cellDiag;
+            const float slow = std::max(0.0f, 1.0f - (hi - hp[j]) / (reach * 0.25f));
+            const float uMin = upMin[i];
+            const float room = (uMin < kNoUp) ? (uMin - hi) : 0.0f;
+            const float li = lp[i];
+            const float drop = std::min(li * settleAmt * slow * slow, std::max(0.0f, room) * 0.5f);
+            const float newH = hi + drop;
+            hp[i] = newH;
+            sp[i] = sp[i] * 0.9f + drop;
+            lp[j] += li - drop;
+            if (newH < upMin[j])
+               upMin[j] = newH;
          }
       }
 
@@ -337,31 +464,66 @@ namespace Terrain
       {
          const float cell = s.size / (float)(n - 1);
          std::vector<float> was;
+         std::vector<float> jitX, jitY;
          const uint32_t seed = (uint32_t)s.seed * 104729u;
          float patch = s.size / (s.scale * 14.0f), amp = s.gullies * 0.09f;
          for (int octave = 0; octave < 3 && patch > cell * 4.0f; octave++, patch *= 0.5f, amp *= 0.5f)
          {
             was = h;
             const int r = std::max(1, (int)(patch * 0.35f / cell));
+            const int maxC = (int)std::floor((n - 1) * cell / patch) + 1;
+            const int gridW = maxC + 3; // covers cx + ox in [-1 .. maxC + 1]
+            jitX.resize((size_t)gridW * gridW);
+            jitY.resize((size_t)gridW * gridW);
+            const uint32_t octSeed = seed + (uint32_t)octave;
+            for (int gy = -1; gy <= maxC + 1; ++gy)
+            {
+               const size_t rowOff = (size_t)(gy + 1) * gridW;
+               for (int gx = -1; gx <= maxC + 1; ++gx)
+               {
+                  const uint32_t k = Hash(gx, gy, octSeed);
+                  jitX[rowOff + (gx + 1)] = (float)gx + Unit(k);
+                  jitY[rowOff + (gx + 1)] = (float)gy + Unit(k * 0x9e3779b1u);
+               }
+            }
+
+            const float* __restrict wp = was.data();
+            float* __restrict hp = h.data();
+            const float* __restrict jx = jitX.data();
+            const float* __restrict jy = jitY.data();
+            const float scaleOut = amp * patch * 4.0f;
+
             Rows(n, [&](int y) {
                const int y0 = std::max(0, y - r), y1 = std::min(n - 1, y + r);
+               const float py = y * cell / patch;
+               const int cy = (int)std::floor(py);
+               const size_t rowY = (size_t)y * n;
+               const size_t rowY0 = (size_t)y0 * n;
+               const size_t rowY1 = (size_t)y1 * n;
+               const size_t jRow0 = (size_t)(cy + 0) * gridW;
+               const size_t jRow1 = (size_t)(cy + 1) * gridW;
+               const size_t jRow2 = (size_t)(cy + 2) * gridW;
+
                for (int x = 0; x < n; x++)
                {
                   const int x0 = std::max(0, x - r), x1 = std::min(n - 1, x + r);
-                  const float gx = (was[(size_t)y * n + x1] - was[(size_t)y * n + x0]) / ((x1 - x0) * cell);
-                  const float gy = (was[(size_t)y1 * n + x] - was[(size_t)y0 * n + x]) / ((y1 - y0) * cell);
+                  const float gx = (wp[rowY + x1] - wp[rowY + x0]) / ((x1 - x0) * cell);
+                  const float gy = (wp[rowY1 + x] - wp[rowY0 + x]) / ((y1 - y0) * cell);
                   const float g = std::sqrt(gx * gx + gy * gy);
                   if (g < 1e-4f)
                      continue;
-                  const float ax = -gy / g, ay = gx / g;   // across the slope
-                  const float px = x * cell / patch, py = y * cell / patch;
-                  const int cx = (int)std::floor(px), cy = (int)std::floor(py);
+                  const float ax = -gy / g, ay = gx / g;
+                  const float px = x * cell / patch;
+                  const int cx = (int)std::floor(px);
                   float sum = 0.0f, weight = 1e-6f;
-                  for (int oy = -1; oy <= 1; oy++)
-                     for (int ox = -1; ox <= 1; ox++)
+                  const size_t jRows[3] = { jRow0, jRow1, jRow2 };
+                  for (int oy = 0; oy < 3; oy++)
+                  {
+                     const size_t jr = jRows[oy] + (size_t)cx;
+                     for (int ox = 0; ox < 3; ox++)
                      {
-                        const uint32_t k = Hash(cx + ox, cy + oy, seed + (uint32_t)octave);
-                        const float dx = px - (cx + ox + Unit(k)), dy = py - (cy + oy + Unit(k * 0x9e3779b1u));
+                        const float dx = px - jx[jr + ox];
+                        const float dy = py - jy[jr + ox];
                         const float near = 1.0f - (dx * dx + dy * dy) / 2.25f;
                         if (near <= 0.0f)
                            continue;
@@ -369,7 +531,8 @@ namespace Terrain
                         sum += a * std::cos(kTau * (dx * ax + dy * ay) * 1.6f);
                         weight += a;
                      }
-                  h[(size_t)y * n + x] += amp * patch * 4.0f * (g / (g + 0.35f)) * (sum / weight - 0.5f);
+                  }
+                  hp[rowY + x] += scaleOut * (g / (g + 0.35f)) * (sum / weight - 0.5f);
                }
             });
          }
@@ -395,7 +558,7 @@ namespace Terrain
       std::reverse(sizes.begin(), sizes.end());
       const float hair = s.height * 2e-6f;
 
-      std::vector<float> h, raw, soil, rise, load, hard, tmp;
+      std::vector<float> h, raw, soil, rise, load, hard, tmp, tmp2, tmp3;
       int octaves = 0;
       for (size_t level = 0; level < sizes.size(); level++)
       {
@@ -414,9 +577,10 @@ namespace Terrain
          {
             const int was = sizes[level - 1];
             const uint32_t bend = (uint32_t)(s.seed * 17 + (int)level);
-            Resize(raw, was, n, bend, tmp); raw.swap(tmp);
-            Resize(h, was, n, bend, tmp); h.swap(tmp);
-            Resize(soil, was, n, bend, tmp); soil.swap(tmp);
+            Resize3(raw, h, soil, was, n, bend, tmp, tmp2, tmp3);
+            raw.swap(tmp);
+            h.swap(tmp2);
+            soil.swap(tmp3);
          }
          // The raw land as heights: 0 at its lowest, `height` at its highest.
          if (level == 0)
@@ -468,8 +632,13 @@ namespace Terrain
                   hard[(size_t)y * n + x] = std::max(0.3f, 0.85f + 0.45f * Noise(x * grain, y * grain, (uint32_t)s.seed + 77u) + 0.25f * Noise(x * grain * 3, y * grain * 3, (uint32_t)s.seed + 78u));
             });
             Water w(n, s.size);
+            constexpr int kAreaLutSize = 512;
+            float areaPowLut[kAreaLutSize];
+            areaPowLut[0] = 0.0f;
+            for (int a = 1; a < kAreaLutSize; ++a)
+               areaPowLut[a] = std::pow((float)a / ((float)n * n), 0.45f);
             for (int r = 0; r < rounds; r++)
-               Erode(s, w, rise, h, soil, load, hard, hair, (uint32_t)(s.seed * 31 + (int)level * 1000 + r));
+               Erode(s, w, rise, h, soil, load, tmp, hard, areaPowLut, kAreaLutSize, hair, (uint32_t)(s.seed * 31 + (int)level * 1000 + r));
          }
       }
 

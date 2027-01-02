@@ -1,4 +1,5 @@
 #include "ConvolutionKernel.h"
+#include "SimdF4.h"
 
 #include <algorithm>
 #include <cmath>
@@ -566,28 +567,115 @@ int ConvolutionKernel::Envelope(float* outDb, int maxCount, float* seconds) cons
 
 // ------------------------------------------------------------ audio thread
 
+#if !defined(INFINITE_F4_NEON)
+// Horizontal sum of 4 floats in VoiceSimd::F4.
+static inline float HorizontalSumF4(VoiceSimd::F4 a)
+{
+#if defined(INFINITE_F4_SSE)
+   __m128 shuf = _mm_shuffle_ps(a.v, a.v, _MM_SHUFFLE(2, 3, 0, 1));
+   __m128 sums = _mm_add_ps(a.v, shuf);
+   shuf = _mm_movehl_ps(shuf, sums);
+   return _mm_cvtss_f32(_mm_add_ss(sums, shuf));
+#else
+   float tmp[4];
+   a.Store(tmp);
+   return (tmp[0] + tmp[1]) + (tmp[2] + tmp[3]);
+#endif
+}
+#endif
+
+// 4-way unrolled 4-wide SIMD dot product for kHead == 64 taps.
+static inline float Dot64(const float* __restrict a, const float* __restrict b)
+{
+#if defined(INFINITE_F4_NEON)
+   float32x4_t s0 = vdupq_n_f32(0.0f), s1 = vdupq_n_f32(0.0f);
+   float32x4_t s2 = vdupq_n_f32(0.0f), s3 = vdupq_n_f32(0.0f);
+   for (int j = 0; j < ConvolutionKernel::kHead; j += 16)
+   {
+      s0 = vfmaq_f32(s0, vld1q_f32(a + j + 0), vld1q_f32(b + j + 0));
+      s1 = vfmaq_f32(s1, vld1q_f32(a + j + 4), vld1q_f32(b + j + 4));
+      s2 = vfmaq_f32(s2, vld1q_f32(a + j + 8), vld1q_f32(b + j + 8));
+      s3 = vfmaq_f32(s3, vld1q_f32(a + j + 12), vld1q_f32(b + j + 12));
+   }
+   return vaddvq_f32(vaddq_f32(vaddq_f32(s0, s1), vaddq_f32(s2, s3)));
+#else
+   using VoiceSimd::F4;
+   F4 s0(0.0f), s1(0.0f), s2(0.0f), s3(0.0f);
+   for (int j = 0; j < ConvolutionKernel::kHead; j += 16)
+   {
+      s0 += F4::Load(a + j + 0) * F4::Load(b + j + 0);
+      s1 += F4::Load(a + j + 4) * F4::Load(b + j + 4);
+      s2 += F4::Load(a + j + 8) * F4::Load(b + j + 8);
+      s3 += F4::Load(a + j + 12) * F4::Load(b + j + 12);
+   }
+   return HorizontalSumF4((s0 + s1) + (s2 + s3));
+#endif
+}
+
 // Adds partitions [firstPart, lastPart) of `set` times the matching input
 // spectra to the accumulator. `slot` holds the newest input block.
-static void AccumulateParts(const float* fdl, const float* spec, int B, int maxParts, int slot, int firstPart, int lastPart,
-                            float* accRe, float* accIm)
+// Uses 4-wide SIMD FMA (NEON/SSE2); B is always 64, 1024 or 4096.
+static void AccumulateParts(const float* __restrict fdl, const float* __restrict spec, int B, int maxParts, int slot,
+                            int firstPart, int lastPart, float* __restrict accRe, float* __restrict accIm,
+                            bool overwriteFirst = false)
 {
    for (int k = firstPart; k < lastPart; k++)
    {
       int s = slot - k;
       if (s < 0)
          s += maxParts;
-      const float* xr = fdl + (size_t)s * 2 * B;
-      const float* xi = xr + B;
-      const float* hr = spec + (size_t)k * 2 * B;
-      const float* hi = hr + B;
+      const float* __restrict xr = fdl + (size_t)s * 2 * B;
+      const float* __restrict xi = xr + B;
+      const float* __restrict hr = spec + (size_t)k * 2 * B;
+      const float* __restrict hi = hr + B;
       // Bin 0 packs two real values: DC in the real slot, Nyquist in the imaginary one.
       const float dc = xr[0] * hr[0], nyquist = xi[0] * hi[0];
-      const float keepRe = accRe[0], keepIm = accIm[0];
-      for (int j = 0; j < B; j++)
+      const bool overwrite = overwriteFirst && (k == firstPart);
+      const float keepRe = overwrite ? 0.0f : accRe[0];
+      const float keepIm = overwrite ? 0.0f : accIm[0];
+#if defined(INFINITE_F4_NEON)
+      if (overwrite)
       {
-         accRe[j] += xr[j] * hr[j] - xi[j] * hi[j];
-         accIm[j] += xr[j] * hi[j] + xi[j] * hr[j];
+         for (int j = 0; j < B; j += 4)
+         {
+            const float32x4_t xR = vld1q_f32(xr + j), xI = vld1q_f32(xi + j);
+            const float32x4_t hR = vld1q_f32(hr + j), hI = vld1q_f32(hi + j);
+            vst1q_f32(accRe + j, vfmsq_f32(vmulq_f32(xR, hR), xI, hI));
+            vst1q_f32(accIm + j, vfmaq_f32(vmulq_f32(xR, hI), xI, hR));
+         }
       }
+      else
+      {
+         for (int j = 0; j < B; j += 4)
+         {
+            float32x4_t ar = vld1q_f32(accRe + j);
+            float32x4_t ai = vld1q_f32(accIm + j);
+            const float32x4_t xR = vld1q_f32(xr + j), xI = vld1q_f32(xi + j);
+            const float32x4_t hR = vld1q_f32(hr + j), hI = vld1q_f32(hi + j);
+            ar = vfmaq_f32(ar, xR, hR); ar = vfmsq_f32(ar, xI, hI);
+            ai = vfmaq_f32(ai, xR, hI); ai = vfmaq_f32(ai, xI, hR);
+            vst1q_f32(accRe + j, ar);
+            vst1q_f32(accIm + j, ai);
+         }
+      }
+#else
+      using VoiceSimd::F4;
+      for (int j = 0; j < B; j += 4)
+      {
+         const F4 vxR = F4::Load(xr + j), vxI = F4::Load(xi + j);
+         const F4 vhR = F4::Load(hr + j), vhI = F4::Load(hi + j);
+         if (overwrite)
+         {
+            (vxR * vhR - vxI * vhI).Store(accRe + j);
+            (vxR * vhI + vxI * vhR).Store(accIm + j);
+         }
+         else
+         {
+            (F4::Load(accRe + j) + (vxR * vhR - vxI * vhI)).Store(accRe + j);
+            (F4::Load(accIm + j) + (vxR * vhI + vxI * vhR)).Store(accIm + j);
+         }
+      }
+#endif
       accRe[0] = keepRe + dc;
       accIm[0] = keepIm + nyquist;
    }
@@ -597,7 +685,7 @@ void ConvolutionKernel::Accumulate(int t, int ch, const IrSet* set, int firstPar
 {
    const Tier& tier = mTier[t];
    AccumulateParts(tier.fdl[ch].data(), set->spec[t][ch].data(), tier.B, tier.maxParts, tier.slot, firstPart, lastPart,
-                   mAccRe.data(), mAccIm.data());
+                   mAccRe.data(), mAccIm.data(), false);
 }
 
 // One block of tier t, channel ch, against `set`: 2B samples into outTime, of
@@ -611,9 +699,8 @@ void ConvolutionKernel::RunTier(int t, int ch, const IrSet* set, float* outTime)
       std::memset(outTime, 0, (size_t)2 * tier.B * sizeof(float));
       return;
    }
-   std::memset(mAccRe.data(), 0, (size_t)tier.B * sizeof(float));
-   std::memset(mAccIm.data(), 0, (size_t)tier.B * sizeof(float));
-   Accumulate(t, ch, set, 0, parts);
+   AccumulateParts(tier.fdl[ch].data(), set->spec[t][ch].data(), tier.B, tier.maxParts, tier.slot, 0, parts,
+                   mAccRe.data(), mAccIm.data(), true);
    mFft.Inverse(mAccRe.data(), mAccIm.data(), tier.log2B + 1, outTime);
 }
 
@@ -625,29 +712,39 @@ void ConvolutionKernel::BigTierTick()
    const int B = tier.B;
    const int partsA = std::min(mBig.a->parts[kBigTier], tier.maxParts);
    const int partsB = mBig.b ? std::min(mBig.b->parts[kBigTier], tier.maxParts) : 0;
-   for (int n = 0; n < mBig.perTick && mBig.step < mBig.steps; n++, mBig.step++)
+   const int endStep = std::min(mBig.steps, mBig.step + mBig.perTick);
+   while (mBig.step < endStep)
    {
       int s = mBig.step;
       if (s < kChannels) // the input block's spectrum
       {
          float* dst = tier.fdl[s].data() + (size_t)mBig.slot * 2 * B;
          mFft.Forward(mBigIn[s].data(), tier.log2B + 1, dst, dst + B);
+         mBig.step++;
          continue;
       }
       s -= kChannels;
       if (s < kChannels * partsA)
       {
-         const int ch = s % kChannels, k = s / kChannels;
-         AccumulateParts(tier.fdl[ch].data(), mBig.a->spec[kBigTier][ch].data(), B, tier.maxParts, mBig.slot, k, k + 1,
-                         mBigAccRe[0][ch].data(), mBigAccIm[0][ch].data());
+         // Group contiguous partitions for the same channel so AccumulateParts
+         // can register-tile 4 partitions at a time.
+         const int ch = s / partsA;
+         const int kStart = s % partsA;
+         const int avail = std::min(endStep - mBig.step, partsA - kStart);
+         AccumulateParts(tier.fdl[ch].data(), mBig.a->spec[kBigTier][ch].data(), B, tier.maxParts, mBig.slot,
+                         kStart, kStart + avail, mBigAccRe[0][ch].data(), mBigAccIm[0][ch].data(), false);
+         mBig.step += avail;
          continue;
       }
       s -= kChannels * partsA;
       if (s < kChannels * partsB)
       {
-         const int ch = s % kChannels, k = s / kChannels;
-         AccumulateParts(tier.fdl[ch].data(), mBig.b->spec[kBigTier][ch].data(), B, tier.maxParts, mBig.slot, k, k + 1,
-                         mBigAccRe[1][ch].data(), mBigAccIm[1][ch].data());
+         const int ch = s / partsB;
+         const int kStart = s % partsB;
+         const int avail = std::min(endStep - mBig.step, partsB - kStart);
+         AccumulateParts(tier.fdl[ch].data(), mBig.b->spec[kBigTier][ch].data(), B, tier.maxParts, mBig.slot,
+                         kStart, kStart + avail, mBigAccRe[1][ch].data(), mBigAccIm[1][ch].data(), false);
+         mBig.step += avail;
          continue;
       }
       const int ch = s - kChannels * partsB;
@@ -664,6 +761,7 @@ void ConvolutionKernel::BigTierTick()
       }
       else
          std::memcpy(next, mTime.data() + B, (size_t)B * sizeof(float));
+      mBig.step++;
    }
    if (mBig.step >= mBig.steps)
       mBig.active = false;
@@ -709,44 +807,92 @@ void ConvolutionKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer*, 
    for (int ch = 0; ch < kChannels; ch++)
       src[ch] = in.numChannels > 0 ? in.channels[std::min(ch, in.numChannels - 1)] : nullptr;
 
-   for (int i = 0; i < frames; i++)
+   int i = 0;
+   while (i < frames)
    {
-      const float fade = mNext ? 1.0f - (float)mHeadFade / (float)kHead : 0.0f;
-      for (int ch = 0; ch < kChannels; ch++)
+      // Process up to the next tier-0 boundary (<= 64 samples) in one tight chunk
+      // with zero per-sample tier-completion checks.
+      const int chunk = std::min(frames - i, mTier[0].B - mTier[0].pos);
+      const bool fading = (mNext != nullptr);
+
+      if (!fading)
       {
-         const float x = src[ch] ? src[ch][i] : 0.0f;
-         mHist[ch][mHistPos] = x;
-         mHist[ch][mHistPos + kHead] = x;
-         const float* hist = &mHist[ch][mHistPos + 1];
-         const float* taps = mCur->head[ch];
-         float y = 0.0f;
-         for (int j = 0; j < kHead; j++)
-            y += hist[j] * taps[j];
-         if (mNext)
+         for (int ch = 0; ch < kChannels; ch++)
          {
-            const float* tapsNext = mNext->head[ch];
-            float yn = 0.0f;
-            for (int j = 0; j < kHead; j++)
-               yn += hist[j] * tapsNext[j];
-            y += (yn - y) * fade;
+            const float* __restrict srcCh = src[ch] ? (src[ch] + i) : nullptr;
+            float* __restrict dstCh = (ch < outChannels) ? (out.channels[ch] + i) : nullptr;
+            const float* __restrict taps = mCur->head[ch];
+            float* __restrict histBuf = mHist[ch];
+            const float* __restrict t0Out = mTier[0].out[ch].data() + mTier[0].pos;
+            const float* __restrict t1Out = mTier[1].out[ch].data() + mTier[1].pos;
+            const float* __restrict t2Out = mTier[2].out[ch].data() + mTier[2].pos;
+            float* __restrict t0Win = mTier[0].window[ch].data() + mTier[0].B + mTier[0].pos;
+            float* __restrict t1Win = mTier[1].window[ch].data() + mTier[1].B + mTier[1].pos;
+            float* __restrict t2Win = mTier[2].window[ch].data() + mTier[2].B + mTier[2].pos;
+
+            if (srcCh)
+            {
+               std::memcpy(t0Win, srcCh, (size_t)chunk * sizeof(float));
+               std::memcpy(t1Win, srcCh, (size_t)chunk * sizeof(float));
+               std::memcpy(t2Win, srcCh, (size_t)chunk * sizeof(float));
+            }
+            else
+            {
+               std::memset(t0Win, 0, (size_t)chunk * sizeof(float));
+               std::memset(t1Win, 0, (size_t)chunk * sizeof(float));
+               std::memset(t2Win, 0, (size_t)chunk * sizeof(float));
+            }
+
+            int hPos = mHistPos;
+            for (int k = 0; k < chunk; k++)
+            {
+               const float x = srcCh ? srcCh[k] : 0.0f;
+               histBuf[hPos] = x;
+               histBuf[hPos + kHead] = x;
+               const float y = Dot64(histBuf + hPos + 1, taps) + t0Out[k] + t1Out[k] + t2Out[k];
+               if (dstCh)
+                  dstCh[k] = y;
+               hPos = (hPos + 1) & (kHead - 1);
+            }
          }
-         for (Tier& tier : mTier)
-         {
-            y += tier.out[ch][tier.pos];
-            tier.window[ch][tier.B + tier.pos] = x;
-         }
-         if (ch < outChannels)
-            out.channels[ch][i] = y;
+         mHistPos = (mHistPos + chunk) & (kHead - 1);
       }
-      mHistPos = (mHistPos + 1) % kHead;
-      if (mHeadFade > 0)
-         mHeadFade--;
+      else
+      {
+         for (int k = 0; k < chunk; k++)
+         {
+            const float fade = 1.0f - (float)mHeadFade / (float)kHead;
+            for (int ch = 0; ch < kChannels; ch++)
+            {
+               const float x = src[ch] ? src[ch][i + k] : 0.0f;
+               mHist[ch][mHistPos] = x;
+               mHist[ch][mHistPos + kHead] = x;
+               const float* hist = &mHist[ch][mHistPos + 1];
+               float y = Dot64(hist, mCur->head[ch]);
+               const float yn = Dot64(hist, mNext->head[ch]);
+               y += (yn - y) * fade;
+               for (int t = 0; t < kTiers; t++)
+               {
+                  y += mTier[t].out[ch][mTier[t].pos + k];
+                  mTier[t].window[ch][mTier[t].B + mTier[t].pos + k] = x;
+               }
+               if (ch < outChannels)
+                  out.channels[ch][i + k] = y;
+            }
+            mHistPos = (mHistPos + 1) & (kHead - 1);
+            if (mHeadFade > 0)
+               mHeadFade--;
+         }
+      }
+
+      i += chunk;
 
       bool smallBlockDone = false;
       for (int t = 0; t < kTiers; t++)
       {
          Tier& tier = mTier[t];
-         if (++tier.pos < tier.B)
+         tier.pos += chunk;
+         if (tier.pos < tier.B)
             continue;
          tier.pos = 0;
          const int B = tier.B;
