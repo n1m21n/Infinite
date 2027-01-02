@@ -2062,6 +2062,23 @@ int main(int argc, char** argv)
       std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
       return gFails == 0 ? 0 : 1;
    }
+   // --automation <FX.vst3>: only the host automation checks (no editor, so no GPU needed).
+   if (argc >= 3 && std::string(argv[1]) == "--automation")
+   {
+      Plugin fx;
+      std::string err;
+      if (!fx.Load(argv[2], err))
+      {
+         std::fprintf(stderr, "load failed: %s\n", err.c_str());
+         return 1;
+      }
+      RunSlotChecks(fx, std::string(INFINITE_SOURCE_ROOT) + "/tests/plugin/patches/S1-slot.inf");
+      RunCcCheck(fx, std::string(INFINITE_SOURCE_ROOT) + "/tests/plugin/patches/S2-cc.inf");
+      std::this_thread::sleep_for(std::chrono::milliseconds(300));
+      Check(EnginePids().empty(), "no engine left");
+      std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
+      return gFails == 0 ? 0 : 1;
+   }
    if (argc >= 3 && std::string(argv[1]) == "--drill")
    {
       Plugin inst;

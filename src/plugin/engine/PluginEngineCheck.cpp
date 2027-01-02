@@ -34,6 +34,7 @@ namespace
    constexpr double kRate = 48000.0;
    constexpr uint32_t kBlock = 512;
    int gFails = 0;
+   bool gNoGpu = false; // --no-gpu: a machine that cannot open an editor (hosted CI runners)
 
    double FootprintMb(int64_t pid)
    {
@@ -77,7 +78,8 @@ namespace
       Ipc::Child child;
       std::string statsPath;
 
-      bool Start(const std::string& exe, const std::string& patch, bool fx, std::string& err)
+      // state: start the way the shell opens a saved DAW project, on this patch text (--state).
+      bool Start(const std::string& exe, const std::string& patch, bool fx, std::string& err, const std::string* state = nullptr)
       {
          if (!shell.Create(kRate, kBlock))
          {
@@ -96,6 +98,8 @@ namespace
          std::vector<std::string> args { "--plugin-engine", shell.Name(), std::to_string((long long)Ipc::SelfPid()) };
          if (fx)
             args.push_back("--fx");
+         if (state)
+            args.push_back("--state");
          args.push_back(patch);
          if (!Ipc::Spawn(exe, args, &child))
          {
@@ -107,6 +111,8 @@ namespace
             err = "engine never attached";
             return false;
          }
+         if (state)
+            shell.Messages().Send(PluginEngine::kMsgSetState, 1, state->data(), state->size(), 5000);
          PluginIpc::Message m;
          const auto t0 = std::chrono::steady_clock::now();
          while (std::chrono::steady_clock::now() - t0 < std::chrono::seconds(60))
@@ -434,6 +440,157 @@ namespace
       return Rms(run.outL, 0, run.outL.size());
    }
 
+   PluginIpc::Event Cc(uint8_t controller, uint8_t value)
+   {
+      return Note(0xB0, controller, value, 0);
+   }
+
+   // Patches/S3-closed.inf under a held note: each of the three ways a host reaches a closed patch
+   // mutes its gain and gives it back. Offline as a bounce, or paced like playback.
+   void CheckAutomation(Engine& e, const std::string& label, bool realtime)
+   {
+      constexpr uint32_t kSeg = 100; // blocks, about a second; the second half is measured
+      struct Step
+      {
+         int slot;      // host slot to set, -1 none
+         float value;
+         int cc;        // CC 7 value, -1 none
+      };
+      // The first step sets nothing: the patch's own values sound, as in a project with no automation.
+      const Step steps[] = { { -1, 0, -1 }, { 0, 0.0f, -1 }, { 0, 1.0f, -1 }, { 1, 0.0f, -1 }, { 1, 60.0f / 72.0f, -1 }, { -1, 0, 127 }, { -1, 0, 0 } };
+      double db[7];
+      bool ran = true;
+      for (int i = 0; i < 7 && ran; i++)
+      {
+         std::vector<float> l(kBlock), r(kBlock), all;
+         for (uint32_t b = 0; b < kSeg && ran; b++)
+         {
+            std::vector<PluginIpc::Event> ev;
+            PluginIpc::ParamPoint point {};
+            if (b == 0 && i == 0)
+               ev.push_back(Note(0x90, 60, 100, 0));
+            if (b == 0 && steps[i].cc >= 0)
+               ev.push_back(Cc(7, (uint8_t)steps[i].cc));
+            if (i == 6 && b == kSeg - 1)
+               ev.push_back(Note(0x80, 60, 0, 0));
+            float* outs[2] = { l.data(), r.data() };
+            PluginIpc::ProcessArgs a;
+            a.out = outs;
+            a.numOut = 2;
+            a.frames = kBlock;
+            a.flags = realtime ? 0 : PluginIpc::kOffline;
+            a.transport = HostTransport(i * kSeg + b, ~0u);
+            a.events = ev.empty() ? nullptr : ev.data();
+            a.numEvents = (uint32_t)ev.size();
+            if (b == 0 && steps[i].slot >= 0)
+            {
+               point.slot = (uint16_t)steps[i].slot;
+               point.value = steps[i].value;
+               a.params = &point;
+               a.numParams = 1;
+            }
+            const auto result = e.shell.Process(a);
+            // Playback: a late block is the host's silence, not a failure of this check.
+            ran = result == PluginIpc::Result::Ok || (realtime && result == PluginIpc::Result::Late);
+            if (b >= kSeg / 2 && result == PluginIpc::Result::Ok)
+               all.insert(all.end(), l.begin(), l.end());
+            if (realtime)
+               std::this_thread::sleep_for(std::chrono::microseconds((int64_t)(1e6 * kBlock / kRate)));
+         }
+         db[i] = 20.0 * std::log10(std::max(Rms(all, 0, all.size()), 1e-9));
+      }
+      // Back to the level before that control muted it. The knob's range is curved, so the value sent
+      // for it lands a few dB above the patch's 0 dB.
+      const double before[3] = { db[0], db[2], db[4] }, slack[3] = { 3.0, 6.0, 3.0 };
+      char d[200];
+      std::snprintf(d, sizeof d, "%.1f dB", ran ? db[0] : -999.0);
+      Check(ran && db[0] > -40.0, (label + ": a note sounds").c_str(), d);
+      const char* names[3] = { "a Macro", "an automated knob", "host MIDI CC" };
+      for (int k = 0; k < 3; k++)
+      {
+         const double muted = ran ? db[1 + 2 * k] : 0.0, back = ran ? db[2 + 2 * k] : -999.0;
+         std::snprintf(d, sizeof d, "muted %.1f dB, back %.1f dB", muted, back);
+         Check(ran && muted < before[k] - 30.0 && std::fabs(back - before[k]) < slack[k],
+               (label + ": host automation through " + names[k] + " changes the sound").c_str(), d);
+      }
+      // Leave the note released and the tail gone for whatever runs next.
+      HostRun tail;
+      RunBlocks(e, 100, nullptr, {}, ~0u, &tail);
+   }
+
+   // Loads a project into a running engine, as a host restoring it does.
+   bool Restore(Engine& e, const std::string& text)
+   {
+      e.shell.Messages().Send(PluginEngine::kMsgSetState, 3, text.data(), text.size(), 1000);
+      PluginIpc::Message m;
+      const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+      while (std::chrono::steady_clock::now() < until)
+         if (e.shell.Messages().Receive(&m, 100) && m.type == PluginEngine::kMsgStateLoaded && m.id == 3)
+            return m.data.empty();
+      return false;
+   }
+
+   // A closed plugin keeps playing and follows the host: never opened, opened and closed again, and
+   // with a saved project restored while closed.
+   void CheckClosedAutomation(const std::string& exe, const std::string& dir)
+   {
+      const std::string patch = dir + "/patches/S3-closed.inf";
+      std::string err, saved;
+      uint64_t jumps = 0;
+      {
+         Engine e;
+         if (!e.Start(exe, patch, false, err))
+         {
+            Check(false, "closed: engine starts", err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         CheckAutomation(e, "never opened, bounce", false);
+         CheckAutomation(e, "never opened, playback", true);
+         saved = State(e);
+         Check(e.Quit(&jumps), "closed: quits cleanly");
+      }
+      {
+         Engine e;
+         if (!e.Start(exe, dir + "/instrument.inf", false, err))
+         {
+            Check(false, "closed: second engine starts", err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         // The project replaces a running patch, window never opened.
+         Check(!saved.empty() && Restore(e, saved), "closed: a saved project restores into a running engine");
+         CheckAutomation(e, "restored, never opened", false);
+         if (gNoGpu)
+            std::printf("SKIP  the opened-then-closed cases: --no-gpu\n");
+         else
+         {
+            View view;
+            view.Ask(e, true);
+            Check(view.WaitFrames(e, 20, 30000), "closed: the window opens");
+            view.Ask(e, false);
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            CheckAutomation(e, "opened then closed, bounce", false);
+            CheckAutomation(e, "opened then closed, playback", true);
+            Check(Restore(e, saved), "closed: it restores again after the window closed");
+            CheckAutomation(e, "restored after the window closed", false);
+         }
+         Check(e.Quit(&jumps), "closed: that one quits cleanly");
+      }
+      {
+         // Opening a DAW project: the engine starts on the saved state, window never opened.
+         Engine e;
+         if (!e.Start(exe, dir + "/instrument.inf", false, err, &saved))
+         {
+            Check(false, "closed: engine starts on a saved project", err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         CheckAutomation(e, "project opened", false);
+         Check(e.Quit(&jumps), "closed: that one too quits cleanly");
+      }
+   }
+
    // Closed engines start without graphics (app/PluginGraphics.h): the editor must still open, close
    // and open again, and a project with pictures must load into an engine that has none yet.
    void CheckEditor(const std::string& exe, const std::string& dir)
@@ -645,7 +802,13 @@ int main(int argc, char** argv)
       return RunIdle(exe, dir, std::max(1, std::atoi(argv[4])), argc >= 6 ? std::max(1, std::atoi(argv[5])) : 1);
    CheckFx(exe, dir);
    CheckInstrument(exe, dir);
-   CheckEditor(exe, dir);
+   if (argc >= 4 && std::string(argv[3]) == "--no-gpu")
+      gNoGpu = true;
+   if (gNoGpu)
+      std::printf("SKIP  the editor and picture project checks: --no-gpu\n");
+   else
+      CheckEditor(exe, dir);
+   CheckClosedAutomation(exe, dir);
    std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
    return gFails == 0 ? 0 : 1;
 }

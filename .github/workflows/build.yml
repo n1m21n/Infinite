@@ -210,6 +210,23 @@ jobs:
           mkdir -p plugin-logs
           INFINITE_PLUGIN_ENGINE="$PWD/build/Infinite.app" LOGDIR="$PWD/plugin-logs" \
             tools/plugin/validate.sh --build build-plugin --skip-pluginval --licensed
+      # A closed plugin keeps playing and follows the DAW (host automation through the engine, then
+      # through the real VST3 shell). The runner has no GPU, so nothing here opens an editor; a
+      # closed engine needs none.
+      - name: Closed plugin automation (engine)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: ./build/plugin_engine_check build/Infinite.app/Contents/MacOS/Infinite "$PWD/tests/plugin" --no-gpu
+
+      - name: Closed plugin automation (VST3 shell)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: |
+          cmake --build build-plugin --config Release --target InfiniteFX_vst3 plugin_shell_check -j3
+          check=$(find build-plugin -name plugin_shell_check -type f -perm +111 | head -1)
+          fx=$(find build-plugin -name "Infinite FX.vst3" -type d | head -1)
+          INFINITE_PLUGIN_ENGINE="$PWD/build/Infinite.app/Contents/MacOS/Infinite" "$check" --automation "$fx"
+
       - name: Upload plugin logs (macOS)
         if: always()
         uses: actions/upload-artifact@v4
@@ -701,6 +718,13 @@ jobs:
           PLUGINVAL="$PWD/pluginval/pluginval" INFINITE_PLUGIN_ENGINE="$PWD/build-linux/Infinite" \
             LOGDIR="$PWD/plugin-logs" xvfb-run -a -s "-screen 0 1920x1080x24" \
             tools/plugin/validate.sh --build build-plugin --strictness 10 --licensed
+
+      # Notes and host automation with the editor never opened, opened then closed, and after a
+      # project is restored while closed; the editor itself opening and drawing.
+      - name: Plugin engine check (Xvfb)
+        if: ${{ !cancelled() && matrix.compiler == 'gcc' }}
+        timeout-minutes: 15
+        run: xvfb-run -a build-linux/plugin_engine_check build-linux/Infinite "$PWD/tests/plugin"
 
       - name: Upload plugin logs
         if: always() && matrix.compiler == 'gcc'
