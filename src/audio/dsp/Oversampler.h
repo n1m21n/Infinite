@@ -5,6 +5,15 @@
 #include <vector>
 
 #include "audio/FpContract.h"
+#include "SimdF4.h"
+
+#if defined(__ARM_NEON) || defined(__ARM_NEON__)
+#include <arm_neon.h>
+#define OVERSAMPLER_SIMD_NEON 1
+#elif defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#include <emmintrin.h>
+#define OVERSAMPLER_SIMD_SSE 1
+#endif
 
 // Linear-phase oversampler for running a nonlinearity at F times the sample
 // rate (F = 2, 4 or 8), per channel, built as a cascade of 2x half-band
@@ -163,9 +172,9 @@ public:
             mUpOdd[(size_t)(mOddIndex[k] / 2)] = 2.0f * mOdd[k];
 
          mUpSize = std::max(mUpSpan, mGd / 2 + 1) + 1;
-         mUpHist.assign((size_t)mUpSize * 2, 0.0f);
+         mUpHist.assign((size_t)mUpSize * 2 + 8, 0.0f);
          mDownSize = len + 2;
-         mDownHist.assign((size_t)mDownSize * 2, 0.0f);
+         mDownHist.assign((size_t)mDownSize * 2 + 8, 0.0f);
 
          mSymDown = (mOdd.size() % 2 == 0) && !mOdd.empty();
          for (size_t k = 0; mSymDown && k < mOdd.size() / 2; k++)
@@ -201,8 +210,37 @@ public:
          {
             const int half = (int)mHalfUp.size();
             const int last = half * 2 - 1;
-            for (int j = 0; j < half; j++)
-               acc += mHalfUp[(size_t)j] * (w[-j] + w[-(last - j)]);
+            const float* hp = mHalfUp.data();
+            int j = 0;
+#if defined(OVERSAMPLER_SIMD_NEON)
+            float32x4_t vacc = vdupq_n_f32(0.0f);
+            for (; j + 4 <= half; j += 4)
+            {
+               const float32x4_t h = vld1q_f32(hp + j);
+               float32x4_t a = vld1q_f32(w - j - 3);
+               a = vrev64q_f32(a);
+               a = vextq_f32(a, a, 2);
+               const float32x4_t b = vld1q_f32(w - last + j);
+               vacc = vaddq_f32(vacc, vmulq_f32(h, vaddq_f32(a, b)));
+            }
+            float32x2_t sum2 = vadd_f32(vget_low_f32(vacc), vget_high_f32(vacc));
+            acc = vget_lane_f32(vpadd_f32(sum2, sum2), 0);
+#elif defined(OVERSAMPLER_SIMD_SSE)
+            __m128 vacc = _mm_setzero_ps();
+            for (; j + 4 <= half; j += 4)
+            {
+               const __m128 h = _mm_loadu_ps(hp + j);
+               __m128 a = _mm_loadu_ps(w - j - 3);
+               a = _mm_shuffle_ps(a, a, _MM_SHUFFLE(0, 1, 2, 3));
+               const __m128 b = _mm_loadu_ps(w - last + j);
+               vacc = _mm_add_ps(vacc, _mm_mul_ps(h, _mm_add_ps(a, b)));
+            }
+            alignas(16) float tmp[4];
+            _mm_store_ps(tmp, vacc);
+            acc = (tmp[0] + tmp[1]) + (tmp[2] + tmp[3]);
+#endif
+            for (; j < half; j++)
+               acc += hp[j] * (w[-j] + w[-(last - j)]);
          }
          else
          {
@@ -228,11 +266,52 @@ public:
          if (mSymDown)
          {
             const int half = (int)mHalfOdd.size();
-            for (int k = 0; k < half; k++)
+            const float* hp = mHalfOdd.data();
+            int k = 0;
+#if defined(OVERSAMPLER_SIMD_NEON)
+            float32x4_t vacc = vdupq_n_f32(0.0f);
+            for (; k + 4 <= half; k += 4)
             {
                const int i0 = mOddParity + 2 * k;
                const int i1 = 2 * mGd - i0;
-               acc += mHalfOdd[(size_t)k] * (v0[-i0] + v0[-i1]);
+               const float32x4_t h = vld1q_f32(hp + k);
+               const float32x4_t a0 = vld1q_f32(v0 - i0 - 6);
+               const float32x4_t a1 = vld1q_f32(v0 - i0 - 2);
+               float32x4_t a = vuzp1q_f32(a0, a1); // [-i0-6, -i0-4, -i0-2, -i0]
+               a = vrev64q_f32(a);
+               a = vextq_f32(a, a, 2); // [-i0, -i0-2, -i0-4, -i0-6]
+               const float32x4_t b0 = vld1q_f32(v0 - i1);
+               const float32x4_t b1 = vld1q_f32(v0 - i1 + 4);
+               const float32x4_t b = vuzp1q_f32(b0, b1); // [-i1, -i1+2, -i1+4, -i1+6]
+               vacc = vaddq_f32(vacc, vmulq_f32(h, vaddq_f32(a, b)));
+            }
+            float32x2_t sum2 = vadd_f32(vget_low_f32(vacc), vget_high_f32(vacc));
+            acc += vget_lane_f32(vpadd_f32(sum2, sum2), 0);
+#elif defined(OVERSAMPLER_SIMD_SSE)
+            __m128 vacc = _mm_setzero_ps();
+            for (; k + 4 <= half; k += 4)
+            {
+               const int i0 = mOddParity + 2 * k;
+               const int i1 = 2 * mGd - i0;
+               const __m128 h = _mm_loadu_ps(hp + k);
+               const __m128 a0 = _mm_loadu_ps(v0 - i0 - 6);
+               const __m128 a1 = _mm_loadu_ps(v0 - i0 - 2);
+               __m128 a = _mm_shuffle_ps(a0, a1, _MM_SHUFFLE(2, 0, 2, 0));
+               a = _mm_shuffle_ps(a, a, _MM_SHUFFLE(0, 1, 2, 3));
+               const __m128 b0 = _mm_loadu_ps(v0 - i1);
+               const __m128 b1 = _mm_loadu_ps(v0 - i1 + 4);
+               const __m128 b = _mm_shuffle_ps(b0, b1, _MM_SHUFFLE(2, 0, 2, 0));
+               vacc = _mm_add_ps(vacc, _mm_mul_ps(h, _mm_add_ps(a, b)));
+            }
+            alignas(16) float tmp[4];
+            _mm_store_ps(tmp, vacc);
+            acc += (tmp[0] + tmp[1]) + (tmp[2] + tmp[3]);
+#endif
+            for (; k < half; k++)
+            {
+               const int i0 = mOddParity + 2 * k;
+               const int i1 = 2 * mGd - i0;
+               acc += hp[k] * (v0[-i0] + v0[-i1]);
             }
          }
          else
