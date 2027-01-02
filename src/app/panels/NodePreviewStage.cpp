@@ -524,14 +524,18 @@ namespace app
          standIn = stage.Shade(stem, index);
       else
          stage.Inputs(stem, index);
+      // The node itself, not its GraphNode: staging adds nodes, which moves the graph's list.
+      INode* node = nullptr;
       if (GraphNode* gn = FindNodeByIndex(index))
+         node = gn->node.get();
+      if (node != nullptr)
       {
-         stage.Load(stem, gn->node.get());
-         if (dynamic_cast<IAudioSource*>(gn->node.get()) == nullptr)
-            stage.Play();
+         stage.Load(stem, node);
          // Heard by nobody, but a node wired to an output is certain to be processed.
-         if (dynamic_cast<IAudioSource*>(gn->node.get()) != nullptr)
+         if (dynamic_cast<IAudioSource*>(node) != nullptr)
             stage.Wire(index, stage.Spawn("Audio Out", "Utility"), 0);
+         else
+            stage.Play();
       }
       if (stem == "Video")   // no sample film: show the sample picture where its frames go
          standIn = stage.Picture("art.jpg");
