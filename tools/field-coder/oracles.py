@@ -26,7 +26,8 @@ _CANDIDATE_BINS = (
     os.environ.get("INFINITE_BIN", ""),
     str(REPO_ROOT / "build-dev" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
     str(REPO_ROOT / "build" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
-    "/Users/namansoni/Infinite/repo/build-dev/Infinite.app/Contents/MacOS/Infinite",
+    str(Path.home() / "Desktop" / "Infinite.app" / "Contents" / "MacOS" / "Infinite"),
+    "/Applications/Infinite.app/Contents/MacOS/Infinite",
 )
 DEFAULT_BIN = next((p for p in _CANDIDATE_BINS if p and os.path.exists(p)), _CANDIDATE_BINS[-1])
 def _describe_json() -> Path:

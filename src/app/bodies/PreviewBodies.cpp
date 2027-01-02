@@ -521,7 +521,7 @@ namespace app
             UiInteract::FocusHere();
             n->renameJustStarted = false;
          }
-         ImGui::PushStyleColor(ImGuiCol_FrameBg, tok::V4(tok::preview_frame_bg_shade));
+         Ui::PushFrameFill(tok::V4(tok::preview_frame_bg_shade));
          ImGui::SetNextItemWidth(std::max(tok::preview_grouprename_min, n->width - tok::preview_group_node_span));
          static std::string sBefore;
          const std::string typed = n->label;

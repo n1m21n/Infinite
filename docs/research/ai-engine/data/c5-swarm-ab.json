@@ -1,0 +1,24 @@
+[
+  {
+    "id": "c5_av_01",
+    "single_compiled": false,
+    "single_ok": false,
+    "single_ms": 8582.2,
+    "swarm_compiled": false,
+    "swarm_ok": false,
+    "swarm_slices": 2,
+    "swarm_calls": 6,
+    "swarm_ms": 18640.0
+  },
+  {
+    "id": "c5_av_02",
+    "single_compiled": true,
+    "single_ok": true,
+    "single_ms": 15255.3,
+    "swarm_compiled": false,
+    "swarm_ok": false,
+    "swarm_slices": 2,
+    "swarm_calls": 8,
+    "swarm_ms": 23033.0
+  }
+]

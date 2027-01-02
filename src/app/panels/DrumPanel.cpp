@@ -1347,7 +1347,7 @@ namespace app
          UiDensity::Compact compact;
          // Text and cards inside the desk use the desk tones (light desk in light mode).
          Ui::PushTextTone(DeskParts::Ink(tok::drum_text_shade));
-         ImGui::PushStyleColor(ImGuiCol_TextDisabled, DeskParts::Ink(tok::drum_text_disabled_shade));
+         Ui::PushDisabledTone(DeskParts::Ink(tok::drum_text_disabled_shade));
          SectionCard::S().desk = true;
          SectionCard::S().deskCap = NodeColor(gn);
          SectionCard::BeginWindow();

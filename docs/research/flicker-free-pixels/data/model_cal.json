@@ -1,0 +1,6 @@
+{
+  "c_smooth": 0.4,
+  "c_jump": 0.5,
+  "amp_cap": 0.35,
+  "db_margin": 2.0
+}

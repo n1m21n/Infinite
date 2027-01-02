@@ -338,10 +338,8 @@ namespace app
                                        ImGuiTableFlags_ScrollY | ImGuiTableFlags_ScrollX;
          // Library look: no grid, no zebra; only a hairline under the header. Rows breathe (5 pt cell padding).
          const ImVec4 tcol = ImGui::GetStyleColorVec4(ImGuiCol_Text);
-         ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(tok::space_2, tok::space_1_25));
-         ImGui::PushStyleColor(ImGuiCol_TableBorderLight, ImVec4(0, 0, 0, 0));
-         ImGui::PushStyleColor(ImGuiCol_TableBorderStrong, ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_sm));
-         ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, ImVec4(0, 0, 0, 0));
+         Ui::PushCellPad(ImVec2(tok::space_2, tok::space_1_25));
+         Ui::PushTableTones(ImVec4(0, 0, 0, 0), ImVec4(tcol.x, tcol.y, tcol.z, tok::mod_matrix_table_y_sm), ImVec4(0, 0, 0, 0));
          // An explicit, fixed outer_size.y - with ScrollY and the default
          // (0,0), ImGui auto-extends the table's own height to fit its
          // content instead of clipping/scrolling at a fixed size (see the
@@ -602,7 +600,7 @@ namespace app
                   // theme it's drawn over. Hover/active keep the theme's
                   // usual button colours (free per P10, and how every other
                   // icon-button in the app already behaves).
-                  ImGui::PushStyleColor(ImGuiCol_Button, tok::U32(tok::transparent));
+                  Ui::PushButtonFill(tok::U32(tok::transparent));
                   const float btnW = ImGui::GetFrameHeight();
                   if (ActionButton::Draw("##unbindmod", ImVec2(btnW, 0)))
                   {
@@ -745,7 +743,7 @@ namespace app
                bool unboundExpr = false;
                NextCell();
                {
-                  ImGui::PushStyleColor(ImGuiCol_Button, tok::U32(tok::transparent));
+                  Ui::PushButtonFill(tok::U32(tok::transparent));
                   const float btnW = ImGui::GetFrameHeight();
                   if (ActionButton::Draw("##unbindexpr", ImVec2(btnW, 0)))
                   {
@@ -878,7 +876,7 @@ namespace app
                bool unboundRec = false;
                NextCell();
                {
-                  ImGui::PushStyleColor(ImGuiCol_Button, tok::U32(tok::transparent));
+                  Ui::PushButtonFill(tok::U32(tok::transparent));
                   const float btnW = ImGui::GetFrameHeight();
                   if (ActionButton::Draw("##unbindrec", ImVec2(btnW, 0)))
                   {

@@ -1,0 +1,17 @@
+{
+  "_comment": "Internal architecture and benchmark references for Infinite AI Engine.",
+  "aiengineplan": {
+    "authors": "N. Soni",
+    "title": "AI-ready engine (Block C: C1 benchmark, C2 verbs, C3 headless edit, C4 context, C5 swarm)",
+    "venue": "Infinite Architecture Plan",
+    "year": "2026",
+    "url": "https://github.com/n1m21n/Infinite/blob/main/docs/plans/ai-engine/README.md"
+  },
+  "fieldcoder": {
+    "authors": "N. Soni",
+    "title": "Field Coder bench_v3 frozen evaluation suite (120 tasks)",
+    "venue": "Infinite Research",
+    "year": "2026",
+    "url": "https://infinitedevices.org/field-coder-chat.html"
+  }
+}

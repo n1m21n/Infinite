@@ -1,0 +1,179 @@
+{
+  "P": {
+    "corpus": "P",
+    "by_fps": {
+      "24": {
+        "n_kernels": 22,
+        "fixed_F": 8,
+        "pred_saving_pct": 46.75,
+        "pred_ci95": [
+          17.22,
+          64.64
+        ],
+        "oracle_saving_pct": 77.25,
+        "oracle_ci95": [
+          70.73,
+          81.76
+        ]
+      },
+      "30": {
+        "n_kernels": 22,
+        "fixed_F": 8,
+        "pred_saving_pct": 51.55,
+        "pred_ci95": [
+          24.69,
+          67.83
+        ],
+        "oracle_saving_pct": 80.57,
+        "oracle_ci95": [
+          75.0,
+          84.42
+        ]
+      },
+      "60": {
+        "n_kernels": 22,
+        "fixed_F": 4,
+        "pred_saving_pct": 33.61,
+        "pred_ci95": [
+          -6.5,
+          57.29
+        ],
+        "oracle_saving_pct": 69.8,
+        "oracle_ci95": [
+          63.51,
+          74.2
+        ]
+      }
+    },
+    "overall_pred_saving_pct": 44.46,
+    "overall_pred_ci95": [
+      28.52,
+      57.29
+    ],
+    "overall_oracle_saving_pct": 76.28,
+    "overall_oracle_ci95": [
+      72.52,
+      79.31
+    ],
+    "h2_pass_pred": true,
+    "h2_pass_oracle": true
+  },
+  "G": {
+    "corpus": "G",
+    "by_fps": {
+      "24": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 15.62,
+        "pred_ci95": [
+          9.56,
+          22.08
+        ],
+        "oracle_saving_pct": 52.7,
+        "oracle_ci95": [
+          45.28,
+          59.25
+        ]
+      },
+      "30": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 16.78,
+        "pred_ci95": [
+          10.5,
+          23.16
+        ],
+        "oracle_saving_pct": 53.99,
+        "oracle_ci95": [
+          46.6,
+          60.5
+        ]
+      },
+      "60": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 25.26,
+        "pred_ci95": [
+          17.64,
+          32.4
+        ],
+        "oracle_saving_pct": 62.89,
+        "oracle_ci95": [
+          56.32,
+          68.25
+        ]
+      }
+    },
+    "overall_pred_saving_pct": 19.34,
+    "overall_pred_ci95": [
+      15.52,
+      23.33
+    ],
+    "overall_oracle_saving_pct": 56.77,
+    "overall_oracle_ci95": [
+      52.75,
+      60.41
+    ],
+    "h2_pass_pred": false,
+    "h2_pass_oracle": true
+  },
+  "B": {
+    "corpus": "B",
+    "by_fps": {
+      "24": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 5.39,
+        "pred_ci95": [
+          1.72,
+          9.87
+        ],
+        "oracle_saving_pct": 62.63,
+        "oracle_ci95": [
+          55.4,
+          68.57
+        ]
+      },
+      "30": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 7.02,
+        "pred_ci95": [
+          3.07,
+          11.73
+        ],
+        "oracle_saving_pct": 63.78,
+        "oracle_ci95": [
+          56.77,
+          69.54
+        ]
+      },
+      "60": {
+        "n_kernels": 200,
+        "fixed_F": 16,
+        "pred_saving_pct": 12.64,
+        "pred_ci95": [
+          7.34,
+          18.21
+        ],
+        "oracle_saving_pct": 68.25,
+        "oracle_ci95": [
+          62.24,
+          73.3
+        ]
+      }
+    },
+    "overall_pred_saving_pct": 8.41,
+    "overall_pred_ci95": [
+      5.61,
+      11.42
+    ],
+    "overall_oracle_saving_pct": 64.97,
+    "overall_oracle_ci95": [
+      61.4,
+      68.21
+    ],
+    "h2_pass_pred": false,
+    "h2_pass_oracle": true
+  }
+}

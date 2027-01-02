@@ -1,0 +1,31 @@
+{
+  "_comment": "Prior-art sources verified in docs/prior-art/2026-11-23-flicker-free-pixels.md. Fields a source does not show are left out, never guessed.",
+  "dorn2015": {
+    "authors": "J. Dorn, C. Barnes, J. Lawrence and W. Weimer",
+    "title": "Towards automatic band-limiting of procedural shaders",
+    "venue": "Computer Graphics Forum (Pacific Graphics 2015)",
+    "year": "2015",
+    "url": "https://web.eecs.umich.edu/~weimerw/p/dorn-pg2015.pdf"
+  },
+  "yang2018": {
+    "authors": "Y. Yang and C. Barnes",
+    "title": "Approximate program smoothing using mean-variance statistics, with application to procedural shader bandlimiting",
+    "venue": "Computer Graphics Forum (Eurographics 2018)",
+    "year": "2018",
+    "url": "https://arxiv.org/abs/1706.01208"
+  },
+  "yang2009": {
+    "authors": "L. Yang, D. Nehab, P. V. Sander, P. Sitthi-amorn, J. Lawrence and H. Hoppe",
+    "title": "Amortized supersampling",
+    "venue": "ACM Transactions on Graphics (SIGGRAPH Asia 2009)",
+    "year": "2009",
+    "url": "https://hhoppe.com/supersample.pdf"
+  },
+  "infinite_report1": {
+    "authors": "N. Soni",
+    "title": "Aliasing-aware compilation for Field",
+    "venue": "Infinite Research, Technical Report 1",
+    "year": "2026",
+    "url": "https://infinitedevices.org/research/aliasing-aware-field.html"
+  }
+}

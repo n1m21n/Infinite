@@ -172,8 +172,8 @@ namespace app
       // clicks without needing per-panel disable flags scattered elsewhere.
       ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
       ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
-      ImGui::PushStyleColor(ImGuiCol_WindowBg, tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+      Ui::PushWindowBg(tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
+      Ui::PushWindowBorder(0.0f);
       Ui::PushWindowPad(ImVec2(0, 0));
       ImGui::Begin("##OfflineRenderBlocker", nullptr,
                     ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
@@ -267,8 +267,8 @@ namespace app
       ImGuiIO& io = ImGui::GetIO();
       ImGui::SetNextWindowPos(ImVec2(0, 0), ImGuiCond_Always);
       ImGui::SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
-      ImGui::PushStyleColor(ImGuiCol_WindowBg, tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
-      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+      Ui::PushWindowBg(tok::RoleV4(tok::col::ink_black, tok::arrange_window_bg_alpha));
+      Ui::PushWindowBorder(0.0f);
       Ui::PushWindowPad(ImVec2(0, 0));
       ImGui::Begin("##ArrangeWavRenderBlocker", nullptr,
                    ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |

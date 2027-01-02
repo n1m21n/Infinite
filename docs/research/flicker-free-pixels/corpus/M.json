@@ -1,0 +1,1913 @@
+[
+  {
+    "id": "M-000",
+    "source_B_id": "B-000",
+    "seed": 20261124,
+    "calm_speed_hz": 0.315,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 0.638,
+        "depth": 2.87,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.315 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.872 [0.5, 24.0];\np = (uv + vec2(0.791, -0.98) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.127, 0.809, fract(x));\nx = step(0.642, fract(x));\nx = sin(x * 4.458) * 0.5 + 0.5;\nx = sin(x * 1.533) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.315 [0.0, 120.0];\nmod_phase = (0.0 + 2.87 * sin(6.2831853 * 0.638 * t));\nparam float spatial = 10.872 [0.5, 24.0];\np = (uv + vec2(0.791, -0.98) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.127, 0.809, fract(x));\nx = step(0.642, fract(x));\nx = sin(x * 4.458) * 0.5 + 0.5;\nx = sin(x * 1.533) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-001",
+    "source_B_id": "B-001",
+    "seed": 20261124,
+    "calm_speed_hz": 0.325,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 8.67,
+        "depth": 1.596,
+        "base": 0.0,
+        "tau": 0.0115
+      }
+    },
+    "code": "param float speed = 0.325 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.842 [0.5, 24.0];\np = (uv + vec2(0.579, 0.483) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 6.013) * 0.5 + 0.5;\nx = mod(abs(x), 0.908) / 0.908;\nx = step(0.693, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.325 [0.0, 120.0];\nmod_phase = (0.0 + 1.596 * exp(-fract(8.67 * t) / 0.099705));\nparam float spatial = 9.842 [0.5, 24.0];\np = (uv + vec2(0.579, 0.483) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 6.013) * 0.5 + 0.5;\nx = mod(abs(x), 0.908) / 0.908;\nx = step(0.693, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-002",
+    "source_B_id": "B-002",
+    "seed": 20261124,
+    "calm_speed_hz": 0.264,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 39.937,
+        "depth": 0.403,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.264 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.789 [0.5, 24.0];\np = (uv + vec2(1.26, 0.677) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.134, 0.676, fract(x));\nx = mod(abs(x), 1.115) / 1.115;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.264 [0.0, 120.0];\nmod_phase = (0.0 + 0.403 * sin(6.2831853 * 39.937 * t));\nparam float spatial = 11.789 [0.5, 24.0];\np = (uv + vec2(1.26, 0.677) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.134, 0.676, fract(x));\nx = mod(abs(x), 1.115) / 1.115;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-003",
+    "source_B_id": "B-005",
+    "seed": 20261124,
+    "calm_speed_hz": 0.162,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 14.221,
+        "depth": 1.012,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 17.59,
+        "depth": 2.953,
+        "base": 6.996
+      }
+    },
+    "code": "param float speed = 0.162 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.996 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.162 [0.0, 120.0];\nmod_phase = (0.0 + 1.012 * fract(14.221 * t));\nspatial = (6.996 + 2.953 * sin(6.2831853 * 17.59 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-004",
+    "source_B_id": "B-006",
+    "seed": 20261124,
+    "calm_speed_hz": 0.259,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 2.333,
+        "depth": 0.651,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 9.076,
+        "depth": 1.515,
+        "base": 6.181
+      }
+    },
+    "code": "param float speed = 0.259 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.181 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = mod(abs(x), 1.111) / 1.111;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.259 [0.0, 120.0];\nmod_phase = (0.0 + 0.651 * fract(2.333 * t));\nspatial = (6.181 + 1.515 * sin(6.2831853 * 9.076 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = mod(abs(x), 1.111) / 1.111;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-005",
+    "source_B_id": "B-009",
+    "seed": 20261124,
+    "calm_speed_hz": 0.298,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 26.875,
+        "depth": 1.638,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.57,
+        "depth": 0.606,
+        "base": 1.662
+      }
+    },
+    "code": "param float speed = 0.298 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.662 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.298 [0.0, 120.0];\nmod_phase = (0.0 + 1.638 * fract(26.875 * t));\nspatial = (1.662 + 0.606 * sin(6.2831853 * 2.57 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-006",
+    "source_B_id": "B-010",
+    "seed": 20261124,
+    "calm_speed_hz": 0.251,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 2.606,
+        "depth": 0.871,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.795,
+        "depth": 1.308,
+        "base": 3.186
+      }
+    },
+    "code": "param float speed = 0.251 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 3.186 [0.5, 24.0];\np = (uv + vec2(1.349, -0.497) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.409) / 1.409;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.251 [0.0, 120.0];\nmod_phase = (0.0 + 0.871 * sin(6.2831853 * 2.606 * t));\nspatial = (3.186 + 1.308 * sin(6.2831853 * 1.795 * t));\np = (uv + vec2(1.349, -0.497) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.409) / 1.409;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-007",
+    "source_B_id": "B-011",
+    "seed": 20261124,
+    "calm_speed_hz": 0.307,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 6.693,
+        "depth": 2.141,
+        "base": 0.0,
+        "tau": 0.0293
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 24.513,
+        "depth": 1.906,
+        "base": 4.635
+      }
+    },
+    "code": "param float speed = 0.307 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.635 [0.5, 24.0];\np = (uv + vec2(0.4, -0.53) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.145, 0.513, fract(x));\nx = mod(abs(x), 1.375) / 1.375;\nx = smoothstep(0.113, 0.719, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.307 [0.0, 120.0];\nmod_phase = (0.0 + 2.141 * exp(-fract(6.693 * t) / 0.196105));\nspatial = (4.635 + 1.906 * sin(6.2831853 * 24.513 * t));\np = (uv + vec2(0.4, -0.53) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.145, 0.513, fract(x));\nx = mod(abs(x), 1.375) / 1.375;\nx = smoothstep(0.113, 0.719, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-008",
+    "source_B_id": "B-012",
+    "seed": 20261124,
+    "calm_speed_hz": 0.186,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 31.783,
+        "depth": 1.432,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 14.017,
+        "depth": 0.506,
+        "base": 8.578
+      }
+    },
+    "code": "param float speed = 0.186 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.578 [0.5, 24.0];\np = (uv + vec2(0.279, 1.125) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.252, 0.61, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.186 [0.0, 120.0];\nmod_phase = (0.0 + 1.432 * fract(31.783 * t));\nspatial = (8.578 + 0.506 * sin(6.2831853 * 14.017 * t));\np = (uv + vec2(0.279, 1.125) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.252, 0.61, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-009",
+    "source_B_id": "B-013",
+    "seed": 20261124,
+    "calm_speed_hz": 0.183,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 32.851,
+        "depth": 0.773,
+        "base": 0.0,
+        "tau": 0.0206
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 15.077,
+        "depth": 0.942,
+        "base": 3.699
+      }
+    },
+    "code": "param float speed = 0.183 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 3.699 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 4.572) * 0.5 + 0.5;\nx = sin(x * 2.43) * 0.5 + 0.5;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.183 [0.0, 120.0];\nmod_phase = (0.0 + 0.773 * exp(-fract(32.851 * t) / 0.676731));\nspatial = (3.699 + 0.942 * sin(6.2831853 * 15.077 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 4.572) * 0.5 + 0.5;\nx = sin(x * 2.43) * 0.5 + 0.5;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-010",
+    "source_B_id": "B-014",
+    "seed": 20261124,
+    "calm_speed_hz": 0.301,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 0.602,
+        "depth": 1.923,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.301 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.423 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = sin(x * 5.715) * 0.5 + 0.5;\nx = sin(x * 3.049) * 0.5 + 0.5;\nx = mod(abs(x), 1.15) / 1.15;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.301 [0.0, 120.0];\nmod_phase = (0.0 + 1.923 * sin(6.2831853 * 0.602 * t));\nparam float spatial = 9.423 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = sin(x * 5.715) * 0.5 + 0.5;\nx = sin(x * 3.049) * 0.5 + 0.5;\nx = mod(abs(x), 1.15) / 1.15;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-011",
+    "source_B_id": "B-015",
+    "seed": 20261124,
+    "calm_speed_hz": 0.249,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 63.626,
+        "depth": 1.382,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.249 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.097 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.271, 0.51, fract(x));\nx = smoothstep(0.181, 0.823, fract(x));\nx = step(0.526, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.249 [0.0, 120.0];\nmod_phase = (0.0 + 1.382 * fract(63.626 * t));\nparam float spatial = 4.097 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.271, 0.51, fract(x));\nx = smoothstep(0.181, 0.823, fract(x));\nx = step(0.526, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-012",
+    "source_B_id": "B-016",
+    "seed": 20261124,
+    "calm_speed_hz": 0.157,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 6.34,
+        "depth": 2.089,
+        "base": 0.0,
+        "tau": 0.043
+      }
+    },
+    "code": "param float speed = 0.157 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.606 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.167, 0.603, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.157 [0.0, 120.0];\nmod_phase = (0.0 + 2.089 * exp(-fract(6.34 * t) / 0.27262));\nparam float spatial = 2.606 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.167, 0.603, fract(x));\nx = fract(floor(x * 4.0) / 4.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-013",
+    "source_B_id": "B-019",
+    "seed": 20261124,
+    "calm_speed_hz": 0.152,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 33.062,
+        "depth": 0.977,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.152 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.563 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 4.783) * 0.5 + 0.5;\nx = sin(x * 5.407) * 0.5 + 0.5;\nx = step(0.492, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.152 [0.0, 120.0];\nmod_phase = (0.0 + 0.977 * fract(33.062 * t));\nparam float spatial = 10.563 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 4.783) * 0.5 + 0.5;\nx = sin(x * 5.407) * 0.5 + 0.5;\nx = step(0.492, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-014",
+    "source_B_id": "B-021",
+    "seed": 20261124,
+    "calm_speed_hz": 0.237,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 35.067,
+        "depth": 1.599,
+        "base": 0.0,
+        "tau": 0.0132
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.279,
+        "depth": 1.004,
+        "base": 5.547
+      }
+    },
+    "code": "param float speed = 0.237 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.547 [0.5, 24.0];\np = (uv + vec2(0.629, 0.767) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.124, 0.496, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.237 [0.0, 120.0];\nmod_phase = (0.0 + 1.599 * exp(-fract(35.067 * t) / 0.462884));\nspatial = (5.547 + 1.004 * sin(6.2831853 * 2.279 * t));\np = (uv + vec2(0.629, 0.767) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.124, 0.496, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-015",
+    "source_B_id": "B-023",
+    "seed": 20261124,
+    "calm_speed_hz": 0.245,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 28.503,
+        "depth": 0.86,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.245 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.909 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 1.524) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.245 [0.0, 120.0];\nmod_phase = (0.0 + 0.86 * fract(28.503 * t));\nparam float spatial = 1.909 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 1.524) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-016",
+    "source_B_id": "B-024",
+    "seed": 20261124,
+    "calm_speed_hz": 0.241,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 8.533,
+        "depth": 2.291,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.55,
+        "depth": 0.675,
+        "base": 1.516
+      }
+    },
+    "code": "param float speed = 0.241 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.516 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.214, 0.395, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.241 [0.0, 120.0];\nmod_phase = (0.0 + 2.291 * fract(8.533 * t));\nspatial = (1.516 + 0.675 * sin(6.2831853 * 0.55 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.214, 0.395, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-017",
+    "source_B_id": "B-025",
+    "seed": 20261124,
+    "calm_speed_hz": 0.287,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 2.667,
+        "depth": 1.986,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.217,
+        "depth": 0.937,
+        "base": 8.787
+      }
+    },
+    "code": "param float speed = 0.287 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.787 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.915) / 0.915;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.242, 0.82, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.287 [0.0, 120.0];\nmod_phase = (0.0 + 1.986 * fract(2.667 * t));\nspatial = (8.787 + 0.937 * sin(6.2831853 * 1.217 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.915) / 0.915;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = smoothstep(0.242, 0.82, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-018",
+    "source_B_id": "B-026",
+    "seed": 20261124,
+    "calm_speed_hz": 0.305,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 3.076,
+        "depth": 1.934,
+        "base": 0.0,
+        "tau": 0.0303
+      }
+    },
+    "code": "param float speed = 0.305 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.15 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.305 [0.0, 120.0];\nmod_phase = (0.0 + 1.934 * exp(-fract(3.076 * t) / 0.093203));\nparam float spatial = 10.15 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-019",
+    "source_B_id": "B-027",
+    "seed": 20261124,
+    "calm_speed_hz": 0.276,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 119.259,
+        "depth": 1.743,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 24.842,
+        "depth": 1.111,
+        "base": 11.543
+      }
+    },
+    "code": "param float speed = 0.276 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.543 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.276 [0.0, 120.0];\nmod_phase = (0.0 + 1.743 * sin(6.2831853 * 119.259 * t));\nspatial = (11.543 + 1.111 * sin(6.2831853 * 24.842 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-020",
+    "source_B_id": "B-028",
+    "seed": 20261124,
+    "calm_speed_hz": 0.308,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 2.638,
+        "depth": 2.144,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.7,
+        "depth": 1.856,
+        "base": 7.817
+      }
+    },
+    "code": "param float speed = 0.308 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.817 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.29, 0.79, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = smoothstep(0.36, 0.786, fract(x));\nx = mod(abs(x), 0.754) / 0.754;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.308 [0.0, 120.0];\nmod_phase = (0.0 + 2.144 * sin(6.2831853 * 2.638 * t));\nspatial = (7.817 + 1.856 * sin(6.2831853 * 0.7 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.29, 0.79, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = smoothstep(0.36, 0.786, fract(x));\nx = mod(abs(x), 0.754) / 0.754;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-021",
+    "source_B_id": "B-030",
+    "seed": 20261124,
+    "calm_speed_hz": 0.214,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 1.069,
+        "depth": 1.893,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.214 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.196 [0.5, 24.0];\np = (uv + vec2(0.774, -0.311) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.054) / 1.054;\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.214 [0.0, 120.0];\nmod_phase = (0.0 + 1.893 * fract(1.069 * t));\nparam float spatial = 11.196 [0.5, 24.0];\np = (uv + vec2(0.774, -0.311) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.054) / 1.054;\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-022",
+    "source_B_id": "B-031",
+    "seed": 20261124,
+    "calm_speed_hz": 0.24,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 34.133,
+        "depth": 1.655,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 3.504,
+        "depth": 2.376,
+        "base": 10.136
+      }
+    },
+    "code": "param float speed = 0.24 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.136 [0.5, 24.0];\np = (uv + vec2(0.234, 0.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 2.869) * 0.5 + 0.5;\nx = smoothstep(0.106, 0.364, fract(x));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.363, 0.767, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.24 [0.0, 120.0];\nmod_phase = (0.0 + 1.655 * fract(34.133 * t));\nspatial = (10.136 + 2.376 * sin(6.2831853 * 3.504 * t));\np = (uv + vec2(0.234, 0.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 2.869) * 0.5 + 0.5;\nx = smoothstep(0.106, 0.364, fract(x));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.363, 0.767, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-023",
+    "source_B_id": "B-032",
+    "seed": 20261124,
+    "calm_speed_hz": 0.197,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 21.552,
+        "depth": 2.996,
+        "base": 0.0,
+        "tau": 0.0383
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 3.645,
+        "depth": 2.561,
+        "base": 7.793
+      }
+    },
+    "code": "param float speed = 0.197 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.793 [0.5, 24.0];\np = (uv + vec2(0.182, 1.316) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = sin(x * 4.883) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 5.728) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.303, 0.872, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.197 [0.0, 120.0];\nmod_phase = (0.0 + 2.996 * exp(-fract(21.552 * t) / 0.825442));\nspatial = (7.793 + 2.561 * sin(6.2831853 * 3.645 * t));\np = (uv + vec2(0.182, 1.316) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = sin(x * 4.883) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 5.728) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = smoothstep(0.303, 0.872, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-024",
+    "source_B_id": "B-033",
+    "seed": 20261124,
+    "calm_speed_hz": 0.314,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 9.333,
+        "depth": 1.559,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.314 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.815 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nx = mod(abs(x), 1.091) / 1.091;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.314 [0.0, 120.0];\nmod_phase = (0.0 + 1.559 * fract(9.333 * t));\nparam float spatial = 2.815 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nx = mod(abs(x), 1.091) / 1.091;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-025",
+    "source_B_id": "B-035",
+    "seed": 20261124,
+    "calm_speed_hz": 0.331,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 14.81,
+        "depth": 1.095,
+        "base": 0.0,
+        "tau": 0.013
+      }
+    },
+    "code": "param float speed = 0.331 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.167 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.831) / 0.831;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.331 [0.0, 120.0];\nmod_phase = (0.0 + 1.095 * exp(-fract(14.81 * t) / 0.19253));\nparam float spatial = 11.167 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.831) / 0.831;\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-026",
+    "source_B_id": "B-038",
+    "seed": 20261124,
+    "calm_speed_hz": 0.314,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 5.256,
+        "depth": 2.357,
+        "base": 0.0,
+        "tau": 0.0242
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 4.517,
+        "depth": 0.46,
+        "base": 11.001
+      }
+    },
+    "code": "param float speed = 0.314 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.001 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.368, 0.852, fract(x));\nx = step(0.221, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.314 [0.0, 120.0];\nmod_phase = (0.0 + 2.357 * exp(-fract(5.256 * t) / 0.127195));\nspatial = (11.001 + 0.46 * sin(6.2831853 * 4.517 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.368, 0.852, fract(x));\nx = step(0.221, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-027",
+    "source_B_id": "B-039",
+    "seed": 20261124,
+    "calm_speed_hz": 0.266,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 68.31,
+        "depth": 3.308,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.266 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.803 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.362, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.266 [0.0, 120.0];\nmod_phase = (0.0 + 3.308 * sin(6.2831853 * 68.31 * t));\nparam float spatial = 5.803 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.362, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-028",
+    "source_B_id": "B-040",
+    "seed": 20261124,
+    "calm_speed_hz": 0.189,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 16.0,
+        "depth": 1.474,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 16.238,
+        "depth": 1.241,
+        "base": 11.979
+      }
+    },
+    "code": "param float speed = 0.189 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.979 [0.5, 24.0];\np = (uv + vec2(0.828, -0.906) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = step(0.591, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.189 [0.0, 120.0];\nmod_phase = (0.0 + 1.474 * fract(16.0 * t));\nspatial = (11.979 + 1.241 * sin(6.2831853 * 16.238 * t));\np = (uv + vec2(0.828, -0.906) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = step(0.591, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-029",
+    "source_B_id": "B-043",
+    "seed": 20261124,
+    "calm_speed_hz": 0.261,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 10.667,
+        "depth": 1.919,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.261 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = sin(x * 4.735) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.261 [0.0, 120.0];\nmod_phase = (0.0 + 1.919 * fract(10.667 * t));\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = sin(x * 4.735) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-030",
+    "source_B_id": "B-044",
+    "seed": 20261124,
+    "calm_speed_hz": 0.235,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 3.457,
+        "depth": 2.376,
+        "base": 0.0,
+        "tau": 0.0082
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.724,
+        "depth": 1.066,
+        "base": 9.079
+      }
+    },
+    "code": "param float speed = 0.235 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.079 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.476) / 1.476;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.235 [0.0, 120.0];\nmod_phase = (0.0 + 2.376 * exp(-fract(3.457 * t) / 0.028347));\nspatial = (9.079 + 1.066 * sin(6.2831853 * 2.724 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.476) / 1.476;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-031",
+    "source_B_id": "B-045",
+    "seed": 20261124,
+    "calm_speed_hz": 0.212,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 15.763,
+        "depth": 2.195,
+        "base": 0.0,
+        "tau": 0.0446
+      }
+    },
+    "code": "param float speed = 0.212 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.032 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 5.601) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.212 [0.0, 120.0];\nmod_phase = (0.0 + 2.195 * exp(-fract(15.763 * t) / 0.70303));\nparam float spatial = 7.032 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 5.601) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-032",
+    "source_B_id": "B-046",
+    "seed": 20261124,
+    "calm_speed_hz": 0.181,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 14.499,
+        "depth": 0.519,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.181 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.961 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.181 [0.0, 120.0];\nmod_phase = (0.0 + 0.519 * sin(6.2831853 * 14.499 * t));\nparam float spatial = 1.961 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-033",
+    "source_B_id": "B-047",
+    "seed": 20261124,
+    "calm_speed_hz": 0.318,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 4.339,
+        "depth": 2.172,
+        "base": 0.0,
+        "tau": 0.0329
+      }
+    },
+    "code": "param float speed = 0.318 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.233 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 4.674) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.318 [0.0, 120.0];\nmod_phase = (0.0 + 2.172 * exp(-fract(4.339 * t) / 0.142753));\nparam float spatial = 8.233 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 4.674) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-034",
+    "source_B_id": "B-048",
+    "seed": 20261124,
+    "calm_speed_hz": 0.311,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 15.818,
+        "depth": 1.944,
+        "base": 0.0,
+        "tau": 0.0312
+      }
+    },
+    "code": "param float speed = 0.311 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.507 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.877) / 0.877;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.311 [0.0, 120.0];\nmod_phase = (0.0 + 1.944 * exp(-fract(15.818 * t) / 0.493522));\nparam float spatial = 5.507 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 0.877) / 0.877;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-035",
+    "source_B_id": "B-049",
+    "seed": 20261124,
+    "calm_speed_hz": 0.236,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 2.402,
+        "depth": 1.146,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.236 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.929 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.392) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = sin(x * 3.352) * 0.5 + 0.5;\nx = mod(abs(x), 1.107) / 1.107;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.236 [0.0, 120.0];\nmod_phase = (0.0 + 1.146 * fract(2.402 * t));\nparam float spatial = 5.929 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.392) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = sin(x * 3.352) * 0.5 + 0.5;\nx = mod(abs(x), 1.107) / 1.107;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-036",
+    "source_B_id": "B-050",
+    "seed": 20261124,
+    "calm_speed_hz": 0.234,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 101.14,
+        "depth": 1.68,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.234 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.7 [0.5, 24.0];\np = (uv + vec2(0.44, -0.651) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.234 [0.0, 120.0];\nmod_phase = (0.0 + 1.68 * sin(6.2831853 * 101.14 * t));\nparam float spatial = 8.7 [0.5, 24.0];\np = (uv + vec2(0.44, -0.651) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-037",
+    "source_B_id": "B-051",
+    "seed": 20261124,
+    "calm_speed_hz": 0.161,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 2.213,
+        "depth": 0.636,
+        "base": 0.0,
+        "tau": 0.0175
+      }
+    },
+    "code": "param float speed = 0.161 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.035 [0.5, 24.0];\np = (uv + vec2(0.535, 0.481) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.685) / 1.685;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 3.534) * 0.5 + 0.5;\nx = smoothstep(0.209, 0.695, fract(x));\nx = sin(x * 2.483) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.161 [0.0, 120.0];\nmod_phase = (0.0 + 0.636 * exp(-fract(2.213 * t) / 0.038728));\nparam float spatial = 2.035 [0.5, 24.0];\np = (uv + vec2(0.535, 0.481) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.685) / 1.685;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 3.534) * 0.5 + 0.5;\nx = smoothstep(0.209, 0.695, fract(x));\nx = sin(x * 2.483) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-038",
+    "source_B_id": "B-052",
+    "seed": 20261124,
+    "calm_speed_hz": 0.269,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 2.11,
+        "depth": 0.85,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.988,
+        "depth": 0.814,
+        "base": 1.634
+      }
+    },
+    "code": "param float speed = 0.269 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.634 [0.5, 24.0];\np = (uv + vec2(1.039, -0.771) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 3.997) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 1.926) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.269 [0.0, 120.0];\nmod_phase = (0.0 + 0.85 * fract(2.11 * t));\nspatial = (1.634 + 0.814 * sin(6.2831853 * 0.988 * t));\np = (uv + vec2(1.039, -0.771) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 3.997) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 1.926) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-039",
+    "source_B_id": "B-053",
+    "seed": 20261124,
+    "calm_speed_hz": 0.319,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 36.861,
+        "depth": 2.887,
+        "base": 0.0,
+        "tau": 0.0096
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.318,
+        "depth": 1.035,
+        "base": 5.744
+      }
+    },
+    "code": "param float speed = 0.319 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.744 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = step(0.311, fract(x));\nx = sin(x * 4.141) * 0.5 + 0.5;\nx = mod(abs(x), 0.909) / 0.909;\nx = mod(abs(x), 1.421) / 1.421;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.319 [0.0, 120.0];\nmod_phase = (0.0 + 2.887 * exp(-fract(36.861 * t) / 0.353866));\nspatial = (5.744 + 1.035 * sin(6.2831853 * 2.318 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = step(0.311, fract(x));\nx = sin(x * 4.141) * 0.5 + 0.5;\nx = mod(abs(x), 0.909) / 0.909;\nx = mod(abs(x), 1.421) / 1.421;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-040",
+    "source_B_id": "B-054",
+    "seed": 20261124,
+    "calm_speed_hz": 0.304,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 28.958,
+        "depth": 3.119,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.304 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.073 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.304 [0.0, 120.0];\nmod_phase = (0.0 + 3.119 * sin(6.2831853 * 28.958 * t));\nparam float spatial = 5.073 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-041",
+    "source_B_id": "B-055",
+    "seed": 20261124,
+    "calm_speed_hz": 0.27,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 8.134,
+        "depth": 2.356,
+        "base": 0.0,
+        "tau": 0.0134
+      }
+    },
+    "code": "param float speed = 0.27 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.682 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.27 [0.0, 120.0];\nmod_phase = (0.0 + 2.356 * exp(-fract(8.134 * t) / 0.108996));\nparam float spatial = 2.682 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-042",
+    "source_B_id": "B-056",
+    "seed": 20261124,
+    "calm_speed_hz": 0.22,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 19.963,
+        "depth": 2.252,
+        "base": 0.0,
+        "tau": 0.0186
+      }
+    },
+    "code": "param float speed = 0.22 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.984 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.22 [0.0, 120.0];\nmod_phase = (0.0 + 2.252 * exp(-fract(19.963 * t) / 0.371312));\nparam float spatial = 7.984 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-043",
+    "source_B_id": "B-057",
+    "seed": 20261124,
+    "calm_speed_hz": 0.306,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 3.931,
+        "depth": 2.33,
+        "base": 0.0,
+        "tau": 0.0198
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 19.318,
+        "depth": 2.996,
+        "base": 8.607
+      }
+    },
+    "code": "param float speed = 0.306 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.607 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.306 [0.0, 120.0];\nmod_phase = (0.0 + 2.33 * exp(-fract(3.931 * t) / 0.077834));\nspatial = (8.607 + 2.996 * sin(6.2831853 * 19.318 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-044",
+    "source_B_id": "B-060",
+    "seed": 20261124,
+    "calm_speed_hz": 0.34,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 2.818,
+        "depth": 2.002,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.34 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.737 [0.5, 24.0];\np = (uv + vec2(0.967, -0.607) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = smoothstep(0.385, 0.594, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.34 [0.0, 120.0];\nmod_phase = (0.0 + 2.002 * fract(2.818 * t));\nparam float spatial = 2.737 [0.5, 24.0];\np = (uv + vec2(0.967, -0.607) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = smoothstep(0.385, 0.594, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-045",
+    "source_B_id": "B-061",
+    "seed": 20261124,
+    "calm_speed_hz": 0.321,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 2.133,
+        "depth": 0.77,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.321 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.494 [0.5, 24.0];\np = (uv + vec2(0.535, 1.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.321 [0.0, 120.0];\nmod_phase = (0.0 + 0.77 * fract(2.133 * t));\nparam float spatial = 8.494 [0.5, 24.0];\np = (uv + vec2(0.535, 1.22) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-046",
+    "source_B_id": "B-064",
+    "seed": 20261124,
+    "calm_speed_hz": 0.215,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 17.102,
+        "depth": 0.668,
+        "base": 0.0,
+        "tau": 0.0391
+      }
+    },
+    "code": "param float speed = 0.215 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.088 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = sin(x * 2.716) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.215 [0.0, 120.0];\nmod_phase = (0.0 + 0.668 * exp(-fract(17.102 * t) / 0.668688));\nparam float spatial = 2.088 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = sin(x * 2.716) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-047",
+    "source_B_id": "B-065",
+    "seed": 20261124,
+    "calm_speed_hz": 0.234,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 33.962,
+        "depth": 3.153,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.954,
+        "depth": 1.253,
+        "base": 4.323
+      }
+    },
+    "code": "param float speed = 0.234 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.323 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 1.066) / 1.066;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.234 [0.0, 120.0];\nmod_phase = (0.0 + 3.153 * sin(6.2831853 * 33.962 * t));\nspatial = (4.323 + 1.253 * sin(6.2831853 * 1.954 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 1.066) / 1.066;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-048",
+    "source_B_id": "B-066",
+    "seed": 20261124,
+    "calm_speed_hz": 0.241,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 3.262,
+        "depth": 0.699,
+        "base": 0.0,
+        "tau": 0.0443
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.521,
+        "depth": 2.065,
+        "base": 5.92
+      }
+    },
+    "code": "param float speed = 0.241 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.92 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = step(0.64, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.241 [0.0, 120.0];\nmod_phase = (0.0 + 0.699 * exp(-fract(3.262 * t) / 0.144507));\nspatial = (5.92 + 2.065 * sin(6.2831853 * 0.521 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nx = step(0.64, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-049",
+    "source_B_id": "B-067",
+    "seed": 20261124,
+    "calm_speed_hz": 0.232,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 11.979,
+        "depth": 2.124,
+        "base": 0.0,
+        "tau": 0.0066
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.742,
+        "depth": 1.593,
+        "base": 7.144
+      }
+    },
+    "code": "param float speed = 0.232 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.144 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 3.453) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.232 [0.0, 120.0];\nmod_phase = (0.0 + 2.124 * exp(-fract(11.979 * t) / 0.079061));\nspatial = (7.144 + 1.593 * sin(6.2831853 * 1.742 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = sin(x * 3.453) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-050",
+    "source_B_id": "B-070",
+    "seed": 20261124,
+    "calm_speed_hz": 0.155,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 1.521,
+        "depth": 2.635,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.805,
+        "depth": 0.491,
+        "base": 1.036
+      }
+    },
+    "code": "param float speed = 0.155 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.036 [0.5, 24.0];\np = (uv + vec2(1.435, -0.177) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nx = step(0.663, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.155 [0.0, 120.0];\nmod_phase = (0.0 + 2.635 * sin(6.2831853 * 1.521 * t));\nspatial = (1.036 + 0.491 * sin(6.2831853 * 0.805 * t));\np = (uv + vec2(1.435, -0.177) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nx = step(0.663, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-051",
+    "source_B_id": "B-071",
+    "seed": 20261124,
+    "calm_speed_hz": 0.165,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 11.497,
+        "depth": 1.178,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 42.177,
+        "depth": 0.406,
+        "base": 9.939
+      }
+    },
+    "code": "param float speed = 0.165 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.939 [0.5, 24.0];\np = (uv + vec2(1.083, -0.565) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.553) / 1.553;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.73, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.165 [0.0, 120.0];\nmod_phase = (0.0 + 1.178 * fract(11.497 * t));\nspatial = (9.939 + 0.406 * sin(6.2831853 * 42.177 * t));\np = (uv + vec2(1.083, -0.565) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = mod(abs(x), 1.553) / 1.553;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.73, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-052",
+    "source_B_id": "B-072",
+    "seed": 20261124,
+    "calm_speed_hz": 0.345,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 10.057,
+        "depth": 0.563,
+        "base": 0.0,
+        "tau": 0.0116
+      }
+    },
+    "code": "param float speed = 0.345 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.225 [0.5, 24.0];\np = (uv + vec2(1.13, -0.854) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 2.199) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.345 [0.0, 120.0];\nmod_phase = (0.0 + 0.563 * exp(-fract(10.057 * t) / 0.116661));\nparam float spatial = 7.225 [0.5, 24.0];\np = (uv + vec2(1.13, -0.854) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = sin(x * 2.199) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-053",
+    "source_B_id": "B-073",
+    "seed": 20261124,
+    "calm_speed_hz": 0.193,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 14.029,
+        "depth": 1.895,
+        "base": 0.0,
+        "tau": 0.0412
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 6.0,
+        "depth": 0.616,
+        "base": 1.668
+      }
+    },
+    "code": "param float speed = 0.193 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.668 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.299, fract(x));\nx = sin(x * 5.398) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.193 [0.0, 120.0];\nmod_phase = (0.0 + 1.895 * exp(-fract(14.029 * t) / 0.577995));\nspatial = (1.668 + 0.616 * sin(6.2831853 * 6.0 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.299, fract(x));\nx = sin(x * 5.398) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-054",
+    "source_B_id": "B-075",
+    "seed": 20261124,
+    "calm_speed_hz": 0.334,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 2.544,
+        "depth": 2.404,
+        "base": 0.0,
+        "tau": 0.0337
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 23.949,
+        "depth": 1.566,
+        "base": 7.204
+      }
+    },
+    "code": "param float speed = 0.334 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.204 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.289, 0.715, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 1.631) / 1.631;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.334 [0.0, 120.0];\nmod_phase = (0.0 + 2.404 * exp(-fract(2.544 * t) / 0.085733));\nspatial = (7.204 + 1.566 * sin(6.2831853 * 23.949 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.289, 0.715, fract(x));\nx = abs(sin(x * 3.14159));\nx = mod(abs(x), 1.631) / 1.631;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-055",
+    "source_B_id": "B-077",
+    "seed": 20261124,
+    "calm_speed_hz": 0.313,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 6.535,
+        "depth": 0.595,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.313 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.937 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.307, 0.555, fract(x));\nx = sin(x * 5.234) * 0.5 + 0.5;\nx = mod(abs(x), 1.684) / 1.684;\nx = mod(abs(x), 1.909) / 1.909;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.313 [0.0, 120.0];\nmod_phase = (0.0 + 0.595 * fract(6.535 * t));\nparam float spatial = 6.937 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.307, 0.555, fract(x));\nx = sin(x * 5.234) * 0.5 + 0.5;\nx = mod(abs(x), 1.684) / 1.684;\nx = mod(abs(x), 1.909) / 1.909;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-056",
+    "source_B_id": "B-079",
+    "seed": 20261124,
+    "calm_speed_hz": 0.286,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 1.433,
+        "depth": 1.089,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.286 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.165 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.383) / 1.383;\nx = sin(x * 1.511) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 4.029) * 0.5 + 0.5;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.286 [0.0, 120.0];\nmod_phase = (0.0 + 1.089 * fract(1.433 * t));\nparam float spatial = 5.165 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.383) / 1.383;\nx = sin(x * 1.511) * 0.5 + 0.5;\nx = fract(x);\nx = sin(x * 4.029) * 0.5 + 0.5;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-057",
+    "source_B_id": "B-080",
+    "seed": 20261124,
+    "calm_speed_hz": 0.17,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 18.667,
+        "depth": 1.343,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.979,
+        "depth": 1.682,
+        "base": 4.598
+      }
+    },
+    "code": "param float speed = 0.17 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.598 [0.5, 24.0];\np = (uv + vec2(1.411, 0.75) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.177, 0.797, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.17 [0.0, 120.0];\nmod_phase = (0.0 + 1.343 * fract(18.667 * t));\nspatial = (4.598 + 1.682 * sin(6.2831853 * 0.979 * t));\np = (uv + vec2(1.411, 0.75) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.177, 0.797, fract(x));\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-058",
+    "source_B_id": "B-081",
+    "seed": 20261124,
+    "calm_speed_hz": 0.289,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 31.075,
+        "depth": 2.035,
+        "base": 0.0,
+        "tau": 0.0236
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 19.041,
+        "depth": 0.5,
+        "base": 9.679
+      }
+    },
+    "code": "param float speed = 0.289 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.679 [0.5, 24.0];\np = (uv + vec2(0.279, 1.442) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.398, 0.594, fract(x));\nx = sin(x * 1.073) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.289 [0.0, 120.0];\nmod_phase = (0.0 + 2.035 * exp(-fract(31.075 * t) / 0.73337));\nspatial = (9.679 + 0.5 * sin(6.2831853 * 19.041 * t));\np = (uv + vec2(0.279, 1.442) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.398, 0.594, fract(x));\nx = sin(x * 1.073) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-059",
+    "source_B_id": "B-082",
+    "seed": 20261124,
+    "calm_speed_hz": 0.275,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 3.357,
+        "depth": 1.378,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.275 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.91 [0.5, 24.0];\np = (uv + vec2(0.955, 0.02) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.119, 0.667, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.203, 0.788, fract(x));\nx = fract(x);\nx = smoothstep(0.209, 0.892, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.275 [0.0, 120.0];\nmod_phase = (0.0 + 1.378 * fract(3.357 * t));\nparam float spatial = 5.91 [0.5, 24.0];\np = (uv + vec2(0.955, 0.02) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.119, 0.667, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nx = smoothstep(0.203, 0.788, fract(x));\nx = fract(x);\nx = smoothstep(0.209, 0.892, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-060",
+    "source_B_id": "B-083",
+    "seed": 20261124,
+    "calm_speed_hz": 0.243,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 9.189,
+        "depth": 1.135,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 15.342,
+        "depth": 1.698,
+        "base": 4.761
+      }
+    },
+    "code": "param float speed = 0.243 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.761 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.206, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.243 [0.0, 120.0];\nmod_phase = (0.0 + 1.135 * fract(9.189 * t));\nspatial = (4.761 + 1.698 * sin(6.2831853 * 15.342 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.206, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-061",
+    "source_B_id": "B-084",
+    "seed": 20261124,
+    "calm_speed_hz": 0.342,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 33.738,
+        "depth": 3.307,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 0.569,
+        "depth": 1.073,
+        "base": 10.429
+      }
+    },
+    "code": "param float speed = 0.342 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.429 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 1.878) * 0.5 + 0.5;\nx = mod(abs(x), 0.581) / 0.581;\nx = smoothstep(0.176, 0.373, fract(x));\nx = fract(x);\nx = mod(abs(x), 1.002) / 1.002;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.342 [0.0, 120.0];\nmod_phase = (0.0 + 3.307 * sin(6.2831853 * 33.738 * t));\nspatial = (10.429 + 1.073 * sin(6.2831853 * 0.569 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 1.878) * 0.5 + 0.5;\nx = mod(abs(x), 0.581) / 0.581;\nx = smoothstep(0.176, 0.373, fract(x));\nx = fract(x);\nx = mod(abs(x), 1.002) / 1.002;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-062",
+    "source_B_id": "B-086",
+    "seed": 20261124,
+    "calm_speed_hz": 0.178,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 17.067,
+        "depth": 2.446,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.178 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.331) / 1.331;\nx = sin(x * 4.134) * 0.5 + 0.5;\nx = sin(x * 5.252) * 0.5 + 0.5;\nx = step(0.283, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.178 [0.0, 120.0];\nmod_phase = (0.0 + 2.446 * fract(17.067 * t));\nparam float spatial = 10.809 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.331) / 1.331;\nx = sin(x * 4.134) * 0.5 + 0.5;\nx = sin(x * 5.252) * 0.5 + 0.5;\nx = step(0.283, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-063",
+    "source_B_id": "B-087",
+    "seed": 20261124,
+    "calm_speed_hz": 0.185,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 1.778,
+        "depth": 0.564,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.185 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 7.471 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.499, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.185 [0.0, 120.0];\nmod_phase = (0.0 + 0.564 * fract(1.778 * t));\nparam float spatial = 7.471 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(floor(x * 8.0) / 8.0);\nx = step(0.499, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-064",
+    "source_B_id": "B-088",
+    "seed": 20261124,
+    "calm_speed_hz": 0.199,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 7.312,
+        "depth": 1.874,
+        "base": 0.0,
+        "tau": 0.0058
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 3.889,
+        "depth": 2.509,
+        "base": 9.79
+      }
+    },
+    "code": "param float speed = 0.199 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.79 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.287, 0.834, fract(x));\nx = sin(x * 5.447) * 0.5 + 0.5;\nx = fract(x);\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.199 [0.0, 120.0];\nmod_phase = (0.0 + 1.874 * exp(-fract(7.312 * t) / 0.04241));\nspatial = (9.79 + 2.509 * sin(6.2831853 * 3.889 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = smoothstep(0.287, 0.834, fract(x));\nx = sin(x * 5.447) * 0.5 + 0.5;\nx = fract(x);\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-065",
+    "source_B_id": "B-089",
+    "seed": 20261124,
+    "calm_speed_hz": 0.225,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 19.576,
+        "depth": 1.969,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.625,
+        "depth": 0.345,
+        "base": 10.678
+      }
+    },
+    "code": "param float speed = 0.225 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.678 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.174) / 1.174;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.225 [0.0, 120.0];\nmod_phase = (0.0 + 1.969 * fract(19.576 * t));\nspatial = (10.678 + 0.345 * sin(6.2831853 * 1.625 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.174) / 1.174;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-066",
+    "source_B_id": "B-092",
+    "seed": 20261124,
+    "calm_speed_hz": 0.304,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 15.168,
+        "depth": 2.542,
+        "base": 0.0,
+        "tau": 0.0433
+      }
+    },
+    "code": "param float speed = 0.304 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.963 [0.5, 24.0];\np = (uv + vec2(0.272, -0.222) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.304 [0.0, 120.0];\nmod_phase = (0.0 + 2.542 * exp(-fract(15.168 * t) / 0.656774));\nparam float spatial = 6.963 [0.5, 24.0];\np = (uv + vec2(0.272, -0.222) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-067",
+    "source_B_id": "B-093",
+    "seed": 20261124,
+    "calm_speed_hz": 0.263,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 41.294,
+        "depth": 1.57,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.263 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = step(0.465, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.263 [0.0, 120.0];\nmod_phase = (0.0 + 1.57 * fract(41.294 * t));\nparam float spatial = 8.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nx = step(0.465, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-068",
+    "source_B_id": "B-095",
+    "seed": 20261124,
+    "calm_speed_hz": 0.175,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 63.507,
+        "depth": 1.862,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.175 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.197 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.481) / 1.481;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.175 [0.0, 120.0];\nmod_phase = (0.0 + 1.862 * sin(6.2831853 * 63.507 * t));\nparam float spatial = 11.197 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 1.481) / 1.481;\nx = fract(x);\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-069",
+    "source_B_id": "B-096",
+    "seed": 20261124,
+    "calm_speed_hz": 0.235,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 4.912,
+        "depth": 1.573,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 4.909,
+        "depth": 0.36,
+        "base": 3.032
+      }
+    },
+    "code": "param float speed = 0.235 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 3.032 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 3.639) * 0.5 + 0.5;\nx = sin(x * 4.821) * 0.5 + 0.5;\nx = sin(x * 2.93) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.235 [0.0, 120.0];\nmod_phase = (0.0 + 1.573 * fract(4.912 * t));\nspatial = (3.032 + 0.36 * sin(6.2831853 * 4.909 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = sin(x * 3.639) * 0.5 + 0.5;\nx = sin(x * 4.821) * 0.5 + 0.5;\nx = sin(x * 2.93) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-070",
+    "source_B_id": "B-097",
+    "seed": 20261124,
+    "calm_speed_hz": 0.156,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 34.133,
+        "depth": 0.68,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.156 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 2.542 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.579) / 0.579;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.156 [0.0, 120.0];\nmod_phase = (0.0 + 0.68 * fract(34.133 * t));\nparam float spatial = 2.542 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = mod(abs(x), 0.579) / 0.579;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-071",
+    "source_B_id": "B-100",
+    "seed": 20261124,
+    "calm_speed_hz": 0.249,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 2.368,
+        "depth": 2.035,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 10.479,
+        "depth": 1.332,
+        "base": 6.512
+      }
+    },
+    "code": "param float speed = 0.249 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.512 [0.5, 24.0];\np = (uv + vec2(1.405, 0.1) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.288, 0.766, fract(x));\nx = step(0.474, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.249 [0.0, 120.0];\nmod_phase = (0.0 + 2.035 * fract(2.368 * t));\nspatial = (6.512 + 1.332 * sin(6.2831853 * 10.479 * t));\np = (uv + vec2(1.405, 0.1) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.288, 0.766, fract(x));\nx = step(0.474, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-072",
+    "source_B_id": "B-103",
+    "seed": 20261124,
+    "calm_speed_hz": 0.191,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 10.5,
+        "depth": 2.509,
+        "base": 0.0,
+        "tau": 0.0252
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 1.024,
+        "depth": 1.606,
+        "base": 11.111
+      }
+    },
+    "code": "param float speed = 0.191 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.111 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.191 [0.0, 120.0];\nmod_phase = (0.0 + 2.509 * exp(-fract(10.5 * t) / 0.2646));\nspatial = (11.111 + 1.606 * sin(6.2831853 * 1.024 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(x);\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-073",
+    "source_B_id": "B-104",
+    "seed": 20261124,
+    "calm_speed_hz": 0.169,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 32.0,
+        "depth": 1.234,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.169 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.103 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.395, 0.734, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.169 [0.0, 120.0];\nmod_phase = (0.0 + 1.234 * fract(32.0 * t));\nparam float spatial = 11.103 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.395, 0.734, fract(x));\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(floor(x * 4.0) / 4.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 8.0) / 8.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-074",
+    "source_B_id": "B-107",
+    "seed": 20261124,
+    "calm_speed_hz": 0.234,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 2.823,
+        "depth": 1.316,
+        "base": 0.0,
+        "tau": 0.021
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.519,
+        "depth": 0.496,
+        "base": 11.01
+      }
+    },
+    "code": "param float speed = 0.234 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.01 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 4.0) / 4.0);\nx = sin(x * 2.466) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.234 [0.0, 120.0];\nmod_phase = (0.0 + 1.316 * exp(-fract(2.823 * t) / 0.059283));\nspatial = (11.01 + 0.496 * sin(6.2831853 * 2.519 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(floor(x * 4.0) / 4.0);\nx = sin(x * 2.466) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-075",
+    "source_B_id": "B-111",
+    "seed": 20261124,
+    "calm_speed_hz": 0.201,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 17.745,
+        "depth": 2.189,
+        "base": 0.0,
+        "tau": 0.0421
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 2.317,
+        "depth": 0.774,
+        "base": 11.65
+      }
+    },
+    "code": "param float speed = 0.201 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.65 [0.5, 24.0];\np = (uv + vec2(1.409, -0.533) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 5.033) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.201 [0.0, 120.0];\nmod_phase = (0.0 + 2.189 * exp(-fract(17.745 * t) / 0.747065));\nspatial = (11.65 + 0.774 * sin(6.2831853 * 2.317 * t));\np = (uv + vec2(1.409, -0.533) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 5.033) * 0.5 + 0.5;\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 4.0) / 4.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-076",
+    "source_B_id": "B-112",
+    "seed": 20261124,
+    "calm_speed_hz": 0.155,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 3.66,
+        "depth": 3.324,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.155 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.139 [0.5, 24.0];\np = (uv + vec2(1.196, -0.529) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 4.406) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.155 [0.0, 120.0];\nmod_phase = (0.0 + 3.324 * sin(6.2831853 * 3.66 * t));\nparam float spatial = 9.139 [0.5, 24.0];\np = (uv + vec2(1.196, -0.529) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = sin(x * 4.406) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-077",
+    "source_B_id": "B-113",
+    "seed": 20261124,
+    "calm_speed_hz": 0.339,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 2.101,
+        "depth": 1.468,
+        "base": 0.0,
+        "tau": 0.0388
+      }
+    },
+    "code": "param float speed = 0.339 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 11.371 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 0.587) / 0.587;\nx = mod(abs(x), 2.0) / 2.0;\nx = smoothstep(0.198, 0.469, fract(x));\nx = mod(abs(x), 1.552) / 1.552;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.339 [0.0, 120.0];\nmod_phase = (0.0 + 1.468 * exp(-fract(2.101 * t) / 0.081519));\nparam float spatial = 11.371 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = mod(abs(x), 0.587) / 0.587;\nx = mod(abs(x), 2.0) / 2.0;\nx = smoothstep(0.198, 0.469, fract(x));\nx = mod(abs(x), 1.552) / 1.552;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-078",
+    "source_B_id": "B-115",
+    "seed": 20261124,
+    "calm_speed_hz": 0.171,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 63.85,
+        "depth": 0.779,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.171 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.806 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.311, 0.628, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.171 [0.0, 120.0];\nmod_phase = (0.0 + 0.779 * sin(6.2831853 * 63.85 * t));\nparam float spatial = 6.806 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.311, 0.628, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-079",
+    "source_B_id": "B-116",
+    "seed": 20261124,
+    "calm_speed_hz": 0.291,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 117.767,
+        "depth": 2.339,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 24.607,
+        "depth": 1.967,
+        "base": 6.536
+      }
+    },
+    "code": "param float speed = 0.291 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.536 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.291 [0.0, 120.0];\nmod_phase = (0.0 + 2.339 * sin(6.2831853 * 117.767 * t));\nspatial = (6.536 + 1.967 * sin(6.2831853 * 24.607 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-080",
+    "source_B_id": "B-118",
+    "seed": 20261124,
+    "calm_speed_hz": 0.338,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 2.004,
+        "depth": 1.992,
+        "base": 0.0,
+        "tau": 0.0097
+      }
+    },
+    "code": "param float speed = 0.338 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.866 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.381, 0.641, fract(x));\nx = smoothstep(0.181, 0.66, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.338 [0.0, 120.0];\nmod_phase = (0.0 + 1.992 * exp(-fract(2.004 * t) / 0.019439));\nparam float spatial = 6.866 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = smoothstep(0.381, 0.641, fract(x));\nx = smoothstep(0.181, 0.66, fract(x));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-081",
+    "source_B_id": "B-119",
+    "seed": 20261124,
+    "calm_speed_hz": 0.231,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 10.667,
+        "depth": 1.253,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.231 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.11 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.231 [0.0, 120.0];\nmod_phase = (0.0 + 1.253 * fract(10.667 * t));\nparam float spatial = 5.11 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = fract(floor(x * 2.0) / 2.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-082",
+    "source_B_id": "B-120",
+    "seed": 20261124,
+    "calm_speed_hz": 0.33,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 8.366,
+        "depth": 1.258,
+        "base": 0.0,
+        "tau": 0.0429
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 14.859,
+        "depth": 2.178,
+        "base": 5.631
+      }
+    },
+    "code": "param float speed = 0.33 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 5.631 [0.5, 24.0];\np = (uv + vec2(0.144, 1.367) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.33 [0.0, 120.0];\nmod_phase = (0.0 + 1.258 * exp(-fract(8.366 * t) / 0.358901));\nspatial = (5.631 + 2.178 * sin(6.2831853 * 14.859 * t));\np = (uv + vec2(0.144, 1.367) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = abs(sin(x * 3.14159));\nx = abs(sin(x * 3.14159));\nx = fract(x);\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-083",
+    "source_B_id": "B-122",
+    "seed": 20261124,
+    "calm_speed_hz": 0.23,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 47.49,
+        "depth": 2.138,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 14.776,
+        "depth": 2.085,
+        "base": 10.996
+      }
+    },
+    "code": "param float speed = 0.23 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 10.996 [0.5, 24.0];\np = (uv + vec2(1.35, 1.437) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.188, 0.626, fract(x));\nx = mod(abs(x), 1.282) / 1.282;\nx = fract(x);\nx = smoothstep(0.186, 0.846, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.23 [0.0, 120.0];\nmod_phase = (0.0 + 2.138 * sin(6.2831853 * 47.49 * t));\nspatial = (10.996 + 2.085 * sin(6.2831853 * 14.776 * t));\np = (uv + vec2(1.35, 1.437) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.188, 0.626, fract(x));\nx = mod(abs(x), 1.282) / 1.282;\nx = fract(x);\nx = smoothstep(0.186, 0.846, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-084",
+    "source_B_id": "B-124",
+    "seed": 20261124,
+    "calm_speed_hz": 0.174,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 2.689,
+        "depth": 2.016,
+        "base": 0.0,
+        "tau": 0.0438
+      }
+    },
+    "code": "param float speed = 0.174 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.534 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.174 [0.0, 120.0];\nmod_phase = (0.0 + 2.016 * exp(-fract(2.689 * t) / 0.117778));\nparam float spatial = 6.534 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-085",
+    "source_B_id": "B-125",
+    "seed": 20261124,
+    "calm_speed_hz": 0.291,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 55.771,
+        "depth": 1.869,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.291 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 1.661 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.333) / 1.333;\nx = fract(x);\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.291 [0.0, 120.0];\nmod_phase = (0.0 + 1.869 * fract(55.771 * t));\nparam float spatial = 1.661 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.333) / 1.333;\nx = fract(x);\nx = fract(floor(x * 2.0) / 2.0);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-086",
+    "source_B_id": "B-126",
+    "seed": 20261124,
+    "calm_speed_hz": 0.234,
+    "modulators": {
+      "mod_phase": {
+        "kind": "beat_clock",
+        "hz": 18.667,
+        "depth": 1.687,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 11.096,
+        "depth": 2.495,
+        "base": 6.936
+      }
+    },
+    "code": "param float speed = 0.234 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.936 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.234 [0.0, 120.0];\nmod_phase = (0.0 + 1.687 * fract(18.667 * t));\nspatial = (6.936 + 2.495 * sin(6.2831853 * 11.096 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-087",
+    "source_B_id": "B-128",
+    "seed": 20261124,
+    "calm_speed_hz": 0.298,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 38.213,
+        "depth": 2.858,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 10.777,
+        "depth": 0.785,
+        "base": 3.408
+      }
+    },
+    "code": "param float speed = 0.298 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 3.408 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.298 [0.0, 120.0];\nmod_phase = (0.0 + 2.858 * sin(6.2831853 * 38.213 * t));\nspatial = (3.408 + 0.785 * sin(6.2831853 * 10.777 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = step(0.342, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-088",
+    "source_B_id": "B-131",
+    "seed": 20261124,
+    "calm_speed_hz": 0.248,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 2.53,
+        "depth": 3.337,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.248 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.244 [0.5, 24.0];\np = (uv + vec2(1.282, 0.364) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = step(0.317, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.248 [0.0, 120.0];\nmod_phase = (0.0 + 3.337 * sin(6.2831853 * 2.53 * t));\nparam float spatial = 6.244 [0.5, 24.0];\np = (uv + vec2(1.282, 0.364) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = step(0.317, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-089",
+    "source_B_id": "B-133",
+    "seed": 20261124,
+    "calm_speed_hz": 0.166,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 25.148,
+        "depth": 2.915,
+        "base": 0.0,
+        "tau": 0.0387
+      }
+    },
+    "code": "param float speed = 0.166 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = sin(x * 3.446) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 0.509) / 0.509;\nx = fract(x);\nx = mod(abs(x), 1.652) / 1.652;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.166 [0.0, 120.0];\nmod_phase = (0.0 + 2.915 * exp(-fract(25.148 * t) / 0.973228));\nparam float spatial = 4.339 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = sin(x * 3.446) * 0.5 + 0.5;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 0.509) / 0.509;\nx = fract(x);\nx = mod(abs(x), 1.652) / 1.652;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-090",
+    "source_B_id": "B-134",
+    "seed": 20261124,
+    "calm_speed_hz": 0.342,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 7.266,
+        "depth": 2.14,
+        "base": 0.0,
+        "tau": 0.02
+      }
+    },
+    "code": "param float speed = 0.342 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.128 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.342 [0.0, 120.0];\nmod_phase = (0.0 + 2.14 * exp(-fract(7.266 * t) / 0.14532));\nparam float spatial = 9.128 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = abs(sin(x * 3.14159));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-091",
+    "source_B_id": "B-135",
+    "seed": 20261124,
+    "calm_speed_hz": 0.231,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 8.781,
+        "depth": 1.857,
+        "base": 0.0,
+        "tau": 0.0417
+      }
+    },
+    "code": "param float speed = 0.231 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.135 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.377, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.231 [0.0, 120.0];\nmod_phase = (0.0 + 1.857 * exp(-fract(8.781 * t) / 0.366168));\nparam float spatial = 9.135 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = step(0.377, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-092",
+    "source_B_id": "B-137",
+    "seed": 20261124,
+    "calm_speed_hz": 0.322,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 35.331,
+        "depth": 1.884,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.322 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.953 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.322 [0.0, 120.0];\nmod_phase = (0.0 + 1.884 * sin(6.2831853 * 35.331 * t));\nparam float spatial = 8.953 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = fract(x);\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-093",
+    "source_B_id": "B-138",
+    "seed": 20261124,
+    "calm_speed_hz": 0.34,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 35.221,
+        "depth": 3.031,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.34 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.17 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.083) / 1.083;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.541, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.34 [0.0, 120.0];\nmod_phase = (0.0 + 3.031 * sin(6.2831853 * 35.221 * t));\nparam float spatial = 8.17 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = (p.x + p.y) * spatial + t * speed + mod_phase;\nx = mod(abs(x), 1.083) / 1.083;\nx = fract(floor(x * 4.0) / 4.0);\nx = step(0.541, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-094",
+    "source_B_id": "B-139",
+    "seed": 20261124,
+    "calm_speed_hz": 0.169,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 6.352,
+        "depth": 1.748,
+        "base": 0.0,
+        "tau": 0.0269
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 12.55,
+        "depth": 0.939,
+        "base": 8.579
+      }
+    },
+    "code": "param float speed = 0.169 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.579 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = step(0.369, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.169 [0.0, 120.0];\nmod_phase = (0.0 + 1.748 * exp(-fract(6.352 * t) / 0.170869));\nspatial = (8.579 + 0.939 * sin(6.2831853 * 12.55 * t));\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = p.x * spatial + t * speed + mod_phase;\nx = step(0.369, fract(x));\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-095",
+    "source_B_id": "B-140",
+    "seed": 20261124,
+    "calm_speed_hz": 0.306,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_saw",
+        "hz": 4.788,
+        "depth": 1.391,
+        "base": 0.0
+      }
+    },
+    "code": "param float speed = 0.306 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 6.947 [0.5, 24.0];\np = (uv + vec2(1.233, -0.878) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.154, 0.566, fract(x));\nx = sin(x * 1.963) * 0.5 + 0.5;\nx = mod(abs(x), 1.234) / 1.234;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.306 [0.0, 120.0];\nmod_phase = (0.0 + 1.391 * fract(4.788 * t));\nparam float spatial = 6.947 [0.5, 24.0];\np = (uv + vec2(1.233, -0.878) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = smoothstep(0.154, 0.566, fract(x));\nx = sin(x * 1.963) * 0.5 + 0.5;\nx = mod(abs(x), 1.234) / 1.234;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-096",
+    "source_B_id": "B-141",
+    "seed": 20261124,
+    "calm_speed_hz": 0.292,
+    "modulators": {
+      "mod_phase": {
+        "kind": "lfo_sine",
+        "hz": 58.821,
+        "depth": 2.509,
+        "base": 0.0
+      },
+      "spatial": {
+        "kind": "lfo_sine",
+        "hz": 13.728,
+        "depth": 2.138,
+        "base": 8.298
+      }
+    },
+    "code": "param float speed = 0.292 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.298 [0.5, 24.0];\np = (uv + vec2(0.416, -0.37) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = smoothstep(0.252, 0.63, fract(x));\nx = smoothstep(0.391, 0.744, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.292 [0.0, 120.0];\nmod_phase = (0.0 + 2.509 * sin(6.2831853 * 58.821 * t));\nspatial = (8.298 + 2.138 * sin(6.2831853 * 13.728 * t));\np = (uv + vec2(0.416, -0.37) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(x);\nx = smoothstep(0.252, 0.63, fract(x));\nx = smoothstep(0.391, 0.744, fract(x));\nx = fract(floor(x * 8.0) / 8.0);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-097",
+    "source_B_id": "B-142",
+    "seed": 20261124,
+    "calm_speed_hz": 0.245,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 3.331,
+        "depth": 0.936,
+        "base": 0.0,
+        "tau": 0.0279
+      }
+    },
+    "code": "param float speed = 0.245 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 8.2 [0.5, 24.0];\np = (uv + vec2(0.809, 1.021) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 1.318) / 1.318;\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 4.667) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.245 [0.0, 120.0];\nmod_phase = (0.0 + 0.936 * exp(-fract(3.331 * t) / 0.092935));\nparam float spatial = 8.2 [0.5, 24.0];\np = (uv + vec2(0.809, 1.021) * t * speed * 0.1 - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial + mod_phase;\nx = fract(floor(x * 4.0) / 4.0);\nx = mod(abs(x), 1.318) / 1.318;\nx = fract(floor(x * 2.0) / 2.0);\nx = sin(x * 4.667) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-098",
+    "source_B_id": "B-144",
+    "seed": 20261124,
+    "calm_speed_hz": 0.311,
+    "modulators": {
+      "mod_phase": {
+        "kind": "audio_follower",
+        "hz": 5.847,
+        "depth": 2.65,
+        "base": 0.0,
+        "tau": 0.0339
+      }
+    },
+    "code": "param float speed = 0.311 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 9.204 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.327, 0.829, fract(x));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 0.947) / 0.947;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.311 [0.0, 120.0];\nmod_phase = (0.0 + 2.65 * exp(-fract(5.847 * t) / 0.198213));\nparam float spatial = 9.204 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.327, 0.829, fract(x));\nx = abs(sin(x * 3.14159));\nx = fract(floor(x * 2.0) / 2.0);\nx = mod(abs(x), 0.947) / 0.947;\nx = abs(sin(x * 3.14159));\nx = fract(x);\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  },
+  {
+    "id": "M-099",
+    "source_B_id": "B-145",
+    "seed": 20261124,
+    "calm_speed_hz": 0.324,
+    "modulators": {
+      "mod_phase": {
+        "kind": "env_pulse",
+        "hz": 11.237,
+        "depth": 2.723,
+        "base": 0.0,
+        "tau": 0.0358
+      }
+    },
+    "code": "param float speed = 0.324 [0.0, 120.0];\nparam float mod_phase = 0.0 [-10.0, 10.0];\nparam float spatial = 4.831 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.213, 0.849, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.385) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = sin(x * 1.356) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);",
+    "oracle_code": "param float speed = 0.324 [0.0, 120.0];\nmod_phase = (0.0 + 2.723 * exp(-fract(11.237 * t) / 0.402285));\nparam float spatial = 4.831 [0.5, 24.0];\np = (uv - 0.5) * vec2(aspect, 1.0);\nx = length(p) * spatial - t * speed + mod_phase;\nx = smoothstep(0.213, 0.849, fract(x));\nx = abs(sin(x * 3.14159));\nx = sin(x * 4.385) * 0.5 + 0.5;\nx = fract(floor(x * 8.0) / 8.0);\nx = abs(sin(x * 3.14159));\nx = sin(x * 1.356) * 0.5 + 0.5;\nv = clamp(x, 0.0, 1.0);\ncol = vec3(v);"
+  }
+]

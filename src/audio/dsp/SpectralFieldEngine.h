@@ -47,6 +47,9 @@ public:
    void Reset();
    // log2 of the FFT size, kMinLog2..kMaxLog2. A change resets. Audio thread safe.
    void SetSizeLog2(int log2Size);
+   // Identity phase locking (Laroche & Dolson 1999) for moved vocoder bins. Default on; toggled only in research ablations.
+   void SetPhaseLocking(bool enabled) { mPhaseLocking = enabled; }
+   bool PhaseLocking() const { return mPhaseLocking; }
    // A new program became active (audio thread). Forces the state banks to
    // re-map on the next frame even if the allocator reused an address.
    void ProgramSwapped() { for (Channel& c : mCh) c.swapPending = true; }
@@ -96,6 +99,7 @@ private:
    int mSize = 2048;
    int mHop = 512;
    int mBins = 1025;
+   bool mPhaseLocking = true;
    PortableFft::RealFft mFft;
    std::vector<float> mWindow, mTime, mRe, mIm;
    std::vector<int> mPeaks;

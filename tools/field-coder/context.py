@@ -18,7 +18,36 @@ from typing import Dict, List, Optional
 
 import oracles
 
-MAX_TYPES = 10
+MAX_TYPES = 12
+
+# Common natural-language terms users write that do not verbatim-match a registered node type.
+# Mapped to canonical node type names in describe.json so the C4 node map always surfaces the exact type.
+PROMPT_ALIASES: Dict[str, List[str]] = {
+    "filter": ["Audio Filter"],
+    "lowpass": ["Audio Filter"],
+    "highpass": ["Audio Filter"],
+    "bandpass": ["Audio Filter"],
+    "glow": ["bloom", "diffuseglow"],
+    "distortion": ["Drive", "Saturator"],
+    "overdrive": ["Drive"],
+    "saturation": ["Saturator"],
+    "chromaticaberration": ["lensdistortion"],
+    "chromatic": ["lensdistortion"],
+    "rgbsplit": ["lensdistortion"],
+    "edgedetect": ["edge sobel", "edge outline"],
+    "edges": ["edge sobel"],
+    "blur": ["gaussianblur"],
+    "compressor": ["Dynamics"],
+    "compression": ["Dynamics"],
+    "equalizer": ["EQ"],
+    "speakers": ["Audio Out"],
+    "speaker": ["Audio Out"],
+    "screen": ["Output"],
+    "circle": ["Shape"],
+    "hexagon": ["Shape"],
+    "square": ["Shape"],
+    "triangle": ["Shape"],
+}
 
 EXAMPLES: Dict[str, str] = {
     "propose": (
@@ -129,6 +158,17 @@ def types_named(prompt: str, schema: Dict[str, dict], limit: int = MAX_TYPES, ha
         found.append(t)
         if len(found) >= limit:
             break
+    # Resolve common natural-language aliases (e.g. "Filter" -> "Audio Filter", "Glow" -> "bloom").
+    for alias, targets in PROMPT_ALIASES.items():
+        if alias not in grams or alias in keys:
+            continue
+        for target in targets:
+            if target not in schema or len(found) >= limit:
+                continue
+            if _squash(target) in have_types or any(schema[target] == h for h in seen):
+                continue
+            seen.append(schema[target])
+            found.append(target)
     return found
 
 
