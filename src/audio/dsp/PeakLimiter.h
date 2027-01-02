@@ -4,6 +4,8 @@
 #include <cmath>
 #include <vector>
 
+#include "SimdF4.h"
+
 // Linked look-ahead peak limiter with a 4x true-peak detector, for up to
 // kMaxChannels channels sharing one gain (so the stereo image never shifts).
 //
@@ -51,14 +53,17 @@ public:
    void Prepare(double sampleRate, float lookaheadMs)
    {
       mWindow = std::max(2, (int)std::ceil(lookaheadMs * 0.001 * sampleRate) + 1);
+      mInvWindow = 1.0 / (double)mWindow;
       mLatency = (mWindow - 1) + kTpLag;
       int size = 1;
-      while (size < std::max(mLatency + 1, std::max(kTpTaps, mWindow)))
+      while (size < std::max(mLatency + 1, std::max(kTpTaps, mWindow + 1)))
          size <<= 1;
       mMask = (unsigned)size - 1;
+      mSize = (unsigned)size;
       for (int ch = 0; ch < kMaxChannels; ch++)
-         mHistory[ch].assign((size_t)size, 0.0f);
-      mHoldIn.assign((size_t)size, 1.0f);
+         mHistory[ch].assign((size_t)(size + kTpTaps), 0.0f);
+      mDeqIdx.assign((size_t)size, 0u);
+      mDeqVal.assign((size_t)size, 1.0f);
       mEnvelope.assign((size_t)size, 1.0f);
       BuildCoefficients();
       Reset();
@@ -71,8 +76,12 @@ public:
          std::fill(mHistory[ch].begin(), mHistory[ch].end(), 0.0f);
          mPrevInterval[ch] = 0.0f;
       }
-      std::fill(mHoldIn.begin(), mHoldIn.end(), 1.0f);
+      mDeqHead = 0;
+      mDeqTail = 0;
       std::fill(mEnvelope.begin(), mEnvelope.end(), 1.0f);
+      mEnvRunSum = (double)mWindow;
+      mEnvEpochSum = 0.0;
+      mEnvEpochCount = 0;
       mEnv = 1.0f;
       mGain = 1.0f;
       mPos = 0;
@@ -92,46 +101,71 @@ public:
       numChannels = std::clamp(numChannels, 0, kMaxChannels);
       const unsigned m = mMask;
       const unsigned pos = mPos;
+      const unsigned wIdx = pos & m;
+      const unsigned start = (pos - (unsigned)(kTpTaps - 1)) & m;
 
       float level = 0.0f;
       for (int ch = 0; ch < numChannels; ch++)
       {
          const float inSample = std::isfinite(io[ch]) ? io[ch] : 0.0f;
-         float* hist = mHistory[ch].data();
-         hist[pos & m] = inSample;
+         float* __restrict hist = mHistory[ch].data();
+         hist[wIdx] = inSample;
+         if (wIdx < (unsigned)kTpTaps)
+            hist[wIdx + mSize] = inSample;
 
-         // Interval (k, k + 1), k = pos - kTpLag, from samples k-7 .. k+8.
-         float interval = 0.0f;
-         for (int p = 0; p < kTpPhases; p++)
+         // Interval (k, k + 1), k = pos - kTpLag, from contiguous mirrored slice h[0..15].
+         const float* __restrict h = hist + start;
+         VoiceSimd::F4 a0(0.0f), a1(0.0f), a2(0.0f);
+         for (int i = 0; i < kTpTaps; i += 4)
          {
-            float acc = 0.0f;
-            for (int i = 0; i < kTpTaps; i++)
-               acc += hist[(pos - (unsigned)(kTpTaps - 1) + (unsigned)i) & m] * mCoef[p][i];
-            interval = std::max(interval, std::fabs(acc));
+            const VoiceSimd::F4 x = VoiceSimd::F4::Load(h + i);
+            a0 += x * VoiceSimd::F4::Load(mCoef[0] + i);
+            a1 += x * VoiceSimd::F4::Load(mCoef[1] + i);
+            a2 += x * VoiceSimd::F4::Load(mCoef[2] + i);
          }
-         const float atSample = std::fabs(hist[(pos - (unsigned)kTpLag) & m]);
+         const float p0 = std::fabs(HorizontalSumF4(a0));
+         const float p1 = std::fabs(HorizontalSumF4(a1));
+         const float p2 = std::fabs(HorizontalSumF4(a2));
+         const float interval = std::max(p0, std::max(p1, p2));
+         const float atSample = std::fabs(h[(kTpTaps - 1) - kTpLag]);
          level = std::max(level, std::max(atSample, std::max(interval, mPrevInterval[ch])));
          mPrevInterval[ch] = interval;
       }
 
-      mHoldIn[pos & m] = (level > ceiling && level > 1.0e-9f) ? ceiling / level : 1.0f;
+      const float holdIn = (level > ceiling && level > 1.0e-9f) ? ceiling / level : 1.0f;
 
-      float hold = 1.0f;
-      for (int i = 0; i < mWindow; i++)
-         hold = std::min(hold, mHoldIn[(pos - (unsigned)i) & m]);
+      // O(1) amortized sliding-window minimum over the last mWindow holdIn values.
+      // Monotonic deque stored in pre-sized power-of-2 ring buffers (zero allocation).
+      unsigned* __restrict deqIdx = mDeqIdx.data();
+      float* __restrict deqVal = mDeqVal.data();
+      if (mDeqHead != mDeqTail && (pos - deqIdx[mDeqHead & m]) >= (unsigned)mWindow)
+         mDeqHead++;
+      while (mDeqHead != mDeqTail && deqVal[(mDeqTail - 1) & m] >= holdIn)
+         mDeqTail--;
+      deqIdx[mDeqTail & m] = pos;
+      deqVal[mDeqTail & m] = holdIn;
+      mDeqTail++;
+      const float hold = deqVal[mDeqHead & m];
 
-      if (hold < mEnv)
-         mEnv = hold;
+      if ((double)hold < mEnv)
+         mEnv = (double)hold;
       else
-         mEnv = hold + (mEnv - hold) * releaseCoeff;
-      mEnvelope[pos & m] = mEnv;
+         mEnv = (double)hold + (mEnv - (double)hold) * (double)releaseCoeff;
 
-      // Summed afresh every frame (W adds) rather than as a running sum, so
-      // there is no accumulated rounding drift over a long session.
-      double sum = 0.0;
-      for (int i = 0; i < mWindow; i++)
-         sum += mEnvelope[(pos - (unsigned)i) & m];
-      mGain = (float)(sum / (double)mWindow);
+      // O(1) worst-case drift-free boxcar average over the last mWindow mEnv values:
+      // double running sum refreshed every mWindow frames from a pure-addition epoch sum.
+      const float envF = (float)mEnv;
+      const float oldEnv = mEnvelope[(pos - (unsigned)mWindow) & m];
+      mEnvelope[pos & m] = envF;
+      mEnvRunSum += (double)envF - (double)oldEnv;
+      mEnvEpochSum += (double)envF;
+      if (++mEnvEpochCount == mWindow)
+      {
+         mEnvRunSum = mEnvEpochSum;
+         mEnvEpochSum = 0.0;
+         mEnvEpochCount = 0;
+      }
+      mGain = (float)(mEnvRunSum * mInvWindow);
 
       const unsigned outPos = (pos - (unsigned)mLatency) & m;
       for (int ch = 0; ch < numChannels; ch++)
@@ -141,6 +175,22 @@ public:
    }
 
 private:
+   static inline float HorizontalSumF4(VoiceSimd::F4 a)
+   {
+#if defined(INFINITE_F4_NEON)
+      return vaddvq_f32(a.v);
+#elif defined(INFINITE_F4_SSE)
+      __m128 shuf = _mm_shuffle_ps(a.v, a.v, _MM_SHUFFLE(2, 3, 0, 1));
+      __m128 sums = _mm_add_ps(a.v, shuf);
+      shuf = _mm_movehl_ps(shuf, sums);
+      return _mm_cvtss_f32(_mm_add_ss(sums, shuf));
+#else
+      float tmp[4];
+      a.Store(tmp);
+      return (tmp[0] + tmp[1]) + (tmp[2] + tmp[3]);
+#endif
+   }
+
    static double BesselI0(double x)
    {
       double sum = 1.0, term = 1.0;
@@ -181,15 +231,23 @@ private:
    }
 
    int mWindow = 2;
+   double mInvWindow = 0.5;
    int mLatency = 1 + kTpLag;
    unsigned mMask = 0;
+   unsigned mSize = 0;
    unsigned mPos = 0;
 
    std::vector<float> mHistory[kMaxChannels]; // input history; also the audio delay line
-   std::vector<float> mHoldIn;                // t[k]
+   std::vector<unsigned> mDeqIdx;             // monotonic deque indices for O(1) min
+   std::vector<float> mDeqVal;                // monotonic deque values for O(1) min
+   unsigned mDeqHead = 0;
+   unsigned mDeqTail = 0;
    std::vector<float> mEnvelope;              // e[n]
+   double mEnvRunSum = 2.0;                   // O(1) running sum
+   double mEnvEpochSum = 0.0;                 // fresh epoch sum (swapped every mWindow frames)
+   int mEnvEpochCount = 0;
    float mPrevInterval[kMaxChannels] = {};
    float mCoef[kTpPhases][kTpTaps] = {};
-   float mEnv = 1.0f;
+   double mEnv = 1.0;
    float mGain = 1.0f;
 };
