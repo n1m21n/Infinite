@@ -1,5 +1,4 @@
 #include "Wavetable.h"
-#include "dsp/PortableFft.h"
 
 #include <algorithm>
 #include <atomic>
@@ -823,7 +822,7 @@ namespace
       for (int i = 0; i < kFrameSize; i++)
          sine[i] = sinf(2.0f * (float)M_PI * (float)i / (float)kFrameSize);
 
-      bank.data.resize((size_t)kNumTables * kFrames * kMipLevels * kFrameSize);
+      bank.data.assign((size_t)kNumTables * kFrames * kMipLevels * kFrameSize, 0.0f);
 
       // Harmonic ceilings per mip, coarsest last: level kMipLevels-1 holds
       // just the fundamental, level 0 the full 512.
@@ -836,84 +835,31 @@ namespace
       std::atomic<int> nextTable{ 0 };
       const auto buildTables = [&]
       {
-         PortableFft::RealFft fft;
-         fft.Prepare(10); // log2(kFrameSize) = 10
-         float accum[kFrameSize];
-         float bandRe[kFrameSize / 2];
-         float bandIm[kFrameSize / 2];
-         float bandOut[kFrameSize];
-         int nzH[kMaxHarmonic];
-         float nzAmp[kMaxHarmonic];
-         constexpr int kMask = kFrameSize - 1;
-         constexpr int kQuarter = kFrameSize / 4;
-
+         std::vector<float> accum(kFrameSize);
          for (int table = nextTable++; table < kNumTables; table = nextTable++)
          for (int frame = 0; frame < kFrames; frame++)
          {
             const float t = kFrames > 1 ? (float)frame / (float)(kFrames - 1) : 0.0f;
 
             // Build coarsest-first and keep accumulating: each harmonic is
-            // synthesised exactly once across the whole pyramid. Sparse bands
-            // (<= 3 active harmonics) use the direct sine table; denser bands
-            // synthesise the band in one 1024-pt real IFFT.
-            std::fill(accum, accum + kFrameSize, 0.0f);
+            // synthesised exactly once across the whole pyramid (512 * 1024
+            // multiply-adds per frame) rather than once per level, which is
+            // the difference between a ~100 ms build and a multi-second one.
+            std::fill(accum.begin(), accum.end(), 0.0f);
             int nextHarmonic = 1;
             for (int L = kMipLevels - 1; L >= 0; L--)
             {
-               const int hi = ceilings[L];
-               int nzCount = 0;
-               for (int h = nextHarmonic; h <= hi; h++)
+               for (int h = nextHarmonic; h <= ceilings[L]; h++)
                {
                   const float amp = HarmonicAmp(table, t, h);
-                  if (amp != 0.0f)
-                  {
-                     nzH[nzCount] = h;
-                     nzAmp[nzCount] = amp;
-                     nzCount++;
-                  }
+                  if (amp == 0.0f)
+                     continue;
+                  const int ph = HarmonicPhase(table, h);
+                  for (int i = 0; i < kFrameSize; i++)
+                     accum[i] += amp * sine[(h * i + ph) & (kFrameSize - 1)];
                }
-               if (nzCount > 0)
-               {
-                  if (nzCount <= 3)
-                  {
-                     for (int k = 0; k < nzCount; k++)
-                     {
-                        const int h = nzH[k];
-                        const float amp = nzAmp[k];
-                        const int ph = HarmonicPhase(table, h);
-                        for (int i = 0; i < kFrameSize; i++)
-                           accum[i] += amp * sine[(h * i + ph) & kMask];
-                     }
-                  }
-                  else
-                  {
-                     std::fill(bandRe, bandRe + kFrameSize / 2, 0.0f);
-                     std::fill(bandIm, bandIm + kFrameSize / 2, 0.0f);
-                     for (int k = 0; k < nzCount; k++)
-                     {
-                        const int h = nzH[k];
-                        const float amp = nzAmp[k];
-                        const int ph = HarmonicPhase(table, h) & kMask;
-                        const float sPh = sine[ph];
-                        if (h < kMaxHarmonic)
-                        {
-                           const float cPh = sine[(ph + kQuarter) & kMask];
-                           bandRe[h] = 0.5f * amp * sPh;
-                           bandIm[h] = -0.5f * amp * cPh;
-                        }
-                        else
-                        {
-                           // Nyquist harmonic (h == N/2): sin(pi*i + phi) = (-1)^i * sin(phi).
-                           bandIm[0] = amp * sPh;
-                        }
-                     }
-                     fft.Inverse(bandRe, bandIm, 10, bandOut);
-                     for (int i = 0; i < kFrameSize; i++)
-                        accum[i] += bandOut[i];
-                  }
-               }
-               nextHarmonic = hi + 1;
-               std::copy(accum, accum + kFrameSize, bank.data.begin() + bank.Offset(table, frame, L));
+               nextHarmonic = ceilings[L] + 1;
+               std::copy(accum.begin(), accum.end(), bank.data.begin() + bank.Offset(table, frame, L));
             }
 
             // Normalise every mip of this frame by the *full-bandwidth* peak,
