@@ -12,6 +12,8 @@
 #include "app/ui/design/components/IconTile.h"
 #include "app/ui/design/components/Readout.h"
 #include "app/ui/design/components/TopBarParts.h"
+#include "app/ui/design/components/TextButton.h"
+#include "core/SelfUpdate.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/Keymap.h"
 #include "app/ui/design/components/ChipButton.h"
@@ -1242,10 +1244,38 @@ void DrawMenuBar(FrameCtx& fc)
          const float minGap = tok::space_4;
          float cursorX = windowRight;
 
-         // Update: a quiet icon tile (down arrow in an accent wash, with a dot) that only exists while a newer
-         // version is available. Click opens the update dialog (Update now, in place); right-click dismisses until the
-         // next version.
-         bool showUpdate = UpdateCheck::UpdateAvailable() && !Platform::PluginModeActive(); // the app updates, not the plugin
+         // Updates. With automatic updates on, the download and install run in the background and the only thing
+         // shown is "Restart to update" once it is ready. Otherwise (switched off, a copy that cannot replace itself,
+         // or a failed attempt) a quiet icon tile: click opens the update dialog, right-click dismisses until the next
+         // version.
+         SelfUpdate::Stage updateStage = SelfUpdate::GetStage();
+         if (!Platform::PluginModeActive() && !IsHeadlessProcess())
+         {
+            bool busy = gOfflineRender.active || ArrangeSessionRecording();
+            for (const auto& gn : gNodes)
+               if (auto* out = dynamic_cast<OutputNode*>(gn.node.get()))
+                  busy = busy || out->IsRecording();
+            SelfUpdate::Tick(busy);
+            updateStage = SelfUpdate::GetStage();
+         }
+         if (updateStage == SelfUpdate::Stage::Ready)
+         {
+            const float w = TextButton::WidthFor(T("Restart to update"));
+            if (cursorX - w - telemetryGap - telemetryW >= centreEndX + minGap)
+            {
+               cursorX -= w;
+               TopBarPlaceAt(cursorX);
+               const ImVec2 at = ImGui::GetCursorScreenPos();
+               if (TextButton::Draw("topbar.update", UiLayout::Rect{ at.x, at.y, w, tok::control_h }, T("Restart to update")))
+                  RestartToUpdate(fc.window);
+               cursorX -= telemetryGap;
+            }
+         }
+         std::string updateWhyNot;
+         const bool updatesItself = SelfUpdate::AutoInstallEnabled() && updateStage != SelfUpdate::Stage::Failed &&
+                                    SelfUpdate::Available(updateWhyNot);
+         bool showUpdate = UpdateCheck::UpdateAvailable() && !Platform::PluginModeActive() && // the app updates, not the plugin
+                           updateStage != SelfUpdate::Stage::Ready && !updatesItself;
 #ifndef NDEBUG
          if (getenv("INFINITE_SHOW_UPDATE_ICON") != nullptr)
             showUpdate = true;
@@ -1268,7 +1298,6 @@ void DrawMenuBar(FrameCtx& fc)
                Surface::Bar(dl, mn, mx, ImGui::GetColorU32(ImVec4(ac.x, ac.y, ac.z, hov ? tok::stage_menu_bar_y_lg : tok::stage_menu_bar_y_md)), tok::radius_control);
                const ImU32 fg = ImGui::GetColorU32(ac);
                glyph::Draw(dl, c, tok::icon_lg, fg, IconsInfinite::Download);
-               StatusDot::OnLastItem(StatusDot::State::Error);
                if (clicked)
                   gShowUpdateCheckModal = true;   // the result is already in; the dialog offers Update now
                if (hov)

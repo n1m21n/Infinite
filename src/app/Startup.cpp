@@ -1155,6 +1155,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return RunUnicodePathTest();
    if (getenv("INFINITE_SELFUPDATETEST") != nullptr)
       return RunSelfUpdateTest();
+   if (getenv("INFINITE_SELFUPDATEBGTEST") != nullptr)
+      return RunSelfUpdateBackgroundTest();
 
 #if defined(__linux__)
    if (getenv("INFINITE_CAMERACONVTEST") != nullptr)

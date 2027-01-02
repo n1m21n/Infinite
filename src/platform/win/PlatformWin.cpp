@@ -1718,6 +1718,23 @@ namespace Platform
       return slash == std::wstring::npos ? std::wstring() : self.substr(0, slash);
    }
 
+   void CancelSelfUpdate(bool) {}   // staging here reads one version resource, no tool to stop
+
+   bool LockSelfUpdate()
+   {
+      static HANDLE lock = INVALID_HANDLE_VALUE;
+      if (lock != INVALID_HANDLE_VALUE)
+         return true;
+      const std::string dir = AppPaths::AppSupportDir();
+      AppPaths::EnsureDir(dir);
+      // No sharing: a second Infinite cannot open it until this one exits.
+      lock = CreateFileW(WinCommon::Utf8ToWide(dir + "/update.lock").c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS,
+                         FILE_ATTRIBUTE_NORMAL, nullptr);
+      return lock != INVALID_HANDLE_VALUE;
+   }
+
+   bool CanApplyUpdateOnQuit() { return false; }   // the swap copies file by file: only with "Restart to update"
+
    bool CanSelfUpdate(std::string& whyNot)
    {
       whyNot.clear();

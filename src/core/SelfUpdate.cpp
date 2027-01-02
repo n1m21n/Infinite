@@ -1,6 +1,7 @@
 #include "SelfUpdate.h"
 
 #include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <mutex>
@@ -11,6 +12,14 @@
 #include "miniz.h"
 #include "platform/AppPaths.h"
 #include "platform/Platform.h"
+
+#if defined(_WIN32)
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <pthread.h>
+#elif defined(__linux__)
+#include <sys/resource.h>
+#endif
 
 #ifndef INFINITE_VERSION_STRING
 #define INFINITE_VERSION_STRING "0.0.0"
@@ -29,6 +38,24 @@ namespace
    std::string gErrorCopy;   // handed out by reference on the main thread
    std::thread gWorker;
    std::atomic<bool> gCancel { false };
+   std::string gVersion;          // the version being fetched, or ready
+   std::string gAttempted;        // what Tick() last started, so one failure does not become a download loop
+   bool gHelperLaunched = false;
+   int gAutoOn = -1;
+
+   // A download and an unpack must not make audio drop out.
+   void LowerThreadPriority()
+   {
+#if defined(_WIN32)
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+#elif defined(__APPLE__)
+      pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0);
+#elif defined(__linux__)
+      setpriority(PRIO_PROCESS, 0, 10);   // 0 = the calling thread on Linux
+#endif
+   }
+
+   std::string AutoOffPath() { return AppPaths::AppSupportDir() + "/update-auto-off"; }
 
    void Set(Stage s, const std::string& err = std::string())
    {
@@ -121,27 +148,55 @@ bool Available(std::string& whyNot)
 
 void Start()
 {
+   StartFrom(UpdateCheck::DownloadUrl(), UpdateCheck::AssetSha256(), Version());
+}
+
+void StartFrom(const std::string& url, const std::string& sha, const std::string& version)
+{
    {
       std::lock_guard<std::mutex> l(gMutex);
-      if (gStage == Stage::Downloading || gStage == Stage::Ready)
+      if (Working(gStage) || (gStage == Stage::Ready && gVersion == version) || gHelperLaunched)
          return;
+   }
+   // One Infinite at a time: two windows would write over each other's download and staged copy.
+   if (!Platform::LockSelfUpdate())
+      return Set(Stage::Failed, "Another Infinite window is already handling the update.");
+   Join();
+   gCancel.store(false);
+   Platform::CancelSelfUpdate(false);
+   {
+      std::lock_guard<std::mutex> l(gMutex);
       gStage = Stage::Downloading;
+      gVersion = version;
       gProgress = 0.0f;
       gError.clear();
    }
-   Join();
-   gCancel.store(false);
-   const std::string url = UpdateCheck::DownloadUrl(), sha = UpdateCheck::AssetSha256(), version = Version();
    gWorker = std::thread([url, sha, version]()
    {
+      LowerThreadPriority();
       const std::string dir = AppPaths::AppSupportDir() + "/update";
       std::error_code ec;
+      std::string err;
+#if defined(_WIN32)
+      // Windows does not swap on quit, so an update unpacked last time is still here: use it, no second download.
+      {
+         std::string ready;
+         std::ifstream(AppPaths::FsPath(dir + "/staged-version")) >> ready;
+         if (ready == version)
+         {
+            Set(Stage::Installing);
+            if (Platform::PrepareSelfUpdate(dir + "/unpacked/Infinite", version, err))
+               return Set(Stage::Ready);
+            err.clear();
+            Set(Stage::Downloading);
+         }
+      }
+#endif
       fs::remove_all(AppPaths::FsPath(dir), ec);
       if (!AppPaths::EnsureDir(dir))
          return Set(Stage::Failed, "Could not create " + dir + ".");
       const std::string name = AppPaths::FsPath(url).filename().u8string();
       const std::string file = dir + "/" + (name.empty() ? std::string("download") : name);
-      std::string err;
       const bool got = Platform::HttpDownload(url, std::string("Infinite/") + INFINITE_VERSION_STRING, file,
          [](uint64_t done, uint64_t total)
          {
@@ -151,6 +206,7 @@ void Start()
          }, err, 1800);
       if (!got)
          return Set(Stage::Failed, err == "cancelled" ? "Cancelled." : "Download failed: " + err);
+      Set(Stage::Checking);
       std::string body;
       {
          std::ifstream in(AppPaths::FsPath(file), std::ios::binary);
@@ -161,6 +217,9 @@ void Start()
       body.shrink_to_fit();
       if (!match)
          return Set(Stage::Failed, "The download does not match the release. Nothing was changed.");
+      if (gCancel.load())
+         return Set(Stage::Failed, "Cancelled.");
+      Set(Stage::Installing);
       std::string payload = file;
 #if defined(_WIN32)
       if (!Unzip(file, dir + "/unpacked", payload, err))
@@ -171,9 +230,49 @@ void Start()
       // unpacked folder, which the swap helper deletes.
       fs::remove(AppPaths::FsPath(file), ec);
       if (!staged)
-         return Set(Stage::Failed, err);
+         return Set(Stage::Failed, gCancel.load() ? std::string("Cancelled.") : err);
+#if defined(_WIN32)
+      std::ofstream(AppPaths::FsPath(dir + "/staged-version")) << version;
+#endif
       Set(Stage::Ready);
    });
+}
+
+void Tick(bool busy)
+{
+   using Clock = std::chrono::steady_clock;
+   static Clock::time_point sLastCheck = Clock::now();   // Startup made the first check
+   if (UpdateCheck::AutoCheckEnabled() && Clock::now() - sLastCheck > std::chrono::hours(6))
+   {
+      sLastCheck = Clock::now();
+      gAttempted.clear();   // a failed download gets one more go with each new check
+      UpdateCheck::Start();
+   }
+   if (busy || !AutoInstallEnabled() || !UpdateCheck::UpdateAvailable())
+      return;
+   const std::string version = Version();
+   std::string whyNot;
+   if (version.empty() || version == gAttempted || Working(GetStage()) || !Available(whyNot))
+      return;
+   gAttempted = version;
+   Start();
+}
+
+bool AutoInstallEnabled()
+{
+   if (gAutoOn < 0)   // asked every frame: read the marker once
+      gAutoOn = std::ifstream(AppPaths::FsPath(AutoOffPath())).good() ? 0 : 1;
+   return gAutoOn == 1;
+}
+
+void SetAutoInstallEnabled(bool on)
+{
+   std::error_code ec;
+   if (on)
+      fs::remove(AppPaths::FsPath(AutoOffPath()), ec);
+   else
+      std::ofstream(AppPaths::FsPath(AutoOffPath())) << "off\n";
+   gAutoOn = on ? 1 : 0;
 }
 
 Stage GetStage()
@@ -202,12 +301,22 @@ bool LaunchHelper(bool relaunch, std::string& outError)
       outError = "No update is ready.";
       return false;
    }
-   return Platform::LaunchSelfUpdateHelper(relaunch, outError);
+   gHelperLaunched = Platform::LaunchSelfUpdateHelper(relaunch, outError);
+   return gHelperLaunched;
+}
+
+void ApplyOnQuit()
+{
+   if (gHelperLaunched || GetStage() != Stage::Ready || !AutoInstallEnabled() || !Platform::CanApplyUpdateOnQuit())
+      return;
+   std::string error;
+   LaunchHelper(false, error);   // a failure leaves this copy as it is; the next start offers it again
 }
 
 void Shutdown()
 {
    gCancel.store(true);
+   Platform::CancelSelfUpdate(true);   // an install tool in mid-run is stopped, so quitting does not wait for it
    Join();
 }
 

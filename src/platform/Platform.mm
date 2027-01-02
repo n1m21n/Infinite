@@ -1,3 +1,4 @@
+#include <sys/file.h>
 #include <signal.h>
 #include "platform/PluginCrashGuard.h"
 #include "Platform.h"
@@ -9650,14 +9651,62 @@ namespace Platform
 
    static std::string sStagedUpdate;   // <parent>/.Infinite-update.app, set by PrepareSelfUpdate
 
-   static bool RunTool(NSString* path, NSArray<NSString*>* args)
+   static std::atomic<bool> sCancelUpdate { false };
+
+   void CancelSelfUpdate(bool cancel) { sCancelUpdate.store(cancel); }
+
+   bool LockSelfUpdate()
    {
-      NSError* err = nil;
-      NSTask* task = [NSTask launchedTaskWithExecutableURL:[NSURL fileURLWithPath:path] arguments:args error:&err
-                                        terminationHandler:nil];
-      if (task == nil)
+      static int fd = -1;
+      if (fd >= 0)
+         return true;
+      const std::string dir = AppPaths::AppSupportDir();
+      AppPaths::EnsureDir(dir);
+      const int f = open((dir + "/update.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0644);
+      if (f < 0 || flock(f, LOCK_EX | LOCK_NB) != 0)
+      {
+         if (f >= 0)
+            close(f);
          return false;
-      [task waitUntilExit];
+      }
+      fd = f;
+      return true;
+   }
+
+   bool CanApplyUpdateOnQuit()
+   {
+      @autoreleasepool
+      {
+         NSString* bundle = [[NSBundle mainBundle] bundleIdentifier];
+         return bundle == nil || [[NSRunningApplication runningApplicationsWithBundleIdentifier:bundle] count] <= 1;
+      }
+   }
+
+   // A stuck tool is stopped after `limitSeconds`, and at once when the app is quitting (`cancellable`).
+   static bool RunTool(NSString* path, NSArray<NSString*>* args, int limitSeconds, bool cancellable = true)
+   {
+      NSTask* task = [[NSTask alloc] init];
+      task.executableURL = [NSURL fileURLWithPath:path];
+      task.arguments = args;
+      task.qualityOfService = NSQualityOfServiceUtility;
+      NSError* err = nil;
+      if (![task launchAndReturnError:&err])
+         return false;
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(limitSeconds);
+      while ([task isRunning])
+      {
+         if ((cancellable && sCancelUpdate.load()) || std::chrono::steady_clock::now() > deadline)
+         {
+            [task terminate];
+            for (int i = 0; i < 40 && [task isRunning]; i++)
+               usleep(50 * 1000);
+            if ([task isRunning])
+               kill([task processIdentifier], SIGKILL);
+            [task waitUntilExit];
+            return false;
+         }
+         usleep(50 * 1000);
+      }
       return [task terminationStatus] == 0;
    }
 
@@ -9694,7 +9743,7 @@ namespace Platform
          [fm removeItemAtPath:staged error:nil];
          [fm createDirectoryAtPath:mount withIntermediateDirectories:YES attributes:nil error:nil];
          if (!RunTool(@"/usr/bin/hdiutil", @[ @"attach", @"-nobrowse", @"-readonly", @"-noautoopen", @"-mountpoint", mount,
-                                               [NSString stringWithUTF8String:payload.c_str()] ]))
+                                               [NSString stringWithUTF8String:payload.c_str()] ], 300))
          {
             outError = "The downloaded disk image would not open.";
             return false;
@@ -9704,14 +9753,14 @@ namespace Platform
          const bool versionOk = [got isKindOfClass:[NSString class]] && version == [got UTF8String];
          // ditto keeps the bundle's symlinks, permissions and signature intact; the copy lands on this copy's own
          // volume so the final swap is a rename.
-         const bool copied = versionOk && RunTool(@"/usr/bin/ditto", @[ inside, staged ]);
-         RunTool(@"/usr/bin/hdiutil", @[ @"detach", mount, @"-force" ]);
+         const bool copied = versionOk && RunTool(@"/usr/bin/ditto", @[ inside, staged ], 600);
+         RunTool(@"/usr/bin/hdiutil", @[ @"detach", mount, @"-force" ], 60, false);
          if (!versionOk)
          {
             outError = "The download is not Infinite " + version + ".";
             return false;
          }
-         if (!copied || !RunTool(@"/usr/bin/codesign", @[ @"--verify", @"--deep", @"--strict", staged ]))
+         if (!copied || !RunTool(@"/usr/bin/codesign", @[ @"--verify", @"--deep", @"--strict", staged ], 600))
          {
             [fm removeItemAtPath:staged error:nil];
             outError = copied ? "The new copy's signature does not verify." : "Could not copy the new version next to this one.";

@@ -1,6 +1,7 @@
 // The app's own surface over RPC: panels, the selection commands of the Edit menu, the show set
 // and every setting (docs/plans/terminal/README.md D19). Same rules as Rpc.cpp: main thread,
 // between frames. tools/terminal/parity.py holds the list of what has a verb.
+#include "core/SelfUpdate.h"
 #include <algorithm>
 #include <cctype>
 #include <functional>
@@ -239,6 +240,7 @@ namespace app
             Flag("reduceMotion", CategoryColors::GetReduceMotion, [](bool on) { CategoryColors::SetReduceMotion(on); }),
             Flag("cookTimes", CategoryColors::GetCookTimes, [](bool on) { CategoryColors::SetCookTimes(on); }),
             Flag("checkOnLaunch", UpdateCheck::AutoCheckEnabled, UpdateCheck::SetAutoCheckEnabled),
+            Flag("autoUpdate", SelfUpdate::AutoInstallEnabled, SelfUpdate::SetAutoInstallEnabled),
             Flag("credit", Provenance::Enabled,
                  [](bool on)
                  {
