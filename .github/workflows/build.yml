@@ -222,6 +222,8 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 20
         run: |
+          # Configure here too: the auval step above is skipped when an earlier step fails.
+          cmake -S src/plugin/shell -B build-plugin -DCMAKE_BUILD_TYPE=Release -DINFINITE_LICENSE_TEST_KEY=ON
           cmake --build build-plugin --config Release --target InfiniteFX_vst3 plugin_shell_check -j3
           check=$(find build-plugin -name plugin_shell_check -type f -perm +111 | head -1)
           fx=$(find build-plugin -name "Infinite FX.vst3" -type d | head -1)
