@@ -13,6 +13,7 @@
 #include <libproc.h>
 #include <sys/resource.h>
 #endif
+#include "plugin/ipc/PluginFrames.h"
 #include "plugin/ipc/PluginIpc.h"
 #include "platform/common/Ipc.h"
 
@@ -20,7 +21,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <thread>
@@ -318,6 +321,245 @@ namespace
       Check(ra > 0.0 && std::fabs(ra - rb) / ra < 0.01, "repeat: same offline render twice gives the same sound", d);
    }
 
+   void SetEnv(const char* name, const char* value) // null: unset
+   {
+#if defined(_WIN32)
+      _putenv_s(name, value ? value : "");
+#else
+      if (value)
+         setenv(name, value, 1);
+      else
+         unsetenv(name);
+#endif
+   }
+
+   // The editor as the shell sees it: asks for a view and reads the engine's frames.
+   struct View
+   {
+      Ipc::SharedMemory region;
+      bool noGraphics = false;
+
+      ~View() { Ipc::SharedMemoryClose(&region); }
+
+      void Ask(Engine& e, bool open)
+      {
+         PluginFrames::ViewState v;
+         v.open = open ? 1 : 0;
+         v.width = 900;
+         v.height = 600;
+         if (!open)
+            Ipc::SharedMemoryClose(&region);
+         e.shell.Messages().Send(PluginFrames::kMsgView, 0, &v, sizeof v, 1000);
+      }
+
+      // Waits for `frames` new frames. False on timeout, or when the engine says it has no graphics.
+      bool WaitFrames(Engine& e, uint64_t frames, int timeoutMs)
+      {
+         const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+         uint64_t first = 0;
+         bool counting = false;
+         while (std::chrono::steady_clock::now() < until && Ipc::ChildAlive(e.child))
+         {
+            PluginIpc::Message m;
+            if (e.shell.Messages().Receive(&m, 20))
+            {
+               if (m.type == PluginFrames::kMsgNoGraphics)
+               {
+                  noGraphics = true;
+                  return false;
+               }
+               if (m.type == PluginFrames::kMsgFrames && m.data.size() >= sizeof(PluginFrames::FramesInfo))
+               {
+                  PluginFrames::FramesInfo info;
+                  std::memcpy(&info, m.data.data(), sizeof info);
+                  Ipc::SharedMemoryClose(&region);
+                  Ipc::SharedMemoryOpen(info.name, (size_t)info.bytes, &region);
+                  counting = false;
+               }
+            }
+            if (region.data == nullptr)
+               continue;
+            const auto* h = static_cast<const PluginFrames::Header*>(region.data);
+            const uint64_t n = h->published.load(std::memory_order_acquire);
+            if (!counting)
+            {
+               first = n;
+               counting = true;
+            }
+            if (n >= first + frames)
+               return true;
+         }
+         return false;
+      }
+
+      // The newest frame is a drawn one, not a single flat colour.
+      bool Drawn()
+      {
+         if (region.data == nullptr)
+            return false;
+         auto* h = static_cast<PluginFrames::Header*>(region.data);
+         uint32_t front = 2;
+         if (!PluginFrames::Acquire(h, &front))
+            return false;
+         const PluginFrames::BufferInfo info = h->info[front];
+         const uint8_t* px = PluginFrames::Buffer(h, front);
+         for (size_t i = 4; i < (size_t)info.stride * info.height; i += 4)
+            if (std::memcmp(px + i, px, 3) != 0)
+               return true;
+         return false;
+      }
+   };
+
+   // The patch the engine says it holds (kMsgGetState), empty on timeout.
+   std::string State(Engine& e)
+   {
+      e.shell.Messages().Send(PluginEngine::kMsgGetState, 7, nullptr, 0, 1000);
+      PluginIpc::Message m;
+      const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+      while (std::chrono::steady_clock::now() < until)
+         if (e.shell.Messages().Receive(&m, 100) && m.type == PluginEngine::kMsgState && m.id == 7)
+            return std::string(m.data.begin(), m.data.end());
+      return std::string();
+   }
+
+   // Loudness of one held note, played now.
+   double NoteRms(Engine& e)
+   {
+      std::vector<std::vector<PluginIpc::Event>> ev(40);
+      ev[1].push_back(Note(0x90, 60, 100, 0));
+      ev[30].push_back(Note(0x80, 60, 0, 0));
+      HostRun run;
+      if (!RunBlocks(e, 40, nullptr, ev, ~0u, &run))
+         return -1.0;
+      return Rms(run.outL, 0, run.outL.size());
+   }
+
+   // Closed engines start without graphics (app/PluginGraphics.h): the editor must still open, close
+   // and open again, and a project with pictures must load into an engine that has none yet.
+   void CheckEditor(const std::string& exe, const std::string& dir)
+   {
+      std::string err;
+      const std::string pictures = dir + "/../../assets/templates/first-image.inf";
+      {
+         Engine e;
+         if (!e.Start(exe, dir + "/instrument.inf", false, err))
+         {
+            Check(false, "editor: engine starts", err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         const std::string before = State(e);
+         Check(!before.empty(), "editor: closed engine answers with its patch");
+         View view;
+         const auto t0 = std::chrono::steady_clock::now();
+         view.Ask(e, true);
+         const bool opened = view.WaitFrames(e, 1, 30000);
+         char d[64];
+         std::snprintf(d, sizeof d, "first frame after %.0f ms",
+                       std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+         Check(opened, "editor: opens", d);
+         Check(opened && view.WaitFrames(e, 20, 20000) && view.Drawn(), "editor: draws");
+         Check(NoteRms(e) > 1e-3, "editor: the instrument plays with the editor open");
+         view.Ask(e, false);
+         std::this_thread::sleep_for(std::chrono::milliseconds(300));
+         Check(NoteRms(e) > 1e-3, "editor: the instrument plays after it closes");
+         view.Ask(e, true);
+         Check(view.WaitFrames(e, 10, 20000) && view.Drawn(), "editor: reopens and draws");
+         Check(State(e) == before, "editor: opening it leaves the patch as it was");
+         uint64_t jumps = 0;
+         Check(e.Quit(&jumps), "editor: quits cleanly");
+      }
+      {
+         std::ifstream f(pictures);
+         const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+         Engine e;
+         if (text.empty() || !e.Start(exe, dir + "/instrument.inf", false, err))
+         {
+            Check(false, "pictures: engine starts", text.empty() ? "no " + pictures : err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         // The host restores a project with pictures into an engine that has never had graphics.
+         e.shell.Messages().Send(PluginEngine::kMsgSetState, 9, text.data(), text.size(), 1000);
+         PluginIpc::Message m;
+         bool loaded = false;
+         const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+         while (std::chrono::steady_clock::now() < until && !loaded)
+            loaded = e.shell.Messages().Receive(&m, 100) && m.type == PluginEngine::kMsgStateLoaded;
+         Check(loaded && m.data.empty(), "pictures: a picture project loads into a closed engine",
+               loaded ? std::string(m.data.begin(), m.data.end()) : std::string("no reply"));
+         const std::string saved = State(e);
+         Check(saved.find("Layer Stack") != std::string::npos, "pictures: and saves back with its picture nodes");
+         View view;
+         view.Ask(e, true);
+         Check(view.WaitFrames(e, 20, 30000) && view.Drawn(), "pictures: the editor draws it");
+         uint64_t jumps = 0;
+         Check(e.Quit(&jumps), "pictures: quits cleanly");
+      }
+      {
+         Engine e;
+         if (!e.Start(exe, pictures, false, err))
+         {
+            Check(false, "pictures: engine starts on a picture patch", err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         Check(State(e).find("Layer Stack") != std::string::npos, "pictures: an engine started on a picture patch holds it");
+         View view;
+         view.Ask(e, true);
+         Check(view.WaitFrames(e, 20, 30000) && view.Drawn(), "pictures: and its editor draws");
+         uint64_t jumps = 0;
+         Check(e.Quit(&jumps), "pictures: that one quits cleanly");
+      }
+      {
+         // The same offline render with graphics made at start, as before this engine went without.
+         HostRun lazy, eager;
+         uint64_t jumps = 0;
+         const bool a = InstrumentRun(exe, dir, &lazy, &jumps, err);
+         SetEnv("INFINITE_PLUGIN_EAGER_GL", "1");
+         const bool b = InstrumentRun(exe, dir, &eager, &jumps, err);
+         SetEnv("INFINITE_PLUGIN_EAGER_GL", nullptr);
+         double maxDiff = 1.0;
+         if (a && b && lazy.outL.size() == eager.outL.size())
+         {
+            maxDiff = 0.0;
+            for (size_t i = 0; i < lazy.outL.size(); i++)
+               maxDiff = std::max({ maxDiff, (double)std::fabs(lazy.outL[i] - eager.outL[i]),
+                                    (double)std::fabs(lazy.outR[i] - eager.outR[i]) });
+         }
+         char d[64];
+         std::snprintf(d, sizeof d, "max sample diff %.2e", maxDiff);
+         Check(maxDiff == 0.0, "bounce: offline output matches a start with graphics", d);
+      }
+#if defined(__linux__)
+      {
+         // A display that cannot be opened: the closed engine runs, and only the editor says so.
+         const char* had = std::getenv("DISPLAY");
+         const std::string display = had ? had : "";
+         SetEnv("DISPLAY", ":977");
+         Engine e;
+         const bool started = e.Start(exe, dir + "/instrument.inf", false, err);
+         SetEnv("DISPLAY", had ? display.c_str() : nullptr);
+         Check(started, "no display: the closed engine still starts", err);
+         if (!started)
+         {
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         View view;
+         view.Ask(e, true);
+         view.WaitFrames(e, 1, 15000);
+         char d[32];
+         Check(view.noGraphics, "no display: opening the editor reports no graphics");
+         const double rms = NoteRms(e);
+         std::snprintf(d, sizeof d, "rms %.4f", rms);
+         Check(rms > 1e-3, "no display: and the instrument still plays", d);
+         uint64_t jumps = 0;
+         Check(e.Quit(&jumps), "no display: quits cleanly");
+      }
+#endif
+   }
+
    // --idle N [COUNT]: COUNT instrument engines with no editor open, started one after another and
    // then fed real-time-paced host blocks for N seconds. Prints each engine's time to ready and the
    // memory of all of them once a second (macOS: physical footprint, what Activity Monitor shows;
@@ -403,6 +645,7 @@ int main(int argc, char** argv)
       return RunIdle(exe, dir, std::max(1, std::atoi(argv[4])), argc >= 6 ? std::max(1, std::atoi(argv[5])) : 1);
    CheckFx(exe, dir);
    CheckInstrument(exe, dir);
+   CheckEditor(exe, dir);
    std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
    return gFails == 0 ? 0 : 1;
 }
