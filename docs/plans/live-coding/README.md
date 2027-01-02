@@ -77,6 +77,30 @@ is no stream delay. Watching from another device is a later step and is not buil
 3. `live.edit`, the queue, watching and `live.back`.
 4. The screen.
 
+## Measured (Linux container, software graphics, silent audio device at 48 kHz)
+
+| What | Result |
+|---|---|
+| Audio dropouts | 0 over 30 edits (15 of code), one a beat at 120 BPM, with listening calls between them |
+| When an edit is applied, against the beat | 1 to 36 ms late, median 15 ms (one frame; the screen ran at 38 to 120 fps here) |
+| `live.hear`, 4 s | about 100 ms; 150 ms with the spectrogram |
+| `live.see` | about 200 ms |
+| A heavy command just before a beat (a window screenshot) | pushed one edit 164 ms late |
+
+These are the app's own clock and counters. Nobody listened: no speaker, no real sound card, no latency
+measured from outside.
+
+## Not tested
+
+macOS and Windows (built and run on Linux only). A real sound device, so the lead time against real output
+latency, and the highlight's 45/125 ms window, are unproven. Heavy 3D scenes, where a slow frame delays an edit.
+Edits that add or remove nodes, beyond the silence and refusal checks. Whether people understand the screen.
+
+## Screens
+
+Headless captures: [change waiting](shots/1-change-waiting.jpg), [change landed](shots/2-change-landed.jpg),
+[taken back](shots/3-taken-back.jpg), [paused](shots/4-paused.jpg).
+
 ## Not in this round
 
 Sample-accurate edits, a network stream, plugins in the offline measures, several people editing at once.
