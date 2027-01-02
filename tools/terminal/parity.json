@@ -266,6 +266,7 @@
   "panels/SettingsWindow.cpp:Check for updates": "settings updates",
   "panels/SettingsWindow.cpp:Check for updates...": "settings updates",
   "panels/SettingsWindow.cpp:Check on launch": "settings checkOnLaunch",
+  "panels/SettingsWindow.cpp:Update automatically": "settings autoUpdate",
   "panels/SettingsWindow.cpp:Cook times": "settings cookTimes",
   "panels/SettingsWindow.cpp:Credit Infinite in exported files": "settings credit",
   "panels/SettingsWindow.cpp:Device default": "settings outputDevice",

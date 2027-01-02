@@ -1,4 +1,5 @@
 // Patch file watching, unsaved-changes guard (moved verbatim from main.cpp).
+#include "core/SelfUpdate.h"
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -894,6 +895,22 @@ namespace app
       }
       if (!LoadPatchFromImpl(gPatchWatchPath, true))
          gPatchStamp = cur; // a half-written or invalid file: wait for the next change, keep the canvas
+   }
+
+
+   void RestartToUpdate(GLFWwindow* window)
+   {
+      GuardUnsavedChanges([window]()
+      {
+         TerminalGuardQuit([window]()
+         {
+            std::string error;
+            if (SelfUpdate::LaunchHelper(true, error))
+               glfwSetWindowShouldClose(window, GLFW_TRUE);
+            else
+               Notices::Post(Notices::Level::Warning, "update", "Could not update", error);
+         });
+      });
    }
 
 

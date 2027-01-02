@@ -1,4 +1,5 @@
 // Settings window (moved verbatim from main.cpp).
+#include "core/SelfUpdate.h"
 #include "app/ui/design/components/FloatingWindow.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/ListRow.h"
@@ -1048,7 +1049,13 @@ namespace app
                bool autoCheck = UpdateCheck::AutoCheckEnabled();
                if (FormParts::Switch(L("Check on launch"), &autoCheck))
                   UpdateCheck::SetAutoCheckEnabled(autoCheck);
-               ImGui::TextDisabled("%s", T("Asks GitHub Releases once when Infinite starts. Nothing else is sent."));
+               ImGui::TextDisabled("%s", T("Asks GitHub Releases when Infinite starts and every few hours while it is open. Nothing else is sent."));
+            }
+            {
+               bool autoInstall = SelfUpdate::AutoInstallEnabled();
+               if (FormParts::Switch(L("Update automatically"), &autoInstall))
+                  SelfUpdate::SetAutoInstallEnabled(autoInstall);
+               ImGui::TextDisabled("%s", T("Downloads a new version in the background. You only have to restart."));
             }
             {
                static bool sCardOn = !AppPaths::LauncherCardOff();

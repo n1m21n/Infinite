@@ -4897,6 +4897,12 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Физически смоделированная ударная мембрана и настроенный стальной корпус: tom (точные бесселевы моды мембраны), timpani (литавры с воздушной нагрузкой), tabla (гармонический барабан с пастой syahi), handpan (выкованное тоновое поле 1:2:3 с мерцанием полости Gu) и bayan (басовый барабан с изгибом тона). position сдвигает удар от центра к краю по настоящим радиальным формам мод, tension поднимает высоту при сильных ударах, прежде чем она опустится, tone задаёт жёсткость колотушки или руки, decay — время звучания, damp быстрее приглушает верхние моды, а body подмешивает связанную полость котла или корпуса. 8 голосов, управляется нотами.
 Where across the head you strike: center to rim. Changes which drum modes ring.	В каком месте мембраны вы ударяете: от центра к краю. Меняет, какие моды барабана звучат.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Отмена внутри Infinite возвращает на шаг назад то, что вы делали здесь. Отмена в DAW возвращает весь плагин таким, каким он был, вместе с записями.
+Checking	Проверка
+Installing	Установка
+Download by hand	Скачать вручную
+Update automatically	Обновлять автоматически
+Downloads a new version in the background. You only have to restart.	Новая версия скачивается в фоне. Остаётся только перезапустить.
+Asks GitHub Releases when Infinite starts and every few hours while it is open. Nothing else is sent.	Проверяет GitHub Releases при запуске и каждые несколько часов. Больше ничего не отправляется.
  s ago	 с назад
 Add sound	Добавить звук
 Agent has not listened	Агент ещё не слушал

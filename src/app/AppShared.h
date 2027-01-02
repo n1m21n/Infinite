@@ -6548,6 +6548,9 @@ extern std::function<void()> gPendingUnsavedAction;
 
 void GuardUnsavedChanges(std::function<void()> action);
 
+// "Restart to update": the unsaved-changes and terminal guards, then the swap helper and a normal quit.
+void RestartToUpdate(GLFWwindow* window);
+
 void RequestClose(GLFWwindow* window);
 
 void CloseProjectorWindow(size_t i);
@@ -7029,6 +7032,7 @@ int RunCameraConvTest();
 int RunPatchOpenerTest();   // INFINITE_PATCHOPENERTEST, PlatformTests.cpp
 int RunUnicodePathTest();  // INFINITE_UNICODEPATHTEST, PlatformTests.cpp
 int RunSelfUpdateTest();    // INFINITE_SELFUPDATETEST, PlatformTests.cpp (throwaway copies only)
+int RunSelfUpdateBackgroundTest();   // INFINITE_SELFUPDATEBGTEST, same file and rule
 
 #if defined(__linux__)
 int RunHostEnvTest();

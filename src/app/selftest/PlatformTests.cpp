@@ -1,4 +1,7 @@
 // Platform / patch-layout self-tests (moved verbatim from main.cpp).
+#include <thread>
+#include <sstream>
+#include <chrono>
 #include "app/AppShared.h"
 #include "core/SelfUpdate.h"
 #include "platform/common/AsioCore.h"
@@ -612,6 +615,46 @@ int RunSelfUpdateTest()
       return 1;
    }
    printf("SELFUPDATETEST STAGED\n");
+   return 0;
+}
+
+// INFINITE_SELFUPDATEBGTEST=<url>|<sha256>|<version>|<quit after ms, 0 = wait>: the background worker end to end -
+// download, check, install, ready - then what a quit does: swap in if ready, cancel and join if not. Prints each
+// stage and how long the quit took. Replaces THIS copy when ready - run only from a throwaway copy.
+int RunSelfUpdateBackgroundTest()
+{
+   setvbuf(stdout, nullptr, _IONBF, 0);
+   std::vector<std::string> a;
+   std::stringstream in(getenv("INFINITE_SELFUPDATEBGTEST"));
+   for (std::string part; std::getline(in, part, '|');)
+      a.push_back(part);
+   if (a.size() != 4)
+   {
+      printf("SELFUPDATEBGTEST FAIL: expected <url>|<sha256>|<version>|<quit after ms>\n");
+      return 1;
+   }
+   using Clock = std::chrono::steady_clock;
+   const int quitAfter = atoi(a[3].c_str());
+   const auto start = Clock::now();
+   SelfUpdate::StartFrom(a[0], a[1], a[2]);
+   static const char* const kNames[] = { "idle", "downloading", "checking", "installing", "ready", "failed" };
+   SelfUpdate::Stage last = SelfUpdate::Stage::Idle;
+   for (;;)
+   {
+      const SelfUpdate::Stage stage = SelfUpdate::GetStage();
+      if (stage != last)
+         printf("SELFUPDATEBGTEST stage %s\n", kNames[(int)(last = stage)]);
+      if (!SelfUpdate::Working(stage) || (quitAfter > 0 && Clock::now() - start > std::chrono::milliseconds(quitAfter)))
+         break;
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+   }
+   if (last == SelfUpdate::Stage::Failed)
+      printf("SELFUPDATEBGTEST error %s\n", SelfUpdate::LastError().c_str());
+   const auto quit = Clock::now();
+   SelfUpdate::ApplyOnQuit();
+   SelfUpdate::Shutdown();
+   printf("SELFUPDATEBGTEST quit took %d ms\n",
+          (int)std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - quit).count());
    return 0;
 }
 

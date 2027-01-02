@@ -1856,6 +1856,13 @@ namespace Platform
    // Starts a helper that waits for this process to exit, swaps the staged copy in (restoring this one if the swap
    // fails) and, when `relaunch`, starts the new copy. The caller then quits normally.
    bool LaunchSelfUpdateHelper(bool relaunch, std::string& outError);
+   // Any thread. True makes a PrepareSelfUpdate in progress stop its tool and fail; false clears that.
+   void CancelSelfUpdate(bool cancel);
+   // Takes (and keeps until the process exits) the per-user "I am updating" lock; false when another Infinite holds it.
+   bool LockSelfUpdate();
+   // Whether a ready update may be swapped in on an ordinary quit: not where the swap can be caught half done by a
+   // quick reopen (Windows copies file by file), nor while another copy of this bundle is still running (macOS).
+   bool CanApplyUpdateOnQuit();
 
    // Blocking HTTPS GET. Call from a worker thread, never the render or audio
    // thread. Returns false on any transport, TLS, or non-2xx failure and fills

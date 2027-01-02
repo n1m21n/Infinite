@@ -452,11 +452,14 @@ int DrawFloating(FrameCtx& fc)
             // otherwise, or after a failed attempt, the download page as before.
             std::string whyNot;
             const SelfUpdate::Stage stage = SelfUpdate::GetStage();
-            const bool inPlace = SelfUpdate::Available(whyNot) && stage != SelfUpdate::Stage::Failed;
-            if (stage == SelfUpdate::Stage::Downloading)
+            const bool inPlace = SelfUpdate::Available(whyNot);
+            if (SelfUpdate::Working(stage))
             {
-               const float p = SelfUpdate::Progress();
-               DialogParts::Progress(T("Downloading"), p);
+               // Each step by its own name: a finished download that is still being unpacked must not read "Downloading".
+               if (stage == SelfUpdate::Stage::Downloading)
+                  DialogParts::Progress(T("Downloading"), SelfUpdate::Progress());
+               else
+                  DialogParts::Progress(stage == SelfUpdate::Stage::Checking ? T("Checking") : T("Installing"), -1.0f);
                if (DialogParts::Buttons({ L("Hide") }) == 0)
                   ImGui::CloseCurrentPopup();
             }
@@ -465,20 +468,7 @@ int DrawFloating(FrameCtx& fc)
                DialogParts::Message(T("Ready. Infinite restarts on the new version."));
                const int pick = DialogParts::Buttons({ L("Later"), L("Restart to update") });
                if (pick == 1)
-               {
-                  GLFWwindow* window = fc.window;
-                  GuardUnsavedChanges([window]()
-                  {
-                     TerminalGuardQuit([window]()
-                     {
-                        std::string error;
-                        if (SelfUpdate::LaunchHelper(true, error))
-                           glfwSetWindowShouldClose(window, GLFW_TRUE);
-                        else
-                           Notices::Post(Notices::Level::Warning, "update", "Could not update", error);
-                     });
-                  });
-               }
+                  RestartToUpdate(fc.window);
                if (pick >= 0)
                   ImGui::CloseCurrentPopup();
             }
@@ -490,12 +480,24 @@ int DrawFloating(FrameCtx& fc)
                else if (!inPlace)
                   DialogParts::Message(whyNot.c_str());
                ImGui::PopTextWrapPos();
-               const int pick = DialogParts::Buttons({ L("Later"), inPlace ? L("Update now") : L("Download") });
-               if (pick == 1 && inPlace)
-                  SelfUpdate::Start();
-               else if (pick == 1)
+               int pick = -1;
+               bool byHand = false;
+               if (stage == SelfUpdate::Stage::Failed && inPlace)
+               {
+                  const int chosen = DialogParts::Buttons({ L("Later"), L("Download by hand"), L("Try again") });
+                  byHand = chosen == 1;
+                  pick = chosen == 2 ? 1 : chosen == 0 ? 0 : -1;
+               }
+               else
+               {
+                  pick = DialogParts::Buttons({ L("Later"), inPlace ? L("Update now") : L("Download") });
+                  byHand = pick == 1 && !inPlace;
+               }
+               if (byHand)
                   Platform::OpenExternalUrl(UpdateCheck::DownloadUrl());
-               if (pick == 0 || (pick == 1 && !inPlace))
+               else if (pick == 1)
+                  SelfUpdate::Start();
+               if (pick == 0 || byHand)
                   ImGui::CloseCurrentPopup();
             }
          }

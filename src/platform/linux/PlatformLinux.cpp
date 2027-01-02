@@ -28,6 +28,8 @@
 #include <algorithm>
 #include <dlfcn.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/file.h>
 #include <spawn.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -1310,6 +1312,28 @@ namespace Platform
       const char* a = std::getenv("APPIMAGE");
       return (a != nullptr && a[0] == '/') ? std::string(a) : std::string();
    }
+
+   void CancelSelfUpdate(bool) {}   // staging here is one file copy, no tool to stop
+
+   bool LockSelfUpdate()
+   {
+      static int fd = -1;
+      if (fd >= 0)
+         return true;
+      const std::string dir = AppPaths::AppSupportDir();
+      AppPaths::EnsureDir(dir);
+      const int f = open((dir + "/update.lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0644);
+      if (f < 0 || flock(f, LOCK_EX | LOCK_NB) != 0)
+      {
+         if (f >= 0)
+            close(f);
+         return false;
+      }
+      fd = f;
+      return true;
+   }
+
+   bool CanApplyUpdateOnQuit() { return true; }   // one rename; a running AppImage keeps its own file
 
    bool CanSelfUpdate(std::string& whyNot)
    {
