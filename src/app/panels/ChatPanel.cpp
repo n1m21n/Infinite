@@ -7,6 +7,7 @@
 #include "app/ui/design/components/PanelKit.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/AppShared.h"
+#include "app/graph/Live.h"
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/Keymap.h"
@@ -41,6 +42,8 @@
 #include "core/chat/ChatDiff.h"
 #include "core/chat/ChatFiles.h"
 #include "core/chat/ChatGuide.h"
+#include "core/chat/PatchCheck.h"
+#include "core/Patch.h"
 #include "core/chat/ChatThread.h"
 #include "core/chat/PatchGrammar.h"
 #include "core/chat/ReplyLinks.h"
@@ -230,6 +233,25 @@ namespace app
       uint64_t sCatGen = 0;
       double sCatTime = -1.0;
       std::vector<Run> sRuns;
+
+      // After an agent's turn the app checks its work (core/chat/PatchCheck.h): headless copies of the app,
+      // one at a time, on a temp copy of the patch. One repair turn follows a problem, then a second look.
+      struct Check
+      {
+         bool active = false;                  // the headless runs are going
+         std::string agent;                    // who made the change and gets the repair turn
+         bool repaired = false;                // that turn has been used
+         bool wrote = false;                   // the patch copy is on disk
+         chat::CheckInput in;
+         chat::CheckPlan plan;
+         std::vector<chat::CheckProblem> problems;
+         std::vector<bool> steps;              // runs still to do: true = sound, false = picture
+         std::shared_ptr<chat::AgentRun> child;
+         std::filesystem::path dir;
+         double startedAt = 0.0;
+         bool incomplete = false;              // a run gave no result
+      } sCheck;
+      bool Busy() { return !sRuns.empty() || sCheck.active; }
       bool sRail = false;  // the chats list is open on the left
       chat::Snapshot sBefore;
       // Params the user turned from a change card while an agent ran: the next card is the agent's, not theirs.
@@ -1598,7 +1620,7 @@ namespace app
             line.pop_back();
          if (line.empty() && sAttach.empty())
             return;
-         if (!sRuns.empty())
+         if (Busy())
          {
             line = TakeReply() + line;
             sQueue.push_back({ line, sAttach });
@@ -1666,6 +1688,9 @@ namespace app
          const std::vector<std::string> dirs = chat::FileDirs(files);
          sBefore = Snap();
          sUserTurned.clear();
+         sCheck = Check();
+         sCheck.in.ask = line;
+         Patch::WriteText(BuildPatchData(), sCheck.in.before);
          // The user's message is the last entry: each agent also gets what it missed of the chat before it.
          const int upto = (int)sThread.entries.size() - 1;
          for (const std::string& id : agents)
@@ -1716,6 +1741,8 @@ namespace app
             u.cost += r.usage.cost;
             CliSetup::SaveConfig(CliSetup::PathsFor(AppPaths::AppSupportDir(), CliSetup::CurrentOs()).config, CliSetup::Prefs());
          }
+         if (!r.error && r.cut.empty() && sCheck.agent.empty())
+            sCheck.agent = r.agent;
          if (!r.answer.empty())
          {
             Entry a = Make(Entry::Kind::Agent, r.answer, r.agent);
@@ -1776,8 +1803,132 @@ namespace app
          ImGui::PopID();
       }
 
+      void FinishTurn();
+      void CheckDone();
+      // ---------------------------------------------------------------- the check after a turn
+
+      void CheckCleanUp()
+      {
+         if (sCheck.child != nullptr)
+            sCheck.child->Stop(), sCheck.child = nullptr;
+         std::error_code ec;
+         if (!sCheck.dir.empty())
+            std::filesystem::remove_all(sCheck.dir, ec);
+         sCheck.dir.clear();
+         sCheck.active = false;
+      }
+
+      // The next headless run. False when none are left or it could not start.
+      bool CheckStep()
+      {
+         if (sCheck.steps.empty() || !sCheck.wrote)
+            return false;
+         const bool sound = sCheck.steps.front();
+         const std::string patch = (sCheck.dir / "patch.inf").u8string();
+         const std::string status = (sCheck.dir / (sound ? "sound.json" : "picture.json")).u8string();
+         chat::AgentRun::Options o;
+         o.raw = true;
+         o.argv = { Platform::ExecutablePath(), sound ? "--audio-summary" : "--frame", patch };
+         if (sound)
+            o.argv.insert(o.argv.end(), { (sCheck.dir / "audio.json").u8string(), "--duration", "6" });
+         else
+            o.argv.insert(o.argv.end(), { "1", (sCheck.dir / "frame.png").u8string() });
+         o.argv.insert(o.argv.end(), { "--json", status, "--timeout", "30" });
+         sCheck.child = chat::AgentRun::Start(o);
+         sCheck.startedAt = ImGui::GetTime();
+         return true;
+      }
+
+      // Nothing runs when the turn changed nothing that sounds or shows, failed, or was stopped.
+      bool StartCheck()
+      {
+         if (sCheck.agent.empty() || sQueueHold || sCheck.in.before.empty())
+         {
+            sCheck.incomplete = sCheck.repaired;  // stopped during the repair: nothing says it worked
+            return false;
+         }
+         Patch::WriteText(BuildPatchData(), sCheck.in.after);
+         sCheck.in.livePicture = sCheck.in.liveSound = FindHardwareDrivenNode() != nullptr;
+         for (const GraphNode& g : gNodes)
+            sCheck.in.liveSound = sCheck.in.liveSound || g.node->IsLiveInput();
+         sCheck.plan = chat::PlanCheck(sCheck.in);
+         sCheck.problems = sCheck.plan.problems;
+         sCheck.incomplete = false;
+         sCheck.steps.clear();
+         if (sCheck.plan.sound)
+            sCheck.steps.push_back(true);
+         if (sCheck.plan.picture)
+            sCheck.steps.push_back(false);
+         if (sCheck.steps.empty() && sCheck.problems.empty())
+            return false;
+         std::error_code ec;
+         sCheck.dir = std::filesystem::temp_directory_path(ec) / ("infinite-check-" + NewId());
+         std::string error;
+         sCheck.wrote = std::filesystem::create_directories(sCheck.dir, ec) &&
+                        AppPaths::WriteFileAtomic((sCheck.dir / "patch.inf").u8string(), sCheck.in.after, error);
+         sCheck.incomplete = !sCheck.wrote && !sCheck.steps.empty();
+         sCheck.active = true;
+         if (!CheckStep())
+            CheckDone();
+         return true;
+      }
+
+      // Every run is in: repair once, or finish the turn and say what is left.
+      void CheckDone()
+      {
+         CheckCleanUp();
+         if (!sCheck.problems.empty() && !sCheck.repaired && !sQueueHold && Ready(sCheck.agent))
+         {
+            sCheck.repaired = true;
+            Push(Make(Entry::Kind::Note, std::string(T("Checked the result and asked for one fix:")) + "\n" + chat::CheckLines(sCheck.problems), sCheck.agent));
+            const std::string prompt = chat::RepairPrompt(sCheck.problems);
+            sCheck.problems.clear();
+            StartRun(sCheck.agent, prompt, {});
+            SaveNow();
+            return;
+         }
+         FinishTurn();
+      }
+
+      void PollCheck()
+      {
+         if (sQueueHold)
+         {
+            // Stop: the change stands as it is, unchecked.
+            CheckCleanUp();
+            sCheck.problems.clear();
+            sCheck.incomplete = true;
+            FinishTurn();
+            return;
+         }
+         std::vector<chat::AgentEvent> events;
+         sCheck.child->Poll(events);
+         const bool late = ImGui::GetTime() - sCheck.startedAt > chat::kCheckRunSeconds;
+         if (!sCheck.child->Done() && !late)
+            return;
+         sCheck.child->Stop();
+         sCheck.child = nullptr;
+         const bool sound = sCheck.steps.front();
+         sCheck.steps.erase(sCheck.steps.begin());
+         std::ifstream file(AppPaths::FsPath((sCheck.dir / (sound ? "sound.json" : "picture.json")).u8string()));
+         const nlohmann::json status = file ? nlohmann::json::parse(file, nullptr, false) : nlohmann::json();
+         file.close();
+         if (!status.is_object())
+            sCheck.incomplete = true;
+         for (const chat::CheckProblem& p : chat::ReadCheckStatus(status, sCheck.in, sound))
+            sCheck.problems.push_back(p);
+         if (!CheckStep())
+            CheckDone();
+      }
+
+
       void PollRuns()
       {
+         if (sCheck.active)
+         {
+            PollCheck();
+            return;
+         }
          if (sRuns.empty())
             return;
          for (Run& r : sRuns)
@@ -1875,6 +2026,14 @@ namespace app
          if (!all)
             return;
          sRuns.clear();
+         if (StartCheck())
+            return;
+         FinishTurn();
+      }
+
+      // The turn is over: what changed, then whatever is still wrong with it.
+      void FinishTurn()
+      {
          Entry change = Make(Entry::Kind::Change, "");
          change.changes = chat::Diff(sBefore, Snap());
          // What the user turned on a change card while the agent ran is theirs, not the agent's.
@@ -1884,6 +2043,13 @@ namespace app
          sUserTurned.clear();
          if (!change.changes.empty())
             Push(std::move(change));
+         if (!sCheck.problems.empty())
+            Push(Make(Entry::Kind::Error, std::string(T("Still wrong:")) + "\n" + chat::CheckLines(sCheck.problems), sCheck.agent));
+         else if (sCheck.incomplete)
+            Push(Make(Entry::Kind::Note, T("The result could not be checked."), sCheck.agent));
+         else if (sCheck.repaired)
+            Push(Make(Entry::Kind::Note, T("Checked again: the problem is fixed."), sCheck.agent));
+         sCheck = Check();
          SaveNow();
          SendQueued();
       }
@@ -3476,7 +3642,7 @@ namespace app
                   const float w = isInt ? std::round(v) : v;
                   gPerfPendingWrites[{ c.node, c.param }] = w;
                   live = w;
-                  if (!sRuns.empty())
+                  if (Busy())
                      sUserTurned.insert({ c.node, e.changes[c.line].key });
                }
                if (ImGui::IsItemDeactivatedAfterEdit())
@@ -4587,7 +4753,7 @@ namespace app
                   DrawAgent(e, ui, width, i, label);
                   break;
                case Entry::Kind::Change:
-                  DrawChange(e, ui, width, i, i == lastChange && e.lines.size() + e.changes.size() > 0 && sRuns.empty() &&
+                  DrawChange(e, ui, width, i, i == lastChange && e.lines.size() + e.changes.size() > 0 && !Busy() &&
                                                  (prev != nullptr && prev->kind == Entry::Kind::User));
                   break;
                case Entry::Kind::Steps:
@@ -4644,6 +4810,8 @@ namespace app
             ImGui::PopID();
          }
          DrawSelection();
+         if (sCheck.active)
+            ImGui::TextDisabled("%s", T("Checking the result…"));
          // Two or more agents at work: their avatars side by side, with a short count.
          if (sRuns.size() > 1)
          {
@@ -5289,7 +5457,7 @@ namespace app
             const float end = fieldAt.x + fieldW - tok::space_1;
             FormParts::TintedText(Dim(), [&] {
                ImGui::RenderTextEllipsis(dl, ImVec2(fieldAt.x, fieldAt.y + padY), ImVec2(end, fieldAt.y + padY + fs), end,
-                                         sRuns.empty() ? T("Ask, or type @ to name a node") : T("Add to the queue"), nullptr, nullptr);
+                                         !Busy() ? T("Ask, or type @ to name a node") : T("Add to the queue"), nullptr, nullptr);
             });
          }
          ImGui::SetCursorScreenPos(fieldAt);
@@ -5357,7 +5525,7 @@ namespace app
          const ImVec2 sc(std::floor(at.x + width - g.padX - sendW * 0.5f), midY);
          const ImVec2 tileMn(sc.x - sendW * 0.5f, sc.y - sendW * 0.5f), tileMx(sc.x + sendW * 0.5f, sc.y + sendW * 0.5f);
          ImGui::SetCursorScreenPos(tileMn);
-         if (!sRuns.empty())
+         if (Busy())
          {
             const bool stop = UiInteract::Hit("##chatstop", ImVec2(sendW, sendW));
             const bool hot = ImGui::IsItemHovered();
@@ -5428,7 +5596,7 @@ namespace app
          const float pad = tok::space_2;
          const float rowW = w - tok::chat_row_w_ratio * pad - 1.0f;
          ImGui::SetCursorScreenPos(ImVec2(at.x + pad, at.y + pad));
-         if (MenuRow("##railnew", rowW, T("New chat"), "", false, sRuns.empty(), std::string()))
+         if (MenuRow("##railnew", rowW, T("New chat"), "", false, !Busy(), std::string()))
             NewChat();
          ImGui::SetCursorScreenPos(ImVec2(at.x + pad, ImGui::GetCursorScreenPos().y + tok::space_1));
          FormParts::SearchInput("##chatfind", T("Search chats"), sHistoryFilter, sizeof sHistoryFilter, rowW);
@@ -5472,7 +5640,7 @@ namespace app
                glyph::Draw(cd, ImVec2(p.x + rw - tok::space_3, p.y + rh * 0.5f), tok::icon_control, ImGui::IsItemHovered() ? ImGui::GetColorU32(ImGuiCol_Text) : Dim(), IconsInfinite::Close);
             if (ImGui::IsItemHovered())
                Tip::Show("%s", T("Delete"));
-            if (open && sRuns.empty())
+            if (open && !Busy())
                OpenThread(t.path);
             ImGui::PopID();
          }
@@ -5738,7 +5906,11 @@ namespace app
          // Every control is the same glyph toggle, the same gap apart, the same inset from its edge.
          const float glyphW = tok::glyph_toggle_w, gap = tok::space_1, glyphY = at.y + (rowH - tok::compact_row) * 0.5f;
          static const char* const kToolIds[] = { "##chatflow", "##chatfill", "##chatpopout", "##chatterminal", "##chatnew" };
-         const float kTools = (float)IM_ARRAYSIZE(kToolIds);
+         // Beside the Live screen the panel's own window controls mean nothing; out of it, a patch that makes
+         // sound can be taken there.
+         const bool onLive = app::live::DrawingChat();
+         const bool toLive = !onLive && !app::live::SoundSources().empty();
+         const float kTools = onLive ? 2.0f : (float)IM_ARRAYSIZE(kToolIds) + (toLive ? 1.0f : 0.0f);
          ImGui::SetCursorScreenPos(ImVec2(at.x + tok::space_1, glyphY));
          if (GlyphToggle::Draw("##chathistory", IconsInfinite::History, IconsInfinite::History, sRail))
          {
@@ -5758,6 +5930,16 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", sFlowOpen ? T("Hide agent flow") : T("Show agent flow"));
          FormParts::Inline(0.0f, gap);
+         if (toLive)
+         {
+            if (GlyphToggle::Draw("##chatlive", IconsInfinite::Layers, IconsInfinite::Layers, false))
+               app::live::ShowScreen(true), app::live::ShowChat(true);
+            if (ImGui::IsItemHovered())
+               Tip::Show("%s", T("Mix it on the Live screen"));
+            FormParts::Inline(0.0f, gap);
+         }
+         if (!onLive)
+         {
          // Fullscreen: the chat takes the canvas's row; Esc gives it back
          if (GlyphToggle::Draw(kToolIds[1], IconsInfinite::Expand, IconsInfinite::Expand, gTerminalFill))
          {
@@ -5783,11 +5965,12 @@ namespace app
          if (ImGui::IsItemHovered())
             Tip::Show("%s", T("Terminal"));
          FormParts::Inline(0.0f, gap);
+         }
          // New chat waits while a run is going: it shows dimmed then, never as a button that does nothing.
-         if (GlyphToggle::Draw(kToolIds[4], IconsInfinite::Plus, IconsInfinite::Plus, false, glyphW, false, sRuns.empty()))
+         if (GlyphToggle::Draw(kToolIds[4], IconsInfinite::Plus, IconsInfinite::Plus, false, glyphW, false, !Busy()))
             NewChat();
          if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-            Tip::Show("%s", sRuns.empty() ? T("New chat") : T("New chat (after this reply)"));
+            Tip::Show("%s", !Busy() ? T("New chat") : T("New chat (after this reply)"));
          const float right = toolsX - tok::space_2;
          {
             Weight s(UiType::Weight::Medium);
@@ -5881,6 +6064,9 @@ namespace app
 
    void DrawChatPanel()
    {
+      // Behind the Live screen only its own copy is drawn: one chat never draws twice in a frame.
+      if (app::live::ScreenShown() && !app::live::DrawingChat())
+         return;
       if (ImGui::GetCurrentWindow()->SkipItems)
          return;
       if (!sLoaded)
@@ -6023,7 +6209,7 @@ namespace app
             StopVideo(v);
    }
 
-   bool ChatBusy() { return !sRuns.empty(); }
+   bool ChatBusy() { return Busy(); }
 
    int ChatSavedCount()
    {
@@ -6033,6 +6219,15 @@ namespace app
    }
 
    // Settings shows and drives the same agents the chat does, so the two never disagree.
+   bool ChatAnyAgentReady()
+   {
+      ChatAgentsTick();
+      for (const CliSetup::Agent& a : CliSetup::Agents())
+         if (ViewOf(a.id).ready)
+            return true;
+      return false;
+   }
+
    void ChatAgentsTick()
    {
       const int frame = ImGui::GetFrameCount();
@@ -6128,6 +6323,7 @@ ChatAgentInfo ChatAgentStatus(const std::string& id)
             r.customRun->Stop();
       }
       sRuns.clear();
+      CheckCleanUp();
       for (auto& [id, s] : sAgents)
          if (s.setup != nullptr)
             s.setup->Stop();

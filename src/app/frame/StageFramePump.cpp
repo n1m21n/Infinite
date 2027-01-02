@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/Live.h"
 #include "app/graph/StartOver.h"
 #include "app/ui/CanvasMouse.h"
 #include "app/ui/PointerEmulation.h"
@@ -381,6 +382,7 @@ void DrawFramePump(FrameCtx& fc)
       // since last frame, before any ed:: drawing reads the graph this frame.
       gMainWindow = window;
       RemoteControl::DrainPending(HandleRpcCommand);
+      live::Tick();
       OscControl::DrainPending(HandleOscRequest);
       PollOscListeners();
       ShowSetTick(frameId, window);

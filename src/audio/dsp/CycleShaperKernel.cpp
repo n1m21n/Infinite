@@ -18,21 +18,36 @@ void CycleShaperKernel::PushParams(const AudioEffectNode& node, double /*sampleR
 
 namespace
 {
-   // Lagrange quintic through h[0..5] at t = -2..3, evaluated at t (h[2] is
-   // t = 0, h[3] is t = 1).
-   inline double Interp6(const float* h, double t)
+   // Exact monomial form of the Lagrange quintic through h[0..5] at t = -2..3:
+   // P(t) = c0 + c1*t + c2*t^2 + c3*t^3 + c4*t^4 + c5*t^5.
+   // Computed once per crossing/crest so Newton and golden-section search run in
+   // 5 FMAs (with exact analytic derivative) instead of 30 divisions per eval.
+   struct QuinticPoly
    {
-      double sum = 0.0;
-      for (int k = 0; k < 6; k++)
+      double c0, c1, c2, c3, c4, c5;
+
+      explicit QuinticPoly(const float* h)
       {
-         double w = 1.0;
-         for (int j = 0; j < 6; j++)
-            if (j != k)
-               w *= (t - (double)(j - 2)) / (double)(k - j);
-         sum += w * (double)h[k];
+         const double y0 = (double)h[0], y1 = (double)h[1], y2 = (double)h[2];
+         const double y3 = (double)h[3], y4 = (double)h[4], y5 = (double)h[5];
+         c0 = y2;
+         c1 = (1.0 / 20.0) * y0 - 0.5 * y1 - (1.0 / 3.0) * y2 + y3 - 0.25 * y4 + (1.0 / 30.0) * y5;
+         c2 = (-1.0 / 24.0) * y0 + (2.0 / 3.0) * y1 - 1.25 * y2 + (2.0 / 3.0) * y3 - (1.0 / 24.0) * y4;
+         c3 = (-1.0 / 24.0) * y0 - (1.0 / 24.0) * y1 + (5.0 / 12.0) * y2 - (7.0 / 12.0) * y3 + (7.0 / 24.0) * y4 - (1.0 / 24.0) * y5;
+         c4 = (1.0 / 24.0) * y0 - (1.0 / 6.0) * y1 + 0.25 * y2 - (1.0 / 6.0) * y3 + (1.0 / 24.0) * y4;
+         c5 = (-1.0 / 120.0) * y0 + (1.0 / 24.0) * y1 - (1.0 / 12.0) * y2 + (1.0 / 12.0) * y3 - (1.0 / 24.0) * y4 + (1.0 / 120.0) * y5;
       }
-      return sum;
-   }
+
+      inline double Eval(double t) const
+      {
+         return ((((c5 * t + c4) * t + c3) * t + c2) * t + c1) * t + c0;
+      }
+
+      inline double Deriv(double t) const
+      {
+         return (((5.0 * c5 * t + 4.0 * c4) * t + 3.0 * c3) * t + 2.0 * c2) * t + c1;
+      }
+   };
 
    // Upward zero crossing of the interpolant between h[2] (<= 0) and h[3]
    // (> 0), as a fraction past h[2]. Bisection-safeguarded Newton from the
@@ -41,18 +56,19 @@ namespace
    {
       if (h[2] == 0.0f)
          return 0.0;
+      const QuinticPoly p(h);
       double lo = 0.0, hi = 1.0;
       double t = (double)h[2] / ((double)h[2] - (double)h[3]);
       for (int it = 0; it < 8; it++)
       {
-         const double v = Interp6(h, t);
+         const double v = p.Eval(t);
          if (std::fabs(v) <= 1.0e-15)
             return t;
          if (v > 0.0)
             hi = t;
          else
             lo = t;
-         const double d = (Interp6(h, t + 1.0e-4) - Interp6(h, t - 1.0e-4)) / 2.0e-4;
+         const double d = p.Deriv(t);
          if (d > 0.0)
          {
             const double step = -v / d;
@@ -75,23 +91,24 @@ namespace
    // between samples). Golden-section search; |h[2]| is the floor.
    inline float CrestHeight(const float* h)
    {
+      const QuinticPoly p(h);
       const double g = 0.6180339887;
       double a = -0.5, b = 0.5;
       double c = b - g * (b - a), d = a + g * (b - a);
-      double fc = std::fabs(Interp6(h, c)), fd = std::fabs(Interp6(h, d));
+      double fc = std::fabs(p.Eval(c)), fd = std::fabs(p.Eval(d));
       for (int it = 0; it < 24; it++)
       {
          if (fc > fd)
          {
             b = d; d = c; fd = fc;
             c = b - g * (b - a);
-            fc = std::fabs(Interp6(h, c));
+            fc = std::fabs(p.Eval(c));
          }
          else
          {
             a = c; c = d; fc = fd;
             d = a + g * (b - a);
-            fd = std::fabs(Interp6(h, d));
+            fd = std::fabs(p.Eval(d));
          }
       }
       return std::max(std::fabs(h[2]), (float)std::max(fc, fd));

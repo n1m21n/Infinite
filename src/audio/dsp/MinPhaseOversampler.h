@@ -3,6 +3,14 @@
 #include <algorithm>
 #include <cmath>
 
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include <arm_neon.h>
+#define MINPHASE_OS_NEON 1
+#elif defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#include <emmintrin.h>
+#define MINPHASE_OS_SSE2 1
+#endif
+
 // Minimum-phase oversampler for running a nonlinearity at F times the sample
 // rate (F = 2, 4 or 8), per channel. Same job and same call shape as
 // Oversampler.h, with the other trade: Oversampler is linear phase and costs
@@ -83,10 +91,17 @@ public:
    // must not resume from stale history.
    void ResetChannel(int ch)
    {
+      const int pair = ch >> 1;
+      const int lane = ch & 1;
       for (int s = 0; s < 3; s++)
       {
-         mUp[s][ch] = State();
-         mDown[s][ch] = State();
+         for (int i = 0; i < kMaxSections; i++)
+         {
+            mUp[s][pair].x1[i][lane] = 0.0;
+            mUp[s][pair].y1[i][lane] = 0.0;
+            mDown[s][pair].x1[i][lane] = 0.0;
+            mDown[s][pair].y1[i][lane] = 0.0;
+         }
       }
    }
 
@@ -99,6 +114,8 @@ public:
    // Writes Factor() samples to `os`.
    void Up(int ch, float x, float* os)
    {
+      const int pair = ch >> 1;
+      const int lane = ch & 1;
       double a[kMaxFactor], b[kMaxFactor];
       a[0] = x;
       int n = 1;
@@ -106,8 +123,8 @@ public:
       {
          for (int i = 0; i < n; i++)
          {
-            b[2 * i] = mStage[s].Chain(mUp[s][ch], 0, a[i]);
-            b[2 * i + 1] = mStage[s].Chain(mUp[s][ch], 1, a[i]);
+            b[2 * i] = mStage[s].ChainLane(mUp[s][pair], lane, 0, a[i]);
+            b[2 * i + 1] = mStage[s].ChainLane(mUp[s][pair], lane, 1, a[i]);
          }
          n *= 2;
          std::copy(b, b + n, a);
@@ -119,6 +136,8 @@ public:
    // Reads Factor() samples from `os`, returns one base-rate sample.
    float Down(int ch, const float* os)
    {
+      const int pair = ch >> 1;
+      const int lane = ch & 1;
       double a[kMaxFactor];
       std::copy(os, os + mFactor, a);
       int n = mFactor;
@@ -127,16 +146,121 @@ public:
          n /= 2;
          // The z^-1 branch (odd sections) takes the earlier of the pair.
          for (int i = 0; i < n; i++)
-            a[i] = 0.5 * (mStage[s].Chain(mDown[s][ch], 0, a[2 * i + 1]) + mStage[s].Chain(mDown[s][ch], 1, a[2 * i]));
+            a[i] = 0.5 * (mStage[s].ChainLane(mDown[s][pair], lane, 0, a[2 * i + 1]) +
+                          mStage[s].ChainLane(mDown[s][pair], lane, 1, a[2 * i]));
       }
       return (float)a[0];
    }
 
-private:
-   struct State
+   // Stereo-paired 2-wide double SIMD upsample for even/odd channel pair (2*pair, 2*pair+1).
+   void UpStereo(int pair, float x0, float x1, float* os0, float* os1)
    {
-      double x1[kMaxSections] = {};
-      double y1[kMaxSections] = {};
+#if defined(MINPHASE_OS_NEON)
+      float64x2_t a[kMaxFactor], b[kMaxFactor];
+      const double init[2] = { (double)x0, (double)x1 };
+      a[0] = vld1q_f64(init);
+      int n = 1;
+      for (int s = 0; s < mStages; s++)
+      {
+         for (int i = 0; i < n; i++)
+         {
+            b[2 * i] = mStage[s].ChainPairNeon(mUp[s][pair], 0, a[i]);
+            b[2 * i + 1] = mStage[s].ChainPairNeon(mUp[s][pair], 1, a[i]);
+         }
+         n *= 2;
+         for (int i = 0; i < n; i++)
+            a[i] = b[i];
+      }
+      for (int i = 0; i < n; i++)
+      {
+         os0[i] = (float)vgetq_lane_f64(a[i], 0);
+         os1[i] = (float)vgetq_lane_f64(a[i], 1);
+      }
+#elif defined(MINPHASE_OS_SSE2)
+      __m128d a[kMaxFactor], b[kMaxFactor];
+      a[0] = _mm_set_pd((double)x1, (double)x0);
+      int n = 1;
+      for (int s = 0; s < mStages; s++)
+      {
+         for (int i = 0; i < n; i++)
+         {
+            b[2 * i] = mStage[s].ChainPairSse(mUp[s][pair], 0, a[i]);
+            b[2 * i + 1] = mStage[s].ChainPairSse(mUp[s][pair], 1, a[i]);
+         }
+         n *= 2;
+         for (int i = 0; i < n; i++)
+            a[i] = b[i];
+      }
+      alignas(16) double tmp[2];
+      for (int i = 0; i < n; i++)
+      {
+         _mm_store_pd(tmp, a[i]);
+         os0[i] = (float)tmp[0];
+         os1[i] = (float)tmp[1];
+      }
+#else
+      Up(pair * 2, x0, os0);
+      Up(pair * 2 + 1, x1, os1);
+#endif
+   }
+
+   // Stereo-paired 2-wide double SIMD downsample for even/odd channel pair (2*pair, 2*pair+1).
+   void DownStereo(int pair, const float* os0, const float* os1, float& y0, float& y1)
+   {
+#if defined(MINPHASE_OS_NEON)
+      float64x2_t a[kMaxFactor];
+      for (int i = 0; i < mFactor; i++)
+      {
+         const double v[2] = { (double)os0[i], (double)os1[i] };
+         a[i] = vld1q_f64(v);
+      }
+      int n = mFactor;
+      const float64x2_t half = vdupq_n_f64(0.5);
+      for (int s = mStages - 1; s >= 0; s--)
+      {
+         n /= 2;
+         for (int i = 0; i < n; i++)
+         {
+            const float64x2_t c0 = mStage[s].ChainPairNeon(mDown[s][pair], 0, a[2 * i + 1]);
+            const float64x2_t c1 = mStage[s].ChainPairNeon(mDown[s][pair], 1, a[2 * i]);
+            a[i] = vmulq_f64(half, vaddq_f64(c0, c1));
+         }
+      }
+      y0 = (float)vgetq_lane_f64(a[0], 0);
+      y1 = (float)vgetq_lane_f64(a[0], 1);
+#elif defined(MINPHASE_OS_SSE2)
+      __m128d a[kMaxFactor];
+      for (int i = 0; i < mFactor; i++)
+         a[i] = _mm_set_pd((double)os1[i], (double)os0[i]);
+      int n = mFactor;
+      const __m128d half = _mm_set1_pd(0.5);
+      for (int s = mStages - 1; s >= 0; s--)
+      {
+         n /= 2;
+         for (int i = 0; i < n; i++)
+         {
+            const __m128d c0 = mStage[s].ChainPairSse(mDown[s][pair], 0, a[2 * i + 1]);
+            const __m128d c1 = mStage[s].ChainPairSse(mDown[s][pair], 1, a[2 * i]);
+            a[i] = _mm_mul_pd(half, _mm_add_pd(c0, c1));
+         }
+      }
+      alignas(16) double tmp[2];
+      _mm_store_pd(tmp, a[0]);
+      y0 = (float)tmp[0];
+      y1 = (float)tmp[1];
+#else
+      y0 = Down(pair * 2, os0);
+      y1 = Down(pair * 2 + 1, os1);
+#endif
+   }
+
+private:
+   static constexpr int kMaxPairs = kMaxChannels / 2;
+
+   struct StatePair
+   {
+      alignas(16) double x1[kMaxSections][2] = {};
+      alignas(16) double y1[kMaxSections][2] = {};
    };
 
    struct Stage
@@ -147,17 +271,49 @@ private:
 
       // Sections `first`, first + 2, ... in series: each is the allpass
       // (a + z^-1) / (1 + a z^-1) at the inner rate.
-      double Chain(State& st, int first, double x) const
+      inline double ChainLane(StatePair& st, int lane, int first, double x) const
       {
          for (int i = first; i < count; i += 2)
          {
-            const double y = coef[i] * (x - st.y1[i]) + st.x1[i];
-            st.x1[i] = x;
-            st.y1[i] = y;
+            const double y = coef[i] * (x - st.y1[i][lane]) + st.x1[i][lane];
+            st.x1[i][lane] = x;
+            st.y1[i][lane] = y;
             x = y;
          }
          return x;
       }
+
+#if defined(MINPHASE_OS_NEON)
+      inline float64x2_t ChainPairNeon(StatePair& st, int first, float64x2_t x) const
+      {
+         for (int i = first; i < count; i += 2)
+         {
+            const float64x2_t c = vdupq_n_f64(coef[i]);
+            const float64x2_t y1 = vld1q_f64(st.y1[i]);
+            const float64x2_t x1 = vld1q_f64(st.x1[i]);
+            const float64x2_t y = vfmaq_f64(x1, c, vsubq_f64(x, y1));
+            vst1q_f64(st.x1[i], x);
+            vst1q_f64(st.y1[i], y);
+            x = y;
+         }
+         return x;
+      }
+#elif defined(MINPHASE_OS_SSE2)
+      inline __m128d ChainPairSse(StatePair& st, int first, __m128d x) const
+      {
+         for (int i = first; i < count; i += 2)
+         {
+            const __m128d c = _mm_set1_pd(coef[i]);
+            const __m128d y1 = _mm_load_pd(st.y1[i]);
+            const __m128d x1 = _mm_load_pd(st.x1[i]);
+            const __m128d y = _mm_add_pd(_mm_mul_pd(c, _mm_sub_pd(x, y1)), x1);
+            _mm_store_pd(st.x1[i], x);
+            _mm_store_pd(st.y1[i], y);
+            x = y;
+         }
+         return x;
+      }
+#endif
 
       // Closed-form elliptic half-band: `transition` is the width of the
       // transition band as a fraction of the outer rate; the section count
@@ -218,6 +374,6 @@ private:
    int mStages = 3;
    int mLatency = 5;
    Stage mStage[3];
-   State mUp[3][kMaxChannels];
-   State mDown[3][kMaxChannels];
+   StatePair mUp[3][kMaxPairs];
+   StatePair mDown[3][kMaxPairs];
 };

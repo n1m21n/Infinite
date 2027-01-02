@@ -1,0 +1,16 @@
+signal,preset,adap_os,spec_diff_vs_8x_db,base_ns,adap_ns,speedup
+acid_303_sweep,WarmTubeTape_Serial,4,-66.8651,1108.22,600.408,1.84577
+acid_303_sweep,HeavyDiode3_Serial,4,-61.7686,592.611,306.171,1.93555
+acid_303_sweep,3Band_Color,4,-75.5249,822.079,398.037,2.06533
+vocal_formants,WarmTubeTape_Serial,4,-52.0133,1485.97,759.746,1.95587
+vocal_formants,HeavyDiode3_Serial,4,-49.1578,580.251,304.92,1.90296
+vocal_formants,3Band_Color,4,-64.5384,748.235,375.574,1.99224
+tanpura_jivari_drone,WarmTubeTape_Serial,4,-52.2606,1929.32,945.783,2.03992
+tanpura_jivari_drone,HeavyDiode3_Serial,4,-48.9786,658.095,337.271,1.95124
+tanpura_jivari_drone,3Band_Color,4,-63.4151,857.1,403.129,2.12612
+tabla_transient,WarmTubeTape_Serial,4,-57.2773,1749.54,876.481,1.99609
+tabla_transient,HeavyDiode3_Serial,4,-53.649,575.958,293.881,1.95983
+tabla_transient,3Band_Color,4,-63.0765,829.006,423.988,1.95526
+poly_dm9_chord,WarmTubeTape_Serial,4,-58.3825,2130.92,724.192,2.94248
+poly_dm9_chord,HeavyDiode3_Serial,4,-55.999,569.636,291.74,1.95255
+poly_dm9_chord,3Band_Color,4,-75.581,784.339,381.765,2.05451

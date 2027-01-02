@@ -76,11 +76,13 @@ namespace Binaural
       void Prepare(double sampleRate)
       {
          mSr = sampleRate;
+         mInvSr = (float)(1.0 / sampleRate);
+         mMaxFc = (float)(sampleRate * 0.45);
          // ~8 ms glide on every derived cue; continuous in derived space so
          // azimuth wrap (179 -> -179) never sweeps through the opposite side.
          mGlide = 1.0f - std::exp(-1.0f / (0.008f * (float)sampleRate));
-         mLp3k = OnePoleCoeff(3000.0f);
-         mLp5k = OnePoleCoeff(5000.0f);
+         mLp3k = OnePoleCoeffExact(3000.0f);
+         mLp5k = OnePoleCoeffExact(5000.0f);
          Reset();
          mCur = Target();
          mHaveCur = false;
@@ -91,65 +93,109 @@ namespace Binaural
          for (float& v : mDelay) v = 0.0f;
          mWrite = 0;
          for (int e = 0; e < 2; e++)
+         {
             mHead[e] = mBack[e] = mElev[e] = 0.0f;
+            mHeadCoeff[e] = 0.0f;
+            mTargetHeadCoeff[e] = 0.0f;
+         }
          mHaveCur = false;
+         mGliding = false;
       }
 
       void SetTarget(const Target& t)
       {
          mTarget = t;
+         mTargetHeadCoeff[0] = OnePoleCoeffExact(t.ear[0].headCutoff);
+         mTargetHeadCoeff[1] = OnePoleCoeffExact(t.ear[1].headCutoff);
          if (!mHaveCur)
          {
             mCur = t;
+            mHeadCoeff[0] = mTargetHeadCoeff[0];
+            mHeadCoeff[1] = mTargetHeadCoeff[1];
             mHaveCur = true;
+            mGliding = false;
+         }
+         else
+         {
+            mGliding = true;
          }
       }
 
       // Renders one sample of mono input into the two ears (added to outL/outR).
       inline void Process(float in, float& outL, float& outR)
       {
-         Glide();
+         if (mGliding)
+            Glide();
          mDelay[mWrite & (kDelayLen - 1)] = in;
-         for (int e = 0; e < 2; e++)
+
+         const float backKeep = 1.0f - 0.55f * mCur.backCut;
+         const float backAdd = 0.90f * mCur.backCut;
+         const float liftHalf = 0.5f * mCur.lift;
+
+         // Left ear (e = 0)
          {
-            const EarTarget& et = mCur.ear[e];
+            const EarTarget& et = mCur.ear[0];
             const float x = ReadDelayed(et.delaySamples);
-
-            // Head shadow / air: one-pole low-pass at the smoothed cutoff.
-            const float a = OnePoleCoeff(et.headCutoff);
-            mHead[e] += a * (x - mHead[e]);
-            float y = mHead[e];
-
-            // Pinna cut for rear sources: blend toward a 3 kHz low-passed copy.
-            mBack[e] += mLp3k * (y - mBack[e]);
-            y = mBack[e] * (1.0f + 0.35f * mCur.backCut) + (y - mBack[e]) * (1.0f - 0.55f * mCur.backCut);
-
-            // Elevation: lift (up) or dull (down) the band above ~5 kHz.
-            mElev[e] += mLp5k * (y - mElev[e]);
-            y = y + mCur.lift * 0.5f * (y - mElev[e]);
-
-            (e == 0 ? outL : outR) += y * et.gain; // low band lifted, high band cut above: band-averaged loudness stays flat
+            mHead[0] += mHeadCoeff[0] * (x - mHead[0]);
+            float y = mHead[0];
+            mBack[0] += mLp3k * (y - mBack[0]);
+            y = y * backKeep + mBack[0] * backAdd;
+            mElev[0] += mLp5k * (y - mElev[0]);
+            y = y + liftHalf * (y - mElev[0]);
+            outL += y * et.gain;
+         }
+         // Right ear (e = 1)
+         {
+            const EarTarget& et = mCur.ear[1];
+            const float x = ReadDelayed(et.delaySamples);
+            mHead[1] += mHeadCoeff[1] * (x - mHead[1]);
+            float y = mHead[1];
+            mBack[1] += mLp3k * (y - mBack[1]);
+            y = y * backKeep + mBack[1] * backAdd;
+            mElev[1] += mLp5k * (y - mElev[1]);
+            y = y + liftHalf * (y - mElev[1]);
+            outR += y * et.gain;
          }
          mWrite++;
       }
 
    private:
-      float OnePoleCoeff(float fc) const
+      float OnePoleCoeffExact(float fc) const
       {
-         const float f = std::clamp(fc, 20.0f, (float)(mSr * 0.45));
-         return 1.0f - std::exp(-6.283185307f * f / (float)mSr);
+         const float f = std::clamp(fc, 20.0f, mMaxFc);
+         return 1.0f - std::exp(-6.283185307f * f * mInvSr);
       }
 
       void Glide()
       {
-         for (int e = 0; e < 2; e++)
+         const float g = mGlide;
+         mCur.ear[0].delaySamples += g * (mTarget.ear[0].delaySamples - mCur.ear[0].delaySamples);
+         mCur.ear[0].gain += g * (mTarget.ear[0].gain - mCur.ear[0].gain);
+         mHeadCoeff[0] += g * (mTargetHeadCoeff[0] - mHeadCoeff[0]);
+         mCur.ear[1].delaySamples += g * (mTarget.ear[1].delaySamples - mCur.ear[1].delaySamples);
+         mCur.ear[1].gain += g * (mTarget.ear[1].gain - mCur.ear[1].gain);
+         mHeadCoeff[1] += g * (mTargetHeadCoeff[1] - mHeadCoeff[1]);
+         mCur.backCut += g * (mTarget.backCut - mCur.backCut);
+         mCur.lift += g * (mTarget.lift - mCur.lift);
+
+         if ((mWrite & 63u) == 0u)
          {
-            mCur.ear[e].delaySamples += mGlide * (mTarget.ear[e].delaySamples - mCur.ear[e].delaySamples);
-            mCur.ear[e].gain += mGlide * (mTarget.ear[e].gain - mCur.ear[e].gain);
-            mCur.ear[e].headCutoff += mGlide * (mTarget.ear[e].headCutoff - mCur.ear[e].headCutoff);
+            float maxDiff = std::max(std::fabs(mTarget.backCut - mCur.backCut),
+                                     std::fabs(mTarget.lift - mCur.lift));
+            for (int e = 0; e < 2; e++)
+            {
+               maxDiff = std::max(maxDiff, std::fabs(mTarget.ear[e].delaySamples - mCur.ear[e].delaySamples));
+               maxDiff = std::max(maxDiff, std::fabs(mTarget.ear[e].gain - mCur.ear[e].gain));
+               maxDiff = std::max(maxDiff, std::fabs(mTargetHeadCoeff[e] - mHeadCoeff[e]));
+            }
+            if (maxDiff < 1e-6f)
+            {
+               mCur = mTarget;
+               mHeadCoeff[0] = mTargetHeadCoeff[0];
+               mHeadCoeff[1] = mTargetHeadCoeff[1];
+               mGliding = false;
+            }
          }
-         mCur.backCut += mGlide * (mTarget.backCut - mCur.backCut);
-         mCur.lift += mGlide * (mTarget.lift - mCur.lift);
       }
 
       // Linear-interpolated read, `delay` samples behind the newest sample.
@@ -164,11 +210,16 @@ namespace Binaural
       }
 
       double mSr = 48000.0;
+      float mInvSr = 1.0f / 48000.0f;
+      float mMaxFc = 21600.0f;
       float mGlide = 0.002f, mLp3k = 0.3f, mLp5k = 0.4f;
       float mDelay[kDelayLen] = {};
       unsigned mWrite = 0;
       float mHead[2] = {}, mBack[2] = {}, mElev[2] = {};
+      float mHeadCoeff[2] = { 0.0f, 0.0f };
+      float mTargetHeadCoeff[2] = { 0.0f, 0.0f };
       Target mCur, mTarget;
       bool mHaveCur = false;
+      bool mGliding = false;
    };
 }

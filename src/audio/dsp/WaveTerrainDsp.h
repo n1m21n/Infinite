@@ -6,6 +6,8 @@
 #include <cstring>
 #include <vector>
 
+#include "PortableFft.h"
+
 namespace WaveTerrainDsp
 {
    constexpr int kFrameSize = 1024;
@@ -52,12 +54,17 @@ namespace WaveTerrainDsp
       }
    };
 
-   // Fast Cooley-Tukey Radix-2 FFT Engine for N = 1024
+   // SIMD-accelerated Cooley-Tukey Radix-2 FFT Engine for N = 1024
    struct Radix2FFT
    {
       static constexpr int N = 1024;
       float cosTable[N / 2];
       float sinTable[N / 2];
+      float cos1[N];
+      float sin1[N];
+      // Contiguous per-stage twiddles for half = 4, 8, 16, 32, 64, 128, 256, 512 (sum = 1020)
+      alignas(16) float stageCos[N];
+      alignas(16) float stageSin[N];
       uint16_t bitRev[N];
 
       Radix2FFT()
@@ -68,8 +75,22 @@ namespace WaveTerrainDsp
             cosTable[i] = (float)cos(angle);
             sinTable[i] = (float)sin(angle);
          }
+         int off = 0;
+         for (int half = 4; half <= N / 2; half <<= 1)
+         {
+            const int step = N / (half << 1);
+            for (int k = 0; k < half; k++)
+            {
+               stageCos[off + k] = cosTable[k * step];
+               stageSin[off + k] = sinTable[k * step];
+            }
+            off += half;
+         }
          for (int i = 0; i < N; i++)
          {
+            const double angle = 2.0 * 3.14159265358979323846 * (double)i / (double)N;
+            cos1[i] = (float)cos(angle);
+            sin1[i] = (float)sin(angle);
             int rev = 0;
             int temp = i;
             for (int j = 0; j < 10; j++)
@@ -99,26 +120,54 @@ namespace WaveTerrainDsp
             }
          }
 
-         for (int len = 2; len <= N; len <<= 1)
+         // Fused stages 1 & 2 (len = 2 and len = 4, trivial twiddles 1 and -i)
+         for (int i = 0; i < N; i += 4)
+         {
+            const float r0 = re[i + 0], i0 = im[i + 0];
+            const float r1 = re[i + 1], i1 = im[i + 1];
+            const float r2 = re[i + 2], i2 = im[i + 2];
+            const float r3 = re[i + 3], i3 = im[i + 3];
+            const float a0r = r0 + r1, a0i = i0 + i1;
+            const float a1r = r0 - r1, a1i = i0 - i1;
+            const float b0r = r2 + r3, b0i = i2 + i3;
+            const float b1r = r2 - r3, b1i = i2 - i3;
+            // b1 * (-i) = (b1i, -b1r)
+            re[i + 0] = a0r + b0r; im[i + 0] = a0i + b0i;
+            re[i + 2] = a0r - b0r; im[i + 2] = a0i - b0i;
+            re[i + 1] = a1r + b1i; im[i + 1] = a1i - b1r;
+            re[i + 3] = a1r - b1i; im[i + 3] = a1i + b1r;
+         }
+
+         // 4-wide SIMD butterflies for stages len = 8 .. 1024
+         int off = 0;
+         for (int len = 8; len <= N; len <<= 1)
          {
             const int half = len >> 1;
-            const int step = N / len;
+            const float* wrPtr = stageCos + off;
+            const float* wiPtr = stageSin + off;
             for (int i = 0; i < N; i += len)
             {
-               for (int k = 0; k < half; k++)
+               float* reLo = re + i;
+               float* imLo = im + i;
+               float* reHi = reLo + half;
+               float* imHi = imLo + half;
+               for (int k = 0; k < half; k += 4)
                {
-                  const int twiddleIdx = k * step;
-                  const float uRe = re[i + k];
-                  const float uIm = im[i + k];
-                  const float vRe = re[i + k + half] * cosTable[twiddleIdx] - im[i + k + half] * sinTable[twiddleIdx];
-                  const float vIm = re[i + k + half] * sinTable[twiddleIdx] + im[i + k + half] * cosTable[twiddleIdx];
-
-                  re[i + k] = uRe + vRe;
-                  im[i + k] = uIm + vIm;
-                  re[i + k + half] = uRe - vRe;
-                  im[i + k + half] = uIm - vIm;
+                  const VoiceSimd::F4 uR = VoiceSimd::F4::Load(reLo + k);
+                  const VoiceSimd::F4 uI = VoiceSimd::F4::Load(imLo + k);
+                  const VoiceSimd::F4 hR = VoiceSimd::F4::Load(reHi + k);
+                  const VoiceSimd::F4 hI = VoiceSimd::F4::Load(imHi + k);
+                  const VoiceSimd::F4 wR = VoiceSimd::F4::Load(wrPtr + k);
+                  const VoiceSimd::F4 wI = VoiceSimd::F4::Load(wiPtr + k);
+                  const VoiceSimd::F4 vR = hR * wR - hI * wI;
+                  const VoiceSimd::F4 vI = hR * wI + hI * wR;
+                  (uR + vR).Store(reLo + k);
+                  (uI + vI).Store(imLo + k);
+                  (uR - vR).Store(reHi + k);
+                  (uI - vI).Store(imHi + k);
                }
             }
+            off += half;
          }
       }
 
@@ -276,19 +325,25 @@ namespace WaveTerrainDsp
       outV = morphCy + ryRot;
    }
 
-   // Builds an exact 10-level anti-aliased wavetable bank from raw pixel heightfield via O(N log N) Fast Fourier Transform
+   // Builds an exact 10-level anti-aliased wavetable bank from raw pixel heightfield via half-size SIMD RealFft
    inline void BuildBankFromPixels(BankData& bank, const uint8_t* pixels, int w, int h,
                                    int orbitType, int channel,
                                    float cx, float cy, float rx, float ry,
                                    float ratioA, float ratioB, float phaseOffset, float rotRad)
    {
       const int ceilings[kMipLevels] = { 512, 256, 128, 64, 32, 16, 8, 4, 2, 1 };
-      const auto& fft = Radix2FFT::Instance();
+      const auto& tables = Radix2FFT::Instance();
+      thread_local PortableFft::RealFft sRealFft;
+      if (sRealFft.MaxSize() < kFrameSize)
+         sRealFft.Prepare(10);
 
-      float re[kFrameSize];
-      float im[kFrameSize];
-      float specRe[kFrameSize];
-      float specIm[kFrameSize];
+      alignas(16) float re[kFrameSize];
+      alignas(16) float specRe[kMaxHarmonics];
+      alignas(16) float specIm[kMaxHarmonics];
+      alignas(16) float mipRe[kMaxHarmonics];
+      alignas(16) float mipIm[kMaxHarmonics];
+      constexpr float kInvN = 1.0f / (float)kFrameSize;
+      constexpr float kInvScale = 0.5f / (float)kFrameSize;
 
       for (int f = 0; f < kFrames; f++)
       {
@@ -296,58 +351,59 @@ namespace WaveTerrainDsp
          double mean = 0.0;
          for (int i = 0; i < kFrameSize; i++)
          {
-            const float t = (float)i / (float)kFrameSize;
+            const float t = (float)i * kInvN;
             float u = 0.0f, v = 0.0f;
             EvaluateOrbit(orbitType, t, f, cx, cy, rx, ry, ratioA, ratioB, phaseOffset, rotRad, u, v);
 
             const float val = SamplePixelChannel(pixels, w, h, u, v, channel);
             const float s = (val * 2.0f - 1.0f);
             re[i] = s;
-            im[i] = 0.0f;
             mean += (double)s;
          }
 
-         mean /= (double)kFrameSize;
+         const float meanF = (float)(mean / (double)kFrameSize);
+         float peak = 0.0f;
          for (int i = 0; i < kFrameSize; i++)
-            re[i] -= (float)mean; // Remove DC offset
-
-         // 2. Fast Fourier Transform
-         fft.Forward(re, im);
-         std::memcpy(specRe, re, sizeof(re));
-         std::memcpy(specIm, im, sizeof(im));
-
-         // 3. Synthesize each mip level with its exact harmonic ceiling
-         for (int L = 0; L < kMipLevels; L++)
          {
-            const int maxH = ceilings[L];
-            std::memcpy(re, specRe, sizeof(re));
-            std::memcpy(im, specIm, sizeof(im));
-
-            // Zero out frequencies above harmonic ceiling
-            for (int k = maxH + 1; k < kFrameSize - maxH; k++)
-            {
-               re[k] = 0.0f;
-               im[k] = 0.0f;
-            }
-
-            fft.Inverse(re, im);
-
-            float* dst = bank.data.data() + bank.Offset(f, L);
-            std::memcpy(dst, re, sizeof(re));
+            re[i] -= meanF;
+            peak = std::max(peak, fabsf(re[i]));
          }
 
-         // 4. Normalise every mip level by the full-bandwidth (mip 0) peak
-         float peak = 0.0f;
-         const float* mip0 = bank.data.data() + bank.Offset(f, 0);
-         for (int n = 0; n < kFrameSize; n++)
-            peak = std::max(peak, fabsf(mip0[n]));
-
+         // Normalise before FFT so every mip level is already normalised (linearity of DFT)
          const float norm = peak > 1e-5f ? (0.95f / peak) : 0.0f;
-         for (int L = 0; L < kMipLevels; L++)
+         for (int i = 0; i < kFrameSize; i++)
+            re[i] *= norm;
+
+         // Mip 0 (ceiling = 512 keeps all harmonics -> exact copy, zero IFFT)
+         std::memcpy(bank.data.data() + bank.Offset(f, 0), re, sizeof(re));
+
+         // 2. Forward half-size SIMD real FFT
+         sRealFft.Forward(re, 10, specRe, specIm);
+
+         // 3. Synthesize Mips 1..8 via half-size SIMD real IFFTs
+         for (int L = 1; L <= 8; L++)
          {
+            const int maxH = ceilings[L];
+            std::memset(mipRe, 0, sizeof(mipRe));
+            std::memset(mipIm, 0, sizeof(mipIm));
+            mipRe[0] = specRe[0];
+            std::memcpy(mipRe + 1, specRe + 1, (size_t)maxH * sizeof(float));
+            std::memcpy(mipIm + 1, specIm + 1, (size_t)maxH * sizeof(float));
+
             float* dst = bank.data.data() + bank.Offset(f, L);
+            sRealFft.Inverse(mipRe, mipIm, 10, dst);
             for (int n = 0; n < kFrameSize; n++)
-               dst[n] *= norm;
+               dst[n] *= kInvScale;
+         }
+
+         // 4. Mip 9 (ceiling = 1): direct 1st-harmonic synthesis (zero IFFT)
+         {
+            const float dc = specRe[0] * kInvScale;
+            const float c1 = specRe[1] * kInvN;
+            const float s1 = -specIm[1] * kInvN;
+            float* dst = bank.data.data() + bank.Offset(f, 9);
+            for (int n = 0; n < kFrameSize; n++)
+               dst[n] = dc + c1 * tables.cos1[n] + s1 * tables.sin1[n];
          }
       }
    }

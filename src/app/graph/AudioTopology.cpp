@@ -1,4 +1,5 @@
 // Audio chain collection, topology rebuild, engine start and recovery (moved verbatim from main.cpp).
+#include "app/graph/Live.h"
 #include "app/AppShared.h"
 #include "app/graph/ApiRegistry.h"
 #include "app/graph/StartOver.h"
@@ -833,6 +834,18 @@ namespace app
          if (gn.node->RequiresAudioProcessing())
             CollectAudioChain(gn.node.get(), visited, order, bufferIndexOf, nextBufferIndex);
       }
+
+      // What the person put on the live screen runs and is drawn, wired onward or not.
+      std::set<const AudioNode*> pinned;
+      for (GraphNode& gn : gNodes)
+         if (app::live::Pinned(gn.uid))
+            if (auto* source = dynamic_cast<IAudioSource*>(gn.node.get()); source != nullptr && source->GetAudioNode() != nullptr)
+            {
+               pinned.insert(source->GetAudioNode());
+               CollectAudioChain(gn.node.get(), visited, order, bufferIndexOf, nextBufferIndex);
+            }
+      for (AudioTopologyEntry& entry : order)
+         entry.pinned = pinned.count(entry.node) > 0;
 
       // Phase-2 feedback drain: collect upstream sources feeding any
       // cycle-breaking Audio Feedback node so they run after the feedback node

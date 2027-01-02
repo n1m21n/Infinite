@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include <numeric>
+#include <queue>
 #include <vector>
 
 namespace MeshModalSolver
@@ -115,6 +116,451 @@ namespace
       {
          const int a = remap[in.tri[t]], b = remap[in.tri[t + 1]], c = remap[in.tri[t + 2]];
          if (a == b || b == c || a == c)
+            continue;
+         out.tri.push_back(a);
+         out.tri.push_back(b);
+         out.tri.push_back(c);
+      }
+      return out;
+   }
+
+   // Boundary-preserving, edge-length-regularized Quadric Error Metric (QEM) edge-collapse
+   // coarsener (Garland & Heckbert 1997 + isotropic edge regularizer). Preserves surface
+   // topology (never welds opposite walls of thin shells) and prevents obtuse sliver triangles
+   // that get clamped in the cotangent Laplacian.
+   struct SymQuadric
+   {
+      double q[10] = {};
+
+      void AddPlane(double a, double b, double c, double d, double weight)
+      {
+         q[0] += weight * a * a;
+         q[1] += weight * a * b;
+         q[2] += weight * a * c;
+         q[3] += weight * a * d;
+         q[4] += weight * b * b;
+         q[5] += weight * b * c;
+         q[6] += weight * b * d;
+         q[7] += weight * c * c;
+         q[8] += weight * c * d;
+         q[9] += weight * d * d;
+      }
+
+      void Add(const SymQuadric& o)
+      {
+         for (int i = 0; i < 10; i++)
+            q[i] += o.q[i];
+      }
+
+      double Eval(double x, double y, double z) const
+      {
+         return q[0] * x * x + 2.0 * q[1] * x * y + 2.0 * q[2] * x * z + 2.0 * q[3] * x +
+                q[4] * y * y + 2.0 * q[5] * y * z + 2.0 * q[6] * y + q[7] * z * z + 2.0 * q[8] * z + q[9];
+      }
+
+      bool SolveOptimal(double& ox, double& oy, double& oz) const
+      {
+         const double a00 = q[0], a01 = q[1], a02 = q[2];
+         const double a11 = q[4], a12 = q[5], a22 = q[7];
+         const double b0 = -q[3], b1 = -q[6], b2 = -q[8];
+         const double c00 = a11 * a22 - a12 * a12;
+         const double c01 = a02 * a12 - a01 * a22;
+         const double c02 = a01 * a12 - a02 * a11;
+         const double det = a00 * c00 + a01 * c01 + a02 * c02;
+         if (std::fabs(det) < 1e-12)
+            return false;
+         const double c11 = a00 * a22 - a02 * a02;
+         const double c12 = a01 * a02 - a00 * a12;
+         const double c22 = a00 * a11 - a01 * a01;
+         const double invD = 1.0 / det;
+         ox = (c00 * b0 + c01 * b1 + c02 * b2) * invD;
+         oy = (c01 * b0 + c11 * b1 + c12 * b2) * invD;
+         oz = (c02 * b0 + c12 * b1 + c22 * b2) * invD;
+         return std::isfinite(ox) && std::isfinite(oy) && std::isfinite(oz);
+      }
+   };
+
+   Mesh3 DecimateQem(const Mesh3& in, int targetVerts, double diam, double regAlpha = 1e-2)
+   {
+      const int n = in.nv();
+      const int nf = (int)(in.tri.size() / 3);
+      if (n <= targetVerts || nf < 4)
+         return in;
+
+      const double invDiam2 = 1.0 / std::max(diam * diam, 1e-18);
+      std::vector<double> px(n), py(n), pz(n);
+      for (int i = 0; i < n; i++)
+      {
+         px[i] = in.p[3 * i + 0];
+         py[i] = in.p[3 * i + 1];
+         pz[i] = in.p[3 * i + 2];
+      }
+
+      struct Tri
+      {
+         int v[3];
+         bool dead = false;
+      };
+      std::vector<Tri> tris(nf);
+      std::vector<std::vector<int>> vTris(n);
+      std::vector<SymQuadric> Q(n);
+
+      size_t eCap = 16;
+      while (eCap < (size_t)nf * 6)
+         eCap <<= 1;
+      const size_t eMask = eCap - 1;
+      struct ESlot
+      {
+         uint64_t key = ~0ull;
+         int cnt = 0;
+      };
+      std::vector<ESlot> eTable(eCap);
+      auto packE = [](int a, int b) -> uint64_t {
+         const uint32_t u = (uint32_t)(a < b ? a : b);
+         const uint32_t v = (uint32_t)(a < b ? b : a);
+         return ((uint64_t)u << 32) | v;
+      };
+      auto hashE = [](uint64_t k) -> size_t {
+         k ^= k >> 30;
+         k *= 0xbf58476d1ce4e5b9ull;
+         k ^= k >> 27;
+         k *= 0x94d049bb133111ebull;
+         return (size_t)(k ^ (k >> 31));
+      };
+      auto incE = [&](int a, int b) {
+         const uint64_t key = packE(a, b);
+         size_t idx = hashE(key) & eMask;
+         for (;;)
+         {
+            if (eTable[idx].key == ~0ull)
+            {
+               eTable[idx].key = key;
+               eTable[idx].cnt = 1;
+               return;
+            }
+            if (eTable[idx].key == key)
+            {
+               eTable[idx].cnt++;
+               return;
+            }
+            idx = (idx + 1) & eMask;
+         }
+      };
+      auto getE = [&](int a, int b) -> int {
+         const uint64_t key = packE(a, b);
+         size_t idx = hashE(key) & eMask;
+         for (;;)
+         {
+            if (eTable[idx].key == ~0ull)
+               return 0;
+            if (eTable[idx].key == key)
+               return eTable[idx].cnt;
+            idx = (idx + 1) & eMask;
+         }
+      };
+
+      for (int f = 0; f < nf; f++)
+      {
+         const int a = in.tri[3 * f + 0], b = in.tri[3 * f + 1], c = in.tri[3 * f + 2];
+         tris[f].v[0] = a;
+         tris[f].v[1] = b;
+         tris[f].v[2] = c;
+         if (a == b || b == c || a == c)
+         {
+            tris[f].dead = true;
+            continue;
+         }
+         vTris[a].push_back(f);
+         vTris[b].push_back(f);
+         vTris[c].push_back(f);
+         incE(a, b);
+         incE(b, c);
+         incE(c, a);
+
+         const double ux = px[b] - px[a], uy = py[b] - py[a], uz = pz[b] - pz[a];
+         const double vx = px[c] - px[a], vy = py[c] - py[a], vz = pz[c] - pz[a];
+         double nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+         const double len = std::sqrt(nx * nx + ny * ny + nz * nz);
+         if (len < 1e-18)
+            continue;
+         nx /= len;
+         ny /= len;
+         nz /= len;
+         const double d = -(nx * px[a] + ny * py[a] + nz * pz[a]);
+         const double area = 0.5 * len * invDiam2;
+         Q[a].AddPlane(nx, ny, nz, d, area);
+         Q[b].AddPlane(nx, ny, nz, d, area);
+         Q[c].AddPlane(nx, ny, nz, d, area);
+      }
+
+      // Boundary preservation planes keep free Neumann plate/shell rims sharp.
+      for (int f = 0; f < nf; f++)
+      {
+         if (tris[f].dead)
+            continue;
+         const int v[3] = { tris[f].v[0], tris[f].v[1], tris[f].v[2] };
+         const double ux = px[v[1]] - px[v[0]], uy = py[v[1]] - py[v[0]], uz = pz[v[1]] - pz[v[0]];
+         const double vx = px[v[2]] - px[v[0]], vy = py[v[2]] - py[v[0]], vz = pz[v[2]] - pz[v[0]];
+         double fnx = uy * vz - uz * vy, fny = uz * vx - ux * vz, fnz = ux * vy - uy * vx;
+         const double flen = std::sqrt(fnx * fnx + fny * fny + fnz * fnz);
+         if (flen < 1e-18)
+            continue;
+         fnx /= flen;
+         fny /= flen;
+         fnz /= flen;
+
+         for (int k = 0; k < 3; k++)
+         {
+            const int a = v[k], b = v[(k + 1) % 3];
+            if (getE(a, b) == 1)
+            {
+               const double ex = px[b] - px[a], ey = py[b] - py[a], ez = pz[b] - pz[a];
+               double bnx = ey * fnz - ez * fny, bny = ez * fnx - ex * fnz, bnz = ex * fny - ey * fnx;
+               const double blen = std::sqrt(bnx * bnx + bny * bny + bnz * bnz);
+               if (blen > 1e-18)
+               {
+                  bnx /= blen;
+                  bny /= blen;
+                  bnz /= blen;
+                  const double bd = -(bnx * px[a] + bny * py[a] + bnz * pz[a]);
+                  const double bw = 10.0 * (blen * blen) * invDiam2;
+                  Q[a].AddPlane(bnx, bny, bnz, bd, bw);
+                  Q[b].AddPlane(bnx, bny, bnz, bd, bw);
+               }
+            }
+         }
+      }
+
+      struct Cand
+      {
+         double cost;
+         int u, v;
+         int verU, verV;
+         double tx, ty, tz;
+         bool operator>(const Cand& o) const { return cost > o.cost; }
+      };
+
+      std::vector<int> ver(n, 0);
+      std::vector<uint8_t> deadV(n, 0);
+
+      auto evalCand = [&](int u, int v) -> Cand {
+         SymQuadric qSum = Q[u];
+         qSum.Add(Q[v]);
+         double tx, ty, tz, err;
+         const double dx = px[v] - px[u], dy = py[v] - py[u], dz = pz[v] - pz[u];
+         const double e2 = dx * dx + dy * dy + dz * dz;
+         const double mx = 0.5 * (px[u] + px[v]), my = 0.5 * (py[u] + py[v]), mz = 0.5 * (pz[u] + pz[v]);
+         bool okOpt = qSum.SolveOptimal(tx, ty, tz);
+         if (okOpt)
+         {
+            const double d2 = (tx - mx) * (tx - mx) + (ty - my) * (ty - my) + (tz - mz) * (tz - mz);
+            if (d2 > 2.25 * e2)
+               okOpt = false;
+            else
+               err = std::max(0.0, qSum.Eval(tx, ty, tz));
+         }
+         if (!okOpt)
+         {
+            const double eu = qSum.Eval(px[u], py[u], pz[u]);
+            const double ev = qSum.Eval(px[v], py[v], pz[v]);
+            const double em = qSum.Eval(mx, my, mz);
+            if (em <= eu && em <= ev)
+            {
+               tx = mx;
+               ty = my;
+               tz = mz;
+               err = std::max(0.0, em);
+            }
+            else if (eu <= ev)
+            {
+               tx = px[u];
+               ty = py[u];
+               tz = pz[u];
+               err = std::max(0.0, eu);
+            }
+            else
+            {
+               tx = px[v];
+               ty = py[v];
+               tz = pz[v];
+               err = std::max(0.0, ev);
+            }
+         }
+         const double reg = regAlpha * e2 * invDiam2;
+         return { err + reg, u, v, ver[u], ver[v], tx, ty, tz };
+      };
+
+      std::vector<Cand> heapBuf;
+      heapBuf.reserve((size_t)nf * 2);
+      for (const auto& sl : eTable)
+      {
+         if (sl.key == ~0ull)
+            continue;
+         const int u = (int)(sl.key >> 32), v = (int)(sl.key & 0xffffffffu);
+         heapBuf.push_back(evalCand(u, v));
+      }
+      std::priority_queue<Cand, std::vector<Cand>, std::greater<Cand>> pq(std::greater<Cand>(), std::move(heapBuf));
+
+      int liveVerts = n;
+      std::vector<int> nbrU, nbrV;
+
+      while (liveVerts > targetVerts && !pq.empty())
+      {
+         const Cand c = pq.top();
+         pq.pop();
+         if (deadV[c.u] || deadV[c.v] || ver[c.u] != c.verU || ver[c.v] != c.verV)
+            continue;
+
+         nbrU.clear();
+         nbrV.clear();
+         int sharedTris = 0;
+         for (int f : vTris[c.u])
+         {
+            if (tris[f].dead)
+               continue;
+            bool hasV = false;
+            for (int k = 0; k < 3; k++)
+               if (tris[f].v[k] == c.v)
+                  hasV = true;
+            if (hasV)
+               sharedTris++;
+            for (int k = 0; k < 3; k++)
+            {
+               const int w = tris[f].v[k];
+               if (w != c.u && w != c.v)
+                  nbrU.push_back(w);
+            }
+         }
+         if (sharedTris == 0)
+            continue;
+         for (int f : vTris[c.v])
+         {
+            if (tris[f].dead)
+               continue;
+            for (int k = 0; k < 3; k++)
+            {
+               const int w = tris[f].v[k];
+               if (w != c.u && w != c.v)
+                  nbrV.push_back(w);
+            }
+         }
+         std::sort(nbrU.begin(), nbrU.end());
+         nbrU.erase(std::unique(nbrU.begin(), nbrU.end()), nbrU.end());
+         std::sort(nbrV.begin(), nbrV.end());
+         nbrV.erase(std::unique(nbrV.begin(), nbrV.end()), nbrV.end());
+         int commonNbrs = 0;
+         size_t iu = 0, iv = 0;
+         while (iu < nbrU.size() && iv < nbrV.size())
+         {
+            if (nbrU[iu] == nbrV[iv])
+            {
+               commonNbrs++;
+               iu++;
+               iv++;
+            }
+            else if (nbrU[iu] < nbrV[iv])
+               iu++;
+            else
+               iv++;
+         }
+         if (commonNbrs != sharedTris)
+            continue;
+
+         bool flips = false;
+         auto checkFlips = [&](int movedV) {
+            for (int f : vTris[movedV])
+            {
+               if (tris[f].dead)
+                  continue;
+               const int a = tris[f].v[0], b = tris[f].v[1], cc = tris[f].v[2];
+               if ((a == c.u || b == c.u || cc == c.u) && (a == c.v || b == c.v || cc == c.v))
+                  continue;
+               const double ox0 = px[a], oy0 = py[a], oz0 = pz[a];
+               const double ox1 = px[b], oy1 = py[b], oz1 = pz[b];
+               const double ox2 = px[cc], oy2 = py[cc], oz2 = pz[cc];
+               const double onx = (oy1 - oy0) * (oz2 - oz0) - (oz1 - oz0) * (oy2 - oy0);
+               const double ony = (oz1 - oz0) * (ox2 - ox0) - (ox1 - ox0) * (oz2 - oz0);
+               const double onz = (ox1 - ox0) * (oy2 - oy0) - (oy1 - oy0) * (ox2 - ox0);
+               const double nx0 = (a == movedV) ? c.tx : ox0, ny0 = (a == movedV) ? c.ty : oy0, nz0 = (a == movedV) ? c.tz : oz0;
+               const double nx1 = (b == movedV) ? c.tx : ox1, ny1 = (b == movedV) ? c.ty : oy1, nz1 = (b == movedV) ? c.tz : oz1;
+               const double nx2 = (cc == movedV) ? c.tx : ox2, ny2 = (cc == movedV) ? c.ty : oy2, nz2 = (cc == movedV) ? c.tz : oz2;
+               const double nnx = (ny1 - ny0) * (nz2 - nz0) - (nz1 - nz0) * (ny2 - ny0);
+               const double nny = (nz1 - nz0) * (nx2 - nx0) - (nx1 - nx0) * (nz2 - nz0);
+               const double nnz = (nx1 - nx0) * (ny2 - ny0) - (ny1 - ny0) * (nx2 - nx0);
+               if (onx * nnx + ony * nny + onz * nnz <= 0.0)
+               {
+                  flips = true;
+                  return;
+               }
+            }
+         };
+         checkFlips(c.u);
+         if (!flips)
+            checkFlips(c.v);
+         if (flips)
+            continue;
+
+         px[c.u] = c.tx;
+         py[c.u] = c.ty;
+         pz[c.u] = c.tz;
+         Q[c.u].Add(Q[c.v]);
+         deadV[c.v] = 1;
+         ver[c.u]++;
+         liveVerts--;
+
+         for (int f : vTris[c.v])
+         {
+            if (tris[f].dead)
+               continue;
+            bool hasU = false;
+            for (int k = 0; k < 3; k++)
+            {
+               if (tris[f].v[k] == c.u)
+                  hasU = true;
+               if (tris[f].v[k] == c.v)
+                  tris[f].v[k] = c.u;
+            }
+            if (hasU)
+               tris[f].dead = true;
+            else
+               vTris[c.u].push_back(f);
+         }
+         auto& vu = vTris[c.u];
+         vu.erase(std::remove_if(vu.begin(), vu.end(), [&](int f) { return tris[f].dead; }), vu.end());
+
+         nbrU.clear();
+         for (int f : vu)
+            for (int k = 0; k < 3; k++)
+            {
+               const int w = tris[f].v[k];
+               if (w != c.u && !deadV[w])
+                  nbrU.push_back(w);
+            }
+         std::sort(nbrU.begin(), nbrU.end());
+         nbrU.erase(std::unique(nbrU.begin(), nbrU.end()), nbrU.end());
+         for (int w : nbrU)
+            pq.push(evalCand(c.u, w));
+      }
+
+      Mesh3 out;
+      out.p.reserve((size_t)liveVerts * 3);
+      out.tri.reserve(in.tri.size());
+      std::vector<int> remap(n, -1);
+      for (int i = 0; i < n; i++)
+      {
+         if (deadV[i])
+            continue;
+         remap[i] = out.nv();
+         out.p.push_back(px[i]);
+         out.p.push_back(py[i]);
+         out.p.push_back(pz[i]);
+      }
+      for (int f = 0; f < nf; f++)
+      {
+         if (tris[f].dead)
+            continue;
+         const int a = remap[tris[f].v[0]], b = remap[tris[f].v[1]], c = remap[tris[f].v[2]];
+         if (a < 0 || b < 0 || c < 0 || a == b || b == c || a == c)
             continue;
          out.tri.push_back(a);
          out.tri.push_back(b);
@@ -961,14 +1407,30 @@ Modes Solve(const float* positions, int numVertices, const uint32_t* indices, in
    // 1. Weld coincident vertices (flat-shaded meshes duplicate them per face).
    Mesh3 m = Cluster(raw, diam * 1e-5, lo);
    result.weldedVertices = m.nv();
-   // 2. Size cap: coarsen with a uniform grid until the system fits.
+   // 2. Size cap: edge-length-regularized QEM decimation preserves thin shells,
+   //    free boundaries, and FEM triangle quality; pre-cluster only extreme (>8x) scans,
+   //    and fall back to Cluster if disconnected/non-manifold topology stalls QEM.
    if (m.nv() > vertexCap)
    {
-      double cell = diam / std::cbrt((double)vertexCap) * 0.5;
-      for (int it = 0; it < 40 && m.nv() > vertexCap; it++)
+      if (m.nv() > vertexCap * 8)
       {
-         m = Cluster(m, cell, lo);
-         cell *= 1.25;
+         double cell = diam / std::cbrt((double)(vertexCap * 4)) * 0.5;
+         for (int it = 0; it < 20 && m.nv() > vertexCap * 4; it++)
+         {
+            m = Cluster(m, cell, lo);
+            cell *= 1.25;
+         }
+      }
+      if (m.nv() > vertexCap && m.tri.size() >= 12)
+         m = DecimateQem(m, vertexCap, diam, 1e-2);
+      if (m.nv() > vertexCap)
+      {
+         double cell = diam / std::cbrt((double)vertexCap) * 0.5;
+         for (int it = 0; it < 40 && m.nv() > vertexCap; it++)
+         {
+            m = Cluster(m, cell, lo);
+            cell *= 1.25;
+         }
       }
    }
    const int n = m.nv();

@@ -194,8 +194,14 @@ namespace Sculpt
       }
       const float size = std::max({ hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 1e-6f });
       const float q = 1e5f / size;
-      std::unordered_map<uint64_t, unsigned int> seen;
-      seen.reserve(nv);
+      // Flat open-addressing hash table for position welding (replaces node-based unordered_map).
+      size_t cap = 16;
+      while (cap < nv * 2)
+         cap <<= 1;
+      const size_t mask = cap - 1;
+      constexpr uint64_t kEmptyKey = ~uint64_t(0); // key only uses 63 bits (3 * 21)
+      std::vector<uint64_t> htKeys(cap, kEmptyKey);
+      std::vector<unsigned int> htVals(cap, 0);
       t.point.resize(nv);
       for (size_t i = 0; i < nv; i++)
       {
@@ -203,11 +209,26 @@ namespace Sculpt
          const uint64_t x = (uint64_t)(int64_t)std::llround((v.px - lo[0]) * q) & 0x1FFFFF;
          const uint64_t y = (uint64_t)(int64_t)std::llround((v.py - lo[1]) * q) & 0x1FFFFF;
          const uint64_t z = (uint64_t)(int64_t)std::llround((v.pz - lo[2]) * q) & 0x1FFFFF;
-         const uint64_t key = x | y << 21 | z << 42;
-         auto it = seen.emplace(key, (unsigned int)t.points);
-         if (it.second)
-            t.points++;
-         t.point[i] = it.first->second;
+         const uint64_t key = x | (y << 21) | (z << 42);
+         size_t slot = (size_t)((key * 11400714819323198485ULL) >> 32) & mask;
+         while (true)
+         {
+            const uint64_t k = htKeys[slot];
+            if (k == key)
+            {
+               t.point[i] = htVals[slot];
+               break;
+            }
+            if (k == kEmptyKey)
+            {
+               const unsigned int id = (unsigned int)t.points++;
+               htKeys[slot] = key;
+               htVals[slot] = id;
+               t.point[i] = id;
+               break;
+            }
+            slot = (slot + 1) & mask;
+         }
       }
 
       // Per point: its vertices, and the faces with a corner there (CSR).
@@ -258,14 +279,40 @@ namespace Sculpt
       // Neighbours: the other corners of a point's faces.
       t.nbrStart.assign(t.points + 1, 0);
       t.nbr.reserve(other.size() / 2);
+      unsigned int* const otherData = other.data();
       for (int p = 0; p < t.points; p++)
       {
-         const auto first = other.begin() + (size_t)t.pointFaceStart[p] * 2;
-         const auto last = other.begin() + (size_t)t.pointFaceStart[p + 1] * 2;
-         std::sort(first, last);
-         for (auto it = first; it != last; ++it)
-            if (*it != (unsigned int)p && (it == first || *it != *(it - 1)))
-               t.nbr.push_back(*it);
+         unsigned int* const first = otherData + (size_t)t.pointFaceStart[p] * 2;
+         unsigned int* const last = otherData + (size_t)t.pointFaceStart[p + 1] * 2;
+         const ptrdiff_t cnt = last - first;
+         if (cnt <= 24)
+         {
+            for (ptrdiff_t i = 1; i < cnt; i++)
+            {
+               const unsigned int key = first[i];
+               ptrdiff_t j = i - 1;
+               while (j >= 0 && first[j] > key)
+               {
+                  first[j + 1] = first[j];
+                  j--;
+               }
+               first[j + 1] = key;
+            }
+         }
+         else
+         {
+            std::sort(first, last);
+         }
+         unsigned int prev = (unsigned int)p;
+         for (unsigned int* it = first; it != last; ++it)
+         {
+            const unsigned int val = *it;
+            if (val != (unsigned int)p && (it == first || val != prev))
+            {
+               t.nbr.push_back(val);
+               prev = val;
+            }
+         }
          t.nbrStart[p + 1] = (unsigned int)t.nbr.size();
       }
 
