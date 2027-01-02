@@ -53,10 +53,41 @@ syncopated, higher, brighter picture, darker picture, more colourful, more movem
 Whether it is good, moving or original. Which instrument masks which (bands are of the whole mix). Anything longer
 than a bar except "nothing new for 8 bars": no sense of sections, build or release. What is in the picture.
 
+## With the score and without it
+
+Six goals on one small patch (sequencer, code synth, code picture): brighter, a melody in C minor, a sparser
+rhythm, a picture that flashes on the beat, 6 dB quieter, a darker picture. Each was run in the real app under both
+conditions and judged from the app's own measurements, with up to two tries.
+
+| | first try | after a second try |
+|---|---|---|
+| with the score | 5 of 6 | 6 of 6 |
+| without it | 5 of 6 | 6 of 6 |
+
+**The score made no difference here.** Both missed "brighter" the same way and fixed it the same way.
+
+How weak this test is: the agent was the one that built the score and already knew the patch, there was one run,
+the goals were simple, and "without" still had `live.hear`, whose picture prints loudness and spectral centre. It
+does not show the score is useless; it shows nothing either way about a fresh agent, a bigger patch or a long set.
+A fair test needs agents that have never seen the code, several patches, and goals about notes that cannot be read
+off the code. The judge also shares measurements with the score, so it cannot say whether anything sounded better.
+
+What the score did add in use: the notes and chords as text, and an automatic yes or no for each stated aim.
+
+## Measured
+
+Linux, software rendering, silent audio backend. Rating a bar takes about 20 ms on the main thread, once a bar
+(one longer frame). 30 edits at 120 BPM: no audio dropouts, applied 1 to 33 ms late.
+
+Not tested: macOS and Windows, a real sound device, movement in a 3D scene (a still one was rated), whether a
+person reads the card at a glance.
+
+![The score and the verdicts](shots/5-score-and-verdicts.jpg)
+
 ## Reading behind it
 
-Found by web search only; **arxiv.org is blocked here, so none of these was read in full**: Libretto
-(arXiv 2606.22708, 29 structural axes compared with a corpus; axis definitions not seen), PianoBench
-(2611.03839, audio models at most 52.8 % on music questions), AudioGram (2612.22854, numbers beat sharper
-spectrogram pictures), Agentic Music Post-Production (2610.29093, listening and revising does not reliably improve
-a mix). A corpus comparison like Libretto's is the natural next step; it needs the paper and a corpus.
+Libretto (arXiv 2606.22708, passages read): 29 measures of symbolic music, each a percentile against 314 real
+songs, the outer 5 % at each end flagged. That is a better idea than fixed ranges and is the natural next step;
+it needs a corpus we may use. Seen only as search summaries (arxiv.org is blocked here): PianoBench (2611.03839,
+audio models at most 52.8 % on music questions), AudioGram (2612.22854, numbers beat sharper spectrogram
+pictures), Agentic Music Post-Production (2610.29093, listening and revising does not reliably improve a mix).
