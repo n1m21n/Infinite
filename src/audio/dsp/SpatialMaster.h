@@ -4,6 +4,8 @@
 #include <cmath>
 #include <vector>
 
+#include "SimdF4.h"
+
 // Master-section DSP for the Spatial Mixer (docs/plans/spatial, Block A):
 // room (early reflections + diffuse tail), bass mono, linked true-peak limiter,
 // and a BS.1770 loudness meter. Audio-thread safe after Prepare(): fixed buffers,
@@ -30,31 +32,43 @@ namespace SpatialMaster
             for (int c = 0; c < 4; c++)
             {
                mComb[e][c].assign((size_t)std::lround(kComb[e][c] * sr / 44100.0), 0.0f);
+               mCombPtr[e][c] = mComb[e][c].data();
+               mCombLen[e][c] = (int)mComb[e][c].size();
                mCombPos[e][c] = 0;
                mCombLp[e][c] = 0.0f;
             }
             for (int a = 0; a < 2; a++)
             {
                mAp[e][a].assign((size_t)std::lround(kAp[e][a] * sr / 44100.0), 0.0f);
+               mApPtr[e][a] = mAp[e][a].data();
+               mApLen[e][a] = (int)mAp[e][a].size();
                mApPos[e][a] = 0;
             }
          }
+         mErPtr = mEr.data();
+         mErLen = (int)mEr.size();
          mErPos = 0;
+         UpdateErTaps();
          Reset();
       }
 
       void Reset()
       {
          std::fill(mEr.begin(), mEr.end(), 0.0f);
+         mErPos = 0;
          for (int e = 0; e < 2; e++)
          {
             for (int c = 0; c < 4; c++)
             {
                std::fill(mComb[e][c].begin(), mComb[e][c].end(), 0.0f);
+               mCombPos[e][c] = 0;
                mCombLp[e][c] = 0.0f;
             }
             for (int a = 0; a < 2; a++)
+            {
                std::fill(mAp[e][a].begin(), mAp[e][a].end(), 0.0f);
+               mApPos[e][a] = 0;
+            }
          }
       }
 
@@ -65,64 +79,99 @@ namespace SpatialMaster
          mSize = 0.35f + 0.65f * room;              // scales the early taps
          mFeedback = 0.70f + 0.20f * room;          // ~0.4 s .. ~1.4 s tail
          mWet = 0.5f * room;                        // level of the whole room
+         UpdateErTaps();
       }
 
       inline void Process(float send, float& outL, float& outR)
       {
-         if (mWet <= 0.0f)
+         if (mWet <= 0.0f || mErLen <= 0)
             return;
-         const int erLen = (int)mEr.size();
-         mEr[mErPos] = send;
+         const int erLen = mErLen;
+         float* const erBuf = mErPtr;
+         const int erPos = mErPos;
+         erBuf[erPos] = send;
          // Early reflections (ms): left/right alternating, decaying.
-         static const float kTapMs[6] = { 7.0f, 11.0f, 17.0f, 23.0f, 31.0f, 41.0f };
-         static const float kTapG[6] = { 0.55f, 0.50f, 0.40f, 0.34f, 0.26f, 0.20f };
-         float er[2] = { 0.0f, 0.0f };
-         for (int t = 0; t < 6; t++)
+         static constexpr float kTapG[6] = { 0.55f, 0.50f, 0.40f, 0.34f, 0.26f, 0.20f };
+         float erL = 0.0f, erR = 0.0f;
+         for (int t = 0; t < 6; t += 2)
          {
-            const int d = std::min((int)(kTapMs[t] * 0.001 * mSr * mSize), erLen - 1);
-            er[t & 1] += kTapG[t] * mEr[(mErPos - d + erLen) % erLen];
+            int idx0 = erPos - mErTapDelay[t];
+            if (idx0 < 0) idx0 += erLen;
+            erL += kTapG[t] * erBuf[idx0];
+            int idx1 = erPos - mErTapDelay[t + 1];
+            if (idx1 < 0) idx1 += erLen;
+            erR += kTapG[t + 1] * erBuf[idx1];
          }
-         mErPos = (mErPos + 1) % erLen;
+         mErPos = (erPos + 1 < erLen) ? (erPos + 1) : 0;
 
-         const float damp = 0.35f;
+         using VoiceSimd::F4;
+         const F4 oneMinusDamp(1.0f - 0.35f);
+         const F4 fb(mFeedback);
+         const F4 sendQ(send * 0.25f);
          float tail[2];
          for (int e = 0; e < 2; e++)
          {
-            float acc = 0.0f;
-            for (int c = 0; c < 4; c++)
-            {
-               std::vector<float>& b = mComb[e][c];
-               int& p = mCombPos[e][c];
-               const float y = b[p];
-               mCombLp[e][c] += (1.0f - damp) * (y - mCombLp[e][c]);
-               b[p] = send * 0.25f + mFeedback * mCombLp[e][c];
-               p = (p + 1) % (int)b.size();
-               acc += y;
-            }
+            int p0 = mCombPos[e][0], p1 = mCombPos[e][1], p2 = mCombPos[e][2], p3 = mCombPos[e][3];
+            float* const b0 = mCombPtr[e][0];
+            float* const b1 = mCombPtr[e][1];
+            float* const b2 = mCombPtr[e][2];
+            float* const b3 = mCombPtr[e][3];
+            const float y0 = b0[p0], y1 = b1[p1], y2 = b2[p2], y3 = b3[p3];
+            alignas(16) const float yArr[4] = { y0, y1, y2, y3 };
+            const F4 y = F4::Load(yArr);
+            F4 lp = F4::Load(mCombLp[e]);
+            lp = lp + oneMinusDamp * (y - lp);
+            lp.Store(mCombLp[e]);
+            alignas(16) float wr[4];
+            (sendQ + fb * lp).Store(wr);
+            b0[p0] = wr[0];
+            b1[p1] = wr[1];
+            b2[p2] = wr[2];
+            b3[p3] = wr[3];
+            mCombPos[e][0] = (p0 + 1 < mCombLen[e][0]) ? (p0 + 1) : 0;
+            mCombPos[e][1] = (p1 + 1 < mCombLen[e][1]) ? (p1 + 1) : 0;
+            mCombPos[e][2] = (p2 + 1 < mCombLen[e][2]) ? (p2 + 1) : 0;
+            mCombPos[e][3] = (p3 + 1 < mCombLen[e][3]) ? (p3 + 1) : 0;
+
+            float acc = (y0 + y1) + (y2 + y3);
             for (int a = 0; a < 2; a++)
             {
-               std::vector<float>& b = mAp[e][a];
-               int& p = mApPos[e][a];
-               const float z = b[p];
-               const float y = -acc + z;
-               b[p] = acc + 0.5f * z;
-               p = (p + 1) % (int)b.size();
-               acc = y;
+               float* const ab = mApPtr[e][a];
+               int p = mApPos[e][a];
+               const float z = ab[p];
+               const float ay = -acc + z;
+               ab[p] = acc + 0.5f * z;
+               mApPos[e][a] = (p + 1 < mApLen[e][a]) ? (p + 1) : 0;
+               acc = ay;
             }
             tail[e] = acc;
          }
-         outL += mWet * (er[0] + 0.6f * tail[0]);
-         outR += mWet * (er[1] + 0.6f * tail[1]);
+         outL += mWet * (erL + 0.6f * tail[0]);
+         outR += mWet * (erR + 0.6f * tail[1]);
       }
 
    private:
+      void UpdateErTaps()
+      {
+         static constexpr float kTapMs[6] = { 7.0f, 11.0f, 17.0f, 23.0f, 31.0f, 41.0f };
+         const int maxD = std::max(0, mErLen - 1);
+         for (int t = 0; t < 6; t++)
+            mErTapDelay[t] = std::min((int)(kTapMs[t] * 0.001 * mSr * mSize), maxD);
+      }
+
       double mSr = 48000.0;
       float mSize = 0.5f, mFeedback = 0.8f, mWet = 0.0f;
       std::vector<float> mEr;
+      float* mErPtr = nullptr;
+      int mErLen = 0;
       int mErPos = 0;
+      int mErTapDelay[6] = {};
       std::vector<float> mComb[2][4], mAp[2][2];
+      float* mCombPtr[2][4] = {};
+      float* mApPtr[2][2] = {};
+      int mCombLen[2][4] = {}, mApLen[2][2] = {};
       int mCombPos[2][4] = {}, mApPos[2][2] = {};
-      float mCombLp[2][4] = {};
+      alignas(16) float mCombLp[2][4] = {};
    };
 
    // ---- Bass mono ----------------------------------------------------------

@@ -8,6 +8,7 @@
 
 #include "IEffectKernel.h"
 #include "MinPhaseOversampler.h"
+#include "SwitchFade.h"
 #include "audio/DspMath.h"
 #include "audio/ParamMailbox.h"
 
@@ -365,7 +366,10 @@ namespace SaturatorDsp
       };
 
       double prevX = 0.0;
+      double prevG = 0.0;
       double prevI1 = 0.0;
+      Curve prevCurve[3];
+      int prevStages = 0;
       bool primed = false;
 
       void Reset() { primed = false; }
@@ -377,12 +381,27 @@ namespace SaturatorDsp
          if (!primed)
          {
             prevX = x;
+            prevG = gx;
             prevI1 = 0.5 * gx;
+            prevStages = stages;
+            for (int s = 0; s < stages && s < 3; s++)
+               prevCurve[s] = c[s];
             primed = true;
             return (float)gx;
          }
+         bool curveChanged = (stages != prevStages);
+         for (int s = 0; !curveChanged && s < stages && s < 3; s++)
+            if (c[s] != prevCurve[s])
+               curveChanged = true;
          const double a = prevX;
-         const double ga = EvalSerial(c, stages, a);
+         double ga = prevG;
+         if (curveChanged)
+         {
+            ga = EvalSerial(c, stages, a);
+            prevStages = stages;
+            for (int s = 0; s < stages && s < 3; s++)
+               prevCurve[s] = c[s];
+         }
          const double dx = x - a;
          double I0 = 0.0, I1 = 0.0;
          if (std::fabs(dx) < 1.0e-12 || std::fabs(gx - ga) < 1.0e-6)
@@ -442,6 +461,7 @@ namespace SaturatorDsp
          }
          const double y = prevI1 + (I0 - I1);
          prevX = x;
+         prevG = gx;
          prevI1 = I1;
          return (float)y;
       }
@@ -536,6 +556,8 @@ private:
    float Serial(int ch, float x, const SaturatorDsp::Curve* c);
    float RunStage(int stage, int slot, float x, const SaturatorDsp::Curve& c);
    void ClearRoutingState();
+   // The three models packed into one number, for mModelSwitch.
+   static int PackModels(const int* models) { return models[0] | (models[1] << 4) | (models[2] << 8); }
 
    ParamMailbox mMailbox;
    std::atomic<int> mModel[kStages] {};
@@ -543,6 +565,7 @@ private:
    int mActiveRouting = SaturatorDsp::kSerial; // the graph running now; trails mRouting by a fade
    float mSwitchGain = 1.0f;                   // wet gain through a routing change
    float mSwitchStep = 1.0f / 240.0f;
+   SwitchFade mModelSwitch; // a stage's curve changed: a hard switch clicked
    double mSampleRate = 44100.0;
 
    MinPhaseOversampler mOversampler;

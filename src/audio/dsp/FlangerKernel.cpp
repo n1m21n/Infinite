@@ -23,10 +23,18 @@ void FlangerKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
    const float lineCapacityMs = kMaxDelayMs - 2.0f;
    const bool sync = mSync.load(std::memory_order_relaxed) != 0;
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
-   const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
+   const int modeTarget = mAnalog.load(std::memory_order_relaxed) != 0 ? 1 : 0;
 
    for (int i = 0; i < out.numFrames; i++)
    {
+      if (mSwitch.Tick(modeTarget))
+         for (int k = 0; k < 2; k++)
+         {
+            mFilterL[k].Reset();
+            mFilterR[k].Reset();
+         }
+      const bool analog = mSwitch.Active() != 0;
+
       float delayMs = mMailbox.SmoothedValue(kDelayMs);
       float depthMs = mMailbox.SmoothedValue(kDepthMs);
       if (!mDelaySlewInit)
@@ -82,9 +90,9 @@ void FlangerKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
          delayedL = mFilterL[1].Process(mFilterL[0].Process(delayedL).low).low;
          delayedR = mFilterR[1].Process(mFilterR[0].Process(delayedR).low).low;
 
-         out.channels[0][i] = delayedL * fbComp;
+         out.channels[0][i] = delayedL * fbComp * mSwitch.Gain();
          if (numChannels >= 2)
-            out.channels[1][i] = delayedR * fbComp;
+            out.channels[1][i] = delayedR * fbComp * mSwitch.Gain();
       }
       else
       {
@@ -100,9 +108,9 @@ void FlangerKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
          mLineL.Write(inL + dampedL * feedback);
          mLineR.Write(inR + dampedR * feedback);
 
-         out.channels[0][i] = delayedL * fbComp;
+         out.channels[0][i] = delayedL * fbComp * mSwitch.Gain();
          if (numChannels >= 2)
-            out.channels[1][i] = delayedR * fbComp;
+            out.channels[1][i] = delayedR * fbComp * mSwitch.Gain();
       }
 
       for (int ch = 2; ch < out.numChannels; ch++)

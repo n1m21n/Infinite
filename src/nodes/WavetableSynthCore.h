@@ -19,6 +19,7 @@
 #include "audio/Wavetable.h"
 #include "audio/dsp/BlepOscillator.h"
 #include "audio/dsp/SimdF4.h"
+#include "audio/dsp/SwitchFade.h"
 #include "audio/dsp/WarpedTable.h"
 #include "core/Transport.h"
 
@@ -396,6 +397,11 @@ public:
       mFast = !VoiceSimd::ForceScalar().load(std::memory_order_relaxed);
       mMailbox.PrepareToPlay(sampleRate);
       mVoiceMod.Prepare(sampleRate);
+      for (auto& f : mSwitch)
+      {
+         f.Prepare(sampleRate);
+         f.Reset();
+      }
       for (int i = 0; i < kNumGlobalParams + kEngines * kNumEngineParams; i++)
          mMailbox.SetImmediate(i, mFloatAtomics[i].load(std::memory_order_relaxed));
       mMailbox.SetImmediate(kClipPitchParam, 0.0f);
@@ -437,6 +443,7 @@ public:
       // integer that changed mid-block would otherwise split the block's
       // unison stack or table across two settings.
       EngineBlock eng[kEngines];
+      int switchKey[kEngines];
       for (int e = 0; e < kEngines; e++)
       {
          eng[e].on = mEngOn[e].load(std::memory_order_relaxed) != 0;
@@ -448,10 +455,11 @@ public:
                                       SynthModes::kNumWarpModes - 1);
          const int filterType = std::clamp(mEngFilterType[e].load(std::memory_order_relaxed), 0,
                                            SynthModes::kNumFilterTypes - 1);
-         eng[e].filterStages = SynthModes::FilterStages(filterType);
-         eng[e].filterShape = SynthModes::FilterShapeOf(filterType);
-         eng[e].filterIsComb = SynthModes::IsCombFilter(filterType);
-         eng[e].filterCombNegative = SynthModes::CombIsNegative(filterType);
+         // On/off, filter type and unison count change what the engine puts
+         // out from one sample to the next, so a change while it sounds is
+         // faded across (see the Tick in the sample loop).
+         switchKey[e] = (eng[e].on ? 1 : 0) | (filterType << 1) | (eng[e].unison << 8);
+         ApplySwitchKey(eng[e], mSwitch[e].Primed() ? mSwitch[e].Active() : switchKey[e]);
          eng[e].filterAmount = mEngFilterAmount[e].load(std::memory_order_relaxed);
          eng[e].pitchAmount = mEngPitchAmount[e].load(std::memory_order_relaxed);
          eng[e].ampA = mEngAmpAdsr[e][0].load(std::memory_order_relaxed);
@@ -526,6 +534,13 @@ public:
             sm.eng[e].cutoff = mMailbox.SmoothedValue(EngineParamId(e, kEngCutoff));
             sm.eng[e].resonance = std::clamp(mMailbox.SmoothedValue(EngineParamId(e, kEngResonance)), 0.0f, 1.0f);
          }
+         float switchGain[kEngines];
+         for (int e = 0; e < kEngines; e++)
+         {
+            if (mSwitch[e].Tick(switchKey[e]))
+               ApplySwitchKey(eng[e], mSwitch[e].Active());
+            switchGain[e] = mSwitch[e].Gain();
+         }
          // Equal-power A/B crossfade: a linear one dips ~3 dB in the middle,
          // which reads as the mix knob having a hole in it.
          const float mixA = cosf(sm.mix * (float)M_PI * 0.5f);
@@ -577,7 +592,7 @@ public:
                float l = 0.0f, r = 0.0f;
                RenderEngine(eng[e], sm.eng[e], freq, carrierFreq, mFreeEngine[e], eng[1 - e].on ? prevOut[1 - e] : 0.0f,
                             eng[1 - e].on, 0.0f, fmPhaseOffset, l, r);
-               const float g = (e == 0 ? mixA : mixB) * sm.eng[e].volume;
+               const float g = (e == 0 ? mixA : mixB) * sm.eng[e].volume * switchGain[e];
                outL += l * g;
                outR += r * g;
             }
@@ -658,7 +673,7 @@ public:
                   float l = 0.0f, r = 0.0f;
                   RenderEngine(eng[e], vs.eng[e], freq, carrierFreq, v.eng[e], eng[1 - e].on ? prevOut[1 - e] : 0.0f,
                                eng[1 - e].on, filtEnv, vFmPhase, l, r);
-                  const float g = (e == 0 ? vMixA : vMixB) * vs.eng[e].volume * ampEnv * velGain;
+                  const float g = (e == 0 ? vMixA : vMixB) * vs.eng[e].volume * ampEnv * velGain * switchGain[e];
                   outL += l * g;
                   outR += r * g;
                }
@@ -1329,6 +1344,18 @@ private:
       mVoiceMod.NoteOn(slot, pressure, slide);
    }
 
+   // Unpacks the switched settings ProcessBlock packs into one int.
+   static void ApplySwitchKey(EngineBlock& eb, int key)
+   {
+      const int filterType = (key >> 1) & 0x7f;
+      eb.on = (key & 1) != 0;
+      eb.unison = key >> 8;
+      eb.filterStages = SynthModes::FilterStages(filterType);
+      eb.filterShape = SynthModes::FilterShapeOf(filterType);
+      eb.filterIsComb = SynthModes::IsCombFilter(filterType);
+      eb.filterCombNegative = SynthModes::CombIsNegative(filterType);
+   }
+
    void NoteOff(int voiceId)
    {
       for (int i = 0; i < WavetableSynthCore::kMaxVoices; i++)
@@ -1387,6 +1414,7 @@ private:
    // note-driven branch. Persistent because the voice count changes mid-block
    // and the ramp has to survive the block boundary.
    DspMath::OnePole mPolyNormSmooth;
+   SwitchFade mSwitch[WavetableSynthCore::kEngines];
 
    // Shared FFT and scratch space for WarpedTable::Cache rebuilds (prepared
    // once in the constructor; never allocates on the audio thread).

@@ -296,6 +296,15 @@ void HostSlotsFrame()
 
    PluginEngine::SetSlotBindings(bound, stepped);
 
+   bool midiDrives = false;
+   for (const auto& link : Modulation::Instance().Links())
+   {
+      const GraphNode* source = FindNodeByIndex(link.second.nodeIndex);
+      INode* n = source != nullptr ? source->node.get() : nullptr;
+      midiDrives = midiDrives || dynamic_cast<MidiCCNode*>(n) != nullptr || dynamic_cast<MidiTriggerNode*>(n) != nullptr;
+   }
+   PluginEngine::SetMidiDrivesControls(midiDrives);
+
    bool namesChanged = !sNamesSent;
    for (int i = 0; i < PluginEngine::kSlotCount && !namesChanged; i++)
       namesChanged = names[i] != sNames[i];

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "IEffectKernel.h"
+#include "SwitchFade.h"
 #include "audio/DspMath.h"
 #include "audio/MeterRing.h"
 #include "audio/MusicTime.h"
@@ -162,11 +163,23 @@ namespace AudioFilterDsp
    //   LP 1/(1 - W^2 + j*k*W), HP W^2/(same), W = tan(pi*evalHz/fs)/g.
    //   Biquad: H(z) = (b0 + b1 z^-1 + b2 z^-2) / (1 + a1 z^-1 + a2 z^-2) at
    //   z = e^(j*w), from the scratch instance's own coefficients.
-   inline float MagnitudeDb(int type, float freqHz, float q, float gainDb, float evalHz, double sampleRate)
+   inline float MagnitudeDb(int type, float freqHz, float q, float gainDb, float evalHz, double sampleRate,
+                            bool oldSound = false)
    {
       if (evalHz <= 0.0f || sampleRate <= 0.0)
          return 0.0f;
 
+      if (IsComb(type) && !oldSound)
+      {
+         int whole = 2;
+         float a = 0.0f;
+         DspMath::CombFilter::TunedDelay(freqHz, CombIsNegative(type), sampleRate, whole, a);
+         const double g = (CombIsNegative(type) ? -1.0 : 1.0) * DspMath::CombFeedbackFromQ(q);
+         const std::complex<double> z1 = std::polar(1.0, -2.0 * M_PI * (double)evalHz / sampleRate);
+         const std::complex<double> ap = ((double)a + z1) / (1.0 + (double)a * z1);
+         const double denom = std::norm(1.0 - g * ap * std::pow(z1, whole));
+         return (float)(-10.0 * log10(std::max(1e-9, denom)));
+      }
       if (IsComb(type))
       {
          return DspMath::CombMagnitudeDb(freqHz, DspMath::CombFeedbackFromQ(q), CombIsNegative(type),
@@ -251,10 +264,11 @@ public:
          for (auto& svf : stage)
             svf.SetSampleRate(sampleRate);
       mOversampler.Prepare(AudioFilterDsp::kModelOversample, sampleRate);
+      mSwitch.Prepare(sampleRate);
       Reset();
    }
 
-   void Reset() override
+   void ResetFilterState()
    {
       for (auto& stage : mSvf)
          for (auto& svf : stage)
@@ -266,6 +280,12 @@ public:
       for (auto& m : mModels)
          m.Reset();
       mOversampler.Reset();
+   }
+
+   void Reset() override
+   {
+      ResetFilterState();
+      mSwitch.Reset();
       mLfoPhase = 0.0;
       mBiquadFreqSlew = 1000.0f;
       mEnvPrimed = false;
@@ -287,7 +307,7 @@ public:
                             const AudioMod::BlockView& mod) override
    {
       const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
-      const int type = mType.load(std::memory_order_relaxed);
+      const bool oldSound = mOldSound.load(std::memory_order_relaxed) != 0;
       const bool sync = mSync.load(std::memory_order_relaxed) != 0;
       const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
       float lastLfoOut = 0.0f;
@@ -353,6 +373,36 @@ public:
          const float outGainDb = outGainModBuf != nullptr ? outGainModBuf[i] : mMailbox.SmoothedValue(kOutputGainSlot);
          const float outputGain = mOutGainCache.Get(outGainDb);
 
+         // The coefficient slots mean something different for each type (an
+         // SVF's g and k, a biquad's b0..a2), so a new type read with the old
+         // numbers ran away to 1e38. They are read first and the type second
+         // (PushParams stores the type first), and while the old type fades
+         // out its last coefficients are held.
+         // Comb and the analogue models do not use the slots.
+         const bool readSlots = !mSwitch.Primed() || (!AudioFilterDsp::IsComb(mSwitch.Active()) &&
+                                                      !AudioFilterDsp::IsModel(mSwitch.Active()));
+         float fast[kStages][kCoeffsPerStage] = {};
+         if (readSlots)
+            for (int s = 0; s < kStages; s++)
+               for (int c = 0; c < kCoeffsPerStage; c++)
+                  fast[s][c] = mMailbox.SmoothedValue(s * kCoeffsPerStage + c);
+         const int target = mType.load(std::memory_order_acquire);
+         if (mSwitch.Tick(target))
+         {
+            ResetFilterState();
+            for (int s = 0; s < kStages; s++)
+               for (int c = 0; c < kCoeffsPerStage; c++)
+               {
+                  mMailbox.SnapToTarget(s * kCoeffsPerStage + c);
+                  fast[s][c] = mMailbox.SmoothedValue(s * kCoeffsPerStage + c);
+               }
+         }
+         const int type = mSwitch.Active();
+         const bool held = type != target;
+         if (!held && (readSlots || (!AudioFilterDsp::IsComb(type) && !AudioFilterDsp::IsModel(type))))
+            std::copy(&fast[0][0], &fast[0][0] + kStages * kCoeffsPerStage, &mHeld[0][0]);
+         const float gain = outputGain * mSwitch.Gain();
+
          // Comb has no biquad/SVF coefficients to precompute - it's a delay
          // line with feedback, so it always reads its raw freq/Q slots
          // itself and skips the coeffs block below entirely.
@@ -367,12 +417,24 @@ public:
                freqMod = std::clamp(freqMod * powf(2.0f, totalOctaves), 20.0f, maxFreqHz);
             }
             const bool negative = AudioFilterDsp::CombIsNegative(type);
+            // Tuned to a fraction of a sample only while the pitch rests. Under
+            // the LFO or a modulator it is the whole-sample comb: the fraction
+            // means nothing there, and its filter ticks at each sample boundary.
+            const bool whole = oldSound || envActive || freqModBuf != nullptr;
             const float fbAmount = DspMath::CombFeedbackFromQ(q);
             for (int ch = 0; ch < numChannels; ch++)
             {
-               mComb[ch].SetParams(freqMod, fbAmount, negative, mSampleRate);
                const float s = in.channels[ch][i] + 1.0e-20f;
-               out.channels[ch][i] = mComb[ch].Process(s) * outputGain;
+               if (whole)
+               {
+                  mComb[ch].SetParams(freqMod, fbAmount, negative, mSampleRate);
+                  out.channels[ch][i] = mComb[ch].Process(s) * gain;
+               }
+               else
+               {
+                  mComb[ch].SetParamsTuned(freqMod, fbAmount, negative, mSampleRate);
+                  out.channels[ch][i] = mComb[ch].ProcessTuned(s) * gain;
+               }
             }
             continue;
          }
@@ -393,7 +455,7 @@ public:
             const float k = FilterModels::KFromResonance(model, res);
             const float driveVal = driveModBuf != nullptr ? driveModBuf[i] : mMailbox.SmoothedValue(kDriveSlot);
             const float inGain = 1.0f + 15.0f * std::clamp(driveVal, 0.0f, 1.0f);
-            const float outGain = outputGain * FilterModels::MakeupGain(model, res) / inGain;
+            const float outGain = gain * FilterModels::MakeupGain(model, res) / inGain;
             for (int ch = 0; ch < numChannels; ch++)
             {
                float os[AudioFilterDsp::kModelOversample];
@@ -410,9 +472,7 @@ public:
          {
             // Fast path: precomputed, smoothed coefficients from PushParams -
             // unchanged behaviour for every unmodulated patch.
-            for (int s = 0; s < kStages; s++)
-               for (int c = 0; c < kCoeffsPerStage; c++)
-                  coeffs[s][c] = mMailbox.SmoothedValue(s * kCoeffsPerStage + c);
+            std::copy(&mHeld[0][0], &mHeld[0][0] + kStages * kCoeffsPerStage, &coeffs[0][0]);
             mBiquadFreqSlew = mMailbox.SmoothedValue(kFreqSlot);
          }
          else
@@ -514,7 +574,7 @@ public:
                s = bq.Process(s);
             }
 
-            out.channels[ch][i] = s * outputGain;
+            out.channels[ch][i] = s * gain;
          }
       }
 
@@ -555,6 +615,9 @@ private:
    double mSampleRate = 44100.0;
 
    std::atomic<int> mType {};
+   std::atomic<int> mOldSound { 0 };
+   SwitchFade mSwitch; // the filter type running now
+   float mHeld[kStages][kCoeffsPerStage] = {}; // its last precomputed coefficients
    std::atomic<int> mSync {};
    std::atomic<int> mRateDiv { MusicTime::kQuarter };
    // EffectDef param indices (resolved in PushParams for AudioMod lookup).

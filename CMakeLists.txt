@@ -457,6 +457,7 @@ set(COMMON_SOURCES
     # Plugin engine mode (docs/plans/vst-au/README.md 8.1): host-driven audio for one plugin instance
     src/plugin/engine/HostAudio.cpp
     src/plugin/engine/PluginView.cpp
+    src/app/PluginGraphics.cpp
     src/core/License.cpp
     src/core/DawPluginInstall.cpp
     external/monocypher/monocypher.c

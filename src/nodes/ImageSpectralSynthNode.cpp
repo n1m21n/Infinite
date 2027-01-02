@@ -186,6 +186,8 @@ public:
 
    void PrepareToPlay(double sampleRate, int maxBlockSize) override
    {
+      mActiveUnison = 0;
+      mFadeIn = false;
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       for (int v = 0; v < kMaxVoices; v++)
@@ -325,9 +327,20 @@ public:
       const bool invert = mInvert.load(std::memory_order_relaxed);
       const int octave = mOctave.load(std::memory_order_relaxed);
       const int semi = mSemi.load(std::memory_order_relaxed);
-      const int unison = std::clamp(mUnison.load(std::memory_order_relaxed), 1, kMaxUnison);
+      // Unison count and filter type step the output if they change under a
+      // sounding note. The block the change arrives in is faded out on the old
+      // settings and the next one faded in on the new.
+      const int wantUnison = std::clamp(mUnison.load(std::memory_order_relaxed), 1, kMaxUnison);
+      const int wantFilter = mFilterType.load(std::memory_order_relaxed);
+      if (mActiveUnison == 0)
+      {
+         mActiveUnison = wantUnison;
+         mActiveFilter = wantFilter;
+      }
+      const bool switching = wantUnison != mActiveUnison || wantFilter != mActiveFilter;
+      const int unison = mActiveUnison;
       const float detuneCents = mDetune.load(std::memory_order_relaxed);
-      const int filterType = mFilterType.load(std::memory_order_relaxed);
+      const int filterType = mActiveFilter;
 
       const float ampA = mAmpAdsr[0].load(std::memory_order_relaxed);
       const float ampD = mAmpAdsr[1].load(std::memory_order_relaxed);
@@ -423,8 +436,10 @@ public:
          }
       }
 
-      const float volume = paramEnd[kParamVolume];
-      const float volumeStart = paramStart[kParamVolume];
+      // Volume is held to the control's range: an out-of-range value from a
+      // damaged patch would otherwise multiply a still-ringing filter.
+      const float volume = std::clamp(paramEnd[kParamVolume], 0.0f, 2.0f);
+      const float volumeStart = std::clamp(paramStart[kParamVolume], 0.0f, 2.0f);
       const float pan = paramEnd[kParamPan];
       const float stereoWidth = paramEnd[kParamStereoWidth];
       const float glide = paramEnd[kParamGlide];
@@ -433,7 +448,8 @@ public:
       const float minFreq = paramEnd[kParamMinFreq];
       const float maxFreq = paramEnd[kParamMaxFreq];
       const float rootFreq = paramEnd[kParamRootFreq];
-      const float cutoff = paramEnd[kParamCutoff];
+      // The state-variable filter blows up above Nyquist, so hold cutoff below it.
+      const float cutoff = std::clamp(paramEnd[kParamCutoff], 1.0f, 0.49f * (float)mSampleRate);
       const float resonance = paramEnd[kParamResonance];
       const float drive = paramEnd[kParamDrive];
       const float fine = paramEnd[kParamFine];
@@ -742,6 +758,7 @@ public:
 
       const float volumeStep = (volume - volumeStart) / (float)numFrames;
       float curVolume = volumeStart;
+      const int fadeLen = std::clamp((int)(0.004 * mSampleRate), 1, numFrames);
 
       for (int i = 0; i < numFrames; i++)
       {
@@ -778,8 +795,14 @@ public:
             }
          }
 
-         sL *= curVolume * panL;
-         sR *= curVolume * panR;
+         float fade = 1.0f;
+         if (switching)
+            fade = std::min(1.0f, (float)(numFrames - 1 - i) / (float)fadeLen);
+         else if (mFadeIn)
+            fade = std::min(1.0f, (float)i / (float)fadeLen);
+
+         sL *= curVolume * panL * fade;
+         sR *= curVolume * panR * fade;
          curVolume += volumeStep;
 
          outL[i] = sL;
@@ -790,6 +813,13 @@ public:
       for (int i = 0; i < numFrames; i++)
          mMonoScope[i] = 0.5f * (outL[i] + outR[i]);
       mScopeRing.Write(mMonoScope.data(), numFrames);
+
+      mFadeIn = switching;
+      if (switching)
+      {
+         mActiveUnison = wantUnison;
+         mActiveFilter = wantFilter;
+      }
    }
 
 private:
@@ -855,6 +885,9 @@ private:
    std::atomic<int> mOctave { 0 };
    std::atomic<int> mSemi { 0 };
    std::atomic<int> mUnison { 1 };
+   int mActiveUnison = 0; // as the audio thread renders it; 0 = not yet read
+   int mActiveFilter = 0;
+   bool mFadeIn = false; // the block after a switch
    std::atomic<float> mDetune { 8.0f };
    std::atomic<int> mFilterType { SynthModes::kFilterLP12 };
    std::atomic<bool> mTriggerScan { false };

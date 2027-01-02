@@ -4,6 +4,14 @@
 #include <cmath>
 #include <cstdint>
 
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include <arm_neon.h>
+#define EP_SIMD_NEON 1
+#elif defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#include <emmintrin.h>
+#define EP_SIMD_SSE2 1
+#endif
+
 #include "Oversampler.h"
 #include "audio/DspMath.h"
 
@@ -126,8 +134,8 @@ namespace ElectricPiano
          Voice& v = mVoices[slot];
          if (!sameNote)
          {
-            for (auto& m : v.modes)
-               m.re = m.im = 0.0;
+            for (int m = 0; m < kModes; m++)
+               v.re[m] = v.im[m] = 0.0;
             v.y = 0.0;
             v.level = 0.0f;
          }
@@ -139,9 +147,10 @@ namespace ElectricPiano
          v.age = mNextAge++;
          Retune(v);
          double yRead = 0.0;
-         for (const auto& m : v.modes)
-            yRead += m.read * m.im;
+         for (int m = 0; m < kModes; m++)
+            yRead += v.read[m] * v.im[m];
          v.yPrev = yRead;
+         v.pPrevValid = false;
          Strike(v);
       }
 
@@ -262,16 +271,6 @@ namespace ElectricPiano
          }
       };
 
-      struct Mode
-      {
-         double re = 0.0, im = 0.0;      // im: the mode's displacement in mm
-         double c = 1.0, s = 0.0;        // pole at mOs
-         double cSub = 1.0, sSub = 0.0;  // pole at mOs * kHammerSub during hammer contact
-         double w = 1.0;                 // rad/s
-         double drive = 0.0;             // mechanical coupling at the hammer tip
-         double read = 0.0;              // pickup readout share (bell scales overtone modes without choking hammer)
-      };
-
       struct Voice
       {
          bool active = false, held = false;
@@ -279,8 +278,20 @@ namespace ElectricPiano
          float velocity = 0.0f, bend = 0.0f, level = 0.0f;
          uint64_t age = 0;
          int chunkLeft = 0;
-         Mode modes[kModes];
+         // SoA 4-mode bar state for 2-wide double SIMD (2 pairs = all 4 modes)
+         alignas(16) double re[kModes] = {};
+         alignas(16) double im[kModes] = {};
+         alignas(16) double c[kModes] = { 1, 1, 1, 1 };
+         alignas(16) double s[kModes] = {};
+         alignas(16) double cSub[kModes] = { 1, 1, 1, 1 };
+         alignas(16) double sSub[kModes] = {};
+         alignas(16) double w[kModes] = { 1, 1, 1, 1 };
+         alignas(16) double drive[kModes] = {};
+         alignas(16) double read[kModes] = {};
          double y = 0.0, yPrev = 0.0; // y: hammer-point displacement; yPrev: previous pickup displacement
+         double pPrev = 0.0;
+         float pPrevTone = -1.0f;
+         bool pPrevValid = false;
          // Hammer.
          bool contact = false, struck = true;
          double yh = 0.0, vh = 0.0, k = 0.0, lambda = 0.0, mass = 1.5;
@@ -336,22 +347,23 @@ namespace ElectricPiano
          const double mOsSub = mOs * (double)kHammerSub;
          for (int m = 0; m < kModes; m++)
          {
-            Mode& d = v.modes[m];
             double t = t60[m];
             if (!v.held)
                t = std::min(t, damper);
             const double r = std::exp(-6.9078 / (t * mOs));
             const double th = 2.0 * M_PI * hz[m] / mOs;
-            d.c = r * std::cos(th);
-            d.s = r * std::sin(th);
+            v.c[m] = r * std::cos(th);
+            v.s[m] = r * std::sin(th);
             const double rSub = std::exp(-6.9078 / (t * mOsSub));
             const double thSub = 2.0 * M_PI * hz[m] / mOsSub;
-            d.cSub = rSub * std::cos(thSub);
-            d.sSub = rSub * std::sin(thSub);
-            d.w = 2.0 * M_PI * hz[m];
+            v.cSub[m] = rSub * std::cos(thSub);
+            v.sSub[m] = rSub * std::sin(thSub);
+            v.w[m] = 2.0 * M_PI * hz[m];
             const bool active = hz[m] < 0.45 * mOs;
-            d.drive = active ? drive[m] : 0.0;
-            d.read = active ? read[m] : 0.0;
+            v.drive[m] = active ? drive[m] : 0.0;
+            v.read[m] = active ? read[m] : 0.0;
+            if (!active)
+               v.re[m] = v.im[m] = 0.0;
          }
          v.chunkLeft = kChunk;
       }
@@ -382,26 +394,29 @@ namespace ElectricPiano
          v.struck = false;
       }
 
-      // Position in mm -> the pickup's flux (Rhodes) or capacitance (Wurlitzer).
-      double Pickup(const Voice&, double y) const
+      // Position in mm -> the pickup's flux (Rhodes) or capacitance (Wurlitzer),
+      // using hoisted tone scale `scale` = (w ? 1.2 : 1.5) * exp2(1 - 2 * tone).
+      inline double PickupWithScale(double y, double scale, double invScale) const
       {
          if (mModel == kWurlitzer)
          {
-            const double w = 1.2 * std::exp2(1.0 - 2.0 * (double)mK.tone);
-            const double s = (y + 0.45 * w) / w;
+            const double s = y * invScale + 0.45;
             const double e = s * (1.0 + 0.35 * s / std::sqrt(1.0 + s * s));
-            return w / (1.0 + e * e);
+            return scale / (1.0 + e * e);
          }
-         const double d = 1.5 * std::exp2(1.0 - 2.0 * (double)mK.tone);
-         const double s = (y + d / 3.0) / d;
+         const double s = y * invScale + (1.0 / 3.0);
          const double r2 = 1.0 + s * s;
-         return d / (r2 * std::sqrt(r2));
+         return scale / (r2 * std::sqrt(r2));
       }
 
       float VoicesTick()
       {
          const double dt = 1.0 / mOs;
          const double dtSub = dt / (double)kHammerSub;
+         const double outScale = mOs / (2.0 * M_PI * 261.6);
+         const float curTone = mK.tone;
+         const double pickupScale = (mModel == kWurlitzer ? 1.2 : 1.5) * std::exp2(1.0 - 2.0 * (double)curTone);
+         const double invPickupScale = 1.0 / pickupScale;
          float sum = 0.0f;
          for (auto& v : mVoices)
          {
@@ -410,6 +425,7 @@ namespace ElectricPiano
             if (v.chunkLeft-- <= 0)
                Retune(v);
 
+            double yRead = 0.0;
             if (!v.struck)
             {
                for (int s = 0; s < kHammerSub; s++)
@@ -422,8 +438,8 @@ namespace ElectricPiano
                      {
                         v.contact = true;
                         double dv = v.vh;
-                        for (const auto& m : v.modes)
-                           dv -= m.drive * m.re * m.w;
+                        for (int m = 0; m < kModes; m++)
+                           dv -= v.drive[m] * v.re[m] * v.w[m];
                         force = std::max(0.0, v.k * u * std::sqrt(u) * (1.0 + v.lambda * dv));
                      }
                      else if (v.contact)
@@ -432,42 +448,74 @@ namespace ElectricPiano
                      v.yh += v.vh * dtSub;
                   }
                   double yMech = 0.0;
-                  for (auto& m : v.modes)
+                  for (int m = 0; m < kModes; m++)
                   {
-                     if (m.drive == 0.0 && m.read == 0.0)
-                        continue;
-                     const double re = m.cSub * m.re - m.sSub * m.im + force * m.drive * dtSub / m.w;
-                     m.im = m.sSub * m.re + m.cSub * m.im;
-                     m.re = re;
-                     yMech += m.drive * m.im;
+                     const double re = v.cSub[m] * v.re[m] - v.sSub[m] * v.im[m] + force * v.drive[m] * dtSub / v.w[m];
+                     v.im[m] = v.sSub[m] * v.re[m] + v.cSub[m] * v.im[m];
+                     v.re[m] = re;
+                     yMech += v.drive[m] * v.im[m];
                   }
                   v.y = yMech;
                }
+               for (int m = 0; m < kModes; m++)
+                  yRead += v.read[m] * v.im[m];
             }
             else
             {
-               double yMech = 0.0;
-               for (auto& m : v.modes)
+#if defined(EP_SIMD_NEON)
+               float64x2_t accRead = vdupq_n_f64(0.0);
+               for (int m = 0; m < kModes; m += 2)
                {
-                  if (m.drive == 0.0 && m.read == 0.0)
-                     continue;
-                  const double re = m.c * m.re - m.s * m.im;
-                  m.im = m.s * m.re + m.c * m.im;
-                  m.re = re;
-                  yMech += m.drive * m.im;
+                  const float64x2_t re = vld1q_f64(v.re + m);
+                  const float64x2_t im = vld1q_f64(v.im + m);
+                  const float64x2_t c = vld1q_f64(v.c + m);
+                  const float64x2_t s = vld1q_f64(v.s + m);
+                  const float64x2_t nRe = vfmsq_f64(vmulq_f64(c, re), s, im);
+                  const float64x2_t nIm = vfmaq_f64(vmulq_f64(s, re), c, im);
+                  vst1q_f64(v.re + m, nRe);
+                  vst1q_f64(v.im + m, nIm);
+                  accRead = vfmaq_f64(accRead, vld1q_f64(v.read + m), nIm);
                }
-               v.y = yMech;
+               yRead = vaddvq_f64(accRead);
+#elif defined(EP_SIMD_SSE2)
+               __m128d accRead = _mm_setzero_pd();
+               for (int m = 0; m < kModes; m += 2)
+               {
+                  const __m128d re = _mm_load_pd(v.re + m);
+                  const __m128d im = _mm_load_pd(v.im + m);
+                  const __m128d c = _mm_load_pd(v.c + m);
+                  const __m128d s = _mm_load_pd(v.s + m);
+                  const __m128d nRe = _mm_sub_pd(_mm_mul_pd(c, re), _mm_mul_pd(s, im));
+                  const __m128d nIm = _mm_add_pd(_mm_mul_pd(s, re), _mm_mul_pd(c, im));
+                  _mm_store_pd(v.re + m, nRe);
+                  _mm_store_pd(v.im + m, nIm);
+                  accRead = _mm_add_pd(accRead, _mm_mul_pd(_mm_load_pd(v.read + m), nIm));
+               }
+               alignas(16) double tmpR[2];
+               _mm_store_pd(tmpR, accRead);
+               yRead = tmpR[0] + tmpR[1];
+#else
+               for (int m = 0; m < kModes; m++)
+               {
+                  const double nRe = v.c[m] * v.re[m] - v.s[m] * v.im[m];
+                  const double nIm = v.s[m] * v.re[m] + v.c[m] * v.im[m];
+                  v.re[m] = nRe;
+                  v.im[m] = nIm;
+                  yRead += v.read[m] * nIm;
+               }
+#endif
             }
 
-            double yRead = 0.0;
-            for (const auto& m : v.modes)
-               yRead += m.read * m.im;
-            // Both flux values use the pickup's current geometry: differencing against a value taken under the old
-            // `pickup` knob setting put a step of (new - old) flux into every sample where the knob moved, a click.
-            const double p = Pickup(v, yRead);
-            // dF/dt, in per-octave-free units: 1 mm at 261.6 Hz through unit slope is 1.
-            const float out = (float)((p - Pickup(v, v.yPrev)) * mOs / (2.0 * M_PI * 261.6));
+            // Cache previous pickup flux unless `tone` changed (preserves click-free tone sweeps).
+            const double p = PickupWithScale(yRead, pickupScale, invPickupScale);
+            const double pOld = (v.pPrevValid && v.pPrevTone == curTone)
+                                   ? v.pPrev
+                                   : PickupWithScale(v.yPrev, pickupScale, invPickupScale);
+            const float out = (float)((p - pOld) * outScale);
             v.yPrev = yRead;
+            v.pPrev = p;
+            v.pPrevTone = curTone;
+            v.pPrevValid = true;
             v.level = std::max(std::fabs(out), v.level * 0.9998f);
             if (v.struck && v.level < 1e-6f)
                v.active = false;

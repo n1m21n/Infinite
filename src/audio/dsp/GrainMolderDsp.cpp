@@ -270,13 +270,15 @@ namespace GrainMolderDsp
          }
       }
 
-      // Normalise by OLA window sum
+      // Normalise by OLA window sum. Only one grain covers each end of the buffer, so dividing
+      // by its own window gives the source back however small that window is. Only the very
+      // first sample, where it is zero, is left alone.
       if (outRPtr)
       {
          for (int i = 0; i < len; i++)
          {
             const float norm = normPtr[i];
-            if (norm > 1e-6f)
+            if (norm > 1e-20f)
             {
                const float inv = 1.0f / norm;
                outLPtr[i] *= inv;
@@ -289,7 +291,7 @@ namespace GrainMolderDsp
          for (int i = 0; i < len; i++)
          {
             const float norm = normPtr[i];
-            if (norm > 1e-6f)
+            if (norm > 1e-20f)
                outLPtr[i] /= norm;
          }
       }
@@ -297,7 +299,7 @@ namespace GrainMolderDsp
       // Any remaining tail past K*hop is filled from original tail if unfilled
       for (int i = (K - 1) * hop + grainLen; i < len; i++)
       {
-         if (olaNorm[i] <= 1e-6f)
+         if (olaNorm[i] <= 1e-20f)
          {
             outL[i] = mono[i];
             if (outR && rightIn)

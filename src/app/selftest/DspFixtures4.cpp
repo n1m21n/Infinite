@@ -611,13 +611,43 @@ bool RunEffectMixAndLimiterFixture()
             static constexpr int n = 1 << 16;
             std::vector<std::vector<float>> out;
             DelayTest::RunSamples(*node, n, 1, [](int i, int) { return -1.0f + 2.0f * (float)i / (float)n; }, &out);
-            std::vector<float> v = out[0];
+            // Undo the output DC blocker to count the quantiser's own levels.
+            DspMath::DcBlocker dc;
+            dc.SetSampleRate(sampleRate);
+            std::vector<float> v(out[0].size());
+            double x = 0.0, prevY = 0.0;
+            for (size_t i = 0; i < v.size(); i++)
+            {
+               x += (double)out[0][i] - (double)dc.r * prevY;
+               prevY = out[0][i];
+               v[i] = (float)x;
+            }
             std::sort(v.begin(), v.end());
-            const int levels = (int)(std::unique(v.begin(), v.end()) - v.begin());
+            const float apart = 0.5f / (float)(1 << (int)bits); // a quarter of a step
+            const int levels = (int)(std::unique(v.begin(), v.end(), [apart](float a, float b) { return std::fabs(a - b) < apart; }) -
+                                     v.begin());
             const int want = 1 << (int)bits;
             const bool thisOk = levels == want;
             printf("DSPTEST bitcrush %.0f bits: %d output levels on a full-scale ramp (want %d)  %s\n", bits, levels,
                    want, thisOk ? "OK" : "FAIL");
+            ok &= thisOk;
+         }
+
+         // And no DC left on a full-scale tone at the depths that had it.
+         for (float bits : { 1.0f, 2.0f })
+         {
+            auto node = makeCrush(bits, 0.0f);
+            const int n = (int)sampleRate;
+            std::vector<std::vector<float>> out;
+            DelayTest::RunSamples(*node, n, 1,
+                                  [&](int i, int) { return (float)std::sin(2.0 * M_PI * 100.0 * i / sampleRate); }, &out);
+            double dcSum = 0.0;
+            for (int i = n / 2; i < n; i++)
+               dcSum += out[0][i];
+            const double dcLevel = dcSum / (double)(n - n / 2);
+            const bool thisOk = std::fabs(dcLevel) < 0.01;
+            printf("DSPTEST bitcrush %.0f bits: DC %+.4f on a full-scale sine (want ~0)  %s\n", bits, dcLevel,
+                   thisOk ? "OK" : "FAIL");
             ok &= thisOk;
          }
 

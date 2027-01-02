@@ -7,6 +7,7 @@
 
 #include "IEffectKernel.h"
 #include "AnalogPrimitives.h"
+#include "SwitchFade.h"
 #include "audio/DspMath.h"
 #include "audio/MusicTime.h"
 #include "audio/ParamMailbox.h"
@@ -183,6 +184,7 @@ public:
       mAnalogHpA.SetCutoff(80.0f, sampleRate);
       mAnalogLpB.SetCutoff(4500.0f, sampleRate);
       mAnalogHpB.SetCutoff(80.0f, sampleRate);
+      mSwitch.Prepare(sampleRate);
       mDiffuseSamples = 0;
       for (int k = 0; k < kDiffuseStages; k++)
       {
@@ -203,6 +205,7 @@ public:
       mFilterA.Reset();
       mFilterB.Reset();
       mDryEnv = 0.0f;
+      mSwitch.Reset();
       mDelaySmootherInit = false;
       mDelaySmootherAnalogInit = false;
       mWowFlutter.Reset();
@@ -232,6 +235,10 @@ public:
    MeterRing* ExtraMeter() override { return &mLevelMeter; } // {dry peak, wet peak} for the visualizer's level pair
 
 private:
+   // Audio thread, at the silent point of mSwitch: drop what the newly chosen
+   // path last heard, which may be seconds old.
+   void EnterMode(int previous, int mode);
+
    ParamMailbox mMailbox;
    double mSampleRate = 44100.0;
 
@@ -239,6 +246,8 @@ private:
    std::atomic<int> mSync { 1 };
    std::atomic<int> mRateDiv { MusicTime::kEighth };
    std::atomic<int> mAnalog { 0 };
+   std::atomic<int> mOldSound { 0 };
+   SwitchFade mSwitch; // bounce (bit 0) and analog (bit 1)
    std::atomic<int> mFeedbackParam { -1 };
    std::atomic<int> mToneParam { -1 };
    std::atomic<int> mTimeMsParam { -1 };

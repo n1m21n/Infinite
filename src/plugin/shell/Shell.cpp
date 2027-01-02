@@ -686,8 +686,8 @@ namespace InfinitePlugin
                   }
                   else if (m.type == PluginFrames::kMsgNoGraphics)
                   {
-                     // The engine could not open a GL window and exits; the view says so instead
-                     // of offering a restart that would fail the same way.
+                     // The engine could not open a GL window; the view says so instead of offering a
+                     // restart that would fail the same way. One already running keeps making sound.
                      std::fprintf(stderr, "Infinite plugin: no graphics: %.*s\n", (int)m.data.size(), (const char*)m.data.data());
                      noGraphics_ = true;
                      PostEngine(InfinitePlugin::EngineStatus::NoGraphics);
@@ -716,7 +716,7 @@ namespace InfinitePlugin
                else if (!Ipc::ChildAlive(child_))
                {
                   dead_.store(true);
-                  if (!noGraphics_)
+                  if (!noGraphics_ || ready_.load()) // one that had started is a crash like any other
                      PostEngine(InfinitePlugin::EngineStatus::Stopped); // crashed or killed
                   break;
                }

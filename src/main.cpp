@@ -12,6 +12,7 @@
 #endif
 #include "plugin/engine/HostAudio.h"
 #include "plugin/engine/PluginView.h"
+#include "app/PluginGraphics.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -135,13 +136,17 @@ int main(int argc, char** argv)
       PluginEngine::MainFrameTick();
       if (Platform::PluginModeActive())
          app::KeepTestPluginTick();
+      // The editor was opened for the first time: make the window and the OpenGL context now.
+      if (app::GraphicsDormant() && PluginView::WantsWindow())
+         app::PluginGraphicsBringUp(fc);
       DrawFramePump(fc);
       const INode* curFirst = gNodes.empty() ? nullptr : gNodes.front().node.get();
       const INode* curLast = gNodes.empty() ? nullptr : gNodes.back().node.get();
       const bool graphUnchanged = (gNodes.size() == lastRegisteredNodes &&
                                    curFirst == lastRegisteredFirst &&
                                    curLast == lastRegisteredLast && gNodesGone == lastRegisteredGone);
-      const bool pluginClosedFast = Platform::PluginModeActive() && !PluginView::Open() && !PluginView::Popped() &&
+      const bool pluginClosedFast = Platform::PluginModeActive() &&
+                                    (app::GraphicsDormant() || (!PluginView::Open() && !PluginView::Popped())) &&
                                     fc.frameId >= 3 && graphUnchanged;
       if (pluginClosedFast)
       {
@@ -270,7 +275,7 @@ int main(int argc, char** argv)
       printf("quit-mid-record: survived  OK\n");
    SetQuitStep("ui and window");
    ed::DestroyEditor(gEditor);
-   if (gHeadlessJob.mode != Headless::Mode::Describe)
+   if (gHeadlessJob.mode != Headless::Mode::Describe && !app::GraphicsDormant())
       ImGui_ImplOpenGL3_Shutdown();
    ImGui_ImplGlfw_Shutdown();
    ImGui::DestroyContext();

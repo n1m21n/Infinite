@@ -42,38 +42,53 @@ namespace Bvh
       bool Valid() const { return triIndex >= 0; }
    };
 
-   // Möller-Trumbore ray-triangle test matching the shader kernel.
+   // Möller-Trumbore ray-triangle test matching the shader kernel (division-free early-out).
    inline bool IntersectTriangle(const float o[3], const float d[3], float tMin, float tMax,
                                  const float v0[3], const float e1[3], const float e2[3],
                                  float& outT, float& outU, float& outV)
    {
-      const float h[3] = {
-         d[1] * e2[2] - d[2] * e2[1],
-         d[2] * e2[0] - d[0] * e2[2],
-         d[0] * e2[1] - d[1] * e2[0]
-      };
-      const float det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+      const float hx = d[1] * e2[2] - d[2] * e2[1];
+      const float hy = d[2] * e2[0] - d[0] * e2[2];
+      const float hz = d[0] * e2[1] - d[1] * e2[0];
+      const float det = e1[0] * hx + e1[1] * hy + e1[2] * hz;
       if (det > -1e-8f && det < 1e-8f)
          return false;
+      const float sx = o[0] - v0[0];
+      const float sy = o[1] - v0[1];
+      const float sz = o[2] - v0[2];
+      const float uDet = sx * hx + sy * hy + sz * hz;
+      if (det > 0.0f)
+      {
+         if (uDet < 0.0f || uDet > det)
+            return false;
+      }
+      else
+      {
+         if (uDet > 0.0f || uDet < det)
+            return false;
+      }
+      const float qx = sy * e1[2] - sz * e1[1];
+      const float qy = sz * e1[0] - sx * e1[2];
+      const float qz = sx * e1[1] - sy * e1[0];
+      const float vDet = d[0] * qx + d[1] * qy + d[2] * qz;
+      if (det > 0.0f)
+      {
+         if (vDet < 0.0f || uDet + vDet > det)
+            return false;
+      }
+      else
+      {
+         if (vDet > 0.0f || uDet + vDet < det)
+            return false;
+      }
+      const float tDet = e2[0] * qx + e2[1] * qy + e2[2] * qz;
       const float invDet = 1.0f / det;
-      const float s[3] = { o[0] - v0[0], o[1] - v0[1], o[2] - v0[2] };
-      const float u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) * invDet;
-      if (u < 0.0f || u > 1.0f)
-         return false;
-      const float q[3] = {
-         s[1] * e1[2] - s[2] * e1[1],
-         s[2] * e1[0] - s[0] * e1[2],
-         s[0] * e1[1] - s[1] * e1[0]
-      };
-      const float v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) * invDet;
-      if (v < 0.0f || u + v > 1.0f)
-         return false;
-      const float t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * invDet;
+      const float t = tDet * invDet;
       if (t <= tMin || t >= tMax)
          return false;
       outT = t;
-      outU = u;
-      outV = v;
+      outU = uDet * invDet;
+      outV = vDet * invDet;
       return true;
    }
 

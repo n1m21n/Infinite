@@ -3,12 +3,15 @@
 #include <algorithm>
 #include <cstring>
 
+#include "SimdF4.h"
 #include "audio/MusicTime.h"
 #include "core/Transport.h"
 #include "nodes/AudioEffectNode.h"
 
 namespace
 {
+   constexpr float kPi = 3.14159265358979323846f;
+   constexpr float kHalfPi = 1.57079632679489661923f;
    constexpr float kTwoPi = 6.28318530717958647692f;
    constexpr float kMinHz = 40.0f;
    constexpr float kMaxHz = 8000.0f;
@@ -24,6 +27,43 @@ namespace
       if (x > 3.14159265f) x -= kTwoPi;
       else if (x <= -3.14159265f) x += kTwoPi;
       return x;
+   }
+
+   inline VoiceSimd::F4 SqrtF4(VoiceSimd::F4 x)
+   {
+#if defined(INFINITE_F4_NEON)
+      return VoiceSimd::F4(vsqrtq_f32(x.v));
+#elif defined(INFINITE_F4_SSE)
+      return VoiceSimd::F4(_mm_sqrt_ps(x.v));
+#else
+      VoiceSimd::F4 r;
+      for (int i = 0; i < 4; i++) r.v[i] = sqrtf(x.v[i]);
+      return r;
+#endif
+   }
+
+   inline VoiceSimd::F4 Atan2F4(VoiceSimd::F4 y, VoiceSimd::F4 x)
+   {
+      using VoiceSimd::F4;
+      constexpr float kQuarterPi = 0.78539816339744830962f;
+      constexpr float kTanPi8 = 0.41421356237309504880f;
+      const F4 ax = Abs(x), ay = Abs(y);
+      const F4 hi = Max(ax, ay), lo = Min(ax, ay);
+      const F4 z0 = lo / Max(hi, F4(1.0e-30f));
+      const F4 zFold = (z0 - F4(1.0f)) / (z0 + F4(1.0f));
+      const F4 z = SelectLess(F4(kTanPi8), z0, zFold, z0);
+      const F4 bias = SelectLess(F4(kTanPi8), z0, F4(kQuarterPi), F4(0.0f));
+      const F4 z2 = z * z;
+      F4 p(-0.0909090909f);
+      p = p * z2 + F4(0.1111111111f);
+      p = p * z2 + F4(-0.1428571429f);
+      p = p * z2 + F4(0.2000000000f);
+      p = p * z2 + F4(-0.3333333333f);
+      F4 r = bias + z + z * (z2 * p);
+      r = SelectLess(ax, ay, F4(kHalfPi) - r, r);
+      r = SelectLess(x, F4(0.0f), F4(kPi) - r, r);
+      r = SelectLess(y, F4(0.0f), F4(0.0f) - r, r);
+      return r;
    }
 }
 
@@ -155,83 +195,147 @@ void KeySnapKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
    const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
    const float normScale = 1.0f / ((float)mFftSize * 1.5f);
    const int olaMask = mOlaSize - 1;
+   const float* win = mWindow.data();
+   float* timeBuf = mTime.data();
 
-   for (int i = 0; i < out.numFrames; i++)
+   if (numChannels > 0)
    {
-      // Pop first so the latency is exactly mFftSize. Every channel's FIFO
-      // fills on the same sample, so their frames are processed together.
-      for (int ch = 0; ch < numChannels; ch++)
+      int pos = 0;
+      while (pos < out.numFrames)
       {
-         ChannelState& st = mChannels[ch];
-         out.channels[ch][i] = DspMath::FlushDenormal(st.outputOla[st.olaRead]);
-         st.outputOla[st.olaRead] = 0.0f;
-         st.olaRead = (st.olaRead + 1) & olaMask;
-         st.inputFifo[st.fifoSamples++] = in.channels[ch][i];
-      }
-      if (numChannels == 0 || mChannels[0].fifoSamples < mFftSize)
-         continue;
+         const int step = std::min(out.numFrames - pos, mFftSize - mChannels[0].fifoSamples);
 
-      // Every channel's spectrum, and their average (the mid).
-      std::fill(mRe.begin(), mRe.end(), 0.0f);
-      std::fill(mIm.begin(), mIm.end(), 0.0f);
-      const float avg = 1.0f / (float)numChannels;
-      for (int ch = 0; ch < numChannels; ch++)
-      {
-         ChannelState& st = mChannels[ch];
-         for (int n = 0; n < mFftSize; n++)
-            mTime[n] = st.inputFifo[n] * mWindow[n];
-         mFft.Forward(mTime.data(), mLog2Fft, mChRe[ch].data(), mChIm[ch].data());
-         for (int k = 0; k < mNumBins; k++)
+         // Chunked OLA pop + bulk FIFO copy across all channels.
+         for (int ch = 0; ch < numChannels; ch++)
          {
-            mChRe[ch][k] *= 0.5f;
-            mChIm[ch][k] *= 0.5f;
-            mRe[k] += mChRe[ch][k] * avg;
-            mIm[k] += mChIm[ch][k] * avg;
+            ChannelState& st = mChannels[ch];
+            float* outCh = out.channels[ch] + pos;
+            float* ola = st.outputOla.data();
+            const int r0 = st.olaRead;
+            const int first = std::min(step, mOlaSize - r0);
+            for (int i = 0; i < first; i++)
+            {
+               outCh[i] = DspMath::FlushDenormal(ola[r0 + i]);
+               ola[r0 + i] = 0.0f;
+            }
+            const int rem = step - first;
+            for (int i = 0; i < rem; i++)
+            {
+               outCh[first + i] = DspMath::FlushDenormal(ola[i]);
+               ola[i] = 0.0f;
+            }
+            st.olaRead = (r0 + step) & olaMask;
+
+            std::memcpy(st.inputFifo.data() + st.fifoSamples, in.channels[ch] + pos, (size_t)step * sizeof(float));
+            st.fifoSamples += step;
          }
-      }
+         pos += step;
 
-      ProcessFrame(mMid); // decides the mapping on the mid
+         if (mChannels[0].fifoSamples < mFftSize)
+            continue;
 
-      for (int ch = 0; ch < numChannels; ch++)
-      {
-         ChannelState& st = mChannels[ch];
-         ApplyMapping(mChRe[ch].data(), mChIm[ch].data());
-         mFft.Inverse(mOutRe.data(), mOutIm.data(), mLog2Fft, mTime.data());
-         for (int n = 0; n < mFftSize; n++)
-            st.outputOla[(st.olaRead + n) & olaMask] += mTime[n] * mWindow[n] * normScale;
-         std::memmove(st.inputFifo.data(), st.inputFifo.data() + mHopSize, (mFftSize - mHopSize) * sizeof(float));
-         st.fifoSamples = mFftSize - mHopSize;
+         // Every channel's spectrum, and their average (the mid).
+         if (numChannels == 1)
+         {
+            ChannelState& st = mChannels[0];
+            const float* fifo = st.inputFifo.data();
+            for (int n = 0; n < mFftSize; n++)
+               timeBuf[n] = fifo[n] * win[n];
+            mFft.Forward(timeBuf, mLog2Fft, mChRe[0].data(), mChIm[0].data());
+            float* cRe = mChRe[0].data();
+            float* cIm = mChIm[0].data();
+            float* midRe = mRe.data();
+            float* midIm = mIm.data();
+            for (int k = 0; k < mNumBins; k++)
+            {
+               const float r = cRe[k] * 0.5f;
+               const float im = cIm[k] * 0.5f;
+               cRe[k] = midRe[k] = r;
+               cIm[k] = midIm[k] = im;
+            }
+         }
+         else
+         {
+            const float avg = 0.5f / (float)numChannels;
+            std::memset(mRe.data(), 0, (size_t)mNumBins * sizeof(float));
+            std::memset(mIm.data(), 0, (size_t)mNumBins * sizeof(float));
+            float* midRe = mRe.data();
+            float* midIm = mIm.data();
+            for (int ch = 0; ch < numChannels; ch++)
+            {
+               ChannelState& st = mChannels[ch];
+               const float* fifo = st.inputFifo.data();
+               for (int n = 0; n < mFftSize; n++)
+                  timeBuf[n] = fifo[n] * win[n];
+               float* cRe = mChRe[ch].data();
+               float* cIm = mChIm[ch].data();
+               mFft.Forward(timeBuf, mLog2Fft, cRe, cIm);
+               for (int k = 0; k < mNumBins; k++)
+               {
+                  const float rRaw = cRe[k];
+                  const float iRaw = cIm[k];
+                  cRe[k] = rRaw * 0.5f;
+                  cIm[k] = iRaw * 0.5f;
+                  midRe[k] += rRaw * avg;
+                  midIm[k] += iRaw * avg;
+               }
+            }
+         }
+
+         ProcessFrame(mMid); // decides the mapping on the mid
+
+         for (int ch = 0; ch < numChannels; ch++)
+         {
+            ChannelState& st = mChannels[ch];
+            ApplyMapping(mChRe[ch].data(), mChIm[ch].data());
+            mFft.Inverse(mOutRe.data(), mOutIm.data(), mLog2Fft, timeBuf);
+
+            // Contiguous OLA accumulate (at most 2 spans).
+            float* ola = st.outputOla.data();
+            const int w0 = st.olaRead;
+            const int first = std::min(mFftSize, mOlaSize - w0);
+            const int rem = mFftSize - first;
+            for (int n = 0; n < first; n++)
+               ola[w0 + n] += timeBuf[n] * win[n] * normScale;
+            for (int n = 0; n < rem; n++)
+               ola[n] += timeBuf[first + n] * win[first + n] * normScale;
+
+            std::memmove(st.inputFifo.data(), st.inputFifo.data() + mHopSize, (size_t)(mFftSize - mHopSize) * sizeof(float));
+            st.fifoSamples = mFftSize - mHopSize;
+         }
       }
    }
 
    for (int ch = numChannels; ch < out.numChannels; ch++)
-      for (int i = 0; i < out.numFrames; i++)
-         out.channels[ch][i] = 0.0f;
+      std::memset(out.channels[ch], 0, (size_t)out.numFrames * sizeof(float));
 }
 
 void KeySnapKernel::ApplyMapping(const float* re, const float* im)
 {
+   float* outRe = mOutRe.data();
+   float* outIm = mOutIm.data();
    // DC and Nyquist pass through untouched.
-   mOutRe[0] = re[0];
-   mOutIm[0] = im[0];
+   outRe[0] = re[0];
+   outIm[0] = im[0];
    if (mMapPassthrough)
    {
-      for (int k = 1; k < mNumBins; k++)
-      {
-         mOutRe[k] = re[k];
-         mOutIm[k] = im[k];
-      }
+      std::memcpy(outRe + 1, re + 1, (size_t)(mNumBins - 1) * sizeof(float));
+      std::memcpy(outIm + 1, im + 1, (size_t)(mNumBins - 1) * sizeof(float));
       return;
    }
-   std::fill(mOutRe.begin() + 1, mOutRe.end(), 0.0f);
-   std::fill(mOutIm.begin() + 1, mOutIm.end(), 0.0f);
+   std::memset(outRe + 1, 0, (size_t)(mNumBins - 1) * sizeof(float));
+   std::memset(outIm + 1, 0, (size_t)(mNumBins - 1) * sizeof(float));
+   const int* target = mMapTarget.data();
+   const float* rc = mMapRc.data();
+   const float* rs = mMapRs.data();
    for (int k = 1; k < mNumBins; k++)
    {
-      const int kt = mMapTarget[k];
+      const int kt = target[k];
       if (kt < 1)
          continue;
-      mOutRe[kt] += re[k] * mMapRc[k] - im[k] * mMapRs[k];
-      mOutIm[kt] += re[k] * mMapRs[k] + im[k] * mMapRc[k];
+      const float r = re[k], i = im[k];
+      outRe[kt] += r * rc[k] - i * rs[k];
+      outIm[kt] += r * rs[k] + i * rc[k];
    }
 }
 
@@ -244,22 +348,43 @@ void KeySnapKernel::ProcessFrame(ChannelState& st)
    const uint32_t mask = mMask.load(std::memory_order_relaxed);
    const float sr = (float)mSampleRate;
    const float hopPhaseAdv = kTwoPi * (float)mHopSize / (float)mFftSize;
+   const float invHopPhaseAdv = 1.0f / hopPhaseAdv;
+   const float hzPerBin = sr / (float)mFftSize;
    const float glideA = glideSec <= 0.0f ? 1.0f : 1.0f - expf(-(float)mHopSize / (sr * glideSec));
 
-   // 1. Magnitude, phase and instantaneous frequency (in bins) per bin.
-   float maxMag = 0.0f;
-   for (int k = 1; k < mNumBins; k++)
+   // 1. Magnitude, phase and instantaneous frequency (in bins) per bin (4-wide SIMD polar).
+   const float* reIn = mRe.data();
+   const float* imIn = mIm.data();
+   float* magArr = mMag.data();
+   float* phaseArr = mPhaseA.data();
+   float* instArr = mInstBin.data();
+   float* phasePrev = st.phasePrev.data();
+
+   using VoiceSimd::F4;
+   int k = 1;
+   for (; k + 3 < mNumBins; k += 4)
    {
-      const float re = mRe[k];
-      const float im = mIm[k];
-      const float mag = sqrtf(re * re + im * im);
-      const float phase = atan2f(im, re);
-      const float dev = WrapPi(phase - st.phasePrev[k] - (float)k * hopPhaseAdv);
-      st.phasePrev[k] = phase;
-      mMag[k] = mag;
-      mPhaseA[k] = phase;
-      mInstBin[k] = (float)k + dev / hopPhaseAdv;
-      maxMag = std::max(maxMag, mag);
+      const F4 vre = F4::Load(reIn + k);
+      const F4 vim = F4::Load(imIn + k);
+      SqrtF4(vre * vre + vim * vim).Store(magArr + k);
+      Atan2F4(vim, vre).Store(phaseArr + k);
+   }
+   for (; k < mNumBins; k++)
+   {
+      const float re = reIn[k], im = imIn[k];
+      magArr[k] = sqrtf(re * re + im * im);
+      phaseArr[k] = atan2f(im, re);
+   }
+
+   float maxMag = 0.0f;
+   for (int j = 1; j < mNumBins; j++)
+   {
+      const float mag = magArr[j];
+      const float phase = phaseArr[j];
+      const float dev = WrapPi(phase - phasePrev[j] - (float)j * hopPhaseAdv);
+      phasePrev[j] = phase;
+      instArr[j] = (float)j + dev * invHopPhaseAdv;
+      if (mag > maxMag) maxMag = mag;
    }
 
    std::fill(mMapTarget.begin(), mMapTarget.end(), -1);
@@ -269,14 +394,14 @@ void KeySnapKernel::ProcessFrame(ChannelState& st)
    int peaks[kMaxPeaks];
    int numPeaks = 0;
    const float thresh = std::max(maxMag * kPeakRelFloor, kPeakAbsFloor);
-   for (int k = 2; k < mNumBins - 2 && numPeaks < kMaxPeaks; k++)
+   for (int j = 2; j < mNumBins - 2 && numPeaks < kMaxPeaks; j++)
    {
-      const float m = mMag[k];
-      if (m > thresh && m > mMag[k - 1] && m >= mMag[k + 1] && m > mMag[k - 2] && m >= mMag[k + 2])
-         peaks[numPeaks++] = k;
+      const float m = magArr[j];
+      if (m > thresh && m > magArr[j - 1] && m >= magArr[j + 1] && m > magArr[j - 2] && m >= magArr[j + 2])
+         peaks[numPeaks++] = j;
    }
 
-   std::fill(st.hasSynthNext.begin(), st.hasSynthNext.end(), (uint8_t)0);
+   std::memset(st.hasSynthNext.data(), 0, st.hasSynthNext.size());
 
    if (numPeaks == 0)
    {
@@ -285,34 +410,35 @@ void KeySnapKernel::ProcessFrame(ChannelState& st)
       return;
    }
 
-   // 3. Per peak: region, target, shift, phase.
+   // 3. Per peak: region, target, shift, phase (cache inter-peak valley once).
+   int prevValley = 1;
    for (int pi = 0; pi < numPeaks; pi++)
    {
       const int p = peaks[pi];
-
-      // Region = bins from the valley below to the valley above this peak.
-      int lo = 1;
-      if (pi > 0)
-      {
-         int v = peaks[pi - 1];
-         for (int k = peaks[pi - 1]; k <= p; k++)
-            if (mMag[k] < mMag[v]) v = k;
-         lo = v;
-      }
+      int lo = (pi > 0) ? prevValley : 1;
       int hi = mNumBins - 1;
       if (pi + 1 < numPeaks)
       {
          int v = p;
-         for (int k = p; k <= peaks[pi + 1]; k++)
-            if (mMag[k] < mMag[v]) v = k;
+         const int pNext = peaks[pi + 1];
+         float vMag = magArr[v];
+         for (int j = p + 1; j <= pNext; j++)
+         {
+            if (magArr[j] < vMag)
+            {
+               vMag = magArr[j];
+               v = j;
+            }
+         }
          hi = v;
+         prevValley = v;
       }
       if (lo > p) lo = p;
       if (hi < p) hi = p;
 
       // Target offset in semitones.
-      const float inst = mInstBin[p];
-      const float hz = inst * sr / (float)mFftSize;
+      const float inst = instArr[p];
+      const float hz = inst * hzPerBin;
       float targetSt = 0.0f;
       if (hz >= kMinHz && hz <= kMaxHz)
       {

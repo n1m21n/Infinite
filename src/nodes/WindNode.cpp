@@ -9,6 +9,7 @@
 #include "audio/AudioBuffer.h"
 #include "audio/AudioNode.h"
 #include "audio/DspMath.h"
+#include "audio/dsp/SwitchFade.h"
 #include "audio/NoteEventQueue.h"
 #include "audio/ParamMailbox.h"
 
@@ -174,6 +175,8 @@ public:
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
    {
+      mSwitch.Prepare(sampleRate);
+      mSwitch.Reset();
       mSampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
       mMailbox.PrepareToPlay(mSampleRate);
       mDc.SetSampleRate(mSampleRate);
@@ -252,12 +255,29 @@ public:
       const float attackStep = 1.0f / (std::max(1.0f, mAttack.load(std::memory_order_relaxed)) * 0.001f * sr);
       const float releaseStep = 1.0f / (std::max(1.0f, mRelease.load(std::memory_order_relaxed)) * 0.001f * sr);
       const float clipPitch = mClipPitch.load(std::memory_order_relaxed);
-      const int inst = mInstrument.load(std::memory_order_relaxed);
-      const InstrumentSpec& spec = kSpecs[inst];
+      // A different instrument reads the same bore as something else, so a
+      // change under a sounding note is faded across.
+      const int wanted = mInstrument.load(std::memory_order_relaxed);
+      int inst = mSwitch.Primed() ? mSwitch.Active() : wanted;
       const double vibInc = 2.0 * M_PI * 5.5 / mSampleRate;
 
       for (int i = 0; i < output.numFrames; i++)
       {
+         if (mSwitch.Tick(wanted))
+         {
+            inst = mSwitch.Active();
+            // Held notes are blown again from an empty bore: one instrument's
+            // standing wave rings hard through another's.
+            for (auto& v : mVoices)
+            {
+               v.Clear();
+               v.instrument = inst;
+               v.chunkLeft = 0;
+               v.level = 1e-3f;
+               v.tongue = 1.0f;
+            }
+         }
+         const InstrumentSpec& spec = kSpecs[inst];
          while (nextEvt < numEvts && evts[nextEvt].frameOffset <= i)
             HandleEvent(evts[nextEvt++], inst);
 
@@ -308,7 +328,7 @@ public:
 
          // Radiation from the bell passes the highs and not the lowest
          // rumble of the breath; then the usual DC guard.
-         float y = mDc.Process(mHighpass.Process(dry)) * kHeadroom * volume;
+         float y = mDc.Process(mHighpass.Process(dry)) * kHeadroom * volume * mSwitch.Gain();
          if (!std::isfinite(y))
          {
             y = 0.0f;
@@ -570,6 +590,7 @@ private:
    float mTongueDecay = 0.9995f;
    float mVelGlide = 0.004f;
    DspMath::StealFade mSteal;
+   SwitchFade mSwitch;
 
    ParamMailbox mMailbox;
    NoteEventQueue* mNoteInbox = nullptr;
