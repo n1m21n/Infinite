@@ -1,17 +1,19 @@
 ---
 name: production-safety
-description: Audit audio, 3D, visual, and engine changes against real-world artist workflows (plugin close/reopen, live automation, bypass toggles, multi-instance isolation, copy/move lifecycle, SIMD bounds). Use before merging any optimization, DSP kernel edit, or engine refactor.
+description: Audit audio, 3D, visual, and engine changes against real-world artist workflows (plugin close/reopen, live automation, bypass toggles, multi-instance isolation, copy/move lifecycle, SIMD bounds). Use before merging any change that can touch what a user does or has saved.
 ---
 
 # Production & Artist Workflow Safety Audit
 
 ## When to use (full scope)
 
-Use this skill before committing or pushing any change to:
+`SAFETY.md` section 0 applies to every Infinite task: never hurt a user's workflow to reach a goal; ask the owner first.
+Run this audit before committing or pushing any change to:
 - Audio DSP kernels, synths, effects, oversamplers, spatializers, or `ParamMailbox` consumers
 - 3D mesh ops, sculpt, BVH, modal solvers, or geometry modifiers
 - Visual/compositing pipelines, Field runtime/compiler, or export paths
 - Any optimization batch, SIMD rewrite, caching fast path, or lifecycle refactor
+- Anything that removes, renames or limits a feature, node, parameter, command or file format
 
 The standing rules live in repo-root [`SAFETY.md`](../../../SAFETY.md).
 
@@ -37,9 +39,4 @@ For every 3D / visual / Field change:
 - **Determinism & undo safety**: Verify topology/winding hashes match baseline and base data is never mutated in place behind undo snapshots.
 
 ### 3. Verification Gate
-Run all applicable checks before committing:
-1. Compile modified units with `-Wall -Wextra -Wswitch` (0 warnings).
-2. Run golden-output regression check against baseline (prefer bit-exact `0.00e+00`; document any bounded fast-math tolerance explicitly).
-3. Run under `-fsanitize=address,undefined` (0 ASan/UBSan findings, especially on SIMD loads/stores and ring-buffer indexing).
-4. Run `python3 tools/ci/preflight.py --fast` (all checks PASS).
-5. Report honestly what was checked and what was not checked (e.g., full GUI build, live listening/visual test).
+Follow the table in `SAFETY.md` section 8: run only the rows that match the diff, and report what was and was not checked.
