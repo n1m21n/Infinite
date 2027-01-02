@@ -2748,6 +2748,759 @@ namespace Field
       return true;
    }
 
+   namespace
+   {
+      // Phase 3: Compact 24-byte POD instruction stream for the element loop.
+      // Lowered once per cook (microseconds) from prog.loop after resolving all
+      // per-cook pointers and hoisting single-def loop-invariant loads (constants,
+      // count, params, env scalars, frame vars, frame state cells) out of the
+      // per-element loop. Preserves exact double semantics (bit-exact with Phase 0).
+      enum class FastOp : uint8_t
+      {
+         LoadConst,
+         LoadP,
+         LoadN,
+         LoadUv,
+         LoadCd,
+         LoadIndex,
+         LoadCount,
+         LoadRawElem,       // bindIdx -> readPtr[0..lanes-1][ei]
+         LoadNeighbourRaw,  // bindIdx -> readPtr[0..lanes-1][clamp(llround(a0))]
+         StoreP,
+         StorePComp,
+         StoreN,
+         StoreNComp,
+         StoreUv,
+         StoreUvComp,
+         StoreCd,
+         StoreCdComp,
+         StoreRawElem,      // bindIdx -> writePtr[0..lanes-1][ei]
+         StoreRawElemComp,
+         StoreRawFrame,
+         StoreRawFrameComp,
+         Add1,
+         Sub1,
+         Mul1,
+         Div1,
+         AddN,
+         SubN,
+         MulN,
+         DivN,
+         Mod,
+         Pow,
+         Less,
+         LessEqual,
+         Greater,
+         GreaterEqual,
+         Equal,
+         NotEqual,
+         LogicalAnd,
+         LogicalOr,
+         Neg,
+         Not,
+         Swizzle,
+         VecCtor,
+         CallBuiltin,
+         JumpIfFalse,
+         Jump,
+         Return
+      };
+
+      struct FastInst
+      {
+         FastOp op = FastOp::Return;
+         uint8_t sub = 0;       // ElemBuiltin / ElemCompoundOp / swizzleCount
+         uint8_t lanes = 1;
+         uint8_t argCount = 0;
+         uint16_t dst = 0;
+         uint16_t a0 = 0;
+         uint16_t a1 = 0;
+         uint16_t a2 = 0;
+         uint16_t a3 = 0;
+         uint8_t l0 = 1;
+         uint8_t l1 = 1;
+         uint8_t swz[4] = { 0, 1, 2, 3 }; // swizzleIndices or argLanes[0..3]
+      };
+
+      struct FastBind
+      {
+         const float* rPtr[4] = { nullptr, nullptr, nullptr, nullptr };
+         float* wPtr[4] = { nullptr, nullptr, nullptr, nullptr };
+         size_t size[4] = { 0, 0, 0, 0 };
+         int lanes = 0;
+         bool allFullCount = false;
+      };
+
+      static inline void EvalFastBuiltin(const FastInst& fi,
+                                         VectorResult* __restrict regs,
+                                         const ExecutionEnv& env,
+                                         const std::string* noiseName)
+      {
+         VectorResult& dst = regs[fi.dst];
+         const int lanes = fi.lanes;
+         dst.lanes = lanes;
+         const ElemBuiltin b = (ElemBuiltin)fi.sub;
+         const uint16_t argR[4] = { fi.a0, fi.a1, fi.a2, fi.a3 };
+
+         auto lane = [&](int a, int l) -> double {
+            const VectorResult& r = regs[argR[a]];
+            return (fi.swz[a] == 1) ? r.v[0] : r.v[l];
+         };
+
+         switch (b)
+         {
+            case ElemBuiltin::Sin:
+               if (lanes == 1) { dst.v[0] = std::sin(regs[fi.a0].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::sin(lane(0, l));
+               return;
+            case ElemBuiltin::Cos:
+               if (lanes == 1) { dst.v[0] = std::cos(regs[fi.a0].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::cos(lane(0, l));
+               return;
+            case ElemBuiltin::Abs:
+               if (lanes == 1) { dst.v[0] = std::fabs(regs[fi.a0].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::fabs(lane(0, l));
+               return;
+            case ElemBuiltin::Min:
+               if (lanes == 1) { dst.v[0] = std::min(regs[fi.a0].v[0], regs[fi.a1].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::min(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Max:
+               if (lanes == 1) { dst.v[0] = std::max(regs[fi.a0].v[0], regs[fi.a1].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::max(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Clamp:
+               if (lanes == 1) { dst.v[0] = Rule::Clamp(regs[fi.a0].v[0], regs[fi.a1].v[0], regs[fi.a2].v[0]); return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Clamp(lane(0, l), lane(1, l), lane(2, l));
+               return;
+            case ElemBuiltin::Lerp:
+               if (lanes == 1)
+               {
+                  const double a = regs[fi.a0].v[0];
+                  dst.v[0] = a + regs[fi.a2].v[0] * (regs[fi.a1].v[0] - a);
+                  return;
+               }
+               for (int l = 0; l < lanes; ++l)
+               {
+                  const double a = lane(0, l);
+                  dst.v[l] = a + lane(2, l) * (lane(1, l) - a);
+               }
+               return;
+            case ElemBuiltin::Step:
+               if (lanes == 1) { dst.v[0] = (regs[fi.a1].v[0] < regs[fi.a0].v[0]) ? 0.0 : 1.0; return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = (lane(1, l) < lane(0, l)) ? 0.0 : 1.0;
+               return;
+            case ElemBuiltin::Smoothstep:
+               for (int l = 0; l < lanes; ++l)
+               {
+                  const double e0 = lane(0, l);
+                  const double e1 = lane(1, l);
+                  const double x = (e1 == e0) ? ((lane(2, l) < e0) ? 0.0 : 1.0)
+                                              : std::max(0.0, std::min(1.0, (lane(2, l) - e0) / (e1 - e0)));
+                  dst.v[l] = (e1 == e0) ? x : x * x * (3.0 - 2.0 * x);
+               }
+               return;
+            case ElemBuiltin::If:
+            {
+               const double cond = regs[fi.a0].v[0];
+               if (lanes == 1) { dst.v[0] = (cond != 0.0) ? regs[fi.a1].v[0] : regs[fi.a2].v[0]; return; }
+               for (int l = 0; l < lanes; ++l) dst.v[l] = (cond != 0.0) ? lane(1, l) : lane(2, l);
+               return;
+            }
+            case ElemBuiltin::Length:
+            {
+               const VectorResult& a0 = regs[fi.a0];
+               const int n = std::max(1, std::min(4, (int)fi.swz[0]));
+               double sum = 0.0;
+               for (int l = 0; l < n; ++l) sum += a0.v[l] * a0.v[l];
+               dst.lanes = 1;
+               dst.v[0] = std::sqrt(sum);
+               return;
+            }
+            case ElemBuiltin::Normalize:
+            {
+               const VectorResult& a0 = regs[fi.a0];
+               const int n = std::max(1, std::min(4, (int)fi.swz[0]));
+               double sum = 0.0;
+               for (int l = 0; l < n; ++l) sum += a0.v[l] * a0.v[l];
+               const double len = std::sqrt(sum);
+               if (len > 1e-20)
+               {
+                  const double invLen = 1.0 / len;
+                  for (int l = 0; l < lanes; ++l) dst.v[l] = (l < n) ? a0.v[l] * invLen : 0.0;
+               }
+               else
+               {
+                  for (int l = 0; l < lanes; ++l) dst.v[l] = 0.0;
+               }
+               return;
+            }
+            case ElemBuiltin::Distance:
+            {
+               const VectorResult& a0 = regs[fi.a0];
+               const VectorResult& a1 = regs[fi.a1];
+               const int n = std::max(1, std::min(4, (int)std::max(fi.swz[0], fi.swz[1])));
+               double sum = 0.0;
+               for (int l = 0; l < n; ++l) { const double d = a0.v[l] - a1.v[l]; sum += d * d; }
+               dst.lanes = 1;
+               dst.v[0] = std::sqrt(sum);
+               return;
+            }
+            case ElemBuiltin::Dot:
+            {
+               const VectorResult& a0 = regs[fi.a0];
+               const VectorResult& a1 = regs[fi.a1];
+               const int n = std::max(1, std::min(4, (int)std::max(fi.swz[0], fi.swz[1])));
+               double sum = 0.0;
+               for (int l = 0; l < n; ++l) sum += a0.v[l] * a1.v[l];
+               dst.lanes = 1;
+               dst.v[0] = sum;
+               return;
+            }
+            case ElemBuiltin::Cross:
+            {
+               const VectorResult& a0 = regs[fi.a0];
+               const VectorResult& a1 = regs[fi.a1];
+               dst.lanes = 3;
+               dst.v[0] = a0.v[1] * a1.v[2] - a0.v[2] * a1.v[1];
+               dst.v[1] = a0.v[2] * a1.v[0] - a0.v[0] * a1.v[2];
+               dst.v[2] = a0.v[0] * a1.v[1] - a0.v[1] * a1.v[0];
+               return;
+            }
+            case ElemBuiltin::Tan:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::tan(lane(0, l));
+               return;
+            case ElemBuiltin::Tanh:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::tanh(lane(0, l));
+               return;
+            case ElemBuiltin::Floor:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::floor(lane(0, l));
+               return;
+            case ElemBuiltin::Ceil:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::ceil(lane(0, l));
+               return;
+            case ElemBuiltin::Round:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = std::floor(lane(0, l) + 0.5);
+               return;
+            case ElemBuiltin::Sign:
+               for (int l = 0; l < lanes; ++l)
+               {
+                  const double x = lane(0, l);
+                  dst.v[l] = (x > 0.0) ? 1.0 : ((x < 0.0) ? -1.0 : 0.0);
+               }
+               return;
+            case ElemBuiltin::Exp:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Exp(lane(0, l));
+               return;
+            case ElemBuiltin::Sqrt:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Sqrt(lane(0, l));
+               return;
+            case ElemBuiltin::Log:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Log(lane(0, l));
+               return;
+            case ElemBuiltin::Pow:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Pow(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Mod:
+            case ElemBuiltin::Fmod:
+               for (int l = 0; l < lanes; ++l)
+               {
+                  const double d = lane(1, l);
+                  dst.v[l] = (d != 0.0) ? std::fmod(lane(0, l), d) : 0.0;
+               }
+               return;
+            case ElemBuiltin::Fract:
+               for (int l = 0; l < lanes; ++l)
+               {
+                  const double x = lane(0, l);
+                  dst.v[l] = x - std::floor(x);
+               }
+               return;
+            case ElemBuiltin::Atan2:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = Rule::Atan2(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Rand:
+            case ElemBuiltin::Sh:
+            {
+               double rMin = 0.0, rMax = 1.0, rSpeed = 1.0, rSeed = 0.0;
+               if (fi.argCount == 1) rSpeed = regs[fi.a0].v[0];
+               else if (fi.argCount >= 2)
+               {
+                  rMin = regs[fi.a0].v[0];
+                  rMax = regs[fi.a1].v[0];
+                  if (fi.argCount >= 3) rSpeed = regs[fi.a2].v[0];
+                  if (fi.argCount >= 4) rSeed = regs[fi.a3].v[0];
+               }
+               const double v = (b == ElemBuiltin::Sh) ? Sh(rMin, rMax, rSpeed, rSeed, env.t)
+                                                       : Rand(rMin, rMax, rSpeed, rSeed, env.t);
+               for (int l = 0; l < lanes; ++l) dst.v[l] = v;
+               return;
+            }
+            case ElemBuiltin::Noise3:
+            case ElemBuiltin::Noise4:
+            case ElemBuiltin::Fbm:
+            case ElemBuiltin::Voronoi3:
+            case ElemBuiltin::Wave:
+            case ElemBuiltin::Brick:
+            case ElemBuiltin::Checker:
+            case ElemBuiltin::Gradient:
+            case ElemBuiltin::White:
+            {
+               double flat[8] = { 0 }, res[3] = { 0, 0, 0 };
+               int n = 0;
+               for (int a = 0; a < fi.argCount; ++a)
+                  for (int l = 0; l < std::max((int)fi.swz[a], 1) && n < 8; ++l)
+                     flat[n++] = regs[argR[a]].v[l];
+               if (noiseName) EvalNoiseBuiltin(*noiseName, flat, n, res);
+               for (int l = 0; l < lanes && l < 3; ++l) dst.v[l] = res[l];
+               return;
+            }
+            case ElemBuiltin::PhaseBend:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Bend, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhasePinch:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Pinch, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseMirror:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Mirror, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseSkew:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Skew, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseFormant:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Formant, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::None:
+               for (int l = 0; l < lanes; ++l) dst.v[l] = 0.0;
+               return;
+         }
+      }
+
+      // Run a compiled FastInst stream over elements [startIdx, count).
+      void ExecuteFastScalarRange(const std::vector<FastInst>& fastCode,
+                                  const std::vector<ConstantVector>& consts,
+                                  const std::vector<FastBind>& binds,
+                                  const std::vector<const std::string*>& noiseNames,
+                                  VectorResult* __restrict regs,
+                                  const ExecutionEnv& env,
+                                  const ElementExecContext& ctx,
+                                  size_t startIdx,
+                                  size_t count)
+      {
+         const FastInst* __restrict codePtr = fastCode.data();
+         const size_t codeSize = fastCode.size();
+         const ConstantVector* __restrict constPtr = consts.data();
+         const FastBind* __restrict bindPtr = binds.data();
+
+         float* __restrict px = ctx.px;
+         float* __restrict py = ctx.py;
+         float* __restrict pz = ctx.pz;
+         float* __restrict nx = ctx.nx;
+         float* __restrict ny = ctx.ny;
+         float* __restrict nz = ctx.nz;
+         float* __restrict u = ctx.u;
+         float* __restrict v = ctx.v;
+         float* __restrict cr = ctx.cr;
+         float* __restrict cg = ctx.cg;
+         float* __restrict cb = ctx.cb;
+
+         for (size_t ei = startIdx; ei < count; ++ei)
+         {
+            size_t pc = 0;
+            while (pc < codeSize)
+            {
+               const FastInst& fi = codePtr[pc];
+               switch (fi.op)
+               {
+                  case FastOp::Return:
+                     pc = codeSize;
+                     continue;
+
+                  case FastOp::LoadConst:
+                  {
+                     const ConstantVector& cv = constPtr[fi.a0];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = cv.lanes;
+                     d.v[0] = cv.v[0]; d.v[1] = cv.v[1]; d.v[2] = cv.v[2]; d.v[3] = cv.v[3];
+                     break;
+                  }
+
+                  case FastOp::LoadP:
+                  {
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = 3;
+                     d.v[0] = px[ei]; d.v[1] = py[ei]; d.v[2] = pz[ei];
+                     break;
+                  }
+                  case FastOp::LoadN:
+                  {
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = 3;
+                     d.v[0] = nx[ei]; d.v[1] = ny[ei]; d.v[2] = nz[ei];
+                     break;
+                  }
+                  case FastOp::LoadUv:
+                  {
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = 2;
+                     d.v[0] = u[ei]; d.v[1] = v[ei];
+                     break;
+                  }
+                  case FastOp::LoadCd:
+                  {
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = 3;
+                     d.v[0] = cr[ei]; d.v[1] = cg[ei]; d.v[2] = cb[ei];
+                     break;
+                  }
+                  case FastOp::LoadIndex:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = (double)ei;
+                     break;
+                  case FastOp::LoadCount:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = (double)count;
+                     break;
+
+                  case FastOp::LoadRawElem:
+                  {
+                     const FastBind& b = bindPtr[fi.a0];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = b.lanes;
+                     if (b.allFullCount)
+                     {
+                        for (int l = 0; l < b.lanes; ++l)
+                           d.v[l] = (double)b.rPtr[l][ei];
+                     }
+                     else
+                     {
+                        for (int l = 0; l < b.lanes; ++l)
+                           d.v[l] = (b.rPtr[l] && ei < b.size[l]) ? (double)b.rPtr[l][ei] : 0.0;
+                     }
+                     break;
+                  }
+
+                  case FastOp::LoadNeighbourRaw:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     long long k = (long long)std::llround(regs[fi.a0].v[0]);
+                     if (k < 0) k = 0;
+                     if ((size_t)k >= count) k = (long long)count - 1;
+                     const size_t uk = (size_t)k;
+                     if (b.allFullCount)
+                     {
+                        for (int l = 0; l < fi.lanes; ++l)
+                           d.v[l] = (double)b.rPtr[l][uk];
+                     }
+                     else
+                     {
+                        for (int l = 0; l < fi.lanes; ++l)
+                           d.v[l] = (b.rPtr[l] && uk < b.size[l]) ? (double)b.rPtr[l][uk] : 0.0;
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreP:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const double v0 = s.v[0];
+                     const double v1 = (fi.l0 == 1) ? v0 : s.v[1];
+                     const double v2 = (fi.l0 == 1) ? v0 : s.v[2];
+                     ApplyCompound(px[ei], cop, v0);
+                     ApplyCompound(py[ei], cop, v1);
+                     ApplyCompound(pz[ei], cop, v2);
+                     break;
+                  }
+                  case FastOp::StoreN:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const double v0 = s.v[0];
+                     const double v1 = (fi.l0 == 1) ? v0 : s.v[1];
+                     const double v2 = (fi.l0 == 1) ? v0 : s.v[2];
+                     ApplyCompound(nx[ei], cop, v0);
+                     ApplyCompound(ny[ei], cop, v1);
+                     ApplyCompound(nz[ei], cop, v2);
+                     break;
+                  }
+                  case FastOp::StoreUv:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const double v0 = s.v[0];
+                     const double v1 = (fi.l0 == 1) ? v0 : s.v[1];
+                     ApplyCompound(u[ei], cop, v0);
+                     ApplyCompound(v[ei], cop, v1);
+                     break;
+                  }
+                  case FastOp::StoreCd:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const double v0 = s.v[0];
+                     const double v1 = (fi.l0 == 1) ? v0 : s.v[1];
+                     const double v2 = (fi.l0 == 1) ? v0 : s.v[2];
+                     ApplyCompound(cr[ei], cop, v0);
+                     ApplyCompound(cg[ei], cop, v1);
+                     ApplyCompound(cb[ei], cop, v2);
+                     break;
+                  }
+
+                  case FastOp::StorePComp:
+                  case FastOp::StoreNComp:
+                  case FastOp::StoreUvComp:
+                  case FastOp::StoreCdComp:
+                  {
+                     float* comps[3] = { nullptr, nullptr, nullptr };
+                     if (fi.op == FastOp::StorePComp) { comps[0] = &px[ei]; comps[1] = &py[ei]; comps[2] = &pz[ei]; }
+                     else if (fi.op == FastOp::StoreNComp) { comps[0] = &nx[ei]; comps[1] = &ny[ei]; comps[2] = &nz[ei]; }
+                     else if (fi.op == FastOp::StoreUvComp) { comps[0] = &u[ei]; comps[1] = &v[ei]; }
+                     else { comps[0] = &cr[ei]; comps[1] = &cg[ei]; comps[2] = &cb[ei]; }
+
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int sc = fi.argCount;
+                     for (int k = 0; k < sc; ++k)
+                     {
+                        int idx = fi.swz[k];
+                        if (idx <= 2 && comps[idx])
+                           ApplyCompound(*comps[idx], cop, (sc == 1) ? s.v[0] : s.v[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreRawElem:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int n = b.lanes;
+                     const bool bcast = (n == 1 || fi.l0 == 1 || s.lanes == 1);
+                     if (b.allFullCount)
+                     {
+                        for (int k = 0; k < n; ++k)
+                           ApplyCompound(b.wPtr[k][ei], cop, bcast ? s.v[0] : s.v[k]);
+                     }
+                     else
+                     {
+                        for (int k = 0; k < n; ++k)
+                           if (b.wPtr[k] && ei < b.size[k])
+                              ApplyCompound(b.wPtr[k][ei], cop, bcast ? s.v[0] : s.v[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreRawElemComp:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int sc = fi.argCount;
+                     for (int k = 0; k < sc; ++k)
+                     {
+                        const int slot = fi.swz[k];
+                        if (slot < 4 && b.wPtr[slot] && ei < b.size[slot])
+                           ApplyCompound(b.wPtr[slot][ei], cop, (sc == 1) ? s.v[0] : s.v[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreRawFrame:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int n = b.lanes;
+                     const bool bcast = (n == 1 || fi.l0 == 1);
+                     for (int k = 0; k < n; ++k)
+                        if (b.wPtr[k]) ApplyCompound(*b.wPtr[k], cop, bcast ? s.v[0] : s.v[k]);
+                     break;
+                  }
+
+                  case FastOp::StoreRawFrameComp:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const VectorResult& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int sc = fi.argCount;
+                     for (int k = 0; k < sc; ++k)
+                     {
+                        const int slot = fi.swz[k];
+                        if (slot < 4 && b.wPtr[slot])
+                           ApplyCompound(*b.wPtr[slot], cop, (sc == 1) ? s.v[0] : s.v[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::Add1:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = regs[fi.a0].v[0] + regs[fi.a1].v[0];
+                     break;
+                  case FastOp::Sub1:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = regs[fi.a0].v[0] - regs[fi.a1].v[0];
+                     break;
+                  case FastOp::Mul1:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = regs[fi.a0].v[0] * regs[fi.a1].v[0];
+                     break;
+                  case FastOp::Div1:
+                  {
+                     const double v2 = regs[fi.a1].v[0];
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = (v2 != 0.0) ? (regs[fi.a0].v[0] / v2) : 0.0;
+                     break;
+                  }
+
+                  case FastOp::AddN:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.v[l] = ((fi.l0 == 1) ? r1.v[0] : r1.v[l]) + ((fi.l1 == 1) ? r2.v[0] : r2.v[l]);
+                     break;
+                  }
+                  case FastOp::SubN:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.v[l] = ((fi.l0 == 1) ? r1.v[0] : r1.v[l]) - ((fi.l1 == 1) ? r2.v[0] : r2.v[l]);
+                     break;
+                  }
+                  case FastOp::MulN:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.v[l] = ((fi.l0 == 1) ? r1.v[0] : r1.v[l]) * ((fi.l1 == 1) ? r2.v[0] : r2.v[l]);
+                     break;
+                  }
+                  case FastOp::DivN:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                     {
+                        const double v2 = (fi.l1 == 1) ? r2.v[0] : r2.v[l];
+                        d.v[l] = (v2 != 0.0) ? (((fi.l0 == 1) ? r1.v[0] : r1.v[l]) / v2) : 0.0;
+                     }
+                     break;
+                  }
+                  case FastOp::Mod:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                     {
+                        const double v2 = (fi.l1 == 1) ? r2.v[0] : r2.v[l];
+                        d.v[l] = (v2 != 0.0) ? std::fmod((fi.l0 == 1) ? r1.v[0] : r1.v[l], v2) : 0.0;
+                     }
+                     break;
+                  }
+                  case FastOp::Pow:
+                  {
+                     const VectorResult& r1 = regs[fi.a0];
+                     const VectorResult& r2 = regs[fi.a1];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.v[l] = Rule::Pow((fi.l0 == 1) ? r1.v[0] : r1.v[l], (fi.l1 == 1) ? r2.v[0] : r2.v[l]);
+                     break;
+                  }
+
+                  case FastOp::Less:         regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] <  regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::LessEqual:    regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] <= regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::Greater:      regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] >  regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::GreaterEqual: regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] >= regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::Equal:        regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] == regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::NotEqual:     regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] != regs[fi.a1].v[0]) ? 1.0 : 0.0; break;
+                  case FastOp::LogicalAnd:   regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] != 0.0 && regs[fi.a1].v[0] != 0.0) ? 1.0 : 0.0; break;
+                  case FastOp::LogicalOr:    regs[fi.dst].lanes = 1; regs[fi.dst].v[0] = (regs[fi.a0].v[0] != 0.0 || regs[fi.a1].v[0] != 0.0) ? 1.0 : 0.0; break;
+
+                  case FastOp::Neg:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     for (int l = 0; l < fi.lanes; ++l) d.v[l] = -s.v[l];
+                     break;
+                  }
+                  case FastOp::Not:
+                     regs[fi.dst].lanes = 1;
+                     regs[fi.dst].v[0] = (regs[fi.a0].v[0] == 0.0) ? 1.0 : 0.0;
+                     break;
+
+                  case FastOp::Swizzle:
+                  {
+                     const VectorResult& s = regs[fi.a0];
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     if (fi.lanes == 1) { d.v[0] = s.v[fi.swz[0]]; }
+                     else
+                     {
+                        double tmp[4];
+                        for (int l = 0; l < fi.lanes; ++l) tmp[l] = s.v[fi.swz[l]];
+                        for (int l = 0; l < fi.lanes; ++l) d.v[l] = tmp[l];
+                     }
+                     break;
+                  }
+
+                  case FastOp::VecCtor:
+                  {
+                     VectorResult& d = regs[fi.dst];
+                     d.lanes = fi.lanes;
+                     if (fi.argCount == 1 && fi.swz[0] == 1)
+                     {
+                        const double s = regs[fi.a0].v[0];
+                        for (int l = 0; l < fi.lanes; ++l) d.v[l] = s;
+                     }
+                     else
+                     {
+                        const uint16_t argR[4] = { fi.a0, fi.a1, fi.a2, fi.a3 };
+                        double tmp[4] = { 0.0, 0.0, 0.0, 0.0 };
+                        int outIdx = 0;
+                        for (int a = 0; a < fi.argCount; ++a)
+                        {
+                           const VectorResult& arg = regs[argR[a]];
+                           for (int l = 0; l < fi.swz[a] && outIdx < fi.lanes; ++l)
+                              tmp[outIdx++] = arg.v[l];
+                        }
+                        for (int l = 0; l < fi.lanes; ++l) d.v[l] = tmp[l];
+                     }
+                     break;
+                  }
+
+                  case FastOp::CallBuiltin:
+                     EvalFastBuiltin(fi, regs, env, (fi.l0 < noiseNames.size()) ? noiseNames[fi.l0] : nullptr);
+                     break;
+
+                  case FastOp::JumpIfFalse:
+                     if (regs[fi.a0].v[0] == 0.0) { pc = fi.a1; continue; }
+                     break;
+                  case FastOp::Jump:
+                     pc = fi.a1;
+                     continue;
+               }
+               pc++;
+            }
+         }
+      }
+   }
+
    bool ElementVM::RunPrologue(const ElementProgram& prog, size_t count, const ExecutionEnv& env, std::string& outError)
    {
       outError.clear();
@@ -2868,26 +3621,534 @@ namespace Field
          elemCtx.cg = store.Cg().data();
          elemCtx.cb = store.Cb().data();
 
-         // Per-instruction resolution cache for this cook's loop loads. An environment scalar is
-         // only cached when no loop instruction can write a frame variable of that name.
-         mLoadBinds.assign(prog.loop.code.size(), ElementLoadBind {});
-         elemCtx.binds = mLoadBinds.data();
-         elemCtx.bindEnvScalars = true;
-         for (const ElemInstruction& li : prog.loop.code)
-            if (li.op == ElemOpcode::OpStoreFrameVar)
-            {
-               elemCtx.bindEnvScalars = false;
-               break;
-            }
-
-         for (size_t elemIdx = 0; elemIdx < count; ++elemIdx)
+         // Phase 3: Lower prog.loop into a compact 20-byte POD FastInst stream once per cook,
+         // resolving all per-cook store/state/neighbour pointers and hoisting single-def loop-invariant
+         // loads (constants, count, params, env scalars, frame vars, frame cells) out of the loop.
+         bool canUseFast = (prog.loop.numRegisters < 65535 && !prog.loop.code.empty());
+         if (canUseFast)
          {
-            prog.elementEvalCount++;
-            elemCtx.index = elemIdx;
+            for (const ElemInstruction& li : prog.loop.code)
+            {
+               if (li.op == ElemOpcode::OpStoreFrameVar ||
+                   li.op == ElemOpcode::OpReduceElementAttrib ||
+                   li.argRegs.size() > 4)
+               {
+                  canUseFast = false;
+                  break;
+               }
+            }
+         }
 
-            bool ranAnInstruction = false;
-            if (!ExecuteBlock(prog.loop, mLoopRegisters, env, elemCtx, ranAnInstruction, outError))
-               return false;
+         if (canUseFast)
+         {
+            const auto& code = prog.loop.code;
+            std::vector<ConstantVector> consts = prog.loop.constants;
+            const size_t nInst = code.size();
+            const int nRegs = std::max(1, prog.loop.numRegisters);
+
+            // Count how many instructions write each register so we only hoist
+            // single-def invariant registers (safe even across branches and loops).
+            std::vector<int> defCount(nRegs, 0);
+            for (const ElemInstruction& li : code)
+               if (InstWritesDst(li.op) && li.dst >= 0 && li.dst < nRegs)
+                  defCount[li.dst]++;
+
+            std::vector<FastInst> fastCode;
+            fastCode.reserve(nInst);
+            std::vector<FastBind> fastBinds;
+            std::vector<const std::string*> noiseNames;
+            std::vector<int> oldToNew(nInst + 1, 0);
+
+            for (size_t pc = 0; pc < nInst; ++pc)
+            {
+               oldToNew[pc] = (int)fastCode.size();
+               const ElemInstruction& inst = code[pc];
+               const bool singleDef = (InstWritesDst(inst.op) && inst.dst >= 0 && inst.dst < nRegs && defCount[inst.dst] == 1);
+
+               switch (inst.op)
+               {
+                  case ElemOpcode::OpReturn:
+                  {
+                     FastInst fi;
+                     fi.op = FastOp::Return;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpLoadConst:
+                  {
+                     if (singleDef)
+                     {
+                        const ConstantVector& cv = consts[inst.src1];
+                        VectorResult& d = mLoopRegisters[inst.dst];
+                        d.lanes = cv.lanes;
+                        for (int l = 0; l < cv.lanes; ++l) d.v[l] = cv.v[l];
+                        break; // hoisted out of element loop!
+                     }
+                     FastInst fi;
+                     fi.op = FastOp::LoadConst;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpLoadCount:
+                  {
+                     if (singleDef)
+                     {
+                        mLoopRegisters[inst.dst].lanes = 1;
+                        mLoopRegisters[inst.dst].v[0] = (double)count;
+                        break; // hoisted!
+                     }
+                     FastInst fi;
+                     fi.op = FastOp::LoadCount;
+                     fi.dst = (uint16_t)inst.dst;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpLoadP:
+                  case ElemOpcode::OpLoadN:
+                  case ElemOpcode::OpLoadUv:
+                  case ElemOpcode::OpLoadCd:
+                  case ElemOpcode::OpLoadIndex:
+                  {
+                     FastInst fi;
+                     if (inst.op == ElemOpcode::OpLoadP) fi.op = FastOp::LoadP;
+                     else if (inst.op == ElemOpcode::OpLoadN) fi.op = FastOp::LoadN;
+                     else if (inst.op == ElemOpcode::OpLoadUv) fi.op = FastOp::LoadUv;
+                     else if (inst.op == ElemOpcode::OpLoadCd) fi.op = FastOp::LoadCd;
+                     else fi.op = FastOp::LoadIndex;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpLoadVar:
+                  case ElemOpcode::OpLoadAttrib:
+                  case ElemOpcode::OpLoadState:
+                  case ElemOpcode::OpLoadFrameVar:
+                  {
+                     // Resolve name ONCE per cook
+                     bool resolvedInvariant = false;
+                     VectorResult invVal;
+
+                     if (env.state && env.state->HasCell(inst.stringData))
+                     {
+                        const auto* cell = env.state->FindCell(inst.stringData);
+                        if (cell)
+                        {
+                           if (cell->domain == Domain::Element)
+                           {
+                              FastBind b;
+                              b.lanes = cell->lanes;
+                              b.allFullCount = true;
+                              for (int l = 0; l < cell->lanes && l < 4; ++l)
+                              {
+                                 auto* lv = env.state->GetElementLane((size_t)(cell->slotOffset + l));
+                                 b.rPtr[l] = lv ? lv->data() : nullptr;
+                                 b.size[l] = lv ? lv->size() : 0;
+                                 if (!b.rPtr[l] || b.size[l] < count) b.allFullCount = false;
+                              }
+                              uint16_t bindIdx = (uint16_t)fastBinds.size();
+                              fastBinds.push_back(b);
+                              FastInst fi;
+                              fi.op = FastOp::LoadRawElem;
+                              fi.dst = (uint16_t)inst.dst;
+                              fi.a0 = bindIdx;
+                              fi.lanes = (uint8_t)cell->lanes;
+                              fastCode.push_back(fi);
+                              break;
+                           }
+                           else
+                           {
+                              invVal.lanes = cell->lanes;
+                              for (int l = 0; l < cell->lanes && l < 4; ++l)
+                              {
+                                 const float* fVal = env.state->GetFrameValue((size_t)(cell->slotOffset + l));
+                                 invVal.v[l] = fVal ? (double)*fVal : 0.0;
+                              }
+                              resolvedInvariant = true;
+                           }
+                        }
+                     }
+                     else if (store.HasAttrib(inst.stringData))
+                     {
+                        FastBind b;
+                        b.lanes = inst.lanes;
+                        b.allFullCount = true;
+                        for (int l = 0; l < inst.lanes && l < 4; ++l)
+                        {
+                           const auto* lv = store.GetAttribLane(inst.stringData, l);
+                           b.rPtr[l] = lv ? lv->data() : nullptr;
+                           b.size[l] = lv ? lv->size() : 0;
+                           if (!b.rPtr[l] || b.size[l] < count) b.allFullCount = false;
+                        }
+                        uint16_t bindIdx = (uint16_t)fastBinds.size();
+                        fastBinds.push_back(b);
+                        FastInst fi;
+                        fi.op = FastOp::LoadRawElem;
+                        fi.dst = (uint16_t)inst.dst;
+                        fi.a0 = bindIdx;
+                        fi.lanes = (uint8_t)inst.lanes;
+                        fastCode.push_back(fi);
+                        break;
+                     }
+                     else
+                     {
+                        auto it = mFrameVars.find(inst.stringData);
+                        if (it != mFrameVars.end())
+                        {
+                           invVal = it->second;
+                           resolvedInvariant = true;
+                        }
+                        else
+                        {
+                           double val = 0.0;
+                           LoadEnvScalar(inst.stringData, env, count, val);
+                           invVal.lanes = 1;
+                           invVal.v[0] = val;
+                           resolvedInvariant = true;
+                        }
+                     }
+
+                     if (resolvedInvariant)
+                     {
+                        if (singleDef)
+                        {
+                           mLoopRegisters[inst.dst] = invVal;
+                           break; // hoisted out of element loop!
+                        }
+                        ConstantVector cv;
+                        cv.lanes = invVal.lanes;
+                        for (int l = 0; l < 4; ++l) cv.v[l] = invVal.v[l];
+                        uint16_t cIdx = (uint16_t)consts.size();
+                        consts.push_back(cv);
+                        FastInst fi;
+                        fi.op = FastOp::LoadConst;
+                        fi.dst = (uint16_t)inst.dst;
+                        fi.a0 = cIdx;
+                        fi.lanes = (uint8_t)invVal.lanes;
+                        fastCode.push_back(fi);
+                     }
+                     break;
+                  }
+                  case ElemOpcode::OpLoadNeighbour:
+                  {
+                     FastBind b;
+                     b.lanes = inst.lanes;
+                     b.allFullCount = true;
+                     auto snap = mNeighbourSnapshot.find(inst.stringData);
+                     for (int l = 0; l < inst.lanes && l < 4; ++l)
+                     {
+                        if (snap != mNeighbourSnapshot.end() && l < (int)snap->second.size())
+                        {
+                           b.rPtr[l] = snap->second[l].data();
+                           b.size[l] = snap->second[l].size();
+                        }
+                        if (!b.rPtr[l] || b.size[l] < count) b.allFullCount = false;
+                     }
+                     uint16_t bindIdx = (uint16_t)fastBinds.size();
+                     fastBinds.push_back(b);
+                     FastInst fi;
+                     fi.op = FastOp::LoadNeighbourRaw;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.a1 = bindIdx;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpStoreP:
+                  case ElemOpcode::OpStoreN:
+                  case ElemOpcode::OpStoreUv:
+                  case ElemOpcode::OpStoreCd:
+                  {
+                     FastInst fi;
+                     if (inst.op == ElemOpcode::OpStoreP) fi.op = FastOp::StoreP;
+                     else if (inst.op == ElemOpcode::OpStoreN) fi.op = FastOp::StoreN;
+                     else if (inst.op == ElemOpcode::OpStoreUv) fi.op = FastOp::StoreUv;
+                     else fi.op = FastOp::StoreCd;
+                     fi.sub = (uint8_t)inst.compoundOp;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.l0 = (uint8_t)inst.src1Lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpStorePComp:
+                  case ElemOpcode::OpStoreNComp:
+                  case ElemOpcode::OpStoreUvComp:
+                  case ElemOpcode::OpStoreCdComp:
+                  {
+                     FastInst fi;
+                     if (inst.op == ElemOpcode::OpStorePComp) fi.op = FastOp::StorePComp;
+                     else if (inst.op == ElemOpcode::OpStoreNComp) fi.op = FastOp::StoreNComp;
+                     else if (inst.op == ElemOpcode::OpStoreUvComp) fi.op = FastOp::StoreUvComp;
+                     else fi.op = FastOp::StoreCdComp;
+                     fi.sub = (uint8_t)inst.compoundOp;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.argCount = (uint8_t)inst.swizzleCount;
+                     for (int k = 0; k < 4; ++k) fi.swz[k] = inst.swizzleIndices[k];
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpStoreAttrib:
+                  case ElemOpcode::OpStoreAttribComp:
+                  case ElemOpcode::OpStoreState:
+                  case ElemOpcode::OpStoreStateComp:
+                  {
+                     const bool isComp = (inst.op == ElemOpcode::OpStoreAttribComp ||
+                                          inst.op == ElemOpcode::OpStoreStateComp);
+                     const bool isState = (inst.op == ElemOpcode::OpStoreState ||
+                                           inst.op == ElemOpcode::OpStoreStateComp);
+                     std::string name = inst.stringData;
+                     ElemCompoundOp cop = inst.compoundOp;
+                     if (!isState)
+                     {
+                        size_t colon = inst.stringData.find(':');
+                        if (colon != std::string::npos)
+                        {
+                           name = inst.stringData.substr(0, colon);
+                           if (cop == ElemCompoundOp::Assign && colon + 1 < inst.stringData.size())
+                              cop = ResolveCompoundOp(inst.stringData.substr(colon + 1));
+                        }
+                     }
+
+                     if (env.state && env.state->HasCell(name))
+                     {
+                        const auto* cell = env.state->FindCell(name);
+                        if (cell)
+                        {
+                           FastBind b;
+                           b.lanes = cell->lanes;
+                           b.allFullCount = true;
+                           for (int l = 0; l < cell->lanes && l < 4; ++l)
+                           {
+                              if (cell->domain == Domain::Element)
+                              {
+                                 auto* lv = env.state->GetElementLane((size_t)(cell->slotOffset + l));
+                                 b.wPtr[l] = lv ? lv->data() : nullptr;
+                                 b.size[l] = lv ? lv->size() : 0;
+                                 if (!b.wPtr[l] || b.size[l] < count) b.allFullCount = false;
+                              }
+                              else
+                              {
+                                 b.wPtr[l] = env.state->GetFrameValue((size_t)(cell->slotOffset + l));
+                                 b.size[l] = b.wPtr[l] ? 1 : 0;
+                              }
+                           }
+                           uint16_t bindIdx = (uint16_t)fastBinds.size();
+                           fastBinds.push_back(b);
+                           FastInst fi;
+                           if (cell->domain == Domain::Element)
+                              fi.op = isComp ? FastOp::StoreRawElemComp : FastOp::StoreRawElem;
+                           else
+                              fi.op = isComp ? FastOp::StoreRawFrameComp : FastOp::StoreRawFrame;
+                           fi.sub = (uint8_t)cop;
+                           fi.a0 = (uint16_t)inst.src1;
+                           fi.a1 = bindIdx;
+                           fi.l0 = (uint8_t)inst.src1Lanes;
+                           fi.argCount = (uint8_t)inst.swizzleCount;
+                           for (int k = 0; k < 4; ++k) fi.swz[k] = inst.swizzleIndices[k];
+                           fastCode.push_back(fi);
+                        }
+                     }
+                     else if (store.HasAttrib(name))
+                     {
+                        FastBind b;
+                        b.lanes = inst.lanes;
+                        b.allFullCount = true;
+                        for (int l = 0; l < 4; ++l)
+                        {
+                           auto* lv = store.GetAttribLane(name, l);
+                           b.wPtr[l] = lv ? lv->data() : nullptr;
+                           b.size[l] = lv ? lv->size() : 0;
+                           if (l < inst.lanes && (!b.wPtr[l] || b.size[l] < count)) b.allFullCount = false;
+                        }
+                        uint16_t bindIdx = (uint16_t)fastBinds.size();
+                        fastBinds.push_back(b);
+                        FastInst fi;
+                        fi.op = isComp ? FastOp::StoreRawElemComp : FastOp::StoreRawElem;
+                        fi.sub = (uint8_t)cop;
+                        fi.a0 = (uint16_t)inst.src1;
+                        fi.a1 = bindIdx;
+                        fi.l0 = (uint8_t)inst.lanes; // StoreAttrib checks s.lanes at runtime
+                        fi.argCount = (uint8_t)inst.swizzleCount;
+                        for (int k = 0; k < 4; ++k) fi.swz[k] = inst.swizzleIndices[k];
+                        fastCode.push_back(fi);
+                     }
+                     break;
+                  }
+                  case ElemOpcode::OpAdd:
+                  case ElemOpcode::OpSub:
+                  case ElemOpcode::OpMul:
+                  case ElemOpcode::OpDiv:
+                  case ElemOpcode::OpMod:
+                  case ElemOpcode::OpPow:
+                  {
+                     FastInst fi;
+                     if (inst.lanes == 1 && inst.op == ElemOpcode::OpAdd) fi.op = FastOp::Add1;
+                     else if (inst.lanes == 1 && inst.op == ElemOpcode::OpSub) fi.op = FastOp::Sub1;
+                     else if (inst.lanes == 1 && inst.op == ElemOpcode::OpMul) fi.op = FastOp::Mul1;
+                     else if (inst.lanes == 1 && inst.op == ElemOpcode::OpDiv) fi.op = FastOp::Div1;
+                     else if (inst.op == ElemOpcode::OpAdd) fi.op = FastOp::AddN;
+                     else if (inst.op == ElemOpcode::OpSub) fi.op = FastOp::SubN;
+                     else if (inst.op == ElemOpcode::OpMul) fi.op = FastOp::MulN;
+                     else if (inst.op == ElemOpcode::OpDiv) fi.op = FastOp::DivN;
+                     else if (inst.op == ElemOpcode::OpMod) fi.op = FastOp::Mod;
+                     else fi.op = FastOp::Pow;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.a1 = (uint16_t)inst.src2;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fi.l0 = (uint8_t)inst.src1Lanes;
+                     fi.l1 = (uint8_t)inst.src2Lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpLess:
+                  case ElemOpcode::OpLessEqual:
+                  case ElemOpcode::OpGreater:
+                  case ElemOpcode::OpGreaterEqual:
+                  case ElemOpcode::OpEqual:
+                  case ElemOpcode::OpNotEqual:
+                  case ElemOpcode::OpLogicalAnd:
+                  case ElemOpcode::OpLogicalOr:
+                  {
+                     FastInst fi;
+                     if (inst.op == ElemOpcode::OpLess) fi.op = FastOp::Less;
+                     else if (inst.op == ElemOpcode::OpLessEqual) fi.op = FastOp::LessEqual;
+                     else if (inst.op == ElemOpcode::OpGreater) fi.op = FastOp::Greater;
+                     else if (inst.op == ElemOpcode::OpGreaterEqual) fi.op = FastOp::GreaterEqual;
+                     else if (inst.op == ElemOpcode::OpEqual) fi.op = FastOp::Equal;
+                     else if (inst.op == ElemOpcode::OpNotEqual) fi.op = FastOp::NotEqual;
+                     else if (inst.op == ElemOpcode::OpLogicalAnd) fi.op = FastOp::LogicalAnd;
+                     else fi.op = FastOp::LogicalOr;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.a1 = (uint16_t)inst.src2;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpNeg:
+                  case ElemOpcode::OpNot:
+                  {
+                     FastInst fi;
+                     fi.op = (inst.op == ElemOpcode::OpNeg) ? FastOp::Neg : FastOp::Not;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpSwizzle:
+                  {
+                     FastInst fi;
+                     fi.op = FastOp::Swizzle;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     for (int k = 0; k < 4; ++k) fi.swz[k] = inst.swizzleIndices[k];
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpVecCtor:
+                  {
+                     FastInst fi;
+                     fi.op = FastOp::VecCtor;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fi.argCount = (uint8_t)inst.argRegs.size();
+                     if (fi.argCount > 0) fi.a0 = (uint16_t)inst.argRegs[0];
+                     if (fi.argCount > 1) fi.a1 = (uint16_t)inst.argRegs[1];
+                     if (fi.argCount > 2) fi.a2 = (uint16_t)inst.argRegs[2];
+                     if (fi.argCount > 3) fi.a3 = (uint16_t)inst.argRegs[3];
+                     for (int k = 0; k < fi.argCount && k < 4; ++k)
+                        fi.swz[k] = (uint8_t)((size_t)k < inst.argLanes.size() ? inst.argLanes[k] : 1);
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpCallBuiltin:
+                  {
+                     FastInst fi;
+                     fi.op = FastOp::CallBuiltin;
+                     ElemBuiltin eb = (inst.builtin != ElemBuiltin::None) ? inst.builtin : ResolveElemBuiltin(inst.stringData);
+                     fi.sub = (uint8_t)eb;
+                     fi.dst = (uint16_t)inst.dst;
+                     fi.lanes = (uint8_t)inst.lanes;
+                     fi.argCount = (uint8_t)inst.argRegs.size();
+                     if (fi.argCount > 0) fi.a0 = (uint16_t)inst.argRegs[0];
+                     if (fi.argCount > 1) fi.a1 = (uint16_t)inst.argRegs[1];
+                     if (fi.argCount > 2) fi.a2 = (uint16_t)inst.argRegs[2];
+                     if (fi.argCount > 3) fi.a3 = (uint16_t)inst.argRegs[3];
+                     for (int k = 0; k < fi.argCount && k < 4; ++k)
+                        fi.swz[k] = (uint8_t)((size_t)k < inst.argLanes.size() ? inst.argLanes[k] : 1);
+                     if (eb >= ElemBuiltin::Noise3 && eb <= ElemBuiltin::White)
+                     {
+                        fi.l0 = (uint8_t)noiseNames.size();
+                        noiseNames.push_back(&inst.stringData);
+                     }
+                     else
+                     {
+                        fi.l0 = 255;
+                     }
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  case ElemOpcode::OpJumpIfFalse:
+                  case ElemOpcode::OpJump:
+                  {
+                     FastInst fi;
+                     fi.op = (inst.op == ElemOpcode::OpJumpIfFalse) ? FastOp::JumpIfFalse : FastOp::Jump;
+                     fi.a0 = (uint16_t)inst.src1;
+                     fi.a1 = (uint16_t)inst.jumpTarget; // remapped below
+                     fastCode.push_back(fi);
+                     break;
+                  }
+                  default:
+                     canUseFast = false;
+                     break;
+               }
+               if (!canUseFast) break;
+            }
+            oldToNew[nInst] = (int)fastCode.size();
+
+            if (canUseFast)
+            {
+               for (FastInst& fi : fastCode)
+               {
+                  if (fi.op == FastOp::Jump || fi.op == FastOp::JumpIfFalse)
+                     fi.a1 = (uint16_t)oldToNew[fi.a1];
+               }
+
+               prog.elementEvalCount += count;
+               ExecuteFastScalarRange(fastCode, consts, fastBinds, noiseNames,
+                                      mLoopRegisters.data(), env, elemCtx, 0, count);
+            }
+         }
+
+         if (!canUseFast)
+         {
+            // Per-instruction resolution cache for this cook's loop loads. An environment scalar is
+            // only cached when no loop instruction can write a frame variable of that name.
+            mLoadBinds.assign(prog.loop.code.size(), ElementLoadBind {});
+            elemCtx.binds = mLoadBinds.data();
+            elemCtx.bindEnvScalars = true;
+            for (const ElemInstruction& li : prog.loop.code)
+               if (li.op == ElemOpcode::OpStoreFrameVar)
+               {
+                  elemCtx.bindEnvScalars = false;
+                  break;
+               }
+
+            for (size_t elemIdx = 0; elemIdx < count; ++elemIdx)
+            {
+               prog.elementEvalCount++;
+               elemCtx.index = elemIdx;
+
+               bool ranAnInstruction = false;
+               if (!ExecuteBlock(prog.loop, mLoopRegisters, env, elemCtx, ranAnInstruction, outError))
+                  return false;
+            }
          }
       }
 
