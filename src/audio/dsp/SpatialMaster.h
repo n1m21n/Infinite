@@ -32,7 +32,6 @@ namespace SpatialMaster
             for (int c = 0; c < 4; c++)
             {
                mComb[e][c].assign((size_t)std::lround(kComb[e][c] * sr / 44100.0), 0.0f);
-               mCombPtr[e][c] = mComb[e][c].data();
                mCombLen[e][c] = (int)mComb[e][c].size();
                mCombPos[e][c] = 0;
                mCombLp[e][c] = 0.0f;
@@ -40,12 +39,10 @@ namespace SpatialMaster
             for (int a = 0; a < 2; a++)
             {
                mAp[e][a].assign((size_t)std::lround(kAp[e][a] * sr / 44100.0), 0.0f);
-               mApPtr[e][a] = mAp[e][a].data();
                mApLen[e][a] = (int)mAp[e][a].size();
                mApPos[e][a] = 0;
             }
          }
-         mErPtr = mEr.data();
          mErLen = (int)mEr.size();
          mErPos = 0;
          UpdateErTaps();
@@ -87,7 +84,7 @@ namespace SpatialMaster
          if (mWet <= 0.0f || mErLen <= 0)
             return;
          const int erLen = mErLen;
-         float* const erBuf = mErPtr;
+         float* const erBuf = mEr.data();
          const int erPos = mErPos;
          erBuf[erPos] = send;
          // Early reflections (ms): left/right alternating, decaying.
@@ -112,10 +109,10 @@ namespace SpatialMaster
          for (int e = 0; e < 2; e++)
          {
             int p0 = mCombPos[e][0], p1 = mCombPos[e][1], p2 = mCombPos[e][2], p3 = mCombPos[e][3];
-            float* const b0 = mCombPtr[e][0];
-            float* const b1 = mCombPtr[e][1];
-            float* const b2 = mCombPtr[e][2];
-            float* const b3 = mCombPtr[e][3];
+            float* const b0 = mComb[e][0].data();
+            float* const b1 = mComb[e][1].data();
+            float* const b2 = mComb[e][2].data();
+            float* const b3 = mComb[e][3].data();
             const float y0 = b0[p0], y1 = b1[p1], y2 = b2[p2], y3 = b3[p3];
             alignas(16) const float yArr[4] = { y0, y1, y2, y3 };
             const F4 y = F4::Load(yArr);
@@ -136,7 +133,7 @@ namespace SpatialMaster
             float acc = (y0 + y1) + (y2 + y3);
             for (int a = 0; a < 2; a++)
             {
-               float* const ab = mApPtr[e][a];
+               float* const ab = mAp[e][a].data();
                int p = mApPos[e][a];
                const float z = ab[p];
                const float ay = -acc + z;
@@ -162,13 +159,10 @@ namespace SpatialMaster
       double mSr = 48000.0;
       float mSize = 0.5f, mFeedback = 0.8f, mWet = 0.0f;
       std::vector<float> mEr;
-      float* mErPtr = nullptr;
       int mErLen = 0;
       int mErPos = 0;
       int mErTapDelay[6] = {};
       std::vector<float> mComb[2][4], mAp[2][2];
-      float* mCombPtr[2][4] = {};
-      float* mApPtr[2][2] = {};
       int mCombLen[2][4] = {}, mApLen[2][2] = {};
       int mCombPos[2][4] = {}, mApPos[2][2] = {};
       alignas(16) float mCombLp[2][4] = {};

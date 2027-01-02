@@ -290,16 +290,14 @@ public:
 
       if (allSettled)
       {
-         struct ActiveStage
+         struct StageSpec
          {
             int b, st;
             float b0, b1, b2, a1, a2;
             bool bypass;
          };
-         ActiveStage stages[kNumBands * kMaxStagesPerBand];
-         int numActive = 0;
-         int numBypass = 0;
-         ActiveStage bypassStages[kNumBands * kMaxStagesPerBand];
+         StageSpec stages[kNumBands * kMaxStagesPerBand];
+         int numStages = 0;
 
          for (int b = 0; b < kNumBands; b++)
          {
@@ -315,10 +313,7 @@ public:
                a1 = std::max(-limit, std::min(limit, a1));
 
                const bool isBypass = (b0 == 1.0f && b1 == 0.0f && b2 == 0.0f && a1 == 0.0f && a2 == 0.0f);
-               if (isBypass)
-                  bypassStages[numBypass++] = { b, st, b0, b1, b2, a1, a2, true };
-               else
-                  stages[numActive++] = { b, st, b0, b1, b2, a1, a2, false };
+               stages[numStages++] = { b, st, b0, b1, b2, a1, a2, isBypass };
             }
          }
 
@@ -326,20 +321,28 @@ public:
          {
             const float* src = in.channels[ch];
             float* dst = out.channels[ch];
+            bool wroteDst = false;
+            float last1 = src[n - 1] + 1.0e-20f;
+            float last2 = (n >= 2) ? (src[n - 2] + 1.0e-20f) : last1;
 
-            if (numActive == 0)
+            for (int k = 0; k < numStages; k++)
             {
-               for (int i = 0; i < n; i++)
-                  dst[i] = src[i] + 1.0e-20f;
-            }
-            else
-            {
-               // First active stage reads src + denormal guard; subsequent stages run in-place.
+               const StageSpec& sk = stages[k];
+               DspMath::Biquad& bq = mBiquad[sk.b][sk.st][ch];
+               if (sk.bypass)
                {
-                  const ActiveStage& s0 = stages[0];
-                  DspMath::Biquad& bq = mBiquad[s0.b][s0.st][ch];
-                  const float b0 = s0.b0, b1 = s0.b1, b2 = s0.b2, a1 = s0.a1, a2 = s0.a2;
-                  float x1 = bq.x1, x2 = bq.x2, y1 = bq.y1, y2 = bq.y2;
+                  // Exact-position history sync so re-enabling this band mid-audio is glitch-free.
+                  bq.b0 = 1.0f; bq.b1 = 0.0f; bq.b2 = 0.0f; bq.a1 = 0.0f; bq.a2 = 0.0f;
+                  bq.x2 = (n >= 2) ? last2 : bq.x1;
+                  bq.x1 = last1;
+                  bq.y2 = (n >= 2) ? last2 : bq.y1;
+                  bq.y1 = last1;
+                  continue;
+               }
+               const float b0 = sk.b0, b1 = sk.b1, b2 = sk.b2, a1 = sk.a1, a2 = sk.a2;
+               float x1 = bq.x1, x2 = bq.x2, y1 = bq.y1, y2 = bq.y2;
+               if (!wroteDst)
+               {
                   for (int i = 0; i < n; i++)
                   {
                      const float x = src[i] + 1.0e-20f;
@@ -348,15 +351,10 @@ public:
                      y2 = y1; y1 = y;
                      dst[i] = y;
                   }
-                  bq.b0 = b0; bq.b1 = b1; bq.b2 = b2; bq.a1 = a1; bq.a2 = a2;
-                  bq.x1 = x1; bq.x2 = x2; bq.y1 = y1; bq.y2 = y2;
+                  wroteDst = true;
                }
-               for (int k = 1; k < numActive; k++)
+               else
                {
-                  const ActiveStage& sk = stages[k];
-                  DspMath::Biquad& bq = mBiquad[sk.b][sk.st][ch];
-                  const float b0 = sk.b0, b1 = sk.b1, b2 = sk.b2, a1 = sk.a1, a2 = sk.a2;
-                  float x1 = bq.x1, x2 = bq.x2, y1 = bq.y1, y2 = bq.y2;
                   for (int i = 0; i < n; i++)
                   {
                      const float x = dst[i];
@@ -365,22 +363,17 @@ public:
                      y2 = y1; y1 = y;
                      dst[i] = y;
                   }
-                  bq.b0 = b0; bq.b1 = b1; bq.b2 = b2; bq.a1 = a1; bq.a2 = a2;
-                  bq.x1 = x1; bq.x2 = x2; bq.y1 = y1; bq.y2 = y2;
                }
+               bq.b0 = b0; bq.b1 = b1; bq.b2 = b2; bq.a1 = a1; bq.a2 = a2;
+               bq.x1 = x1; bq.x2 = x2; bq.y1 = y1; bq.y2 = y2;
+               last1 = y1;
+               last2 = y2;
             }
 
-            // Keep bypassed stages' coefficients synced and history fresh for seamless re-enable.
-            const float last1 = dst[n - 1];
-            const float last2 = (n >= 2) ? dst[n - 2] : last1;
-            for (int k = 0; k < numBypass; k++)
+            if (!wroteDst)
             {
-               DspMath::Biquad& bq = mBiquad[bypassStages[k].b][bypassStages[k].st][ch];
-               bq.b0 = 1.0f; bq.b1 = 0.0f; bq.b2 = 0.0f; bq.a1 = 0.0f; bq.a2 = 0.0f;
-               bq.x2 = (n >= 2) ? last2 : bq.x1;
-               bq.x1 = last1;
-               bq.y2 = (n >= 2) ? last2 : bq.y1;
-               bq.y1 = last1;
+               for (int i = 0; i < n; i++)
+                  dst[i] = src[i] + 1.0e-20f;
             }
          }
          return;
