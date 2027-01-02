@@ -20,20 +20,37 @@
 namespace LiveParts
 {
    // A window over everything. Pair with End() whatever it returns.
-   inline bool Begin()
+   // `beside`: room left on the right for the chat.
+   inline bool Begin(float beside = 0.0f)
    {
       const ImGuiViewport* view = ImGui::GetMainViewport();
       ImGui::SetNextWindowPos(view->Pos);
-      ImGui::SetNextWindowSize(view->Size);
+      ImGui::SetNextWindowSize(ImVec2(view->Size.x - beside, view->Size.y));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
       ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
       ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
       const bool open = ImGui::Begin("##livescreen", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
       ImGui::PopStyleVar(3);
-      if (open)
+      // Over the app, but under any menu opened from here or from the chat.
+      if (open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId))
          ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
       return open;
    }
+   // The chat's place, the full height on the right.
+   inline bool BeginBeside(float width)
+   {
+      const ImGuiViewport* view = ImGui::GetMainViewport();
+      ImGui::SetNextWindowPos(ImVec2(view->Pos.x + view->Size.x - width, view->Pos.y));
+      ImGui::SetNextWindowSize(ImVec2(width, view->Size.y));
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+      const bool open = ImGui::Begin("##livechat", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove);
+      ImGui::PopStyleVar(2);
+      if (open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId))
+         ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+      return open;
+   }
+   inline bool Escaped() { return !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
    inline void End() { ImGui::End(); }
 
    inline bool Dismissed() { return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
@@ -187,6 +204,84 @@ namespace LiveParts
    inline void Glyph(const UiLayout::Rect& r, const char* g, float alpha = 1.0f)
    {
       glyph::Draw(ImGui::GetWindowDrawList(), ImVec2(r.CenterX(), r.CenterY()), tok::icon_md, Ink(alpha), g);
+   }
+   // A level as a filled strip; past full it shows as clipping.
+   inline void LevelBar(const UiLayout::Rect& r, float level, bool clipped)
+   {
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      dl->AddRectFilled(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Surface::Ink(Surface::Tone::Rest), tok::radius_cell);
+      const float w = r.w * std::min(1.0f, std::sqrt(level));
+      if (w >= 1.0f)
+         dl->AddRectFilled(ImVec2(r.x, r.y), ImVec2(r.x + w, r.Bottom()), Ink(tok::alpha_head), tok::radius_cell);
+      if (clipped)
+         dl->AddRectFilled(ImVec2(r.Right() - r.h, r.y), ImVec2(r.Right(), r.Bottom()), tok::Role(tok::col::state_err), tok::radius_cell);
+   }
+   // A horizontal fader with the level running inside it. Drag; double click puts it back at `rest`.
+   inline bool Volume(const char* id, const UiLayout::Rect& r, float& at, float rest, float level, bool clipped, const char* tip)
+   {
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      const bool hover = ImGui::IsItemHovered();
+      bool changed = false;
+      if (hover && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+         at = rest, changed = true;
+      else if (ImGui::IsItemActive() && (ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f)))
+         at = std::clamp((ImGui::GetIO().MousePos.x - r.x) / r.w, 0.0f, 1.0f), changed = true;
+      LevelBar(r, level, clipped);
+      const float x = r.x + r.w * at;
+      dl->AddRectFilled(ImVec2(x - tok::space_0_5, r.y - tok::space_0_5), ImVec2(x + tok::space_0_5, r.Bottom() + tok::space_0_5),
+                        Ink(1.0f), tok::radius_cell);
+      if (hover && tip != nullptr)
+         Tip::Show("%s", tip);
+      ImGui::SetCursorScreenPos(back);
+      return changed;
+   }
+   // Left to right with the middle marked. Drag; double click centres.
+   inline bool Pan(const char* id, const UiLayout::Rect& r, float& pan, const char* tip)
+   {
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      const bool hover = ImGui::IsItemHovered();
+      bool changed = false;
+      if (hover && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+         pan = 0.0f, changed = true;
+      else if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0.0f))
+         pan = std::clamp((ImGui::GetIO().MousePos.x - r.CenterX()) / (r.w * 0.5f), -1.0f, 1.0f), changed = true;
+      dl->AddRectFilled(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Surface::Ink(Surface::Tone::Rest), tok::radius_cell);
+      const float x = r.CenterX() + pan * r.w * 0.5f;
+      dl->AddRectFilled(ImVec2(std::min(x, r.CenterX()), r.y), ImVec2(std::max(x, r.CenterX()), r.Bottom()), Ink(tok::alpha_fill_on), tok::radius_cell);
+      dl->AddRectFilled(ImVec2(x - tok::space_0_5, r.y - tok::space_0_5), ImVec2(x + tok::space_0_5, r.Bottom() + tok::space_0_5),
+                        Ink(1.0f), tok::radius_cell);
+      if (hover && tip != nullptr)
+         Tip::Show("%s", tip);
+      ImGui::SetCursorScreenPos(back);
+      return changed;
+   }
+   // A number dragged sideways.
+   inline bool Number(const char* id, const UiLayout::Rect& r, float& v, float lo, float hi, const std::string& face, const char* tip)
+   {
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      const bool hover = ImGui::IsItemHovered() || ImGui::IsItemActive();
+      bool changed = false;
+      if (ImGui::IsItemActive() && ImGui::GetIO().MouseDelta.x != 0.0f)
+         v = std::clamp(v + ImGui::GetIO().MouseDelta.x * 0.5f, lo, hi), changed = true;
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      dl->AddRectFilled(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Surface::Ink(hover ? Surface::Tone::Hover : Surface::Tone::Rest),
+                        tok::radius_control);
+      const ImVec2 size = ImGui::CalcTextSize(face.c_str());
+      dl->AddText(ImVec2(r.CenterX() - size.x * 0.5f, r.CenterY() - size.y * 0.5f), Ink(1.0f), face.c_str());
+      if (hover)
+         ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeEW);
+      if (hover && tip != nullptr)
+         Tip::Show("%s", tip);
+      ImGui::SetCursorScreenPos(back);
+      return changed;
    }
    // A square icon button, its name on hover. `on` fills it with `onCol`.
    inline bool Icon(const char* id, const UiLayout::Rect& r, const char* g, const char* tip, bool on = false, ImU32 onCol = 0)

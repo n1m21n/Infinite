@@ -106,6 +106,9 @@ namespace app::live
       std::vector<float> peaks;     // 0..1, a column each from `from` to now
       std::vector<float> again;     // from now on: the bar before, which is what plays if nothing changes
       std::vector<Blip> notes;
+      float level = 0.0f;           // what it is sending now, 0..1 (more is clipping), falling gently
+      bool clipped = false;         // it reached full in the last moments
+      bool input = false;           // a microphone or line input
    };
    struct Lanes
    {
@@ -177,6 +180,30 @@ namespace app::live
    void SetSoloed(uint64_t uid, bool on);
    uint64_t RecordingLayer();        // the one layer being recorded, 0: none
 
+   // The person's mix, beside mute and solo: it changes what is heard, never the patch. Gone on leaving.
+   struct Mix
+   {
+      float volume = kUnity;        // fader position 0..1; kUnity is 0 dB, the top about +6
+      float pan = 0.0f;             // -1 left .. 1 right
+      static constexpr float kUnity = 0.8f;
+   };
+   Mix LayerMix(uint64_t uid);
+   void SetLayerMix(uint64_t uid, Mix mix);
+   float VolumeDb(float position);                // -inf as -120
+   float MasterLevel(bool& clipped);              // the whole mix, now
+
+   // A knob the person turned is theirs alone; the agent keeps the rest of the layer.
+   void HoldKnob(uint64_t uid, const std::string& name);
+   void ReleaseKnob(uint64_t uid, const std::string& name);
+   bool KnobHeld(uint64_t uid, const std::string& name);
+
+   // Records the microphone into a loop that plays back in time, as its own layer.
+   bool LoopTake(uint64_t mic, std::string& error);
+
+   void ShowChat(bool on);          // the chat beside the Live screen
+   bool ChatShown();
+   bool DrawingChat();              // the Live screen is the one drawing the chat right now
+
    // The person holds a node: the agent's changes to it are refused, everything else stays the agent's.
    bool Held(uint64_t uid);
    void SetHeld(uint64_t uid, bool on);
@@ -233,5 +260,6 @@ namespace app::live
 
    // A layer's buttons, in one row from (x, y): mute, solo, record, yours. Returns the width they take.
    float DrawLayerButtons(float x, float y, uint64_t uid, bool sound);
+   float DrawLoopButton(float x, float y, uint64_t uid);   // a microphone's: a take that comes back as a layer
    void DrawScreen();                        // LiveScreen.cpp
 }

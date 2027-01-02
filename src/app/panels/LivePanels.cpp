@@ -189,7 +189,7 @@ namespace app::live
             PersonSet(uid, c.key, std::to_string(whole ? std::round(v) : v), error, sDragged != key);
             sDragged = key;
          }
-         const UiFmt::Str value = whole ? UiFmt::F0(v) : UiFmt::F2(v);
+         const UiFmt::Str value = whole || c.max >= tok::live_knob_whole_from ? UiFmt::F0(v) : UiFmt::F2(v);
          const float y = cell.y + kKnobStd + tok::space_1 + ImGui::GetTextLineHeight();
          const float wide = ImGui::CalcTextSize(value.c).x;
          LiveParts::Text(ImGui::GetWindowDrawList(), ImVec2(cell.x + (cell.w - wide) * 0.5f, y), value.c, tok::alpha_head);
@@ -225,12 +225,17 @@ namespace app::live
          int n = 0;
          for (const Control& c : info.controls)
          {
+            const float lockX = at.x + (float)(n % columns + 1) * tok::live_knob_cell - tok::space_5;
+            const float lockY = at.y + (float)(n / columns) * rowH;
             const UiLayout::Rect cell{ at.x + (float)(n % columns) * tok::live_knob_cell, at.y + (float)(n / columns) * rowH,
                                        (float)tok::live_knob_cell, rowH };
             if (c.kind == "bool" || c.kind == "enum")
                ButtonCell(uid, c, cell);
             else
                KnobCell(uid, c, cell);
+            if (KnobHeld(uid, c.key) && LiveParts::Icon(("live.knob.free." + c.key).c_str(), { lockX, lockY - tok::space_1, tok::space_5, tok::space_5 },
+                                                       IconsInfinite::Lock, I18n::T("Yours: press to give it back"), true))
+               ReleaseKnob(uid, c.key);
             n++;
          }
          // An Audio In: which microphone or input it hears, in columns beside its trim.
@@ -259,7 +264,7 @@ namespace app::live
          const float foot = tok::control_h + tok::space_2;
          LiveParts::MoveTo(r.x, r.y);
          if (FieldWell::InputTextMultiline("##livecode", &sText, ImVec2(r.w, r.h - foot), ImGuiInputTextFlags_AllowTabInput))
-            sEdited = true, SetHeld(uid, true);
+            sEdited = true, HoldKnob(uid, "code");
          const float y = r.Bottom() - tok::control_h;
          const float apply = TextButton::WidthFor(I18n::T("Apply code"));
          if (TextButton::Draw("live.layer.apply", { r.x, y, apply, tok::control_h }, I18n::T("Apply code"), TextButton::Kind::Quiet, sEdited))
@@ -289,7 +294,10 @@ namespace app::live
                          UiType::Weight::Semibold, name);
          float x = r.x + name + tok::space_3;
          ImGui::PushID("dock");   // the same buttons stand on the layer too
-         x += DrawLayerButtons(x, r.y, sLayer, info.sound) + tok::space_3;
+         x += DrawLayerButtons(x, r.y, sLayer, info.sound);
+         if (info.input)
+            x += tok::space_1, x += DrawLoopButton(x, r.y, sLayer);
+         x += tok::space_3;
          ImGui::PopID();
          const float s = tok::control_h;
          if (info.sound)
@@ -346,6 +354,18 @@ namespace app::live
                           mine ? I18n::T("Yours: the agent leaves it alone") : I18n::T("Keep the agent off this layer"), mine))
          SetHeld(uid, !mine);
       return at + s - x;
+   }
+
+   float DrawLoopButton(float x, float y, uint64_t uid)
+   {
+      if (LiveParts::Icon(("##loop" + std::to_string(uid)).c_str(), { x, y, tok::control_h, tok::control_h }, IconsInfinite::Loop,
+                          I18n::T("Record a loop that plays in time")))
+      {
+         std::string error;
+         if (!LoopTake(uid, error))
+            sError = error;
+      }
+      return tok::control_h;
    }
 
    Side SideShown() { return sSide; }

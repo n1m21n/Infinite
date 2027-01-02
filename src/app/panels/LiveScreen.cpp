@@ -6,8 +6,10 @@
 #include "app/AppShared.h"
 #include "app/ui/design/GlyphDraw.h"
 #include "app/ui/design/TokenColors.h"
+#include "app/ui/design/UiFmt.h"
 #include "app/ui/design/UiType.h"
 #include "app/ui/design/components/LiveParts.h"
+#include "app/ui/design/components/TextButton.h"
 #include "app/ui/design/components/Thumb.h"
 #include "core/Transport.h"
 
@@ -236,6 +238,7 @@ namespace app::live
                          Recording() ? UiType::Weight::Semibold : UiType::Weight::Regular);
       }
 
+      bool sDrawingChat = false;
       float sScroll = 0.0f;        // of the layers, when they do not all fit
       int sScrolledFor = -1;       // the edit the view has already jumped to
 
@@ -254,8 +257,21 @@ namespace app::live
             OpenLayer(lane.uid);
          LiveParts::Text(dl, ImVec2(names.x, names.y), lane.name, 1.0f, UiType::Size::Body, UiType::Weight::Semibold, names.w);
          float y = names.y + row + tok::space_2;
-         DrawLayerButtons(names.x, y, lane.uid, true);
+         const float buttons = DrawLayerButtons(names.x, y, lane.uid, true);
+         if (lane.input)
+            DrawLoopButton(names.x + buttons + tok::space_1, y, lane.uid);
          y += tok::control_h + tok::space_2;
+         // The fader, with the layer's level in it, and its pan.
+         Mix mix = LayerMix(lane.uid);
+         const float pan = (float)tok::live_pan_w, fader = names.w - pan - tok::space_2;
+         const UiFmt::Str db = UiFmt::DbOffset(VolumeDb(mix.volume));
+         bool mixed = LiveParts::Volume(("##vol" + std::to_string(lane.uid)).c_str(), { names.x, y, fader, tok::live_mix_h }, mix.volume,
+                                       Mix::kUnity, lane.level, lane.clipped, mix.volume <= 0.0f ? I18n::T("Silent") : db.c);
+         mixed |= LiveParts::Pan(("##pan" + std::to_string(lane.uid)).c_str(), { names.x + fader + tok::space_2, y, pan, tok::live_mix_h },
+                                 mix.pan, I18n::T("Pan"));
+         if (mixed)
+            SetLayerMix(lane.uid, mix);
+         y += tok::live_mix_h + tok::space_2;
          if (lane.changing && y + row <= names.Bottom())
             LiveParts::Flag(dl, ImVec2(names.x, y), view.change >= 0.0 ? I18n::T("about to change") : I18n::T("changed"));
 
@@ -294,7 +310,16 @@ namespace app::live
          LiveParts::Card(dl, area);
          if (view.lanes.empty())
          {
-            LiveParts::Text(dl, ImVec2(area.x + pad, area.y + pad), I18n::T("Nothing is making sound yet"), tok::alpha_head);
+            // A first visit: what this is for, and the one thing to press.
+            float y = area.y + pad;
+            LiveParts::Text(dl, ImVec2(area.x + pad, y), I18n::T("Nothing is making sound yet"), 1.0f, UiType::Size::Body, UiType::Weight::Semibold);
+            y += row + tok::space_2;
+            LiveParts::Text(dl, ImVec2(area.x + pad, y), I18n::T("Ask your agent for a beat: its layers show up here, and you mix them."), tok::alpha_head);
+            y += row + tok::space_3;
+            const char* next = ChatAnyAgentReady() ? I18n::T("Open chat") : I18n::T("Connect an agent");
+            if (!ChatShown() && TextButton::Draw("live.empty.chat", { area.x + pad, y, TextButton::WidthFor(next), tok::control_h }, next,
+                                                 TextButton::Kind::Primary))
+               ShowChat(true);
             return;
          }
          const float namesW = tok::live_head_w;
@@ -358,14 +383,15 @@ namespace app::live
    {
       if (!ScreenShown())
          return;
-      if (!LiveParts::Begin())
+      const ImGuiViewport* view = ImGui::GetMainViewport();
+      const float beside = ChatShown() ? std::min((float)tok::live_chat_w, view->Size.x * 0.5f) : 0.0f;
+      if (!LiveParts::Begin(beside))
       {
          LiveParts::End();
          return;
       }
-      const ImGuiViewport* view = ImGui::GetMainViewport();
       ImDrawList* dl = ImGui::GetWindowDrawList();
-      const UiLayout::Rect all{ view->Pos.x, view->Pos.y, view->Size.x, view->Size.y };
+      const UiLayout::Rect all{ view->Pos.x, view->Pos.y, view->Size.x - beside, view->Size.y };
 
       // The picture, letterboxed, as large as it goes.
       INode* out = nullptr;
@@ -389,21 +415,35 @@ namespace app::live
          LiveParts::Card(dl, all);   // the layers stand on their own ground, not over the picture
       const bool picture = tex != 0 && out->GetOutputWidth() > 0 && out->GetOutputHeight() > 0;
 
-      // Top left: where the music is.
+      // Top left: where the music is, play and tempo, and the level of the whole mix.
       {
-         const Transport& t = Transport::Instance();
+         Transport& t = Transport::Instance();
          const double perBar = std::max(1.0, t.BeatsPerBar()), beats = t.Beats();
          const int beat = (int)std::fmod(beats, perBar);
          const std::string where = std::string(TakenOver() ? I18n::T("You have it") : I18n::T("Live")) + "   " +
-                                   std::to_string((int)(beats / perBar) + 1) + " . " + std::to_string(beat + 1) +
-                                   (t.IsPlaying() ? "" : std::string("   ") + I18n::T("stopped"));
+                                   std::to_string((int)(beats / perBar) + 1) + " . " + std::to_string(beat + 1);
          const float textW = LiveParts::TextWidth(where, UiType::Size::Display, UiType::Weight::Semibold);
          const float textH = LiveParts::LineHeight(UiType::Size::Display, UiType::Weight::Semibold);
-         const UiLayout::Rect r{ all.x + pad, all.y + pad, std::max(textW, LiveParts::BeatsWidth((int)perBar)) + (pad + pad),
-                                 textH + (pad + pad) + tok::space_3 };
+         const float play = tok::control_h, tempoW = tok::live_tempo_w, meterW = tok::live_meter_w;
+         const float controls = play + tok::space_1 + tempoW + tok::space_3 + meterW;
+         const UiLayout::Rect r{ all.x + pad, all.y + pad, std::max({ textW, LiveParts::BeatsWidth((int)perBar), controls }) + (pad + pad),
+                                 textH + (pad + pad) + tok::space_3 + tok::space_2 + tok::control_h };
          LiveParts::Card(dl, r);
          LiveParts::Text(dl, ImVec2(r.x + pad, r.y + pad), where, 1.0f, UiType::Size::Display, UiType::Weight::Semibold);
-         LiveParts::Beats(dl, ImVec2(r.x + pad, r.Bottom() - pad), (int)perBar, beat);
+         LiveParts::Beats(dl, ImVec2(r.x + pad, r.y + pad + textH + tok::space_3), (int)perBar, beat);
+         const float y = r.Bottom() - pad - tok::control_h;
+         if (LiveParts::Icon("live.play", { r.x + pad, y, play, play }, t.IsPlaying() ? IconsInfinite::StopFill : IconsInfinite::PlayFill,
+                             t.IsPlaying() ? I18n::T("Stop") : I18n::T("Play")))
+            t.TogglePlay();
+         float bpm = t.Tempo();
+         const UiFmt::Str face = UiFmt::Bpm(bpm);
+         if (LiveParts::Number("live.tempo", { r.x + pad + play + tok::space_1, y, tempoW, tok::control_h }, bpm, 20.0f, 300.0f, face.c,
+                               I18n::T("Tempo: drag sideways")))
+            t.SetTempo(bpm);
+         bool clipped = false;
+         const float level = MasterLevel(clipped);
+         LiveParts::LevelBar({ r.x + pad + play + tok::space_1 + tempoW + tok::space_3, y + (tok::control_h - tok::live_mix_h) * 0.5f, meterW,
+                            tok::live_mix_h }, level, clipped);
       }
 
       // The transport: icons in groups (record | the agent | the screen | leave), their names on hover.
@@ -429,6 +469,7 @@ namespace app::live
       };
       if (picture)
          buttons.push_back({ 7, "live.view", prefs.layers ? IconsInfinite::Eye : IconsInfinite::Layers, prefs.layers ? I18n::T("Show picture") : I18n::T("Show layers"), false, 2 });
+      buttons.push_back({ 11, "live.chat", IconsInfinite::Chat, I18n::T("Chat"), ChatShown(), 2 });
       buttons.push_back({ 9, "live.settings", IconsInfinite::Settings, I18n::T("Settings"), SideShown() == Side::Settings, 2 });
       buttons.push_back({ 4, "live.exit", IconsInfinite::Close, I18n::T("Leave the live screen"), false, 3 });
       const float buttonH = tok::control_h;
@@ -513,18 +554,39 @@ namespace app::live
          ShowSide(SideShown() == Side::Add ? Side::None : Side::Add);
       else if (clicked == 9)
          ShowSide(SideShown() == Side::Settings ? Side::None : Side::Settings);
+      else if (clicked == 11)
+         ShowChat(!ChatShown());
       else if (clicked == 10)
          ShowSide(SideShown() == Side::History ? Side::None : Side::History);
       if (LiveParts::ToggledCode())
          prefs.code = !prefs.code;
-      const bool dismissed = LiveParts::Dismissed();
+      // Escape closes the chat first, whichever of the two has the keyboard.
+      const bool escaped = ChatShown() && LiveParts::Escaped();
+      if (escaped)
+         ShowChat(false);
+      const bool dismissed = !escaped && LiveParts::Dismissed();
       if (dismissed && SideShown() != Side::None)
          ShowSide(Side::None);
       else if (clicked == 4 || dismissed)
       {
          StopTake();   // a take never runs on where nothing shows it
          ShowScreen(false);
+         ShowChat(false);
       }
       LiveParts::End();
+
+      // The same chat as the panel's: same conversation, same agent, same half-typed line.
+      if (beside > 0.0f && ScreenShown())
+      {
+         if (LiveParts::BeginBeside(beside))
+         {
+            sDrawingChat = true;
+            DrawChatPanel();
+            sDrawingChat = false;
+         }
+         LiveParts::End();
+      }
    }
+
+   bool DrawingChat() { return sDrawingChat; }
 }

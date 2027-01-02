@@ -210,3 +210,39 @@ empty input only: no real signal has gone through it. Not tried: macOS, Windows,
 
 Run on Linux with a silent audio device. Not tried: macOS, Windows, real speakers or a microphone; going back past a
 removed node; an Audio In's input in the history (no second real device).
+
+## Mixing while the agent plays (owner, 2027-01-02)
+
+The agent plays the instruments; the person mixes, and may sing over it.
+
+- **Volume and pan** on every layer, under M and S. The level runs inside the volume strip. Double click resets. They
+  are the person's mix: no value of the patch changes, no hold, and they reset on leaving the screen, as mute and solo
+  do. They sit on the instrument's output, before the effects after it. A take of a layer is before the fader.
+- **A turned knob** is held on its own (a lock on the knob gives it back). The agent may change everything else on that
+  layer, but not that knob, and may not delete the node. Hand-edited code holds the code the same way. The layer's lock
+  button still holds all of it.
+- **Play, stop, tempo** and a level of the whole mix are top left. Red at the end of a strip: it clipped.
+- **Singing:** Add sound, Mic / line in. **R** records the layer to a file. The **loop button** beside it records a bar
+  from the next grid line into a Looper that then plays in time as its own layer (the mic is not played back).
+- **Chat:** the chat button slides the same chat in at the side; Escape closes it before it leaves the screen. The
+  chat panel has a button to the Live screen once the patch makes sound.
+- **First visit:** the empty screen says what it is for and has one button: connect an agent, or open the chat.
+- **Agents** read `mix` and `held_knobs` in `live.status`.
+
+![First visit](shots/14-first-visit.jpg)
+![Mixing, one knob held](shots/15-mix-and-held-knob.jpg)
+![Chat beside the layers, microphone and loop](shots/16-chat-and-mic-loop.jpg)
+
+## Checklist: final round (owner, 2027-01-02)
+
+- [x] Volume and pan on every layer, heard, readable by the agent, no patch edit
+- [x] Level per layer and for the whole mix
+- [x] Turning a knob holds only that knob
+- [x] Microphone layer, and a loop of it that comes back in time
+- [x] Play, stop and tempo on the screen
+- [x] Chat beside the layers; typing there fires no shortcuts; Escape closes it first
+- [x] First visit has one thing to press; the chat has a way to the Live screen
+
+Run on Linux with a silent audio device and no agent signed in. Not tried: macOS, Windows, real speakers, a real
+microphone (so a loop with actual singing in it, and its timing), clipping's red mark, a reply from a real agent in the
+side chat.

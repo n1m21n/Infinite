@@ -6178,6 +6178,7 @@ extern int gTerminalFace;
 extern int gChatSelectionFrame;   // last frame the chat held selected words: Cmd+C copies those, not nodes
 extern bool gChatSideTerminal;   // the chat shows with a shell beside it
 void DrawChatPanel();
+bool ChatAnyAgentReady();   // whether an agent is set up and signed in
 void ChatReferenceNode(int index);   // opens the chat with the node's `@` name typed in the composer
 void ChatShotOpenCode();  // review shots: the chat opens the first code change in its pane
 bool ChatBusy();   // an agent turn is running

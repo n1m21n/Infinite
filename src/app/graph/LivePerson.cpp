@@ -106,6 +106,13 @@ namespace app::live
 
    Settings& Prefs() { return sPrefs; }
 
+   namespace
+   {
+      bool sChat = false;
+   }
+   void ShowChat(bool on) { sChat = on; }
+   bool ChatShown() { return sChat; }
+
    std::string SavePrefs()
    {
       const Settings& s = sPrefs;
@@ -217,7 +224,7 @@ namespace app::live
       GraphNode* gn = FindNodeByUid(uid);
       if (gn == nullptr)
          return false;
-      SetHeld(uid, true);   // what they touch is theirs until they let go
+      HoldKnob(uid, name);   // what they touch is theirs until they let go; the rest stays the agent's
       std::vector<std::pair<std::string, std::string>> raw;
       Patch::SaveParams(gn->node.get(), raw);
       const auto old = std::find_if(raw.begin(), raw.end(), [&](const auto& kv) { return kv.first.substr(kv.first.find(' ') + 1) == name; });
