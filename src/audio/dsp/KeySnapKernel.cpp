@@ -19,8 +19,10 @@ namespace
 
    inline float WrapPi(float x)
    {
-      while (x > 3.14159265f) x -= kTwoPi;
-      while (x <= -3.14159265f) x += kTwoPi;
+      constexpr float kInvTwoPi = 0.15915494309189533577f;
+      x -= kTwoPi * std::nearbyintf(x * kInvTwoPi);
+      if (x > 3.14159265f) x -= kTwoPi;
+      else if (x <= -3.14159265f) x += kTwoPi;
       return x;
    }
 }

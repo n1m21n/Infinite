@@ -1,10 +1,10 @@
 #include "MeshWear.h"
 #include "TriBvh.h"
+#include "nodes/SimThreads.h"
 
 #include <algorithm>
 #include <cmath>
-#include <thread>
-#include <unordered_map>
+#include <cstdint>
 
 namespace MeshWear
 {
@@ -45,19 +45,42 @@ namespace MeshWear
       if (!(radius > 1e-12f))
          return std::vector<float>(nv * 2, 0.0f);
 
-      // Weld by position (a grid 1e-5 of the radius).
+      // Weld by position (a grid 1e-5 of the radius) using a flat open-addressing table.
       const float q = 1.0f / (radius * 1e-5f);
-      std::unordered_map<unsigned long long, unsigned> ids;
-      ids.reserve(nv);
+      size_t cap = 16;
+      while (cap < nv * 2) cap <<= 1;
+      const size_t mask = cap - 1;
+      struct WeldSlot { unsigned long long h = 0; unsigned id = UINT32_MAX; };
+      std::vector<WeldSlot> ids(cap);
       std::vector<unsigned> weld(nv);
+      unsigned nextId = 0;
       for (size_t i = 0; i < nv; i++)
       {
          const V3 p = P(i);
          unsigned long long h = 0;
-         for (float c : { p.x, p.y, p.z }) h = Mix(h ^ Mix((unsigned long long)(long long)std::llround(c * q)));
-         weld[i] = ids.emplace(h, (unsigned)ids.size()).first->second;
+         h = Mix(h ^ Mix((unsigned long long)(long long)std::llround(p.x * q)));
+         h = Mix(h ^ Mix((unsigned long long)(long long)std::llround(p.y * q)));
+         h = Mix(h ^ Mix((unsigned long long)(long long)std::llround(p.z * q)));
+         size_t slot = (size_t)h & mask;
+         while (true)
+         {
+            WeldSlot& s = ids[slot];
+            if (s.id == UINT32_MAX)
+            {
+               s.h = h;
+               s.id = nextId;
+               weld[i] = nextId++;
+               break;
+            }
+            if (s.h == h)
+            {
+               weld[i] = s.id;
+               break;
+            }
+            slot = (slot + 1) & mask;
+         }
       }
-      const size_t w = ids.size();
+      const size_t w = (size_t)nextId;
       std::vector<V3> wp(w), lap(w), wn(w);
       std::vector<float> area(w, 0.0f);
       for (size_t i = 0; i < nv; i++)
@@ -98,24 +121,51 @@ namespace MeshWear
       bvh.Build(pos, stride, idx, ni);
       const float reach = 0.05f * radius, eps = radius * 1e-4f;
       constexpr int kRays = 16;
+
+      // Precompute the 16 canonical cosine-weighted hemisphere directions once
+      // (eliminates 16x fmod/sqrt/cos/sin/Norm per vertex inside the ray loop).
+      float hx[kRays], hy[kRays], hz[kRays];
+      for (int s = 0; s < kRays; s++)
+      {
+         const float u1 = ((float)s + 0.5f) / (float)kRays;
+         unsigned b = (unsigned)s;
+         b = (b << 16u) | (b >> 16u);
+         b = ((b & 0x55555555u) << 1u) | ((b & 0xAAAAAAAAu) >> 1u);
+         b = ((b & 0x33333333u) << 2u) | ((b & 0xCCCCCCCCu) >> 2u);
+         b = ((b & 0x0F0F0F0Fu) << 4u) | ((b & 0xF0F0F0F0u) >> 4u);
+         b = ((b & 0x00FF00FFu) << 8u) | ((b & 0xFF00FF00u) >> 8u);
+         const float phi = 6.2831853f * ((float)b * 2.3283064e-10f);
+         const float r = std::sqrt(u1);
+         hx[s] = r * std::cos(phi);
+         hy[s] = r * std::sin(phi);
+         hz[s] = std::sqrt(std::max(0.0f, 1.0f - u1));
+      }
+
       auto shade = [&](size_t a, size_t b) {
          for (size_t i = a; i < b; i++)
          {
+            const V3 n = wn[i];
+            const V3 orig = wp[i] + n * eps;
+            const V3 up = std::fabs(n.y) < 0.99f ? V3{ 0, 1, 0 } : V3{ 1, 0, 0 };
+            const V3 t = Norm(Cross(up, n));
+            const V3 bt = Cross(n, t);
             const float turn = (float)(((unsigned)i * 2654435769u) >> 8) / 16777216.0f;
+            const float ang = 6.2831853f * turn;
+            const float ct = std::cos(ang), st = std::sin(ang);
+            const V3 tRot = t * ct + bt * st;
+            const V3 btRot = bt * ct - t * st;
+
             int hit = 0;
             for (int s = 0; s < kRays; s++)
-               if (bvh.Cast(wp[i] + wn[i] * eps, HemiDir(wn[i], s, kRays, turn), reach, true) < reach)
+            {
+               const V3 dir = tRot * hx[s] + btRot * hy[s] + n * hz[s];
+               if (bvh.Cast(orig, dir, reach, true) < reach)
                   hit++;
+            }
             cav[i] = (float)hit / kRays;
          }
       };
-      const int workers = w < 2048 ? 1 : std::clamp((int)std::thread::hardware_concurrency(), 1, 8);
-      std::vector<std::thread> pool;
-      for (int k = 1; k < workers; k++)
-         pool.emplace_back(shade, w * k / workers, w * (k + 1) / workers);
-      shade(0, w / workers);
-      for (std::thread& th : pool)
-         th.join();
+      SimThreads::ParallelFor(w, 256, shade);
 
       out.resize(nv * 2);
       for (size_t i = 0; i < nv; i++)
