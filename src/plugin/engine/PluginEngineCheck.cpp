@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
 #include <string>
 #include <thread>
 #include <vector>
@@ -37,6 +38,23 @@ namespace
       rusage_info_v2 ri {};
       if (proc_pid_rusage((int)pid, RUSAGE_INFO_V2, (rusage_info_t*)&ri) == 0)
          return (double)ri.ri_phys_footprint / (1024.0 * 1024.0);
+#elif defined(__linux__)
+      // Proportional set size plus swap: shared libraries are split between the processes that map
+      // them, so the figures of several engines add up.
+      std::ifstream f("/proc/" + std::to_string((long long)pid) + "/smaps_rollup");
+      std::string key;
+      double kb = 0.0, value = 0.0;
+      bool any = false;
+      while (f >> key)
+      {
+         if ((key == "Pss:" || key == "SwapPss:") && (f >> value))
+         {
+            kb += value;
+            any = true;
+         }
+      }
+      if (any)
+         return kb / 1024.0;
 #endif
       (void)pid;
       return -1.0;
@@ -63,7 +81,9 @@ namespace
             err = "shm create failed";
             return false;
          }
-         statsPath = "/tmp/plugin_engine_stats_" + std::to_string((long long)Ipc::SelfPid()) + ".txt";
+         static int sEngine = 0;
+         statsPath = "/tmp/plugin_engine_stats_" + std::to_string((long long)Ipc::SelfPid()) + "_" +
+                     std::to_string(sEngine++) + ".txt";
          std::remove(statsPath.c_str());
 #if defined(_WIN32)
          _putenv_s("INFINITE_PLUGIN_STATS", statsPath.c_str());
@@ -298,51 +318,75 @@ namespace
       Check(ra > 0.0 && std::fabs(ra - rb) / ra < 0.01, "repeat: same offline render twice gives the same sound", d);
    }
 
-   // --idle N: one instrument engine with no editor open, fed real-time-paced host blocks for N
-   // seconds. Prints the engine's physical footprint (resident + compressed + swapped, what
-   // Activity Monitor shows) once a second: the per-instance cost a DAW project pays (vst-au 2.7, M-9).
-   int RunIdle(const std::string& exe, const std::string& dir, int seconds)
+   // --idle N [COUNT]: COUNT instrument engines with no editor open, started one after another and
+   // then fed real-time-paced host blocks for N seconds. Prints each engine's time to ready and the
+   // memory of all of them once a second (macOS: physical footprint, what Activity Monitor shows;
+   // Linux: proportional set size): the cost a DAW project pays (vst-au 2.7, M-9).
+   int RunIdle(const std::string& exe, const std::string& dir, int seconds, int count)
    {
-      Engine e;
+      std::vector<std::unique_ptr<Engine>> engines;
       std::string err;
-      const auto tStart = std::chrono::steady_clock::now();
-      if (!e.Start(exe, dir + "/instrument.inf", false, err))
+      const auto killAll = [&]()
       {
-         std::printf("IDLE FAIL engine start: %s\n", err.c_str());
-         Ipc::ChildKill(&e.child);
-         return 1;
+         for (auto& e : engines)
+            Ipc::ChildKill(&e->child);
+      };
+      double readySum = 0.0, readyMax = 0.0;
+      const auto tAll = std::chrono::steady_clock::now();
+      for (int i = 0; i < count; i++)
+      {
+         engines.push_back(std::make_unique<Engine>());
+         const auto tStart = std::chrono::steady_clock::now();
+         if (!engines.back()->Start(exe, dir + "/instrument.inf", false, err))
+         {
+            std::printf("IDLE FAIL engine %d start: %s\n", i, err.c_str());
+            killAll();
+            return 1;
+         }
+         const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tStart).count();
+         readySum += ms;
+         readyMax = std::max(readyMax, ms);
+         std::printf("IDLE engine=%d ready_ms=%.0f\n", i, ms);
       }
-      const double readyMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tStart).count();
-      std::printf("IDLE ready_ms=%.0f\n", readyMs);
+      const double allMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tAll).count();
       const auto blockDur = std::chrono::duration<double>((double)kBlock / kRate);
       const uint32_t total = (uint32_t)(seconds * kRate / kBlock);
       const uint32_t perSec = (uint32_t)(kRate / kBlock);
-      double peak = 0.0, last = 0.0;
+      double last = 0.0;
       HostRun scratch;
       auto next = std::chrono::steady_clock::now();
       for (uint32_t b = 0; b < total; b++)
       {
-         if (!RunBlocks(e, 1, nullptr, {}, ~0u, &scratch, 0u))
+         for (auto& e : engines)
          {
-            std::printf("IDLE FAIL block %u\n", b);
-            Ipc::ChildKill(&e.child);
-            return 1;
+            if (!RunBlocks(*e, 1, nullptr, {}, ~0u, &scratch, 0u))
+            {
+               std::printf("IDLE FAIL block %u\n", b);
+               killAll();
+               return 1;
+            }
+            scratch.outL.clear();
+            scratch.outR.clear();
          }
-         scratch.outL.clear();
-         scratch.outR.clear();
          if (b % perSec == perSec - 1)
          {
-            last = FootprintMb(e.child.pid);
-            peak = std::max(peak, last);
-            std::printf("IDLE t=%us footprint_mb=%.1f\n", (b + 1) / perSec, last);
+            last = 0.0;
+            for (auto& e : engines)
+               last += FootprintMb(e->child.pid);
+            std::printf("IDLE t=%us total_mb=%.1f\n", (b + 1) / perSec, last);
             std::fflush(stdout);
          }
          next += std::chrono::duration_cast<std::chrono::steady_clock::duration>(blockDur);
          std::this_thread::sleep_until(next);
       }
-      uint64_t jumps = 0;
-      const bool quit = e.Quit(&jumps);
-      std::printf("IDLE %s ready_ms=%.0f peak_mb=%.1f final_mb=%.1f\n", quit ? "OK" : "FAIL(quit)", readyMs, peak, last);
+      bool quit = true;
+      for (auto& e : engines)
+      {
+         uint64_t jumps = 0;
+         quit = e->Quit(&jumps) && quit;
+      }
+      std::printf("IDLE %s count=%d ready_ms_mean=%.0f ready_ms_max=%.0f all_ready_ms=%.0f total_mb=%.1f per_engine_mb=%.1f\n",
+                  quit ? "OK" : "FAIL(quit)", count, readySum / count, readyMax, allMs, last, last / count);
       return quit ? 0 : 1;
    }
 }
@@ -351,12 +395,12 @@ int main(int argc, char** argv)
 {
    if (argc < 3)
    {
-      std::fprintf(stderr, "usage: plugin_engine_check <Infinite binary> <tests/plugin dir> [--idle SECONDS]\n");
+      std::fprintf(stderr, "usage: plugin_engine_check <Infinite binary> <tests/plugin dir> [--idle SECONDS [COUNT]]\n");
       return 2;
    }
    const std::string exe = argv[1], dir = argv[2];
    if (argc >= 5 && std::string(argv[3]) == "--idle")
-      return RunIdle(exe, dir, std::max(1, std::atoi(argv[4])));
+      return RunIdle(exe, dir, std::max(1, std::atoi(argv[4])), argc >= 6 ? std::max(1, std::atoi(argv[5])) : 1);
    CheckFx(exe, dir);
    CheckInstrument(exe, dir);
    std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
