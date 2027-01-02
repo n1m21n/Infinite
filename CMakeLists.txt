@@ -584,6 +584,7 @@ set(COMMON_SOURCES
     src/core/chat/AgentAuth.cpp
     src/core/chat/Onboarding.cpp
     src/core/chat/ChatDiff.cpp
+    src/core/chat/PatchCheck.cpp
     src/core/chat/ChatFiles.cpp
     src/core/chat/NodeFinder.cpp
     src/core/chat/FileFinder.cpp
