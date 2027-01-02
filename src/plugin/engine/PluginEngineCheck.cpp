@@ -530,6 +530,45 @@ namespace
       return false;
    }
 
+   // A patch where MIDI CC is the only thing the host moves (no Macro, no automated knob, so nothing
+   // else makes a bounce wait for the main thread). Its first CC ever is 0.
+   void CheckCcAlone(const std::string& exe, const std::string& dir)
+   {
+      for (const bool realtime : { false, true })
+      {
+         Engine e;
+         std::string err;
+         const std::string label = std::string("MIDI CC alone, never opened, ") + (realtime ? "playback" : "bounce");
+         if (!e.Start(exe, dir + "/patches/S2-cc.inf", true, err))
+         {
+            Check(false, (label + ": engine starts").c_str(), err);
+            Ipc::ChildKill(&e.child);
+            return;
+         }
+         std::vector<float> in(kBlock * 100);
+         for (size_t i = 0; i < in.size(); i++)
+            in[i] = 0.5f * (float)std::sin(0.05 * (double)i);
+         const int values[3] = { 0, 127, 0 };
+         double db[3] = { -999.0, -999.0, -999.0 };
+         bool ran = true;
+         for (int k = 0; k < 3 && ran; k++)
+         {
+            std::vector<std::vector<PluginIpc::Event>> ev(1);
+            ev[0].push_back(Cc(7, (uint8_t)values[k]));
+            HostRun run;
+            if (realtime) // the main thread needs the time playback would give it
+               std::this_thread::sleep_for(std::chrono::milliseconds(300));
+            ran = RunBlocks(e, 100, &in, ev, ~0u, &run);
+            db[k] = 20.0 * std::log10(std::max(Rms(run.outL, run.outL.size() / 2, run.outL.size()), 1e-9));
+         }
+         char d[120];
+         std::snprintf(d, sizeof d, "CC 0: %.1f dB, CC 127: %.1f dB, CC 0: %.1f dB", db[0], db[1], db[2]);
+         Check(ran && db[0] > db[1] + 30.0 && std::fabs(db[2] - db[0]) < 3.0, (label + ": changes the sound").c_str(), d);
+         uint64_t jumps = 0;
+         Check(e.Quit(&jumps), (label + ": quits cleanly").c_str());
+      }
+   }
+
    // A closed plugin keeps playing and follows the host: never opened, opened and closed again, and
    // with a saved project restored while closed.
    void CheckClosedAutomation(const std::string& exe, const std::string& dir)
@@ -809,6 +848,7 @@ int main(int argc, char** argv)
    else
       CheckEditor(exe, dir);
    CheckClosedAutomation(exe, dir);
+   CheckCcAlone(exe, dir);
    std::printf("%s (%d failed)\n", gFails == 0 ? "ALL PASS" : "FAILURES", gFails);
    return gFails == 0 ? 0 : 1;
 }

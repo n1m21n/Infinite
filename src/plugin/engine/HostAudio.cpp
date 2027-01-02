@@ -80,6 +80,7 @@ namespace PluginEngine
       SlotMask gServedValid;
       // Main -> audio.
       PluginIpc::AtomicSlotMask gBoundMask, gSteppedMask;
+      std::atomic<bool> gMidiDrivesControls { false };
       // Snapshot seqlock (audio writes, main reads).
       std::atomic<uint32_t> gSnapSeq { 0 };
       std::atomic<float> gSnapVal[kSlotCount];
@@ -147,6 +148,8 @@ namespace PluginEngine
          }
       }
 
+      void Park();
+
       // Offline, at a grid point, when a bound slot differs from what the main thread last saw:
       // wait until a frame has applied this snapshot and cooked (README 8.2, offline lock).
       void MaybePark()
@@ -160,6 +163,12 @@ namespace PluginEngine
             return;
          std::memcpy(gServed, gSlotCur, sizeof gServed);
          gServedValid = gSlotValid;
+         Park();
+      }
+
+      // Audio thread: waits for the main thread to serve one frame.
+      void Park()
+      {
          const uint64_t req = gParkReq.load(std::memory_order_relaxed) + 1;
          gParkReq.store(req, std::memory_order_release);
          const uint64_t t0 = Ipc::MonotonicNs();
@@ -277,11 +286,25 @@ namespace PluginEngine
             // park between them; unbound, segmentation stays as it was.
             const bool bound = gBoundMask.Load().Any();
             const bool lock = bound && (b.flags & PluginIpc::kOffline) != 0;
+            // MIDI that drives a control (a MIDI CC node) reaches the sound through the main thread,
+            // which a bounce runs ahead of: wait for it after such a block's events.
+            const bool midiLock = gMidiDrivesControls.load(std::memory_order_relaxed) && (b.flags & PluginIpc::kOffline) != 0;
+            bool newMidi = false;
             uint32_t pos = 0, ev = 0;
             while (pos < frames)
             {
                while (ev < b.numEvents && std::min(b.events[ev].offset & ~(kEventGrid - 1), frames - 1) <= pos)
+               {
                   InjectEvent(b.events[ev++], bypass);
+                  newMidi = midiLock;
+               }
+               if (newMidi)
+               {
+                  // Twice: the first frame served may have read its MIDI before these events.
+                  Park();
+                  Park();
+                  newMidi = false;
+               }
                if (bound)
                {
                   SlotsRunTo(pos, pts, numPts, pi);
@@ -603,6 +626,8 @@ namespace PluginEngine
       gSteppedMask.Store(steppedMask);
       gBoundMask.Store(boundMask);
    }
+
+   void SetMidiDrivesControls(bool on) { gMidiDrivesControls.store(on, std::memory_order_relaxed); }
 
    bool SlotFramePublishes() { return gFramesSinceServed > 2; }
 
