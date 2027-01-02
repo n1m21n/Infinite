@@ -6,6 +6,8 @@
 #include "audio/AudioFileWriter.h"
 #include "audio/NoteTap.h"
 #include "audio/PartTap.h"
+#include "nodes/Scene2DNode.h"
+#include "nodes/Scene3DNode.h"
 #include "core/AudioSummary.h"
 #include "core/Transport.h"
 
@@ -776,6 +778,7 @@ namespace app::live
       }
       Watch();
       Gather();
+      TickRecording();
       if ((sScreen || Now() - sUsedAt < kActiveFor) && Now() - sSawAt >= kSeeEvery)
       {
          sSawAt = Now();
@@ -861,6 +864,119 @@ namespace app::live
       }
    }
 
+   namespace
+   {
+      // The edit whose nodes get marked: the one waiting, else the one that just landed.
+      const Queued* Marked()
+      {
+         if (!sQueue.empty())
+            return &sQueue.front();
+         if (!sDone.empty() && Transport::Instance().Beats() - sDone.back().edit.appliedBeat < BarBeats() * 2.0)
+            return &sDone.back();
+         return nullptr;
+      }
+
+      std::vector<const INode*> Touched(const Queued* edit)
+      {
+         std::vector<const INode*> out;
+         if (edit == nullptr)
+            return out;
+         for (const json& call : edit->calls)
+         {
+            const json p = call.value("params", json::object());
+            std::string error;
+            const int index = api::ResolveNode(p.contains("index") ? p["index"] : p.value("node", json()), error);
+            if (const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index))
+               out.push_back(gn->node.get());
+         }
+         return out;
+      }
+
+      // The nodes whose picture or shape goes straight into this one.
+      std::vector<GraphNode*> Feeders(GraphNode& gn)
+      {
+         std::vector<const void*> from;
+         for (int slot = 0; slot < InputCountFor(gn); slot++)
+         {
+            if (ImageCable* c = CableFor(gn, slot); c != nullptr && c->IsConnected())
+               from.push_back((const void*)c->GetSource());
+            if (IGeometrySource** g = gn.node->GeometryInputSlot(slot); g != nullptr && *g != nullptr)
+               from.push_back((const void*)dynamic_cast<INode*>(*g));
+         }
+         std::vector<GraphNode*> out;
+         for (GraphNode& other : gNodes)
+            if (std::find(from.begin(), from.end(), (const void*)other.node.get()) != from.end())
+               out.push_back(&other);
+         return out;
+      }
+   }
+
+   PictureLayers ReadPictureLayers()
+   {
+      PictureLayers out;
+      GraphNode* output = nullptr;
+      for (GraphNode& gn : gNodes)
+         if (output == nullptr && dynamic_cast<OutputNode*>(gn.node.get()) != nullptr)
+            output = &gn;
+      if (output == nullptr)
+         return out;
+      std::vector<GraphNode*> up = { output };
+      GraphNode* scene = nullptr;
+      for (size_t i = 0; i < up.size(); i++)
+      {
+         if (scene == nullptr && (dynamic_cast<Scene2DNode*>(up[i]->node.get()) != nullptr || dynamic_cast<Scene3DNode*>(up[i]->node.get()) != nullptr))
+            scene = up[i];
+         for (GraphNode* from : Feeders(*up[i]))
+            if (std::find(up.begin(), up.end(), from) == up.end())
+               up.push_back(from);
+      }
+
+      const std::vector<const INode*> touched = Touched(Marked());
+      std::vector<const INode*> shown;
+      const auto add = [&](const std::string& name, const GraphNode* node)
+      {
+         PictureLayer layer{ name, false };
+         for (const INode* t : touched)
+            if (node != nullptr && Reaches(t, node->node.get()))
+               layer.changing = true, shown.push_back(t);
+         out.layers.push_back(layer);
+      };
+      if (scene != nullptr)
+      {
+         if (auto* two = dynamic_cast<Scene2DNode*>(scene->node.get()))
+         {
+            const auto& layers = two->Layers();   // bottom to top
+            for (auto it = layers.rbegin(); it != layers.rend(); ++it)
+               if (it->visible && it->kind != Scene2DNode::Kind::Group)
+               {
+                  const GraphNode* node = it->uid != 0 ? FindNodeByUid(it->uid) : nullptr;
+                  add(!it->name.empty() ? it->name : node != nullptr ? PartName(*node) : std::string(I18n::T("layer")), node);
+               }
+         }
+         if (auto* three = dynamic_cast<Scene3DNode*>(scene->node.get()))
+            for (const auto& item : three->Items())
+            {
+               const GraphNode* node = item.uid != 0 ? FindNodeByUid(item.uid) : nullptr;
+               // Cameras and lights are in the scene but are not layers of the picture.
+               if (item.visible && node != nullptr &&
+                   (dynamic_cast<IGeometrySource*>(node->node.get()) != nullptr || node->node->GetOutputTexture() != 0))
+                  add(!item.name.empty() ? item.name : PartName(*node), node);
+            }
+      }
+      if (out.layers.empty())
+         for (GraphNode* gn : up)
+            if (gn != output && Feeders(*gn).empty() &&
+                (dynamic_cast<IGeometrySource*>(gn->node.get()) != nullptr || gn->node->GetOutputTexture() != 0))
+               add(PartName(*gn), gn);
+      // A change further down the chain (an effect, the scene itself) is named on its own line.
+      for (const INode* t : touched)
+         if (std::find(shown.begin(), shown.end(), t) == shown.end())
+            for (const GraphNode* gn : up)
+               if (gn->node.get() == t && out.alsoChanging.empty())
+                  out.alsoChanging = PartName(*gn);
+      return out;
+   }
+
    Lanes ReadLanes()
    {
       Lanes out;
@@ -872,21 +988,10 @@ namespace app::live
       const double step = 1.0 / PartTap::kSlotsPerBeat;
       out.columns = (int)std::lround((out.to - out.from) / step);
 
-      // The edit whose nodes get marked: the one waiting, else the one that just landed.
-      const Queued* edit = !sQueue.empty() ? &sQueue.front() : nullptr;
-      if (edit == nullptr && !sDone.empty() && out.now - sDone.back().edit.appliedBeat < out.beatsPerBar * 2.0)
-         edit = &sDone.back();
-      std::vector<const INode*> touched;
+      const Queued* edit = Marked();
+      const std::vector<const INode*> touched = Touched(edit);
       if (edit != nullptr)
       {
-         for (const json& call : edit->calls)
-         {
-            const json p = call.value("params", json::object());
-            std::string error;
-            const int index = api::ResolveNode(p.contains("index") ? p["index"] : p.value("node", json()), error);
-            if (const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index))
-               touched.push_back(gn->node.get());
-         }
          out.changeSays = edit->edit.label;
          if (!sQueue.empty() && !sPaused)
             out.change = edit->edit.target;

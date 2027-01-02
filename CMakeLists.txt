@@ -782,6 +782,7 @@ set(COMMON_SOURCES
     src/app/graph/ApiWindow.cpp
     src/app/graph/ApiWhy.cpp
     src/app/graph/Live.cpp
+    src/app/graph/LiveRecord.cpp
     src/app/graph/LiveScore.cpp
     src/app/graph/ApiMeasure.cpp
     src/app/graph/ApiLearn.cpp

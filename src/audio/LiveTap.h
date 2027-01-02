@@ -45,6 +45,22 @@ public:
       return end - n;
    }
 
+   // Everything from `from` on (a recording reads it piece by piece). Returns the index of the first frame
+   // copied, later than `from` if the reader fell so far behind that some was overwritten.
+   uint64_t ReadFrom(uint64_t from, std::vector<float>& left, std::vector<float>& right) const
+   {
+      const uint64_t end = Written();
+      const uint64_t start = std::max(std::min(from, end), end > kFrames / 2 ? end - kFrames / 2 : 0);
+      left.resize((size_t)(end - start));
+      right.resize((size_t)(end - start));
+      for (uint64_t i = start; i < end; i++)
+      {
+         left[(size_t)(i - start)] = mLeft[i % kFrames].load(std::memory_order_relaxed);
+         right[(size_t)(i - start)] = mRight[i % kFrames].load(std::memory_order_relaxed);
+      }
+      return start;
+   }
+
 private:
    std::vector<std::atomic<float>> mLeft, mRight;
    std::atomic<uint64_t> mWritten { 0 };

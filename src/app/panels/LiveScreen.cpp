@@ -178,6 +178,66 @@ namespace app::live
 
    namespace
    {
+      int sTakeWhat = 2;           // Take: 0 sound, 1 picture, 2 both
+
+      // The names of what is in the picture, small, with the one being changed marked.
+      void PictureNames(ImDrawList* dl, ImVec2 at, float maxH)
+      {
+         const PictureLayers view = ReadPictureLayers();
+         if (view.layers.empty() && view.alsoChanging.empty())
+            return;
+         const float pad = tok::space_3;
+         const float row = LiveParts::LineHeight(UiType::Size::Body) + tok::space_1;
+         // Rows are kept back for "more" and for the change further down.
+         const int fit = std::max(1, (int)((maxH - pad - pad) / row - tok::live_names_spare));
+         const int shown = std::min((int)view.layers.size(), fit);
+         const int rows = shown + ((int)view.layers.size() > shown ? 1 : 0) + (view.alsoChanging.empty() ? 0 : 1);
+         const UiLayout::Rect r{ at.x, at.y, tok::live_names_w, pad + pad + row * (float)rows };
+         LiveParts::Card(dl, r);
+         float y = r.y + pad;
+         for (int i = 0; i < shown; i++, y += row)
+         {
+            const PictureLayer& layer = view.layers[i];
+            LiveParts::Chip(dl, ImVec2(r.x + pad, y), LiveParts::Hue(i), row - tok::space_1);
+            const float x = r.x + pad + tok::space_4;
+            LiveParts::Text(dl, ImVec2(x, y), layer.name, layer.changing ? 1.0f : tok::alpha_head, UiType::Size::Body,
+                            layer.changing ? UiType::Weight::Semibold : UiType::Weight::Regular, r.Right() - x - pad - (layer.changing ? tok::live_flag_w : 0.0f));
+            if (layer.changing)
+               LiveParts::Flag(dl, ImVec2(r.Right() - pad - tok::live_flag_w, y), I18n::T("changing"));
+         }
+         if ((int)view.layers.size() > shown)
+         {
+            LiveParts::Text(dl, ImVec2(r.x + pad, y), "+" + std::to_string((int)view.layers.size() - shown) + " " + I18n::T("more"), tok::alpha_head);
+            y += row;
+         }
+         if (!view.alsoChanging.empty())
+            LiveParts::Text(dl, ImVec2(r.x + pad, y), std::string(I18n::T("changing: ")) + view.alsoChanging, 1.0f, UiType::Size::Body,
+                            UiType::Weight::Semibold, r.w - pad - pad);
+      }
+
+      // Above the buttons: that it is recording, or where the last take went.
+      void TakeStatus(ImDrawList* dl, ImVec2 at)
+      {
+         std::string text;
+         if (Recording())
+         {
+            const int s = (int)RecordedSeconds();
+            text = std::string(I18n::T("Recording")) + "  " + std::to_string(s / 60) + (s % 60 < 10 ? ":0" : ":") + std::to_string(s % 60);
+         }
+         else if (!TakeNote().empty() && ImGui::GetTime() - TakeNoteAt() < tok::live_note_seconds)
+            text = TakeNote();
+         if (text.empty())
+            return;
+         const float pad = tok::space_3;
+         const float dot = Recording() ? tok::space_4 : 0.0f;
+         const float h = LiveParts::LineHeight(UiType::Size::Body) + pad + pad;
+         const UiLayout::Rect r{ at.x, at.y - h, LiveParts::TextWidth(text, UiType::Size::Body, UiType::Weight::Regular) + pad + pad + dot, h };
+         LiveParts::Card(dl, r);
+         if (Recording())
+            LiveParts::RecordDot(dl, ImVec2(r.x + pad + tok::space_1, r.CenterY()));
+         LiveParts::Text(dl, ImVec2(r.x + pad + dot, r.y + pad), text, 1.0f);
+      }
+
       float sScroll = 0.0f;        // of the layers, when they do not all fit
       int sScrolledFor = -1;       // the edit the view has already jumped to
 
@@ -372,18 +432,26 @@ namespace app::live
       // Bottom: the buttons, then the change above the senses on the right.
       const char* labels[] = { Paused() ? I18n::T("Resume changes") : I18n::T("Pause changes"),
                                TakenOver() ? I18n::T("Hand back") : I18n::T("Take over"), I18n::T("Go back"),
-                               sCode ? I18n::T("Hide code") : I18n::T("Show code"), I18n::T("Exit") };
-      const char* keys[] = { "live.pause", "live.take", "live.back", "live.code", "live.exit" };
-      float width[5], total = tok::space_2;
-      for (int i = 0; i < 5; i++)
+                               sCode ? I18n::T("Hide code") : I18n::T("Show code"), I18n::T("Exit"),
+                               Recording() ? I18n::T("Stop recording") : I18n::T("Record"),
+                               sTakeWhat == 0 ? I18n::T("Sound only") : sTakeWhat == 1 ? I18n::T("Picture only") : I18n::T("Sound and picture") };
+      const char* keys[] = { "live.pause", "live.take", "live.back", "live.code", "live.exit", "live.record", "live.record.what" };
+      // With no picture there is only sound to record, and while recording the choice is made.
+      const int count = picture && !Recording() ? 7 : 6;
+      float width[7], total = tok::space_2;
+      for (int i = 0; i < count; i++)
          total += (width[i] = TextButton::WidthFor(labels[i])) + tok::space_2;
       const float buttonH = tok::control_h;
       const UiLayout::Rect bar{ all.x + pad, all.Bottom() - pad - buttonH - (tok::space_2 + tok::space_2), total, buttonH + (tok::space_2 + tok::space_2) };
       LiveParts::Card(dl, bar);
       float x = bar.x + tok::space_2;
       int clicked = -1;
-      for (int i = 0; i < 5; i++)
+      // Exit stays at the far end, whatever else is in the row.
+      const int order[] = { 0, 1, 2, 3, 5, 6, 4 };
+      for (int i : order)
       {
+         if (i >= count)
+            continue;
          if (TextButton::Draw(keys[i], { x, bar.y + tok::space_2, width[i], buttonH }, labels[i]))
             clicked = i;
          x += width[i] + tok::space_2;
@@ -405,6 +473,12 @@ namespace app::live
          LiveParts::Text(dl, ImVec2(quiet.x + tok::space_4, quiet.y + tok::space_3), I18n::T("No change waiting"), tok::alpha_head);
       }
 
+      TakeStatus(dl, ImVec2(bar.x, bar.y - tok::space_2));
+      if (picture)
+      {
+         const float top = all.y + pad + tok::live_lanes_top;
+         PictureNames(dl, ImVec2(all.x + pad, top), bar.y - tok::space_3 - tok::live_lanes_top - top);
+      }
       if (!picture)
       {
          // Between the beat card and the buttons, beside the cards on the right.
@@ -421,8 +495,20 @@ namespace app::live
          Back(said);
       else if (clicked == 3 || LiveParts::ToggledCode())
          sCode = !sCode;
+      if (clicked == 5)
+      {
+         if (Recording())
+            StopTake();
+         else
+            StartTake(picture ? (Take)sTakeWhat : Take::Sound);
+      }
+      else if (clicked == 6)
+         sTakeWhat = (sTakeWhat + 1) % 3;
       if (clicked == 4 || LiveParts::Dismissed())
+      {
+         StopTake();   // a take never runs on where nothing shows it
          ShowScreen(false);
+      }
       LiveParts::End();
    }
 }
