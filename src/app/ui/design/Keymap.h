@@ -44,7 +44,7 @@ namespace Keymap
       AddComment, TogglePlay, ShowLock, Panic, ShowNext, ShowPrev,
       ViewportPanel, ModMatrixPanel, MixerPanel, PerfPanel, ArrangePanel, SessionPanel, HistoryPanel, SampleStudioPanel,
       Terminal, PianoRollPanel, DrumPanel, CurveEditorPanel, FieldPatcherPanel, View3DPanel, View2DPanel,
-      FitView, NodePicker, ShowParams, AudioEngine, Mute, Delete, DeleteAlt, DeleteShift, Duplicate, Group, Ungroup,
+      FitView, NodePicker, ShowParams, AudioEngine, Mute, Delete, DeleteAlt, DeleteShift, Duplicate, Group, Ungroup, FoldGroup,
       Bypass, Cut, Copy, Paste,
       // shared by the canvas and the panels (each panel gates its own call, so the focused panel wins)
       Undo, Redo, RedoAlt, SelectAll, SelectAllCmd, Split, Rename, FitViewF, ZoomIn, ZoomInPad, ZoomInPlus, ZoomOut, ZoomOutPad,
@@ -122,6 +122,7 @@ namespace Keymap
          { Act::Duplicate, ImGuiKey_D, Mod::ShiftOrCmd, "Canvas", "Duplicate" },
          { Act::Group, ImGuiKey_G, Mod::Cmd, "Canvas", "Group" },
          { Act::Ungroup, ImGuiKey_G, Mod::CmdShift, "Canvas", "Ungroup" },
+         { Act::FoldGroup, ImGuiKey_G, Mod::Shift, "Canvas", "Collapse / Expand Group" },
          { Act::Bypass, ImGuiKey_B, Mod::None, "Canvas", "Bypass" },
          { Act::Cut, ImGuiKey_X, Mod::CmdAny, "Canvas", "Cut" },
          { Act::Copy, ImGuiKey_C, Mod::CmdAny, "Canvas", "Copy" },

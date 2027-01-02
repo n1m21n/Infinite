@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupCollapse.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/Keymap.h"
@@ -591,6 +592,14 @@ void DrawKeyboard(FrameCtx& fc)
          (!typing && !gArrangeFocused && Keymap::Pressed(Keymap::Act::Ungroup));
       gRequestGroup = false;
       gRequestUngroup = false;
+
+      // Shift+G folds or opens the selected groups, as their right-click menu does.
+      const bool doFold =
+         gRequestFoldGroup ||
+         (!typing && !gArrangeFocused && !gPerfMatrixFocused && Keymap::Pressed(Keymap::Act::FoldGroup));
+      gRequestFoldGroup = false;
+      if (doFold)
+         FoldSelectedGroups();
 
       // Cmd/Ctrl+Shift+G is member-scoped: selecting a group's header
       // dissolves that whole group (nodes go away as members, the group node

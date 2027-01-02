@@ -4921,7 +4921,9 @@ colour	Farbe
 video	Video
 Groups	Gruppen
 Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	Nodes auswählen und Strg+G (Cmd+G unter macOS) drücken, um sie zu gruppieren. Ziehe einen Node in den Kasten hinein oder heraus, um die Zugehörigkeit zu ändern.
-The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	Die Einklapp-Schaltfläche im Kopf fasst die Gruppe zu einem Kasten zusammen. Kabel und Modulation arbeiten weiter, und der Kasten zeigt die Video- und Audioausgänge der Gruppe.
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	Die Einklapp-Schaltfläche im Kopf fasst die Gruppe zu einem Kasten zusammen. Kabel und Modulation arbeiten weiter, und der Kasten zeigt die Video- und Audioausgänge der Gruppe. (auch mit Umschalt+G)
 Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	Rechtsklick auf eine Gruppe und Gruppe speichern... wählen, um sie samt Medien zu behalten; füge sie dann über die Node-Suche oder Bearbeiten > Gespeicherte Gruppen... in jeden Patch ein. Dort kannst du sie auch umbenennen und löschen.
 audio off	Audio aus
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Setze einen Macro-Node in eine Gruppe und verbinde ihn per Kabel mit einer Einstellung. Er wird zum Regler auf der eingeklappten Box, sodass du die Gruppe spielen kannst, ohne sie zu öffnen.
+Collapse / Expand Group	Gruppe ein- / ausklappen
+Fold the selected group into one box, or open it again	Die ausgewählte Gruppe zu einem Kasten einklappen oder wieder öffnen

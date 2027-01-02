@@ -1,6 +1,7 @@
 # Which command does what a key, menu row or saved field does:  regex on the action id  =>  command
 # Only list a command that really does the same thing. First match wins. "- " = view or window detail, not counted.
-menu\.StagePopupsA\.(Collapse|Expand) Group$ => group.fold
+(menu\.(StagePopupsA|StageMenuBar)\.(Collapse|Expand) Group|key\.FoldGroup)$ => group.fold
+menu\.StagePopupsA\.Group$ => edit
 menu\.StagePopupsA\.Save Group\.\.\.$ => group.save
 menu\.\w+\.(Saved Groups|Manage)\.\.\.$ => group.library
 key\.(OctaveDown|OctaveUp)|tool\..*(Hand|Zoom)$|kArrangeDragNone|(Dock|dock)|at (Bottom|Top)$|Fill Window|Floating Window => -

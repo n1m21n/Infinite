@@ -4922,7 +4922,9 @@ colour	カラー
 video	映像
 Groups	グループ
 Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	ノードを選択して Ctrl+G（macOS は Cmd+G）でグループ化します。ノードを枠の内外へドラッグするとメンバーが変わります。
-The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	ヘッダーの折りたたみボタンでグループを1つの箱にまとめます。ケーブルとモジュレーションは動き続け、箱にはグループの映像と音声の出力が表示されます。
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	ヘッダーの折りたたみボタンでグループを1つの箱にまとめます。ケーブルとモジュレーションは動き続け、箱にはグループの映像と音声の出力が表示されます。（Shift+G でも可）
 Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	グループを右クリックして「グループを保存...」を選ぶと、メディアごと保存できます。ノード検索または「編集 > 保存したグループ...」から任意のパッチに追加でき、名前の変更や削除もそこで行えます。
 audio off	オーディオ停止中
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Macro ノードをグループに入れ、設定にケーブルでつなぐと、折りたたんだボックス上のコントロールになります。グループを開かずに演奏できます。
+Collapse / Expand Group	グループを折りたたむ / 展開
+Fold the selected group into one box, or open it again	選択したグループを1つのボックスに折りたたむか、再び開きます

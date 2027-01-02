@@ -4922,7 +4922,9 @@ colour	颜色
 video	视频
 Groups	编组
 Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	选中节点后按 Ctrl+G（macOS 为 Cmd+G）即可编组。将节点拖入或拖出方框可更改成员。
-The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	标题栏中的折叠按钮可将编组收成一个方框。连线和调制照常工作，方框上显示编组的视频和音频输出。
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	标题栏中的折叠按钮可将编组收成一个方框。连线和调制照常工作，方框上显示编组的视频和音频输出。（也可按 Shift+G）
 Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	右键点击编组并选择“保存编组...”可连同媒体一起保存；之后可通过节点搜索或“编辑 > 已保存的编组...”添加到任何工程，也可在那里重命名和删除。
 audio off	音频已关闭
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	把一个 Macro 节点放进编组,并用线缆连到某个设置上。它会成为折叠框上的控件,不用展开编组就能演奏。
+Collapse / Expand Group	折叠/展开组
+Fold the selected group into one box, or open it again	将所选组折叠为一个方框，或重新展开

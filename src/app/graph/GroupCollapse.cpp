@@ -386,6 +386,52 @@ void SetGroupCollapsed(GraphNode& gn, GroupNode* n, bool collapsed)
    GroupCollapseRefresh();
 }
 
+namespace
+{
+   std::vector<int> SelectedGroupIndices()
+   {
+      std::vector<ed::NodeId> ids((size_t)std::max(1, ed::GetSelectedObjectCount()));
+      const int got = ed::GetSelectedNodes(ids.data(), (int)ids.size());
+      std::vector<int> out;
+      for (int i = 0; i < got; i++)
+         if (GraphNode* gn = FindNodeByIndex((int)ids[(size_t)i].Get() / GraphNode::kStride))
+            if (dynamic_cast<GroupNode*>(gn->node.get()) != nullptr)
+               out.push_back(gn->index);
+      return out;
+   }
+}
+
+SelectedFold SelectedGroupsFold()
+{
+   // Any open group with something in it: fold them all. Otherwise open the folded ones.
+   SelectedFold what = SelectedFold::None;
+   for (int index : SelectedGroupIndices())
+      if (auto* g = dynamic_cast<GroupNode*>(FindNodeByIndex(index)->node.get()))
+      {
+         if (!g->collapsed && !gGroupMembers[g].empty())
+            return SelectedFold::Collapse;
+         if (g->collapsed)
+            what = SelectedFold::Expand;
+      }
+   return what;
+}
+
+void FoldSelectedGroups()
+{
+   const SelectedFold what = SelectedGroupsFold();
+   if (what == SelectedFold::None)
+      return;
+   const bool collapse = what == SelectedFold::Collapse;
+   PushUndoCheckpoint(collapse ? "Collapse group" : "Expand group");
+   const bool was = gSuppressUndoCheckpoints;
+   gSuppressUndoCheckpoints = true;
+   for (int index : SelectedGroupIndices())
+      if (GraphNode* gn = FindNodeByIndex(index))
+         if (auto* g = dynamic_cast<GroupNode*>(gn->node.get()))
+            SetGroupCollapsed(*gn, g, collapse);
+   gSuppressUndoCheckpoints = was;
+}
+
 void DrawCollapsedGroupNode(GraphNode& gn, GroupNode* n)
 {
    const std::set<int>& members = gGroupMembers[n];

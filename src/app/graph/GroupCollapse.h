@@ -17,5 +17,10 @@ namespace app
    void RestoreGroupMembers(const std::map<int, int>& remap, const std::set<int>* only = nullptr);
 
    void SetGroupCollapsed(GraphNode& gn, GroupNode* n, bool collapsed);
+
+   // The selected groups, for the Shift+G key and the Edit menu. Both need the node editor to be current.
+   enum class SelectedFold { None, Collapse, Expand };
+   SelectedFold SelectedGroupsFold();   // what folding would do now
+   void FoldSelectedGroups();           // one undo step
    void DrawCollapsedGroupNode(GraphNode& gn, GroupNode* n);
 }

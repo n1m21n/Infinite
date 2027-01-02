@@ -4921,7 +4921,9 @@ colour	color
 video	vídeo
 Groups	Grupos
 Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	Selecciona nodos y pulsa Ctrl+G (Cmd+G en macOS) para agruparlos. Arrastra un nodo dentro o fuera de la caja para cambiar lo que pertenece al grupo.
-The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	El botón de contraer de la cabecera reduce el grupo a una sola caja. Los cables y la modulación siguen funcionando, y la caja muestra las salidas de vídeo y audio del grupo.
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	El botón de contraer de la cabecera reduce el grupo a una sola caja. Los cables y la modulación siguen funcionando, y la caja muestra las salidas de vídeo y audio del grupo. (también con Mayús+G)
 Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	Haz clic derecho en un grupo y elige Guardar grupo... para conservarlo con sus medios; añádelo a cualquier patch desde la búsqueda de nodos o Edición > Grupos guardados..., donde también puedes renombrarlo y eliminarlo.
 audio off	audio apagado
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Pon un nodo Macro en un grupo y conéctalo a un ajuste. Se convierte en un control de la caja plegada, así puedes tocar el grupo sin abrirlo.
+Collapse / Expand Group	Contraer / expandir grupo
+Fold the selected group into one box, or open it again	Contraer el grupo seleccionado en una caja o volver a abrirlo

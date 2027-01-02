@@ -698,6 +698,8 @@ extern bool gRequestGroup;
 
 extern bool gRequestUngroup;
 
+extern bool gRequestFoldGroup;
+
 extern bool gRequestBypass;
 
 extern bool gRequestCopy;

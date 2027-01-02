@@ -679,6 +679,7 @@ namespace app
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Bypass Selection"), "B", I18N_KEY("Toggle bypass (power off) on the selected nodes. Canvas only - with the timeline focused, B is the blade tool instead") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Group Selection"), MODKEY "+G", I18N_KEY("Wrap selected nodes in a group box") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Ungroup"), MODKEY "+U / " MODKEY "+Shift+G", I18N_KEY("Dissolve the selected group without deleting nodes") },
+      { I18N_KEY("Edit & Canvas"), I18N_KEY("Collapse / Expand Group"), "Shift+G", I18N_KEY("Fold the selected group into one box, or open it again") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Add Node"), "Shift+N", I18N_KEY("Open quick type-to-filter node picker") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Add Note / Comment"), "/", I18N_KEY("Drop a comment note under mouse pointer") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Edit History"), "Shift+U", I18N_KEY("Toggle the docked list of edits; click one to jump to it") },
@@ -1188,7 +1189,7 @@ namespace app
       if (PanelKit::FoldHeader(L("Groups"), true, true))
       {
          ImGui::Bullet(); ImGui::TextWrapped("%s", T("Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it."));
-         ImGui::Bullet(); ImGui::TextWrapped("%s", T("The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs."));
+         ImGui::Bullet(); ImGui::TextWrapped("%s", T("The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs."));
          ImGui::Bullet(); ImGui::TextWrapped("%s", T("Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it."));
          ImGui::Bullet(); ImGui::TextWrapped("%s", T("Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it."));
       }
