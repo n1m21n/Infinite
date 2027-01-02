@@ -4897,3 +4897,68 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Физически смоделированная ударная мембрана и настроенный стальной корпус: tom (точные бесселевы моды мембраны), timpani (литавры с воздушной нагрузкой), tabla (гармонический барабан с пастой syahi), handpan (выкованное тоновое поле 1:2:3 с мерцанием полости Gu) и bayan (басовый барабан с изгибом тона). position сдвигает удар от центра к краю по настоящим радиальным формам мод, tension поднимает высоту при сильных ударах, прежде чем она опустится, tone задаёт жёсткость колотушки или руки, decay — время звучания, damp быстрее приглушает верхние моды, а body подмешивает связанную полость котла или корпуса. 8 голосов, управляется нотами.
 Where across the head you strike: center to rim. Changes which drum modes ring.	В каком месте мембраны вы ударяете: от центра к краю. Меняет, какие моды барабана звучат.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Отмена внутри Infinite возвращает на шаг назад то, что вы делали здесь. Отмена в DAW возвращает весь плагин таким, каким он был, вместе с записями.
+ s ago	 с назад
+Add sound	Добавить звук
+Agent has not listened	Агент ещё не слушал
+Agent has not looked	Агент ещё не смотрел
+Agent heard, 	Агент слышал, 
+Agent saw, 	Агент видел, 
+Agent's view	Что видит агент
+Aim: 	Цель: 
+Apply code	Применить код
+Audio is off, so there is no sound to record	Звук выключен, записывать нечего
+Change card	Карточка изменений
+Checked again: the problem is fixed.	Проверено снова: проблема устранена.
+Checked the result and asked for one fix:	Результат проверен, запрошено одно исправление:
+Checking the result…	Проверка результата…
+Code in card	Код в карточке
+Could not start recording	Не удалось начать запись
+Could not write to 	Не удалось записать в 
+From the patch	Из патча
+Hand back to the agent	Вернуть агенту
+Held	Удерживается
+Hide layer	Скрыть слой
+History bars	Тактов истории
+Hold the agent's changes	Придержать изменения агента
+Just changed	Только что изменено
+Keep the agent off this layer	Не давать агенту менять этот слой
+Large	Крупный
+Layer size	Размер слоя
+Leave the live screen	Закрыть живой экран
+Live screen	Живой экран
+Medium	Средний
+Mic / line in	Микрофон / линейный вход
+Names on picture	Названия на картинке
+Next, in beats: 	Далее, через долей: 
+Nothing in the patch makes sound yet	В патче пока ничего не звучит
+Nothing is making sound yet	Пока ничего не звучит
+Open in the patch	Открыть в патче
+Peak dB: 	Пик, дБ: 
+Record takes	Записывать в дубль
+Record this layer	Записать этот слой
+Resume the agent's changes	Возобновить изменения агента
+Saved: 	Сохранено: 
+Saving...	Сохранение...
+Show hidden layers: 	Показать скрытые слои: 
+Show layer	Показать слой
+Show layers	Показать слои
+Show picture	Показать картинку
+Silent	Тишина
+Small	Мелкий
+Sound waves	Волны звука
+Still wrong:	Всё ещё неверно:
+Take back the last change	Отменить последнее изменение
+Take off the screen	Убрать с экрана
+Take over	Взять управление
+The result could not be checked.	Не удалось проверить результат.
+There is no picture to record	Нет картинки для записи
+Video fps	Кадров в секунду видео
+You have it	Управление у вас
+Yours: the agent leaves it alone	Ваш слой: агент его не трогает
+about to change	скоро изменится
+changed	изменено
+changing	меняется
+changing: 	меняется: 
+layer	слой
+stopped	остановлено
+yours	ваш
