@@ -9,7 +9,7 @@ Last updated: **2027-01-01**. Detail: [OVERVIEW.md](OVERVIEW.md).
 | Release | **v2.5.1** shipped on `origin/main` |
 | Static preflight (`tools/ci/preflight.py --fast`) | **7/7 PASS** (`drift`, `workflows`, `nodeshots`, `i18n`, `manuals`, `parity`, `steps`) |
 | Research gate (`tools/research/research_lint.py`) | **11/11 PASS** (all study READMEs, `ARTIFACT.md`, and `provenance.json` valid) |
-| Design & key gates | `keys_gate.py`: **0 problems**; `panel_contract.py`: **PASS** (10/10 panels); `ratchet.py`: **PASS** (0 literal colours, 57 raw widgets, 56 style colours, 16 style vars) |
+| Design & key gates | `keys_gate.py`: **0 problems**; `panel_contract.py`: **PASS** (10/10 panels); `ratchet.py`: **PASS** (0 literal colours, 38 raw widgets, 39 style colours, 14 style vars) |
 | Local machine | Apple M2 8 GB; one heavy job at a time via `scripts/ibuild.py` |
 
 ## Engine
@@ -49,7 +49,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| One token source and shared kit; raw sliders, text inputs, colour pickers and literal colours at zero | 57 raw widget calls, 56 style colour and 16 style var pushes left | keep lowering the ratchet |
+| One token source and shared kit; raw sliders, text inputs, colour pickers and literal colours at zero | 38 raw widget calls, 39 style colour and 14 style var pushes left | keep lowering the ratchet |
 | Design ratchet on CI; macOS picture goldens | no Windows or Linux goldens; unused mixer insert chips | add goldens; owner decides on the chips |
 
 ## Research

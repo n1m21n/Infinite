@@ -29,10 +29,34 @@ namespace Ui
    // (one text-tone ladder, one padding ladder) lands here, not in 70 surfaces.
    inline void PushTextTone(const ImVec4& c) { ImGui::PushStyleColor(ImGuiCol_Text, c); }       // tinted text
    inline void PushTextTone(ImU32 c) { ImGui::PushStyleColor(ImGuiCol_Text, c); }
+   inline void PushDisabledTone(const ImVec4& c) { ImGui::PushStyleColor(ImGuiCol_TextDisabled, c); }
+   inline void PushDisabledTone(ImU32 c) { ImGui::PushStyleColor(ImGuiCol_TextDisabled, c); }
+   inline void PushChildBg(const ImVec4& c) { ImGui::PushStyleColor(ImGuiCol_ChildBg, c); }
+   inline void PushButtonFill(ImU32 c) { ImGui::PushStyleColor(ImGuiCol_Button, c); }
+   inline void PushFrameTones(const ImVec4& bg, const ImVec4& hov, const ImVec4& act)
+   {
+      ImGui::PushStyleColor(ImGuiCol_FrameBg, bg);
+      ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, hov);
+      ImGui::PushStyleColor(ImGuiCol_FrameBgActive, act);
+   }
+   inline void PushButtonTones(const ImVec4& bg, const ImVec4& hov, const ImVec4& act)
+   {
+      ImGui::PushStyleColor(ImGuiCol_Button, bg);
+      ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hov);
+      ImGui::PushStyleColor(ImGuiCol_ButtonActive, act);
+   }
+   inline void PushTableTones(const ImVec4& borderLight, const ImVec4& borderStrong, const ImVec4& headerBg)
+   {
+      ImGui::PushStyleColor(ImGuiCol_TableBorderLight, borderLight);
+      ImGui::PushStyleColor(ImGuiCol_TableBorderStrong, borderStrong);
+      ImGui::PushStyleColor(ImGuiCol_TableHeaderBg, headerBg);
+   }
    inline void PushWindowPad(const ImVec2& p) { ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, p); }   // window / child / popup inset
    inline void PushFramePad(const ImVec2& p) { ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, p); }     // control face inset
+   inline void PushCellPad(const ImVec2& p) { ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, p); }       // table cell inset
    inline void PushItemGap(const ImVec2& g) { ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, g); }       // gap between items
    inline void PushFrameBorder(float w) { ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, w); }       // control face edge
+   inline void PushFrameRounding(float r) { ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, r); }       // control face corners
 
    // The one disabled state (one-kit B4): every greyed-out control goes through here, so the disabled look is set
    // in one place. Same nesting rules as ImGui's pair; Disabled is the scoped form.

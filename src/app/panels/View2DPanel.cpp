@@ -997,7 +997,7 @@ void DrawViewDocked(const char* id, const ImVec2& size, int dock, float& height,
    if (fill)
    {
       const CategoryColors::UiTheme& th = CategoryColors::CurrentUiTheme();
-      ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(th.panelBg.r, th.panelBg.g, th.panelBg.b, 1.0f));
+      Ui::PushChildBg(ImVec4(th.panelBg.r, th.panelBg.g, th.panelBg.b, 1.0f));
    }
    ImGui::BeginChild(id, size, false);
    if (fill)
