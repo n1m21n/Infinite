@@ -110,6 +110,10 @@ struct GraphNode
    // minimal new one.
    bool hiddenFromCanvas = false;
 
+   // A member of a collapsed group (GroupCollapse.h): not drawn, but still cooking and driven.
+   bool hiddenByGroup = false;
+   bool OffCanvas() const { return hiddenFromCanvas || hiddenByGroup; }
+
    // The node's live canvas position, refreshed every frame while the editor
    // draws it. Saving reads this rather than calling ed::GetNodePosition,
    // because saving can be triggered from the menu bar or a keyboard shortcut,

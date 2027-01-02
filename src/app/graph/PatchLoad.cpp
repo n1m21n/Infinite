@@ -1,4 +1,5 @@
 // Patch load, auto layout, field graph regenerate, undo/redo, copy/paste (moved verbatim from main.cpp).
+#include "app/graph/GroupCollapse.h"
 #include "app/graph/ApiRegistry.h"
 #include "app/AppShared.h"
 #include "app/graph/PendingNames.h"
@@ -185,6 +186,7 @@ namespace app
       // indices just assigned, exactly like cable/modulation resolution
       // below does via `resolve`.
       RemapFieldGraphOwnership(remap);
+      RestoreGroupMembers(remap);
 
       auto resolve = [&](int savedIndex) -> GraphNode*
       {
@@ -473,7 +475,7 @@ namespace app
       {
          auto m = p.remap.find(rec.index);
          GraphNode* gn = m != p.remap.end() ? FindNodeByIndex(m->second) : nullptr;
-         if (gn == nullptr || gn->hiddenFromCanvas)
+         if (gn == nullptr || gn->OffCanvas())
             continue;
          const ImVec2 s = ed::GetNodeSize(gn->NodeId());
          if (s.x > 1.0f && s.x < 20000.0f && s.y > 1.0f && s.y < 20000.0f)  // ui-audit-ok: patch_data (canvas placement and bounds sentinels, patch data)

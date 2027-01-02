@@ -4891,3 +4891,35 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Membrana de percusión y casco de acero afinado de modelado físico: tom (modos exactos de Bessel del parche), timpani (timbal con carga de aire), tabla (tambor armónico con pasta syahi), handpan (campo tonal martillado 1:2:3 con brillo de la cavidad Gu) y bayan (tambor grave que curva el tono). position mueve el golpe del centro al borde con las formas modales radiales reales, tension sube el tono en los golpes fuertes antes de relajarse, tone fija la dureza de la maza o la mano, decay fija cuánto suena, damp apaga antes los modos altos y body mezcla la cavidad acoplada del timbal o del casco. 8 voces, controlado por notas.
 Where across the head you strike: center to rim. Changes which drum modes ring.	En qué punto del parche golpeas: del centro al borde. Cambia qué modos del tambor suenan.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Deshacer dentro de Infinite retrocede por lo que hiciste aquí. Deshacer en el DAW recupera el plugin entero como estaba, con las grabaciones.
+Collapse Group	Contraer grupo
+Expand Group	Expandir grupo
+Manage...	Administrar...
+Save Group...	Guardar grupo...
+Saved Groups...	Grupos guardados...
+Collapse the group into one box; its cables and modulation keep working	Contrae el grupo en una sola caja; sus cables y modulaciones siguen funcionando
+Drag nodes into the group before collapsing it	Arrastra nodos al grupo antes de contraerlo
+Saved group	Grupo guardado
+Saved groups	Grupos guardados
+Save name	Guardar nombre
+%d media file was not found	No se encontró %d archivo multimedia
+%d media file	%d archivo multimedia
+%d media files were not found	No se encontraron %d archivos multimedia
+%d media files	%d archivos multimedia
+A saved group already has this name. Saving replaces it.	Ya hay un grupo guardado con este nombre. Al guardar se reemplaza.
+Added group	Grupo añadido
+Could not save the group	No se pudo guardar el grupo
+Delete "%s"? Patches that use it keep working.	¿Eliminar "%s"? Los patches que lo usan siguen funcionando.
+Expand the group: show its nodes again	Expandir el grupo: vuelve a mostrar sus nodos
+Give the group a name	Pon un nombre al grupo
+Group name	Nombre del grupo
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	Conserva estos nodos, sus ajustes, los cables entre ellos y los medios que usan, listos para añadir a cualquier patch.
+No saved groups yet. Right-click a group and choose Save Group...	Aún no hay grupos guardados. Haz clic derecho en un grupo y elige Guardar grupo...
+Save group	Guardar grupo
+That saved group could not be read	No se pudo leer ese grupo guardado
+audio	audio
+colour	color
+video	vídeo
+Groups	Grupos
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	Selecciona nodos y pulsa Ctrl+G (Cmd+G en macOS) para agruparlos. Arrastra un nodo dentro o fuera de la caja para cambiar lo que pertenece al grupo.
+The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	El botón de contraer de la cabecera reduce el grupo a una sola caja. Los cables y la modulación siguen funcionando, y la caja muestra las salidas de vídeo y audio del grupo.
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	Haz clic derecho en un grupo y elige Guardar grupo... para conservarlo con sus medios; añádelo a cualquier patch desde la búsqueda de nodos o Edición > Grupos guardados..., donde también puedes renombrarlo y eliminarlo.

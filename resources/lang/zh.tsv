@@ -4892,3 +4892,35 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理建模的打击鼓皮与调音钢壳：tom（精确的贝塞尔鼓皮模态）、timpani（受空气负载的定音鼓）、tabla（带 syahi 鼓膏的谐音鼓）、handpan（1:2:3 锤制音区，带 Gu 腔的微光）和 bayan（可弯音的低音鼓）。position 按真实的径向模态形状把敲击点从中心移到边缘，tension 在重击时先把音高拉高再放松，tone 设定鼓槌或手的硬度，decay 设定鸣响时间，damp 让高次模态更快变暗，body 混入耦合的鼓腔或钢壳空腔。8 复音，由音符驱动。
 Where across the head you strike: center to rim. Changes which drum modes ring.	敲在鼓皮的哪个位置：从中心到边缘，会改变哪些鼓模态发声。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	在 Infinite 里撤销，会逐步退回你在这里的操作。在 DAW 里撤销，会把整个插件恢复原样，包括录音。
+Collapse Group	折叠编组
+Expand Group	展开编组
+Manage...	管理...
+Save Group...	保存编组...
+Saved Groups...	已保存的编组...
+Collapse the group into one box; its cables and modulation keep working	将编组折叠为一个方框；连线和调制照常工作
+Drag nodes into the group before collapsing it	折叠前请先把节点拖入编组
+Saved group	已保存的编组
+Saved groups	已保存的编组
+Save name	保存名称
+%d media file was not found	未找到 %d 个媒体文件
+%d media file	%d 个媒体文件
+%d media files were not found	未找到 %d 个媒体文件
+%d media files	%d 个媒体文件
+A saved group already has this name. Saving replaces it.	已有同名编组。保存将替换它。
+Added group	已添加编组
+Could not save the group	无法保存编组
+Delete "%s"? Patches that use it keep working.	删除“%s”？使用它的工程仍可正常工作。
+Expand the group: show its nodes again	展开编组：重新显示其中的节点
+Give the group a name	请给编组命名
+Group name	编组名称
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	保存这些节点、设置、它们之间的连线以及所用媒体，可添加到任何工程。
+No saved groups yet. Right-click a group and choose Save Group...	还没有已保存的编组。右键点击编组并选择“保存编组...”
+Save group	保存编组
+That saved group could not be read	无法读取该编组
+audio	音频
+colour	颜色
+video	视频
+Groups	编组
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	选中节点后按 Ctrl+G（macOS 为 Cmd+G）即可编组。将节点拖入或拖出方框可更改成员。
+The fold button in the header collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	标题栏中的折叠按钮可将编组收成一个方框。连线和调制照常工作，方框上显示编组的视频和音频输出。
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	右键点击编组并选择“保存编组...”可连同媒体一起保存；之后可通过节点搜索或“编辑 > 已保存的编组...”添加到任何工程，也可在那里重命名和删除。

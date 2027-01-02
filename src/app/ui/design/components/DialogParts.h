@@ -176,9 +176,9 @@ namespace DialogParts
    }
 
    // The dialog's one text field: it takes the keyboard when the dialog opens, and Enter accepts it (returns true).
-   inline bool TextField(const char* id, const char* hint, char* buf, size_t size, float width)
+   inline bool TextField(const char* id, const char* hint, char* buf, size_t size, float width, bool focus = false)
    {
-      if (ImGui::IsWindowAppearing())
+      if (focus || ImGui::IsWindowAppearing())
          ImGui::SetKeyboardFocusHere();
       ImGui::SetNextItemWidth(width);
       return ImGui::InputTextWithHint(id, hint, buf, size, ImGuiInputTextFlags_EnterReturnsTrue);

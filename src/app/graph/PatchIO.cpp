@@ -1,4 +1,5 @@
 // Patch build, settings files, autosave, new patch (moved verbatim from main.cpp).
+#include "app/graph/GroupCollapse.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/PanelRail.h"
@@ -29,6 +30,7 @@ namespace app
    Patch::Data BuildPatchData()
    {
       ScopedPerfTimer perfTimer("BuildPatchData");
+      SyncGroupMembersText();
       Patch::Data data;
 
       // Reverse-lookup tables built once (a single O(N) pass, one dynamic_cast

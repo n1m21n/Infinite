@@ -167,7 +167,11 @@ void DrawFind()
 
    if (sJumpTo >= 0)
    {
-      if (GraphNode* gn = FindNodeByIndex(sJumpTo))
+      GraphNode* gn = FindNodeByIndex(sJumpTo);
+      // A node inside a collapsed group is found as the group's box.
+      if (gn != nullptr && gn->hiddenByGroup)
+         gn = FindNodeByIndex(IndexOfGroupNode(GroupOwning(gn->index)));
+      if (gn != nullptr)
       {
          ed::ClearSelection();
          ed::SelectNode(gn->NodeId(), false);
@@ -187,7 +191,7 @@ void DrawFind()
       for (int i = 0; i < (int)sMatches.size(); ++i)
       {
          const GraphNode* gn = FindNodeByIndex(sMatches[i]);
-         if (gn == nullptr) continue;
+         if (gn == nullptr || gn->hiddenByGroup) continue;
          // Both corners through CanvasToScreen: ed::GetCurrentZoom() is InvScale and must not scale the size.
          const ImVec2 cp = ed::GetNodePosition(gn->NodeId());
          const ImVec2 cs = ed::GetNodeSize(gn->NodeId());

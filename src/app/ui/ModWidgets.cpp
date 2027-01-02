@@ -1967,7 +1967,7 @@ namespace app
    // ---- pins --------------------------------------------------------------
    // Drawn inside a kPinHit-wide box so the clickable area is far larger than
    // the visible dot; connecting used to require pixel-perfect aim.
-   void DrawPin(int pinId, ed::PinKind kind, const char* label, bool labelFirst)
+   void DrawPin(int pinId, ed::PinKind kind, const char* label, bool labelFirst, bool pivotOnDot)
    {
       ed::BeginPin(pinId, kind);
       ed::PinPivotAlignment(ImVec2(tok::mod_pin_pivot_alignment_x, tok::mod_pin_pivot_alignment_y));
@@ -1988,6 +1988,8 @@ namespace app
       if (kind == ed::PinKind::Output)
          gPinAnchors[pinId] = c;
       PinDot::Cable(dl, c, isPredPin, isLight);
+      if (pivotOnDot)
+         ed::PinPivotRect(c, c);
 
       if (!labelFirst && label != nullptr && label[0] != '\0')
       {

@@ -1,4 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupCollapse.h"
+#include "app/graph/GroupLibrary.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiFmt.h"
@@ -178,6 +180,14 @@ void DrawPopupsA(FrameCtx& fc)
                }
                gRequestDuplicate = true;
             }
+            if (MenuParts::Item(g->collapsed ? L("Expand Group") : L("Collapse Group"), nullptr, false,
+                                g->collapsed || !gGroupMembers[g].empty()))
+               SetGroupCollapsed(*gn, g, !g->collapsed);
+            if (MenuParts::Item(L("Save Group..."), nullptr, false, !gGroupMembers[g].empty()))
+               OpenSaveGroupDialog(gn->index);
+            if (MenuParts::Item(L("Saved Groups...")))
+               OpenSavedGroupsDialog();
+            MenuParts::Separator();
             if (MenuParts::Item(g->on ? L("Turn Group Off") : L("Turn Group On")))
                g->on = !g->on;
             if (MenuParts::Item(L("Ungroup")))

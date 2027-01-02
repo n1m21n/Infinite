@@ -6,9 +6,25 @@
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "imgui.h"
+#include "imgui_node_editor.h"
 
 namespace NodeCardParts
 {
+   // The frame of a folded card (a collapsed group): its fill, its own colour round the edge and that edge's width.
+   inline void PushFoldedCard(ImU32 fill, ImU32 edge, float edgeW)
+   {
+      namespace ed = ax::NodeEditor;
+      ed::PushStyleColor(ed::StyleColor_NodeBg, ImGui::ColorConvertU32ToFloat4(fill));
+      ed::PushStyleColor(ed::StyleColor_NodeBorder, ImGui::ColorConvertU32ToFloat4(edge));
+      ed::PushStyleVar(ed::StyleVar_NodeBorderWidth, edgeW);
+   }
+   inline void PopFoldedCard()
+   {
+      namespace ed = ax::NodeEditor;
+      ed::PopStyleVar();
+      ed::PopStyleColor(2);
+   }
+
    // Info lines in place of a preview: the first in title ink, the rest in dim ink.
    inline ImU32 TitleInk(bool light) { return light ? tok::Base(tok::col::surface_lo) : tok::Base(tok::col::surface_hi); }
    inline ImU32 DimInk(bool light) { return light ? tok::Base(tok::col::edge_lo_pale) : tok::Base(tok::col::edge_mid); }

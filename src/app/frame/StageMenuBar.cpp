@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupLibrary.h"
 #include "app/ui/design/components/ReorderDrag.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
@@ -355,6 +356,8 @@ void DrawMenuBar(FrameCtx& fc)
                gRequestGroup = true;
             if (MenuParts::Item(L("Ungroup"), MODKEY "+U"))
                gRequestUngroup = true;
+            if (MenuParts::Item(L("Saved Groups...")))
+               OpenSavedGroupsDialog();
             MenuParts::Separator();
             if (MenuParts::Item(L("Add Node..."), "Shift+N"))
                gRequestAddNode = true;
