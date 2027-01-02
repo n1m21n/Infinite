@@ -13,6 +13,9 @@ namespace PluginView
    // HostAudio's message loop: kMsgView, kMsgViewInput and kMsgPopout.
    void HandleMessage(uint32_t type, const uint8_t* data, size_t size);
 
+   // The shell asked for a view or a pop-out window, so the engine needs graphics.
+   bool WantsWindow();
+
    // A view is open and showing frames (not popped out).
    bool Open();
 

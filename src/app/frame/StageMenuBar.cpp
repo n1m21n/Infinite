@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/PluginGraphics.h"
 #include "app/ui/design/components/ReorderDrag.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
@@ -151,7 +152,7 @@ ImTextureID BrandLogoTexture()
 {
    static GLuint tex = 0;
    static bool tried = false;
-   if (!tried)
+   if (!tried && !GraphicsDormant())
    {
       tried = true;
       int w = 0, h = 0, n = 0;

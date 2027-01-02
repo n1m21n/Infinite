@@ -3,6 +3,7 @@
 #include "platform/NoDevices.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "plugin/engine/PluginView.h"
+#include "app/PluginGraphics.h"
 #include "plugin/ipc/PluginFrames.h"
 #include "app/graph/LearningLog.h"
 #include "app/panels/CurveEditorPanel.h"
@@ -340,6 +341,111 @@ void ApplyBaseStyle()
    style.ScrollbarPadding = 3.0f;
    // No ScaleAllSizes: style metrics are in points, and the point scale (ApplyUiScale above)
    // grows them together with every other size on screen.
+}
+
+static FrameCtx* sPluginFrame = nullptr; // for the shell's "load this patch", which comes with no arguments
+
+// The same window InitApp makes for a plugin engine, made later (PluginGraphics.h). GLFW's null platform
+// cannot grow an OpenGL context, so GLFW is started again on the real one.
+bool PluginGraphicsBringUp(FrameCtx& fc)
+{
+   static bool sFailed = false;
+   if (!GraphicsDormant() || sFailed)
+      return !GraphicsDormant();
+   auto& window = fc.window;
+   const auto t0 = std::chrono::steady_clock::now();
+   const double now = glfwGetTime(); // starting GLFW again restarts its clock
+
+   const auto restart = [&window](bool graphics) -> bool
+   {
+      if (ImGui::GetIO().BackendPlatformUserData != nullptr) // not after a start that failed
+         ImGui_ImplGlfw_Shutdown();
+      if (window != nullptr)
+         glfwDestroyWindow(window);
+      window = nullptr;
+      glfwTerminate();
+      glfwInitHint(GLFW_PLATFORM, graphics ? GLFW_ANY_PLATFORM : GLFW_PLATFORM_NULL);
+      if (graphics)
+      {
+         Platform::SuppressAppUIForHeadlessProcess();
+         glfwInitHint(GLFW_COCOA_MENUBAR, GLFW_FALSE);
+         Platform::InitDocumentHandlingPreGlfw();
+#if !defined(__APPLE__) && !defined(_WIN32)
+         if (getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
+            glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+#endif
+      }
+      if (!glfwInit())
+         return false;
+      if (graphics)
+      {
+         Platform::InitDocumentHandlingPostGlfw();
+         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+         glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GLFW_TRUE);
+      }
+      else
+         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+      glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+      glfwWindowHint(GLFW_FOCUSED, GLFW_FALSE);
+      glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_FALSE);
+      window = glfwCreateWindow(tok::startup_init_w, tok::startup_init_h, "Infinite", nullptr, nullptr);
+      return window != nullptr;
+   };
+   // What InitApp hangs on its window.
+   const auto hook = [&window]()
+   {
+      SetWindowIcon(window);
+      glfwSetWindowCloseCallback(window, [](GLFWwindow* w) { RequestClose(w); });
+      glfwSetWindowContentScaleCallback(window, [](GLFWwindow*, float, float) { UiScale::RequestRescale(); });
+      ImGui_ImplGlfw_InitForOpenGL(window, true);
+      glfwSetDropCallback(window, OnFilesDropped);
+   };
+
+   const char* why = nullptr;
+   if (!restart(true))
+      why = "no OpenGL 3.3 window";
+   else
+   {
+      glfwMakeContextCurrent(window);
+#if !defined(__APPLE__)
+      if (!gladLoadGL((GLADloadfunc)glfwGetProcAddress) || !GLAD_GL_VERSION_3_3)
+         why = "the graphics driver has no OpenGL 3.3";
+#endif
+   }
+   if (why != nullptr)
+   {
+      // Stay dormant and keep the sound going; the view says there are no graphics.
+      sFailed = true;
+      fprintf(stderr, "plugin engine: no graphics: %s\n", why);
+      PluginEngine::SendToShell(PluginFrames::kMsgNoGraphics, why, strlen(why), 1000);
+      if (restart(false))
+      {
+#if !defined(__APPLE__)
+         gladLoadGL((GLADloadfunc)Platform::DormantGlProc);
+#endif
+         hook();
+      }
+      else
+         std::_Exit(3);
+      glfwSetTime(now);
+      return false;
+   }
+
+#if defined(__linux__)
+   app::NoteDialogParentWindow();
+#endif
+   hook();
+   SetCanvasSwapInterval(0);
+   ImGui::GetIO().BackendFlags &= ~ImGuiBackendFlags_RendererHasTextures; // the renderer says so itself
+   ImGui_ImplOpenGL3_Init("#version 150");
+   SetGraphicsDormant(false);
+   glfwSetTime(now);
+   ApplyUiScale(window, true);
+   fprintf(stderr, "plugin engine: graphics started in %.0f ms\n",
+           std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+   return true;
 }
 
 int InitApp(FrameCtx& fc, int argc, char** argv)
@@ -1293,7 +1399,11 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    const bool listing = gHeadlessJob.mode == Headless::Mode::Describe;
    Platform::gNoDevices = listing;
    const bool noScreen = gHeadlessTestWindow && (listing || !Platform::HasScreenSession());
-   if (noScreen)
+   // A plugin engine starts with its editor closed, so it starts without graphics (PluginGraphics.h).
+   const bool dormant = pluginEngine && !noScreen && getenv("INFINITE_PLUGIN_EAGER_GL") == nullptr &&
+                        getenv("INFINITE_PLUGIN_NO_GL") == nullptr;
+   SetGraphicsDormant(dormant);
+   if (noScreen || dormant)
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_NULL);
    else if (gHeadlessTestWindow)
    {
@@ -1302,7 +1412,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    }
 
 #if !defined(__APPLE__) && !defined(_WIN32)
-   if (!noScreen && getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
+   if (!noScreen && !dormant && getenv("INFINITE_WAYLAND") == nullptr && getenv("DISPLAY") != nullptr)
    {
       glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
    }
@@ -1323,8 +1433,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    }
 
    // Plugin engine without graphics (step 2.4): no dialog nobody can see inside a DAW - tell the
-   // shell, which shows "No graphics on this machine" in the editor, and quit. A GL-less engine that
-   // still plays audio comes with chunk 3 (Linux servers and VMs are where this happens).
+   // shell, which shows "No graphics on this machine" in the editor, and quit. A dormant engine never
+   // gets here: it finds out in PluginGraphicsBringUp and keeps playing.
    // INFINITE_PLUGIN_NO_GL forces this path for tools/plugin checks.
    const auto pluginNoGraphics = [&](const char* reason) -> bool
    {
@@ -1338,7 +1448,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return 3;
 
    tPreWindow = Bench::ScopedStageTimer::NowMs();
-   if (!noScreen)
+   if (!noScreen && !dormant)
       Platform::InitDocumentHandlingPreGlfw();
    if (!glfwInit())
    {
@@ -1354,7 +1464,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       Platform::ShowFatalError("Infinite failed to start", "glfwInit failed.");
       return 1;
    }
-   if (!noScreen)
+   if (!noScreen && !dormant)
       Platform::InitDocumentHandlingPostGlfw();
 
    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -1403,7 +1513,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
    const int initW = Platform::PluginModeActive() ? tok::startup_init_w : tok::startup_init_app_w;
    const int initH = Platform::PluginModeActive() ? tok::startup_init_h : tok::startup_init_app_h;
-   if (noScreen)
+   if (noScreen || dormant)
       glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
    window = glfwCreateWindow(initW, initH, "Infinite", nullptr, nullptr);
    if (!window)
@@ -1454,10 +1564,11 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       }
       gOffscreenGlWindow = window;
    }
-   else
+   else if (!dormant)
       glfwMakeContextCurrent(window);
 #if defined(__linux__)
-   app::NoteDialogParentWindow(); // file pickers open attached to this window, not behind it
+   if (!dormant)
+      app::NoteDialogParentWindow(); // file pickers open attached to this window, not behind it
 #endif
 #if !defined(__APPLE__)
    // On Windows core/gl3.h resolves to the glad2 loader; every GL entry point
@@ -1469,7 +1580,10 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    // returns a non-zero "3.2" here, which is a success as far as this call is
    // concerned even though glVertexAttribDivisor and the rest of GL 3.3
    // still come back null. GLAD_GL_VERSION_3_3 is the actual gate.
-   const int gladVersion = gladLoadGL(listing ? (GLADloadfunc)Platform::PretendGlProc : noScreen ? (GLADloadfunc)Platform::OffscreenGlProc : (GLADloadfunc)glfwGetProcAddress);
+   const int gladVersion = gladLoadGL(listing   ? (GLADloadfunc)Platform::PretendGlProc
+                                      : dormant ? (GLADloadfunc)Platform::DormantGlProc
+                                      : noScreen ? (GLADloadfunc)Platform::OffscreenGlProc
+                                                 : (GLADloadfunc)glfwGetProcAddress);
    if (!gladVersion || !GLAD_GL_VERSION_3_3)
    {
       if (pluginNoGraphics("the graphics driver has no OpenGL 3.3"))
@@ -1663,10 +1777,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       return ok ? 0 : 1;
    }
 
-   if (gHeadlessTestWindow)
-      SetCanvasSwapInterval(0);
-   else
-      SetCanvasSwapInterval(1);
+   if (!dormant)
+      SetCanvasSwapInterval(gHeadlessTestWindow ? 0 : 1);
    Platform::PreventAppNap();
 
    // Covers both the red close button and Cmd+Q: GLFW's Cocoa backend routes
@@ -1752,8 +1864,8 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
    ImGui_ImplGlfw_InitForOpenGL(window, true);
    // Installed after the backend so it chains rather than replacing ImGui's.
    glfwSetDropCallback(window, OnFilesDropped);
-   if (listing)
-      ImGui::GetIO().BackendFlags |= ImGuiBackendFlags_RendererHasTextures; // StageTestsB.cpp says yes to every texture
+   if (listing || dormant) // no renderer: a listing says yes to every texture, a dormant engine draws nothing
+      ImGui::GetIO().BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
    else
       ImGui_ImplOpenGL3_Init("#version 150");
    tImGuiFonts = Bench::ScopedStageTimer::NowMs();
@@ -4905,6 +5017,9 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             Patch::Data data;
             if (!Patch::ReadText(text, data, error))
                return false;
+            // Before any node is built: a picture node must find graphics when it is made.
+            if (PatchNeedsGraphics(data))
+               PluginGraphicsBringUp(*sPluginFrame);
             if (!LoadPatchDataImpl(data, std::string(), true))
             {
                error = gPatchStatus;
@@ -4912,6 +5027,20 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
             }
             return true;
          });
+      sPluginFrame = &fc;
+      const auto graphicsFor = [&fc](const Patch::Data& data)
+      {
+         if (PatchNeedsGraphics(data))
+            PluginGraphicsBringUp(fc);
+      };
+      const auto loadFile = [&graphicsFor](const std::string& path)
+      {
+         Patch::Data data;
+         std::string error;
+         if (Patch::Read(path, data, error))
+            graphicsFor(data);
+         LoadPatchFrom(path);
+      };
       bool fromState = false;
       if (pluginOpt.initialState)
       {
@@ -4919,19 +5048,24 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
          if (PluginEngine::TakeInitialState(text, 5000))
          {
             Patch::Data data;
-            fromState = Patch::ReadText(text, data, error) && LoadPatchDataImpl(data, std::string(), true);
+            fromState = Patch::ReadText(text, data, error);
+            if (fromState)
+            {
+               graphicsFor(data);
+               fromState = LoadPatchDataImpl(data, std::string(), true);
+            }
             if (!fromState)
                fprintf(stderr, "plugin engine: stored state did not load: %s\n", error.empty() ? gPatchStatus.c_str() : error.c_str());
          }
       }
       if (!fromState && !pluginOpt.patchPath.empty())
-         LoadPatchFrom(pluginOpt.patchPath);
+         loadFile(pluginOpt.patchPath);
       else if (!fromState)
       {
          const std::string start = BundledResourcePath(pluginOpt.fx ? "plugin/fx.inf" : "plugin/instrument.inf");
          std::error_code ec;
          if (std::filesystem::exists(AppPaths::FsPath(start), ec))
-            LoadPatchFrom(start);
+            loadFile(start);
       }
       AudioEngine::Instance().SetRequestedBufferFrames(gAudioBufferFrames);
       if (!StartAudioEngine(gAudioStartError))
