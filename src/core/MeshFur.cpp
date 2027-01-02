@@ -1,5 +1,6 @@
 // Fur and hair strands (docs/plans/fur). See MeshOps::Fur in Mesh.h.
 #include "Mesh.h"
+#include "nodes/SimThreads.h"
 
 #include <algorithm>
 #include <cmath>
@@ -35,6 +36,27 @@ namespace
          uint32_t w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
          w = (w >> 22u) ^ w;
          return (float)(w >> 8) * (1.0f / 16777216.0f);
+      }
+      // Exact O(log N) LCG jump-ahead (mod 2^32) so parallel chunks produce the
+      // bit-for-bit identical sequence as a single sequential pass.
+      void Advance(uint64_t delta)
+      {
+         uint32_t accMult = 1u;
+         uint32_t accPlus = 0u;
+         uint32_t curMult = 747796405u;
+         uint32_t curPlus = 2891336453u;
+         while (delta > 0)
+         {
+            if (delta & 1u)
+            {
+               accMult = accMult * curMult;
+               accPlus = accPlus * curMult + curPlus;
+            }
+            curPlus = (curMult + 1u) * curPlus;
+            curMult = curMult * curMult;
+            delta >>= 1;
+         }
+         s = accMult * s + accPlus;
       }
    };
 
@@ -151,113 +173,174 @@ Mesh MeshOps::Fur(const Mesh& in, const FurParams& prm, const Polyline* guide)
 
    const V3 comb = { prm.comb[0], prm.comb[1], prm.comb[2] };
    const V3 down = { 0, -1, 0 };
-   Rng rng((uint32_t)prm.seed * 2654435761u + 17u);
+   const Rng baseRng((uint32_t)prm.seed * 2654435761u + 17u);
    const size_t strands = (size_t)clumps * kClump;
-   out.vertices.reserve(nv + strands * pts * 2);
-   out.indices.reserve(in.indices.size() + strands * segs * 6);
-   out.vertexColor.reserve((nv + strands * pts * 2) * 3);
-   if (!in.faceMask.empty())
-      out.faceMask.reserve(nf + strands * segs * 2);
-   if (!in.selectionGroup.empty())
-      out.selectionGroup.reserve(nf + strands * segs * 2);
+   const size_t vertsPerStrand = (size_t)pts * 2;
+   const size_t indsPerStrand = (size_t)segs * 6;
+   const size_t baseVerts = nv;
+   const size_t baseInds = in.indices.size();
 
-   std::vector<V3> lead(pts), path(pts);
-   // The path a strand rooted at r with length L takes, before clumping.
-   auto grow = [&](const Root& r, float L, std::vector<V3>& o) {
-      const V3 d0 = Norm(r.n + comb, r.n);
-      for (int j = 0; j < pts; j++)
+   // Pre-size all output buffers once so each clump writes directly into its
+   // disjoint slice without per-vertex push_back or reallocation overhead.
+   out.vertices.resize(baseVerts + strands * vertsPerStrand);
+   out.indices.resize(baseInds + strands * indsPerStrand);
+   out.vertexColor.resize((baseVerts + strands * vertsPerStrand) * 3);
+   if (!in.faceMask.empty())
+      out.faceMask.resize(nf + strands * (size_t)segs * 2, 1);
+   if (!in.selectionGroup.empty())
+      out.selectionGroup.resize(nf + strands * (size_t)segs * 2, 0xFFFFFFF0u);
+
+   // Precompute segment parameter tables (segs <= 32, pts <= 33).
+   float tTable[33];
+   float wTable[33];
+   for (int j = 0; j < pts; j++)
+   {
+      const float t = (float)j / segs;
+      tTable[j] = t;
+      wTable[j] = 0.5f * 1.5707963f * prm.width * (1.0f - 0.8f * t);
+   }
+
+   const bool hasClump = prm.clump > 0.0f;
+   const bool hasCurl = prm.curl > 0.0f;
+   const bool hasShape = !shape.empty();
+   const bool tangentNormals = (prm.normals == 1);
+   const uint64_t callsPerClump = hasClump
+      ? (uint64_t)(4 + kClump * 4)
+      : (uint64_t)(4 + 2 + (kClump - 1) * 5);
+
+   Vertex* const vOutBase = out.vertices.data();
+   float* const cOutBase = out.vertexColor.data();
+   unsigned* const iOutBase = out.indices.data();
+
+   auto processClumpRange = [&](size_t kBegin, size_t kEnd) {
+      Rng rng = baseRng;
+      rng.Advance((uint64_t)kBegin * callsPerClump);
+
+      V3 lead[33];
+      V3 path[33];
+
+      auto grow = [&](const Root& r, float L, V3* o) {
+         const V3 d0 = Norm(r.n + comb, r.n);
+         if (!hasShape)
+         {
+            for (int j = 0; j < pts; j++)
+            {
+               const float t = tTable[j];
+               o[j] = r.p + (d0 * t) * L + down * (prm.gravity * L * t * t);
+            }
+         }
+         else
+         {
+            for (int j = 0; j < pts; j++)
+            {
+               const float t = tTable[j];
+               o[j] = r.p + RotateOnto(shape[j], shapeDir, d0) * L + down * (prm.gravity * L * t * t);
+            }
+         }
+      };
+
+      for (size_t k = kBegin; k < kEnd; k++)
       {
-         const float t = (float)j / segs;
-         // Grown straight (or along the guide), then drooped by gravity * L * t^2: the same law the Blender A/B
-         // rebuilds with a Set Position, so both renders hold identical strands.
-         o[j] = r.p + (shape.empty() ? d0 * t : RotateOnto(shape[j], shapeDir, d0)) * L + down * (prm.gravity * L * t * t);
+         // Stratified over the area table so strands cover the surface evenly.
+         const Root lr = hasClump ? sampleRoot(((int)k + rng.Next()) / clumps, rng.Next(), rng.Next())
+                                  : sampleRoot(((int)k * kClump + rng.Next()) / (float)strands, rng.Next(), rng.Next());
+         const float leadLen = prm.length * (1.0f - prm.lengthJitter * rng.Next());
+         if (hasClump)
+            grow(lr, leadLen, lead);
+         const V3 t1 = Norm(std::fabs(lr.n.y) < 0.9f ? Cross(lr.n, { 0, 1, 0 }) : Cross(lr.n, { 1, 0, 0 }));
+         const V3 t2 = Cross(lr.n, t1);
+
+         for (int m = 0; m < kClump; m++)
+         {
+            Root r = lr;
+            if (hasClump)
+            {
+               const float ang = 6.2831853f * rng.Next(), rad = clumpRadius * std::sqrt(rng.Next());
+               r.p = lr.p + (t1 * std::cos(ang) + t2 * std::sin(ang)) * rad;
+            }
+            else if (m > 0) // no clumps: every strand its own root, spread evenly over the area table
+               r = sampleRoot(((int)k * kClump + m + rng.Next()) / (float)strands, rng.Next(), rng.Next());
+            const float L = prm.length * (1.0f - prm.lengthJitter * rng.Next());
+            grow(r, L, path);
+
+            // Clump: tips meet the lead strand's path (shifted to share this root), more toward the tip.
+            if (hasClump)
+            {
+               const V3 rootDelta = r.p - lr.p;
+               for (int j = 1; j < pts; j++)
+               {
+                  const float t = tTable[j];
+                  const V3 onLead = lead[j] + rootDelta * (1.0f - t);
+                  path[j] = Lerp(path[j], onLead, prm.clump * t);
+               }
+            }
+
+            // Curl: a helix around the strand's own axis, opening toward the tip.
+            const float twist = 6.2831853f * rng.Next();
+            if (hasCurl)
+            {
+               const V3 ax = Norm(path[pts - 1] - path[0], r.n);
+               const V3 c1 = Norm(std::fabs(ax.y) < 0.9f ? Cross(ax, { 0, 1, 0 }) : Cross(ax, { 1, 0, 0 }));
+               const V3 c2 = Cross(ax, c1);
+               const float cr = 0.12f * L * prm.curl, turns = 1.0f + 3.0f * prm.curl;
+               for (int j = 1; j < pts; j++)
+               {
+                  const float t = tTable[j], a = twist + 6.2831853f * turns * t;
+                  path[j] = path[j] + (c1 * std::cos(a) + c2 * std::sin(a)) * (cr * t);
+               }
+            }
+
+            // Hoist cos/sin(twist) out of the per-segment ribbon loop.
+            const float cosTwist = std::cos(twist);
+            const float sinTwist = std::sin(twist);
+
+            const size_t strandIdx = k * (size_t)kClump + (size_t)m;
+            const size_t vOff = baseVerts + strandIdx * vertsPerStrand;
+            const size_t iOff = baseInds + strandIdx * indsPerStrand;
+            const unsigned base = (unsigned)vOff;
+
+            Vertex* vDst = vOutBase + vOff;
+            float* cDst = cOutBase + vOff * 3;
+            const float cr0 = r.c[0], cr1 = r.c[1], cr2 = r.c[2];
+
+            for (int j = 0; j < pts; j++)
+            {
+               const V3 T = Norm(j + 1 < pts ? path[j + 1] - path[j] : path[j] - path[j - 1], r.n);
+               const V3 b1 = Norm(Cross(T, r.n), t1);
+               const V3 b2 = Cross(T, b1);
+               const V3 side = b1 * cosTwist + b2 * sinTwist;
+               const float w = wTable[j];
+               const V3 n = tangentNormals ? T : Norm(Cross(side, T), r.n);
+               const V3 q0 = path[j] + side * (-w);
+               vDst[0].px = q0.x; vDst[0].py = q0.y; vDst[0].pz = q0.z;
+               vDst[0].nx = n.x;  vDst[0].ny = n.y;  vDst[0].nz = n.z;
+               vDst[0].u = r.u;   vDst[0].v = r.v;
+
+               const V3 q1 = path[j] + side * w;
+               vDst[1].px = q1.x; vDst[1].py = q1.y; vDst[1].pz = q1.z;
+               vDst[1].nx = n.x;  vDst[1].ny = n.y;  vDst[1].nz = n.z;
+               vDst[1].u = r.u;   vDst[1].v = r.v;
+
+               vDst += 2;
+               cDst[0] = cr0; cDst[1] = cr1; cDst[2] = cr2;
+               cDst[3] = cr0; cDst[4] = cr1; cDst[5] = cr2;
+               cDst += 6;
+            }
+
+            unsigned* iDst = iOutBase + iOff;
+            for (int j = 0; j < segs; j++)
+            {
+               const unsigned a = base + (unsigned)(j * 2);
+               iDst[0] = a; iDst[1] = a + 1; iDst[2] = a + 3;
+               iDst[3] = a; iDst[4] = a + 3; iDst[5] = a + 2;
+               iDst += 6;
+            }
+         }
       }
    };
 
-   for (int k = 0; k < clumps; k++)
-   {
-      // Stratified over the area table so strands cover the surface evenly.
-      const Root lr = prm.clump > 0.0f ? sampleRoot((k + rng.Next()) / clumps, rng.Next(), rng.Next())
-                                         : sampleRoot((k * kClump + rng.Next()) / (float)strands, rng.Next(), rng.Next());
-      const float leadLen = prm.length * (1.0f - prm.lengthJitter * rng.Next());
-      grow(lr, leadLen, lead);
-      const V3 t1 = Norm(std::fabs(lr.n.y) < 0.9f ? Cross(lr.n, { 0, 1, 0 }) : Cross(lr.n, { 1, 0, 0 }));
-      const V3 t2 = Cross(lr.n, t1);
-      for (int m = 0; m < kClump; m++)
-      {
-         Root r = lr;
-         if (prm.clump > 0.0f)
-         {
-            const float ang = 6.2831853f * rng.Next(), rad = clumpRadius * std::sqrt(rng.Next());
-            r.p = lr.p + (t1 * std::cos(ang) + t2 * std::sin(ang)) * rad;
-         }
-         else if (m > 0) // no clumps: every strand its own root, spread evenly over the area table
-            r = sampleRoot((k * kClump + m + rng.Next()) / (float)strands, rng.Next(), rng.Next());
-         const float L = prm.length * (1.0f - prm.lengthJitter * rng.Next());
-         grow(r, L, path);
-         // Clump: tips meet the lead strand's path (shifted to share this root), more toward the tip.
-         for (int j = 1; j < pts; j++)
-         {
-            const float t = (float)j / segs;
-            const V3 onLead = lead[std::min(j, pts - 1)] + (r.p - lr.p) * (1.0f - t);
-            path[j] = Lerp(path[j], onLead, prm.clump * t);
-         }
-         // Curl: a helix around the strand's own axis, opening toward the tip.
-         const float twist = 6.2831853f * rng.Next();
-         if (prm.curl > 0.0f)
-         {
-            const V3 ax = Norm(path[pts - 1] - path[0], r.n);
-            const V3 c1 = Norm(std::fabs(ax.y) < 0.9f ? Cross(ax, { 0, 1, 0 }) : Cross(ax, { 1, 0, 0 }));
-            const V3 c2 = Cross(ax, c1);
-            const float cr = 0.12f * L * prm.curl, turns = 1.0f + 3.0f * prm.curl;
-            for (int j = 1; j < pts; j++)
-            {
-               const float t = (float)j / segs, a = twist + 6.2831853f * turns * t;
-               path[j] = path[j] + (c1 * std::cos(a) + c2 * std::sin(a)) * (cr * t);
-            }
-         }
+   SimThreads::ParallelFor((size_t)clumps, 128, processClumpRange);
 
-         const unsigned base = (unsigned)out.vertices.size();
-         for (int j = 0; j < pts; j++)
-         {
-            const float t = (float)j / segs;
-            const V3 T = Norm(j + 1 < pts ? path[j + 1] - path[j] : path[j] - path[j - 1], r.n);
-            const V3 b1 = Norm(Cross(T, r.n), t1);
-            const V3 b2 = Cross(T, b1);
-            const V3 side = b1 * std::cos(twist) + b2 * std::sin(twist);
-            // Width is the fibre's diameter. A flat ribbon at a random twist covers 2/pi of a round fibre's width on
-            // average, so it is widened by pi/2; with its own face normal (two-sided) its normals then spread over
-            // the visible half circle the way a round fibre's do, so it shades like one. (A normal rounded across the
-            // width measured worse against Cycles in both live and settle.)
-            const float w = 0.5f * 1.5707963f * prm.width * (1.0f - 0.8f * t);
-            const V3 f = Norm(Cross(side, T), r.n);
-            for (int s = 0; s < 2; s++)
-            {
-               const V3 q = path[j] + side * (s == 0 ? -w : w);
-               const V3 n = prm.normals == 1 ? T : f;
-               Vertex v;
-               v.px = q.x; v.py = q.y; v.pz = q.z;
-               v.nx = n.x; v.ny = n.y; v.nz = n.z;
-               v.u = r.u; v.v = r.v;
-               out.vertices.push_back(v);
-               for (int c = 0; c < 3; c++)
-                  out.vertexColor.push_back(r.c[c]);
-            }
-         }
-         for (int j = 0; j < segs; j++)
-         {
-            const unsigned a = base + j * 2;
-            const unsigned idx[6] = { a, a + 1, a + 3, a, a + 3, a + 2 };
-            out.indices.insert(out.indices.end(), idx, idx + 6);
-            if (!in.faceMask.empty()) { out.faceMask.push_back(1); out.faceMask.push_back(1); }
-            if (!in.selectionGroup.empty())
-            {
-               out.selectionGroup.push_back(0xFFFFFFF0u);
-               out.selectionGroup.push_back(0xFFFFFFF0u);
-            }
-         }
-      }
-   }
    out.twoSided = true;
    out.ribbonStart = (unsigned int)in.indices.size();
    return out;
