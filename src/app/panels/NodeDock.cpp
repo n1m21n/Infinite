@@ -294,11 +294,7 @@ namespace app
          }
 
          if (!picked.empty())
-         {
-            const ImVec2 pos = FindFreeSpawnPosition(gViewCenterCanvas);
-            if (SpawnNode(picked, pickedCategory, pos.x, pos.y) != nullptr)
-               gPatchDirty = true;
-         }
+            Spawn(picked, pickedCategory);   // closes unless Shift, as the list does
          if (!justOpened && sDrag.empty() && DockParts::Dismissed(inside, dockTL, ImVec2(dockTL.x + CapsuleW(), dockTL.y + CapsuleH())))
             sOpen = -1;
       }

@@ -187,7 +187,7 @@ void DrawNodeBodies(FrameCtx& fc)
          // tint, with the message on hover - the "red node" the plan's D1
          // decision called for, in place of a connect-time refusal.
          const auto* warnSrc = dynamic_cast<ICookWarningSource*>(gn.node.get());
-         const bool hasCookWarning = warnSrc != nullptr && !warnSrc->CookWarning().empty();
+         const bool hasCookWarning = warnSrc != nullptr && !warnSrc->CookWarning().empty() && !NodePreviewJobActive();   // no ring in a preview picture
          // R30: schema warnings from the last live validate pass. A cook
          // warning is the louder claim (the node is doing the wrong thing now),
          // so it keeps the red border and the amber one shows only without it.
@@ -469,6 +469,8 @@ void DrawNodeBodies(FrameCtx& fc)
             // meter and DrawEnvelopeBody never ran at all.
             DrawModulatorMeter(dynamic_cast<IModulator*>(gn.node.get()), gn.index);
          }
+         else if (gn.node.get() == gPreviewStandIn && gPreviewStandInTexture != 0)   // only while preview pictures are drawn
+            DrawPreview(gn.node.get());
          else if (gn.showMiniViewport && geoSourceForViewport != nullptr &&
                   HasUsefulMiniViewport(gn.node.get()))
             DrawMiniViewport(gn, geoSourceForViewport);

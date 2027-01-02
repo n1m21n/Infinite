@@ -48,8 +48,7 @@ namespace app
       bool NoPicture(const std::string& name)
       {
          static const char* const kSkip[] = { "Video In", "Syphon In", "Syphon Out", "NDI In", "NDI Out", "Audio In", "MIDI Out",
-                                              "Hand Track", "Face Track", "Pose Track", "OSC Receive", "OSC Send", "Plugin",
-                                              "Draw" };   // an empty canvas until someone draws on it
+                                              "Hand Track", "Face Track", "Pose Track", "OSC Receive", "OSC Send", "Plugin" };
          for (const char* s : kSkip)
             if (name == s)
                return true;

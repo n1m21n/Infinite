@@ -105,7 +105,7 @@ namespace app
             {
                const int a = i * kRound + j + 1, b = ((i + 1) % kAlong) * kRound + j + 1;
                const int c = ((i + 1) % kAlong) * kRound + (j + 1) % kRound + 1, e = i * kRound + (j + 1) % kRound + 1;
-               f << "f " << a << "//" << a << ' ' << b << "//" << b << ' ' << c << "//" << c << ' ' << e << "//" << e << "\n";
+               f << "f " << a << "//" << a << ' ' << e << "//" << e << ' ' << c << "//" << c << ' ' << b << "//" << b << "\n";
             }
       }
 
@@ -167,9 +167,37 @@ namespace app
          { "Plane", "rotX", "62" }, { "Plane", "rotY", "0" }, { "Disc", "rotX", "-60" }, { "Disc", "rotY", "0" },
          { "Text_3D", "rotX", "0" }, { "Text_3D", "rotY", "0" },
          { "Delete", "selectionOnly", "1" },
+         { "Forest", "count", "14" }, { "Forest", "size", "2.2" }, { "Forest", "area", "5" }, { "Forest", "detail", "0.35" },
          { "Twist", "amount", "1.4" },
+         { "Array", "radial", "1" }, { "Array", "radius", "1.1" }, { "Array", "count", "6" },
+         { "Audio_Displacement", "strength", "1.0" }, { "Audio_Displacement", "mode", "2" }, { "Displacement", "strength", "0.35" },
+         { "Audio_Color_Ramp", "minBrightness", "0.75" }, { "Audio_Color_Ramp", "gain", "3" },
+         { "Volume", "density", "0.9" }, { "Volume", "noiseAmount", "1" }, { "Volume", "color", "0.95 0.95 1" },
+         { "Delaunay_Mesh", "rotX", "0" }, { "Delaunay_Mesh", "rotY", "180" },
+         { "Mesh_to_Points", "pointSize", "0.06" }, { "Mesh_to_Points", "emission", "0.9" }, { "Mesh_to_Edges", "emission", "0.9" }, { "Mesh_to_Faces", "emission", "0.9" }, { "Mesh_to_Edges", "pointSize", "0.04" }, { "Mesh_to_Faces", "pointSize", "0.07" },
+         { "L_System", "radius", "0.06" }, { "L_System", "length", "0.18" }, { "L_System", "color", "0.45 0.78 0.35" },
+         { "Point_Trails", "width", "0.012" }, { "Point_Trails", "headColor", "0.96 0.55 0.28" },
          { "Explode", "amount", "0.25" },
          { "Transform", "rotY", "35" }, { "Transform", "rotZ", "20" }, { "Transform", "scaleX", "1.35" },
+      };
+
+      // What is plugged into a shading node so its ball is not one flat colour.
+      struct Feed
+      {
+         const char* stem;
+         const char* input;
+         const char* from;
+      };
+      const Feed kFeeds[] = {
+         { "Shade_Combine", "x", "Shade Noise" }, { "Shade_Combine", "y", "Shade Voronoi" },
+         { "Shade_Curves", "colour", "Shade Image" },
+         { "Shade_Vector_Math", "a", "Shade Coord" }, { "Shade_Vector_Math", "b", "Shade Noise" },
+         { "Shade_Map_Range", "value", "Shade Noise" },
+         { "Shade_Separate", "vector", "Shade Coord" },
+         { "Shade_Math", "a", "Shade Noise" }, { "Shade_Math", "b", "Shade Voronoi" },
+         { "Shade_Mix", "a", "Shade Image" }, { "Shade_Mix", "b", "Shade Voronoi" },
+         { "Shade_Ramp", "factor", "Shade Noise" },
+         { "Shade_Brick", "vector", "Shade Coord" },
       };
 
       class Stager
@@ -237,6 +265,20 @@ namespace app
                Set(gn->node.get(), "camDistance", "2.4");
          }
 
+         void Far(INode* render) { Set(render, "camDistance", "3.6"); }
+         void Big(INode* dots)
+         {
+            Set(dots, "pointSize", "0.07");
+            Set(dots, "emission", "0.9");
+         }
+
+         // A node that only listens gets nothing unless its sound is also being played.
+         void Play()
+         {
+            if (mSynth >= 0)
+               Wire(mSynth, Spawn("Audio Out", "Utility"), 0);
+         }
+
          // A render of a knot, for nodes whose own square stays empty.
          int KnotRender()
          {
@@ -267,6 +309,10 @@ namespace app
                return Spawn("Particle System", "3D");
             if (stem == "Forest")
                return Spawn("Terrain", "3D");
+            if (stem == "Mesh_to_Edges")
+               return Dressed(Shared(mCube, "Cube", "3D"));
+            if (stem == "Mesh_to_Points")
+               return Dressed(Shared(mSphere, "Icosphere", "3D"));
             if (stem == "Delete")   // something selected, so that something is left
             {
                const int select = Spawn("Select", "3D");
@@ -351,9 +397,12 @@ namespace app
                else if (ImageCable* image = CableFor(*target, slot))
                {
                   // A 3D primitive's own texture is optional and only hides its shape.
-                  if (image->IsConnected() || (threeD && label != nullptr && strcmp(label, "texture") == 0) || (label != nullptr && strcmp(label, "mask") == 0))
+                  const bool shaped = stem == "Displacement";   // its texture is what moves the surface
+                  if (image->IsConnected() || (threeD && !shaped && label != nullptr && strcmp(label, "texture") == 0) || (label != nullptr && strcmp(label, "mask") == 0))
                      continue;
-                  if (stem == "Optical_Flow")
+                  if (shaped)
+                     Wire(Spawn("Noise", "Source"), index, slot);
+                  else if (stem == "Optical_Flow")
                      Wire(Moving(), index, slot);
                   else if (stem == "chroma_key")
                      Wire(Picture("cutout-green.jpg"), index, slot);
@@ -377,8 +426,17 @@ namespace app
             if (stem == "Shade_Image")
                Wire(Picture("art.jpg"), index, Slot(index, "image"));
             const bool colour = shade->IsColour();
+            for (const Feed& f : kFeeds)
+               if (stem == f.stem)
+               {
+                  const int from = Spawn(f.from, "Shader");
+                  if (strcmp(f.from, "Shade Image") == 0)
+                     Wire(Picture("art.jpg"), from, Slot(from, "image"));
+                  Wire(from, index, Slot(index, f.input));
+               }
             int tail = index;
-            if (In(stem, { "Shade_Coord", "Shade_Mapping", "Shade_Vector_Math", "Shade_Combine", "Shade_Geometry" }) || (!colour && stem != "Shade_Bump" && stem != "Shade_Normal_Map"))
+            const bool direct = In(stem, { "Shade_Bump", "Shade_Normal_Map", "Shade_Map_Range", "Shade_Separate", "Shade_Fresnel", "Shade_Layer_Weight", "Shade_Math" });
+            if (In(stem, { "Shade_Coord", "Shade_Mapping", "Shade_Geometry" }) || (!colour && !direct))
             {
                tail = Spawn("Shade Checker", "Shader");
                Wire(index, tail, Slot(tail, "vector"));
@@ -421,6 +479,13 @@ namespace app
                   n->LoadFileToLane(lane, sound);
             if (dynamic_cast<IGeometrySource*>(node) != nullptr && node->GeometryInputSlot(0) == nullptr)
                Dress(node);
+            if (auto* n = dynamic_cast<AudioFileNode*>(node))
+               n->Open(sound);
+            if (auto* n = dynamic_cast<MpcNode*>(node))
+               for (int pad = 0; pad < 8; pad++)
+                  n->LoadPad(pad, sound);
+            if (stem == "Delaunay_Mesh")
+               Dress(node);
             if (auto* n = dynamic_cast<MidiFileNode*>(node))
                n->LoadFile(Samples(mDir) + "/phrase.mid");
             for (const Knob& k : kKnobs)
@@ -462,6 +527,8 @@ namespace app
       if (GraphNode* gn = FindNodeByIndex(index))
       {
          stage.Load(stem, gn->node.get());
+         if (dynamic_cast<IAudioSource*>(gn->node.get()) == nullptr)
+            stage.Play();
          // Heard by nobody, but a node wired to an output is certain to be processed.
          if (dynamic_cast<IAudioSource*>(gn->node.get()) != nullptr)
             stage.Wire(index, stage.Spawn("Audio Out", "Utility"), 0);
@@ -470,7 +537,28 @@ namespace app
          standIn = stage.Picture("art.jpg");
       if (stem == "3D_View")
          standIn = stage.KnotRender();
-      if (In(stem, { "Mesh_to_Edges", "Mesh_to_Points", "Mesh_to_Faces", "Points_to_Vertices", "Point_Trails", "Forest", "L_System" }))
+      if (stem == "Points_to_Vertices")   // its own vertices are too small to see: dots on a ball
+      {
+         const int dots = stage.Spawn("Mesh to Points", "3D");
+         stage.Wire(stage.Dressed(stage.Spawn("Icosphere", "3D")), dots, 0);
+         if (GraphNode* gn = FindNodeByIndex(dots))
+            stage.Big(gn->node.get());
+         standIn = stage.RenderOf(dots);
+      }
+      if (stem == "Delaunay_Mesh")   // the triangles are the point: draw their edges
+      {
+         const int wire = stage.Spawn("Wireframe", "3D");
+         stage.Wire(index, wire, 0);
+         standIn = stage.RenderOf(wire);
+      }
+      if (stem == "Draw")   // an empty canvas until someone paints on it
+         standIn = stage.Picture("art.jpg");
+      if (stem == "Scene_2D")   // an empty 2D document: show what stacks into it
+         standIn = stage.Picture("art.jpg");
+      if (In(stem, { "Mesh_to_Edges", "Mesh_to_Points", "Mesh_to_Faces", "Point_Trails" }))
          standIn = stage.RenderOf(index);
+      if (stem == "Point_Trails")   // step back, or the tails fill the picture
+         if (GraphNode* gn = FindNodeByIndex(standIn))
+            stage.Far(gn->node.get());
    }
 }
