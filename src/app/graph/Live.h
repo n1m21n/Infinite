@@ -102,6 +102,7 @@ namespace app::live
    bool StartTake(Take what);
    void StopTake();
    void TickRecording();
+   void FinishTakes();   // quitting: close an open take so the file plays
    bool Recording();
    double RecordedSeconds();
    const std::string& TakeNote();   // "Saved to the Desktop: ...", or why not; "" until there is one

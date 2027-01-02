@@ -38,18 +38,6 @@ namespace app::live
          std::thread closing;            // finishing a movie can take seconds
          std::atomic<bool> closed { false };
          std::string closeError;
-
-         // Quitting with a take open: keep what was recorded.
-         ~State()
-         {
-            if (movie != nullptr)
-            {
-               std::string error;
-               Platform::RecorderStop(movie, error);
-            }
-            if (closing.joinable())
-               closing.join();
-         }
       };
       State sTake;
 
@@ -236,6 +224,12 @@ namespace app::live
       }
       if (!sTake.on)
          return;
+      // A take never runs on where nothing shows it (the View menu or the agent closed the screen).
+      if (!ScreenShown())
+      {
+         StopTake();
+         return;
+      }
       TakeSound();
       if (sTake.movie == nullptr)
          return;
@@ -248,6 +242,13 @@ namespace app::live
       for (int i = 0; i < std::min(due, kFps * 2); i++)
          if (Platform::RecorderAppend(sTake.movie, pixels))
             sTake.pictures++;
+   }
+
+   void FinishTakes()
+   {
+      StopTake();
+      if (sTake.closing.joinable())
+         sTake.closing.join();
    }
 
    bool Recording() { return sTake.on; }
