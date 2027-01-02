@@ -746,8 +746,12 @@ void AudioEngine::ApplyNoteWiringIfNew(ProcessList* list)
          entry.partSlot = part++;
          PartTap::Part& p = PartTap::gParts[entry.partSlot];
          if (p.node.exchange(entry.node, std::memory_order_relaxed) != entry.node)
+         {
             for (std::atomic<int64_t>& at : p.at)
                at.store(-1, std::memory_order_relaxed);
+            if (const LiveTap* ring = p.ring.load(std::memory_order_acquire))
+               p.since.store(ring->Written(), std::memory_order_relaxed);
+         }
          int queues = 0;
          for (const NoteWire& wire : topo.noteWires)
             if (wire.consumer == entry.node && wire.inbox != nullptr && !wire.muted && queues < PartTap::kQueues)
@@ -1679,8 +1683,11 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
    if (entry.partSlot >= 0 && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
    {
       const AudioBuffer& o = *outputPtrs[0];
-      PartTap::Write(entry.partSlot, o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
+      const float* right = o.numChannels > 1 ? o.channels[1] : o.channels[0];
+      PartTap::Write(entry.partSlot, o.channels[0], right, numFrames,
                      NoteTap::gBlockBeat.load(std::memory_order_relaxed), NoteTap::gBeatsPerSample.load(std::memory_order_relaxed));
+      if (LiveTap* ring = PartTap::gParts[entry.partSlot].ring.load(std::memory_order_acquire))
+         ring->Write(o.channels[0], right, numFrames, NoteTap::gBlockBeat.load(std::memory_order_relaxed));
    }
    if (entry.node == mTappedNode.load(std::memory_order_relaxed) && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
    {

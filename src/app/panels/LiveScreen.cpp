@@ -424,6 +424,7 @@ namespace app::live
          { 0, "live.pause", Paused() ? IconsInfinite::PlayFill : IconsInfinite::PauseFill, Paused() ? I18n::T("Resume the agent's changes") : I18n::T("Hold the agent's changes"), Paused(), 1 },
          { 1, "live.take", IconsInfinite::Hand, TakenOver() ? I18n::T("Hand back to the agent") : I18n::T("Take over"), TakenOver(), 1 },
          { 2, "live.back", IconsInfinite::UndoBrush, I18n::T("Take back the last change"), false, 1 },
+         { 10, "live.history", IconsInfinite::History, I18n::T("History"), SideShown() == Side::History, 1 },
          { 8, "live.add", IconsInfinite::Plus, I18n::T("Add sound"), SideShown() == Side::Add, 2 },
       };
       if (picture)
@@ -436,7 +437,7 @@ namespace app::live
       const UiLayout::Rect bar{ all.x + pad, all.Bottom() - pad - buttonH - (tok::space_2 + tok::space_2), total, buttonH + (tok::space_2 + tok::space_2) };
       LiveParts::Card(dl, bar);
       float x = bar.x + tok::space_2;
-      float addX = x, settingsX = x;   // where their popups stand
+      float addX = x, settingsX = x, historyX = x;   // where their popups stand
       int clicked = -1, group = 0;
       for (const Button& b : buttons)
       {
@@ -444,10 +445,11 @@ namespace app::live
             x += tok::space_3, group = b.group;
          addX = b.what == 8 ? x : addX;
          settingsX = b.what == 9 ? x : settingsX;
+         historyX = b.what == 10 ? x : historyX;
          // Record is the desk's R, as on a layer.
          const UiLayout::Rect key{ x, bar.y + tok::space_2, buttonH, buttonH };
          if (b.what == 5 ? LiveParts::Letter(b.key, key, "R", b.tip, b.on, tok::Role(tok::col::state_err))
-                         : LiveParts::Icon(b.key, key, b.glyph, b.tip, b.on))
+                         : LiveParts::Icon(b.key, key, b.glyph, SideShown() == Side::None || SideShown() == Side::Layer ? b.tip : nullptr, b.on))
             clicked = b.what;
          x += buttonH + tok::space_1;
       }
@@ -487,8 +489,9 @@ namespace app::live
       if (dock)
          DrawDock(all.x + pad, dockY, all.w - pad - pad, tok::live_dock_h);
       else if (SideShown() != Side::None)
-         DrawPopup(std::min(SideShown() == Side::Add ? addX : settingsX, all.Right() - pad - tok::live_popup_w), bar.y - tok::space_2,
-                   bar.y - all.y - pad - tok::space_3);
+         DrawPopup(std::min(SideShown() == Side::Add ? addX : SideShown() == Side::History ? historyX : settingsX,
+                            all.Right() - pad - PopupWidth(SideShown())),
+                   bar.y - tok::space_2, bar.y - all.y - pad - tok::space_3);
 
       std::string said;
       if (clicked == 0)
@@ -510,6 +513,8 @@ namespace app::live
          ShowSide(SideShown() == Side::Add ? Side::None : Side::Add);
       else if (clicked == 9)
          ShowSide(SideShown() == Side::Settings ? Side::None : Side::Settings);
+      else if (clicked == 10)
+         ShowSide(SideShown() == Side::History ? Side::None : Side::History);
       if (LiveParts::ToggledCode())
          prefs.code = !prefs.code;
       const bool dismissed = LiveParts::Dismissed();

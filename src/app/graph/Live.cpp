@@ -18,6 +18,13 @@
 #include <deque>
 #include <filesystem>
 #include <map>
+#include <memory>
+
+namespace app
+{
+   // The command handlers under the agent's wrapper (Rpc.cpp).
+   bool HandleRpcCommandUnguarded(const std::string& method, const nlohmann::json& params, nlohmann::json& outResult, std::string& outError);
+}
 
 namespace app::live
 {
@@ -66,6 +73,8 @@ namespace app::live
       std::set<uint64_t> sMuted, sSoloed;
       bool sActing = false;                  // the person is making the change, so their holds do not apply
       Sensed sSensed;
+      std::vector<LogEntry> sChanges;          // oldest first
+      int sNextChange = 1;
 
       // The bar being gathered, and the ones rated.
       struct Raw
@@ -86,6 +95,13 @@ namespace app::live
       double sRatingMs = 0.0;                // how long the last bar took to rate, on the main thread
 
       double Now() { return ImGui::GetTime(); }
+
+      void MarkUndone(int edit)
+      {
+         for (LogEntry& c : sChanges)
+            if (c.edit == edit)
+               c.undone = true;
+      }
 
       int OutputNodeIndex()
       {
@@ -394,16 +410,6 @@ namespace app::live
 
       // The node, its code or value before, and whether every call only sets a value.
       // A saved number without its float tail ("0.400000006" reads as 0.4); other text as it is.
-      std::string Short(const std::string& text)
-      {
-         char* end = nullptr;
-         const double v = std::strtod(text.c_str(), &end);
-         if (text.empty() || end == nullptr || *end != '\0')
-            return text;
-         const double round = std::round(v * 10000.0) / 10000.0;
-         return round == std::floor(round) ? std::to_string((long long)round) : json(round).dump();
-      }
-
       void Describe(Queued& q)
       {
          q.inverse.clear();
@@ -448,7 +454,7 @@ namespace app::live
                const std::string now = value.is_string() ? value.get<std::string>() : value.dump();
                // A value reads as "old -> new"; code is shown as its lines.
                q.edit.before = code ? old : std::string();
-               q.edit.after = code ? now : Short(old) + " to " + Short(now);
+               q.edit.after = code ? now : ShortValue(old) + " to " + ShortValue(now);
             }
          }
       }
@@ -477,6 +483,7 @@ namespace app::live
          q.seenBefore = ReadPicture(p) && !Black(p);
          json out;
          std::string error;
+         const unsigned long long depth = HistoryCurrentDepth();
          const bool ran = Call("propose", { { "label", q.edit.label }, { "calls", q.calls } }, out, error);
          if (!ran || !out.value("ok", false))
          {
@@ -495,6 +502,21 @@ namespace app::live
             return;
          }
          q.undoDepth = gUndoStack.size();
+         LogEntry c;
+         c.what = q.edit.label;
+         c.edit = q.edit.id;
+         c.undoable = true;
+         c.depth = depth;
+         c.structural = q.structural || q.inverse.empty();
+         for (const Value& v : q.inverse)
+            if (const GraphNode* gn = FindNodeByIndex(v.node))
+            {
+               c.was.push_back({ gn->uid, v.name, v.text });
+               c.uid = gn->uid;
+            }
+         if (c.uid == 0)
+            c.layer = q.edit.node;   // else the layer's own name, as everywhere in the list
+         Note(std::move(c));
          if (t.IsPlaying())
             q.watchUntil = t.Beats() + BarBeats();
          else
@@ -541,7 +563,12 @@ namespace app::live
                why = "the sound went silent";
             std::string error;
             if (!why.empty())
-               q.edit.result = Revert(q, error) ? "taken back: " + why : why + ", and it could not be taken back: " + error;
+            {
+               const bool reverted = Revert(q, error);
+               q.edit.result = reverted ? "taken back: " + why : why + ", and it could not be taken back: " + error;
+               if (reverted)
+                  MarkUndone(q.edit.id);
+            }
             else
             {
                q.edit.result = "landed";
@@ -571,6 +598,82 @@ namespace app::live
 
       // ---- commands ----
 
+      // The node that makes a part's sound.
+      const GraphNode* OwnerOf(const AudioNode* audio)
+      {
+         for (const GraphNode& gn : gNodes)
+         {
+            AudioNode* a = nullptr;
+            if (auto* s = dynamic_cast<IAudioSource*>(gn.node.get()))
+               a = s->GetAudioNode();
+            else if (auto* s2 = dynamic_cast<INoteSource*>(gn.node.get()))
+               a = s2->GetAudioNode();
+            if (a == nullptr)
+               a = gn.node->AudioNodeForNotePorts();
+            if (a == audio)
+               return &gn;
+         }
+         return nullptr;
+      }
+
+      // A ring for every part that has none, so a layer can be heard on its own once an agent is about.
+      void KeepLayers()
+      {
+         const double rate = AudioEngine::Instance().SampleRate();
+         if (rate <= 0.0)
+            return;
+         for (PartTap::Part& part : PartTap::gParts)
+            if (part.node.load() != nullptr && part.ring.load() == nullptr)
+               part.ring.store(new LiveTap((size_t)(rate * tok::live_layer_kept_seconds),
+                                           (size_t)(rate * (tok::live_layer_kept_seconds - tok::live_layer_clear_seconds))),
+                               std::memory_order_release);
+      }
+
+      bool ReadLayer(const std::string& name, size_t frames, std::vector<float>& l, std::vector<float>& r, std::string& error)
+      {
+         KeepLayers();
+         std::string known;
+         for (PartTap::Part& part : PartTap::gParts)
+         {
+            const AudioNode* audio = part.node.load();
+            const GraphNode* owner = audio == nullptr ? nullptr : OwnerOf(audio);
+            if (owner == nullptr)
+               continue;
+            const std::string is = PartName(*owner);
+            if (is != name)
+            {
+               known += (known.empty() ? "" : ", ") + is;
+               continue;
+            }
+            if (const LiveTap* ring = part.ring.load())
+            {
+               const uint64_t first = ring->Read(frames, l, r), since = part.since.load();
+               const size_t drop = since > first ? (size_t)std::min<uint64_t>(since - first, l.size()) : 0;
+               l.erase(l.begin(), l.begin() + drop);
+               r.erase(r.begin(), r.begin() + drop);
+            }
+            return true;
+         }
+         error = "no layer called " + name + (known.empty() ? "; nothing makes sound yet" : "; the layers are " + known);
+         return false;
+      }
+
+      Heard Outline(const std::vector<float>& l, const std::vector<float>& r, int slices)
+      {
+         Heard h;
+         const Level v = Measure(l, r);
+         h.any = true;
+         h.peakDb = (float)Db(v.peak);
+         h.rmsDb = (float)Db(v.rms);
+         h.envelope.assign((size_t)slices, 0.0f);
+         for (size_t i = 0; i < l.size(); i++)
+         {
+            float& slot = h.envelope[i * (size_t)slices / l.size()];
+            slot = std::max(slot, std::min(1.0f, std::fabs(l[i])));
+         }
+         return h;
+      }
+
       bool Hear(const json& p, json& out, std::string& error)
       {
          sUsedAt = Now();
@@ -581,19 +684,26 @@ namespace app::live
             return false;
          }
          std::vector<float> l, r;
-         AudioEngine::Instance().Live().Read((size_t)(p.value("seconds", 4.0) * rate), l, r);
+         const size_t want = (size_t)(p.value("seconds", 4.0) * rate);
+         const std::string layer = p.value("layer", std::string());
+         if (layer.empty())
+            AudioEngine::Instance().Live().Read(want, l, r);
+         else if (!ReadLayer(layer, want, l, r, error))
+            return false;
          if (l.empty())
          {
-            error = "nothing has played yet";
+            error = layer.empty() ? "nothing has played yet" : "started keeping " + layer + "'s sound just now; ask again in a few seconds";
             return false;
          }
          const Level v = Measure(l, r);
-         sSensed.heard = Listen(l.size() / rate, 96);
+         sSensed.heard = Outline(l, r, 96);
          sSensed.heardAt = Now();
          out = { { "seconds", std::round(l.size() / rate * 100.0) / 100.0 }, { "sample_rate", rate }, { "peak_db", Db(v.peak) },
                  { "rms_db", Db(v.rms) }, { "silent", v.peak <= kQuiet }, { "clipped_samples", v.over }, { "broken_samples", v.broken },
                  { "ends_at_beat", AudioEngine::Instance().Live().EndBeat() }, { "bpm", Transport::Instance().Tempo() },
                  { "playing", Transport::Instance().IsPlaying() } };
+         if (!layer.empty())
+            out["layer"] = layer;
          AudioSummary::Analyzer analyzer(rate, true);
          analyzer.Push(l.data(), r.data(), (int)l.size());
          const AudioSummary::Result result = analyzer.Finish();
@@ -731,16 +841,16 @@ namespace app::live
          return true;
       }
 
-      json HeldNames()
+      json Names(const std::set<uint64_t>& set)
       {
          json names = json::array();
-         for (uint64_t uid : sHeld)
+         for (uint64_t uid : set)
             if (FindNodeByUid(uid) != nullptr)
                names.push_back(NodeName(uid));
          return names;
       }
 
-      bool Status(const json&, json& out, std::string&)
+      bool Status(const json& p, json& out, std::string&)
       {
          sUsedAt = Now();
          json waiting = json::array(), done = json::array();
@@ -749,15 +859,38 @@ namespace app::live
          for (size_t i = sDone.size() > 8 ? sDone.size() - 8 : 0; i < sDone.size(); i++)
             done.push_back(Row(sDone[i]));
          const Transport& t = Transport::Instance();
+         json changes = json::array();
+         const int since = p.value("since", 0);
+         for (const LogEntry& c : sChanges)
+            if (c.id > since)
+            {
+               json row = { { "id", c.id }, { "by", c.person ? "person" : "agent" }, { "beat", std::round(c.beat * 100.0) / 100.0 },
+                            { "layer", c.layer }, { "what", c.what } };
+               if (c.undone)
+                  row["undone"] = true;
+               changes.push_back(std::move(row));
+            }
          out = { { "playing", t.IsPlaying() }, { "bpm", t.Tempo() }, { "beat", t.Beats() }, { "beats_per_bar", BarBeats() },
-                 { "paused", sPaused }, { "held", HeldNames() }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
+                 { "seq", sNextChange - 1 }, { "changes", changes }, { "muted", Names(sMuted) }, { "soloed", Names(sSoloed) },
+                 { "paused", sPaused }, { "held", Names(sHeld) }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
                  { "audio_dropouts", AudioEngine::Instance().XrunDeadlineCount() + AudioEngine::Instance().XrunOsCount() } };
          return true;
       }
 
-      bool TakeBack(const json&, json& out, std::string& error)
+      bool TakeBack(const json& p, json& out, std::string& error)
       {
          sUsedAt = Now();
+         if (p.contains("to"))
+         {
+            std::string said;
+            if (!GoBack(p.value("to", 0), false, said))
+            {
+               error = said;
+               return false;
+            }
+            out = { { "took_back", said } };
+            return true;
+         }
          if (sTaken)
          {
             error = "a person has taken over";
@@ -800,6 +933,8 @@ namespace app::live
       }
       Watch();
       Gather();
+      if (Now() - sUsedAt < kActiveFor)
+         KeepLayers();
       TickRecording();
       if ((sScreen || Now() - sUsedAt < kActiveFor) && Now() - sSawAt >= kSeeEvery)
       {
@@ -827,6 +962,8 @@ namespace app::live
    bool Paused() { return sPaused; }
    void SetPaused(bool on)
    {
+      if (on != sPaused)
+         Noted(0, on ? "paused your changes" : "let your changes play on");
       sPaused = on;
       // Held edits move to the next bar rather than landing the moment play resumes, off the beat.
       if (!on)
@@ -837,6 +974,8 @@ namespace app::live
    bool TakenOver() { return sTaken; }
    void SetTakenOver(bool on)
    {
+      if (on != sTaken)
+         Noted(0, on ? "took over" : "handed back");
       sTaken = on;
       if (on)
          sQueue.clear();   // the agent asks again if it still wants them
@@ -856,6 +995,7 @@ namespace app::live
             return false;
          }
          it->edit.result = "taken back: asked";
+         MarkUndone(it->edit.id);
          said = it->edit.label;
          return true;
       }
@@ -863,10 +1003,135 @@ namespace app::live
       return false;
    }
 
+   std::string ShortValue(const std::string& text)
+   {
+      char* end = nullptr;
+      const double v = std::strtod(text.c_str(), &end);
+      if (text.empty() || end == nullptr || *end != '\0')
+         return text;
+      const double round = std::round(v * 10000.0) / 10000.0;
+      return round == std::floor(round) ? std::to_string((long long)round) : json(round).dump();
+   }
+
+   LogEntry* LastChange() { return sChanges.empty() ? nullptr : &sChanges.back(); }
+   const std::vector<LogEntry>& Changes() { return sChanges; }
+
+   int Note(LogEntry change)
+   {
+      change.id = sNextChange++;
+      change.beat = Transport::Instance().Beats();
+      if (change.layer.empty() && change.uid != 0)
+         change.layer = NodeName(change.uid);
+      sChanges.push_back(std::move(change));
+      if (sChanges.size() > (size_t)tok::live_changes_kept)
+         sChanges.erase(sChanges.begin());
+      return sChanges.back().id;
+   }
+
+   void Noted(uint64_t uid, const std::string& what)
+   {
+      LogEntry c;
+      c.person = true;
+      c.uid = uid;
+      c.what = what;
+      Note(std::move(c));
+   }
+
+   bool GoBack(int id, bool person, std::string& said)
+   {
+      std::vector<LogEntry*> newer;   // newest first
+      for (auto it = sChanges.rbegin(); it != sChanges.rend() && it->id > id; ++it)
+         if (it->undoable && !it->undone)
+            newer.push_back(&*it);
+      if (newer.empty())
+      {
+         said = "there is nothing newer to take back";
+         return false;
+      }
+      if (!person)
+      {
+         if (sTaken)
+         {
+            said = "a person has taken over";
+            return false;
+         }
+         for (const LogEntry* c : newer)
+            if (c->person)
+            {
+               said = "the person changed " + c->layer + " after that, and it stays; go back no further than change " + std::to_string(c->id);
+               return false;
+            }
+      }
+      std::unique_ptr<Acting> acting = person ? std::make_unique<Acting>() : nullptr;
+      const auto call = [&](const std::string& method, const json& params, std::string& error)
+      {
+         json out;
+         error.clear();
+         return person ? HandleRpcCommandUnguarded(method, params, out, error) : HandleRpcCommand(method, params, out, error);
+      };
+      // A change of the patch's shape is only undone by the undo list, which takes everything after it with it.
+      const LogEntry* shape = nullptr;
+      for (const LogEntry* c : newer)
+         if (c->structural)
+            shape = c;
+      std::string error;
+      if (shape != nullptr)
+      {
+         while (HistoryCurrentDepth() > shape->depth && !gUndoStack.empty())
+            if (!call("undo", { { "any", person } }, error))
+            {
+               said = error;
+               return false;
+            }
+         if (HistoryCurrentDepth() > shape->depth)
+         {
+            said = "that is further back than undo reaches";
+            return false;
+         }
+      }
+      // The values older than that one (or all of them), oldest winning, set in one go so nothing restarts.
+      std::map<std::pair<uint64_t, std::string>, std::string> values;
+      for (const LogEntry* c : newer)
+         if (shape == nullptr || c->id < shape->id)
+            for (const LogEntry::Was& w : c->was)
+               values[{ w.uid, w.name }] = w.value;
+      json calls = json::array();
+      for (const auto& [at, value] : values)
+         if (const GraphNode* gn = FindNodeByUid(at.first))
+         {
+            if (at.second == kInputChoice)
+               PersonChooseInput(at.first, std::atoi(value.c_str()), false);
+            else
+               calls.push_back({ { "method", "set_param" }, { "params", { { "index", gn->index }, { "name", at.second }, { "value", value } } } });
+         }
+      if (!calls.empty() && !call("propose", { { "label", "go back" }, { "calls", calls } }, error))
+      {
+         said = error;
+         return false;
+      }
+      int count = 0;
+      for (LogEntry* c : newer)
+      {
+         c->undone = true;
+         count++;
+         for (Queued& q : sDone)
+            if (q.edit.id == c->edit)
+               q.edit.result = "taken back: asked";
+      }
+      said = "took back " + std::to_string(count) + (count == 1 ? " change" : " changes");
+      LogEntry c;
+      c.person = person;
+      c.what = said;
+      Note(std::move(c));
+      return true;
+   }
+
    bool Muted(uint64_t uid) { return sMuted.count(uid) > 0; }
    bool Soloed(uint64_t uid) { return sSoloed.count(uid) > 0; }
    void SetMuted(uint64_t uid, bool on)
    {
+      if (on != Muted(uid))
+         Noted(uid, on ? "muted" : "unmuted");
       if (on)
          sMuted.insert(uid);
       else
@@ -874,6 +1139,8 @@ namespace app::live
    }
    void SetSoloed(uint64_t uid, bool on)
    {
+      if (on != Soloed(uid))
+         Noted(uid, on ? "soloed" : "unsoloed");
       if (on)
          sSoloed.insert(uid);
       else
@@ -1157,12 +1424,14 @@ namespace app::live
    {
       if (!on)
       {
-         sHeld.erase(uid);
+         if (sHeld.erase(uid) > 0)
+            Noted(uid, "gave it back to you");
          return;
       }
       GraphNode* gn = FindNodeByUid(uid);
       if (gn == nullptr || !sHeld.insert(uid).second)
          return;
+      Noted(uid, "took it: leave it alone");
       // A change of the agent's still being watched on this node is left as it is: taking it back would
       // overwrite what the person is about to do.
       for (Queued& q : sDone)
@@ -1246,25 +1515,14 @@ namespace app::live
 
    Heard Listen(double seconds, int slices)
    {
-      Heard h;
       std::vector<float> l, r;
       const double rate = AudioEngine::Instance().SampleRate();
       if (rate <= 0.0 || slices <= 0)
-         return h;
+         return {};
       AudioEngine::Instance().Live().Read((size_t)(seconds * rate), l, r);
       if (l.empty())
-         return h;
-      const Level v = Measure(l, r);
-      h.any = true;
-      h.peakDb = (float)Db(v.peak);
-      h.rmsDb = (float)Db(v.rms);
-      h.envelope.assign((size_t)slices, 0.0f);
-      for (size_t i = 0; i < l.size(); i++)
-      {
-         float& slot = h.envelope[i * (size_t)slices / l.size()];
-         slot = std::max(slot, std::min(1.0f, std::fabs(l[i])));
-      }
-      return h;
+         return {};
+      return Outline(l, r, slices);
    }
 }
 
@@ -1275,7 +1533,7 @@ namespace app::api
       const auto add = [](const char* name, const char* about, const char* args, const char* returns, const char* example, Cost cost, Run run)
       { Declare({ name, "live", about, args, returns, example, false, cost, std::move(run), {} }); };
       add("live.hear", "Listen to what is playing now: the real output of the last seconds, measured, with a spectrogram",
-          "seconds:number[0.2,10]=4 picture:bool=true wav:bool=false {also write it to a WAV file}",
+          "seconds:number[0.2,10]=4 picture:bool=true wav:bool=false {also write it to a WAV file} layer:text {one layer's own sound, by its name; what the person hears does not change}",
           "peak_db, rms_db, lufs, silent, clipped_samples, broken_samples, ends_at_beat, png, wav", R"j({"seconds":2})j", Cost::Cook, live::Hear);
       add("live.see", "Look at the picture playing now, and the last few half a second apart",
           "size:int[16,4096]=768 history:bool=true", "png, history_png, history_beats, beat", R"j({"size":512})j", Cost::Cook, live::See);
@@ -1283,11 +1541,13 @@ namespace app::api
           "calls:list! {as propose takes them} at:now|beat|bar=bar label:text=live_edit allow_silence:bool=false want:any {words such as brighter, busier or more colourful; live.status says how each went}",
           "id, lands_at_beat, in_beats", R"j({"label":"darker","calls":[{"method":"set_param","params":{"node":"tone","name":"volume","value":0.5}}]})j",
           Cost::Instant, live::Change);
-      add("live.status", "The beat now, edits waiting and what became of the last ones, dropouts", "",
-          "playing, bpm, beat, waiting, done, paused, taken_over, audio_dropouts", "{}", Cost::Instant, live::Status);
+      add("live.status", "The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos and changed, dropouts",
+          "since:int=0 {only changes newer than this id: pass back the seq from last time}",
+          "playing, bpm, beat, waiting, done, paused, taken_over, held, muted, soloed, changes, seq, audio_dropouts", "{}", Cost::Instant, live::Status);
       add("live.score", "The live score of the last bars: notes and chords as played, and parts rated 0-100 from the real sound and picture",
           "bars:int[1,8]=1", "text, bars", R"j({"bars":2})j", Cost::Instant, live::Score);
-      add("live.back", "Take back the last live edit", "", "took_back", "{}", Cost::Instant, live::TakeBack);
+      add("live.back", "Take back the last live edit, or everything after a change in live.status's list",
+          "to:int {a change id: the patch as it was just after it; 0: before the first}", "took_back", "{}", Cost::Instant, live::TakeBack);
       add("live.screen", "Show or hide the screen a person watches", "show:bool=true", "shown", R"j({"show":true})j", Cost::Instant, live::Screen);
    }
 }

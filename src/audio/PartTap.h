@@ -1,6 +1,8 @@
 #pragma once
 // A loudness outline of each instrument's own output, for the live screen's lanes: the peak in every
 // 1/32 beat. Written on the audio threads (one writer a part), read on the main thread; no locks, no allocation.
+#include "audio/LiveTap.h"
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -21,6 +23,10 @@ namespace PartTap
       std::atomic<const void*> queues[kQueues];   // the note queues it plays from
       std::atomic<int64_t> at[kSlots];            // which slot of the song each entry holds
       std::atomic<float> peak[kSlots];
+      // The part's sound itself, for an agent to hear one layer alone. Made on the main thread the first time one
+      // is needed and kept; `since` is where this node's sound starts in it.
+      std::atomic<LiveTap*> ring { nullptr };
+      std::atomic<uint64_t> since { 0 };
    };
 
    inline Part gParts[kParts];

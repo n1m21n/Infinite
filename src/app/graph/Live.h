@@ -39,6 +39,34 @@ namespace app::live
    void SetTakenOver(bool on);
    bool Back(std::string& said);         // takes the last live edit back
 
+   // One list of what changed while the screen was live: the agent's edits and what the person did by hand.
+   struct LogEntry
+   {
+      int id = 0;
+      double beat = 0.0;
+      bool person = false;
+      std::string layer, what;
+      uint64_t uid = 0;
+      bool undoable = false;             // it changed the patch, so going back can take it back
+      bool undone = false;
+      // How it is taken back: the values it replaced, or (a change of the patch's shape) the undo depth before it.
+      struct Was
+      {
+         uint64_t uid = 0;
+         std::string name, value;
+      };
+      std::vector<Was> was;
+      unsigned long long depth = 0;
+      bool structural = false;
+      int edit = -1;                     // the agent's edit it is, or -1
+   };
+   const std::vector<LogEntry>& Changes();  // oldest first
+   int Note(LogEntry change);               // adds one; returns its id
+   void Noted(uint64_t uid, const std::string& what);   // something the person did that changes no patch value
+   // Puts the patch back as it was just after change `id` (0: before the first): everything newer is taken back.
+   // The agent may not take back the person's changes.
+   bool GoBack(int id, bool person, std::string& said);
+
    bool ScreenShown();
    void ShowScreen(bool on);
 
@@ -178,7 +206,10 @@ namespace app::live
    };
    LayerInfo Inspect(uint64_t uid);
    bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error, bool undoStep = true);
-   void PersonChooseInput(uint64_t uid, int choice);
+   void PersonChooseInput(uint64_t uid, int choice, bool noted = true);
+   inline constexpr const char* kInputChoice = "input";   // a LogEntry::Was that is an Audio In's choice
+   std::string ShortValue(const std::string& text);      // a number to four places
+   LogEntry* LastChange();
    void OpenInPatch(uint64_t uid);
    struct Source
    {
@@ -191,13 +222,14 @@ namespace app::live
 
    // The screen's panels (LivePanels.cpp): an opened layer is a strip along the bottom, Settings and Add sound
    // are small popups over the bar.
-   enum class Side { None, Settings, Add, Layer };
+   enum class Side { None, Settings, Add, History, Layer };
    Side SideShown();
    void ShowSide(Side side);
    void OpenLayer(uint64_t uid);
    uint64_t OpenedLayer();
    void DrawDock(float x, float y, float w, float h);         // the opened layer
-   void DrawPopup(float x, float bottom, float maxHeight);    // Settings or Add sound, standing on `bottom`
+   void DrawPopup(float x, float bottom, float maxHeight);    // Settings, Add sound or History, standing on `bottom`
+   float PopupWidth(Side side);
 
    // A layer's buttons, in one row from (x, y): mute, solo, record, yours. Returns the width they take.
    float DrawLayerButtons(float x, float y, uint64_t uid, bool sound);
