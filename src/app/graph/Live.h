@@ -82,5 +82,30 @@ namespace app::live
    };
    Lanes ReadLanes();
 
+   // What makes up the picture, for the small layer list on the screen: a 2D or 3D scene's layers (top first),
+   // else the sources that feed the Output.
+   struct PictureLayer
+   {
+      std::string name;
+      bool changing = false;
+   };
+   struct PictureLayers
+   {
+      std::vector<PictureLayer> layers;
+      std::string alsoChanging;     // a node the edit reaches that is none of them ("blur"), or ""
+   };
+   PictureLayers ReadPictureLayers();
+
+   // Recording what is playing to the Desktop: the master sound, the Output's picture, or both. The person's
+   // button only; the screen's own text and buttons are never in the file. LiveRecord.cpp.
+   enum class Take { Sound, Picture, Both };
+   bool StartTake(Take what);
+   void StopTake();
+   void TickRecording();
+   bool Recording();
+   double RecordedSeconds();
+   const std::string& TakeNote();   // "Saved to the Desktop: ...", or why not; "" until there is one
+   double TakeNoteAt();             // app time it was said
+
    void DrawScreen();                        // LiveScreen.cpp
 }

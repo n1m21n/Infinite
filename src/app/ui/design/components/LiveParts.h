@@ -160,6 +160,8 @@ namespace LiveParts
       dl->AddRectFilled(at, ImVec2(at.x + size.x + tok::space_2, at.y + size.y), ImGui::GetColorU32(accent), tok::radius_control);
       dl->AddText(ImVec2(at.x + tok::space_1, at.y), Ink(1.0f), text);
    }
+   // The record light: steady, and beside the word, so it does not rest on colour or blink.
+   inline void RecordDot(ImDrawList* dl, ImVec2 centre) { dl->AddCircleFilled(centre, tok::space_1, tok::U32(tok::record)); }
    inline void Rule(ImDrawList* dl, const UiLayout::Rect& r)
    {
       dl->AddLine(ImVec2(r.x, r.y), ImVec2(r.Right(), r.y), Surface::Ink(Surface::Tone::Hover), tok::border_hairline);

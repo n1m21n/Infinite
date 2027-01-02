@@ -377,6 +377,10 @@ namespace tok
    constexpr float live_layer_max_h = 220.0f;
    constexpr float live_notes_ratio = 0.45f;
    constexpr float live_wheel_step = 0.5f;
+   constexpr float live_names_w = 220.0f;
+   constexpr float live_flag_w = 64.0f;
+   constexpr float live_names_spare = 2.0f;
+   constexpr float live_note_seconds = 8.0f;
    constexpr float live_names_ratio = 0.14f;
    constexpr float live_lanes_top = 96.0f;
    constexpr float live_small_h = 36.0f;
