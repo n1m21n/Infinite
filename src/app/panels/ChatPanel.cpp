@@ -250,8 +250,6 @@ namespace app
          double startedAt = 0.0;
          bool incomplete = false;              // a run gave no result
       } sCheck;
-      // A headless run that takes longer than this is given up on.
-      constexpr double kCheckSeconds = 45.0;   // ui-audit-ok: timing (headless check)
       bool Busy() { return !sRuns.empty() || sCheck.active; }
       bool sRail = false;  // the chats list is open on the left
       chat::Snapshot sBefore;
@@ -1904,7 +1902,7 @@ namespace app
          }
          std::vector<chat::AgentEvent> events;
          sCheck.child->Poll(events);
-         const bool late = ImGui::GetTime() - sCheck.startedAt > kCheckSeconds;
+         const bool late = ImGui::GetTime() - sCheck.startedAt > chat::kCheckRunSeconds;
          if (!sCheck.child->Done() && !late)
             return;
          sCheck.child->Stop();
