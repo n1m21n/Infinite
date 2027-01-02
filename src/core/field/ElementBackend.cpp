@@ -15,6 +15,65 @@ namespace Field
 {
    namespace
    {
+      ElemBuiltin ResolveElemBuiltin(const std::string& fn)
+      {
+         if (fn == "sin") return ElemBuiltin::Sin;
+         if (fn == "cos") return ElemBuiltin::Cos;
+         if (fn == "tan") return ElemBuiltin::Tan;
+         if (fn == "tanh") return ElemBuiltin::Tanh;
+         if (fn == "abs") return ElemBuiltin::Abs;
+         if (fn == "floor") return ElemBuiltin::Floor;
+         if (fn == "ceil") return ElemBuiltin::Ceil;
+         if (fn == "round") return ElemBuiltin::Round;
+         if (fn == "sign") return ElemBuiltin::Sign;
+         if (fn == "exp") return ElemBuiltin::Exp;
+         if (fn == "sqrt") return ElemBuiltin::Sqrt;
+         if (fn == "log") return ElemBuiltin::Log;
+         if (fn == "min") return ElemBuiltin::Min;
+         if (fn == "max") return ElemBuiltin::Max;
+         if (fn == "pow") return ElemBuiltin::Pow;
+         if (fn == "mod") return ElemBuiltin::Mod;
+         if (fn == "step") return ElemBuiltin::Step;
+         if (fn == "fract") return ElemBuiltin::Fract;
+         if (fn == "fmod") return ElemBuiltin::Fmod;
+         if (fn == "atan2") return ElemBuiltin::Atan2;
+         if (fn == "clamp") return ElemBuiltin::Clamp;
+         if (fn == "lerp" || fn == "mix") return ElemBuiltin::Lerp;
+         if (fn == "smoothstep") return ElemBuiltin::Smoothstep;
+         if (fn == "if") return ElemBuiltin::If;
+         if (fn == "length") return ElemBuiltin::Length;
+         if (fn == "normalize") return ElemBuiltin::Normalize;
+         if (fn == "distance") return ElemBuiltin::Distance;
+         if (fn == "dot") return ElemBuiltin::Dot;
+         if (fn == "cross") return ElemBuiltin::Cross;
+         if (fn == "rand" || fn == "noise") return ElemBuiltin::Rand;
+         if (fn == "sh") return ElemBuiltin::Sh;
+         if (fn == "noise3") return ElemBuiltin::Noise3;
+         if (fn == "noise4") return ElemBuiltin::Noise4;
+         if (fn == "fbm") return ElemBuiltin::Fbm;
+         if (fn == "voronoi3") return ElemBuiltin::Voronoi3;
+         if (fn == "wave") return ElemBuiltin::Wave;
+         if (fn == "brick") return ElemBuiltin::Brick;
+         if (fn == "checker") return ElemBuiltin::Checker;
+         if (fn == "gradient") return ElemBuiltin::Gradient;
+         if (fn == "white") return ElemBuiltin::White;
+         if (fn == "bend") return ElemBuiltin::PhaseBend;
+         if (fn == "pinch") return ElemBuiltin::PhasePinch;
+         if (fn == "mirror") return ElemBuiltin::PhaseMirror;
+         if (fn == "skew") return ElemBuiltin::PhaseSkew;
+         if (fn == "formant") return ElemBuiltin::PhaseFormant;
+         return ElemBuiltin::None;
+      }
+
+      ElemCompoundOp ResolveCompoundOp(const std::string& op)
+      {
+         if (op == "+=") return ElemCompoundOp::Add;
+         if (op == "-=") return ElemCompoundOp::Sub;
+         if (op == "*=") return ElemCompoundOp::Mul;
+         if (op == "/=") return ElemCompoundOp::Div;
+         return ElemCompoundOp::Assign;
+      }
+
       struct CodeEmitter
       {
          ElementCompiledCode& compiled;
@@ -406,6 +465,7 @@ namespace Field
                   else
                   {
                      inst.op = ElemOpcode::OpCallBuiltin;
+                     inst.builtin = ResolveElemBuiltin(node->callee);
                      inst.stringData = node->callee;
                      for (const auto& c : node->children)
                      {
@@ -441,6 +501,7 @@ namespace Field
                   if (stmt->assignTarget == "P")
                   {
                      ElemInstruction inst;
+                     inst.compoundOp = ResolveCompoundOp(stmt->assignOp);
                      if (!stmt->assignField.empty())
                      {
                         inst.op = ElemOpcode::OpStorePComp;
@@ -463,6 +524,7 @@ namespace Field
                   else if (stmt->assignTarget == "N")
                   {
                      ElemInstruction inst;
+                     inst.compoundOp = ResolveCompoundOp(stmt->assignOp);
                      if (!stmt->assignField.empty())
                      {
                         inst.op = ElemOpcode::OpStoreNComp;
@@ -485,6 +547,7 @@ namespace Field
                   else if (stmt->assignTarget == "uv")
                   {
                      ElemInstruction inst;
+                     inst.compoundOp = ResolveCompoundOp(stmt->assignOp);
                      if (!stmt->assignField.empty())
                      {
                         inst.op = ElemOpcode::OpStoreUvComp;
@@ -507,6 +570,7 @@ namespace Field
                   else if (stmt->assignTarget == "Cd")
                   {
                      ElemInstruction inst;
+                     inst.compoundOp = ResolveCompoundOp(stmt->assignOp);
                      if (!stmt->assignField.empty())
                      {
                         inst.op = ElemOpcode::OpStoreCdComp;
@@ -690,6 +754,7 @@ namespace Field
                      else
                      {
                         ElemInstruction inst;
+                        inst.compoundOp = ResolveCompoundOp(stmt->assignOp);
                         if (!stmt->assignField.empty())
                         {
                            inst.op = ElemOpcode::OpStoreAttribComp;
@@ -970,8 +1035,7 @@ namespace Field
          VectorResult& dst = regs[inst.dst];
          dst.lanes = inst.lanes;
 
-         const std::string& fn = inst.stringData;
-         PhaseShape::Kind shape;
+         const ElemBuiltin b = (inst.builtin != ElemBuiltin::None) ? inst.builtin : ResolveElemBuiltin(inst.stringData);
          const size_t nArgs = inst.argRegs.size();
 
          auto lane = [&](size_t a, int l) -> double {
@@ -980,91 +1044,97 @@ namespace Field
          };
          auto scalar = [&](size_t a) -> double { return regs[inst.argRegs[a]].v[0]; };
 
-         if (IsNoiseBuiltin(fn)) // row 2.1
+         switch (b)
          {
-            double flat[8] = { 0 }, res[3] = { 0, 0, 0 };
-            int n = 0;
-            for (size_t a = 0; a < nArgs; ++a)
-               for (int l = 0; l < std::max(inst.argLanes[a], 1) && n < 8; ++l)
-                  flat[n++] = regs[inst.argRegs[a]].v[l];
-            EvalNoiseBuiltin(fn, flat, n, res);
-            for (int l = 0; l < dst.lanes && l < 3; ++l)
-               dst.v[l] = res[l];
-            return;
-         }
-
-         if (fn == "rand" || fn == "noise" || fn == "sh")
-         {
-            double rMin = 0.0, rMax = 1.0, rSpeed = 1.0, rSeed = 0.0;
-            if (nArgs == 1)
+            case ElemBuiltin::Noise3:
+            case ElemBuiltin::Noise4:
+            case ElemBuiltin::Fbm:
+            case ElemBuiltin::Voronoi3:
+            case ElemBuiltin::Wave:
+            case ElemBuiltin::Brick:
+            case ElemBuiltin::Checker:
+            case ElemBuiltin::Gradient:
+            case ElemBuiltin::White:
             {
-               rSpeed = scalar(0);
+               double flat[8] = { 0 }, res[3] = { 0, 0, 0 };
+               int n = 0;
+               for (size_t a = 0; a < nArgs; ++a)
+                  for (int l = 0; l < std::max(inst.argLanes[a], 1) && n < 8; ++l)
+                     flat[n++] = regs[inst.argRegs[a]].v[l];
+               EvalNoiseBuiltin(inst.stringData, flat, n, res);
+               for (int l = 0; l < dst.lanes && l < 3; ++l)
+                  dst.v[l] = res[l];
+               return;
             }
-            else if (nArgs >= 2)
+
+            case ElemBuiltin::Rand:
+            case ElemBuiltin::Sh:
             {
-               rMin = scalar(0);
-               rMax = scalar(1);
-               if (nArgs >= 3) rSpeed = scalar(2);
-               if (nArgs >= 4) rSeed = scalar(3);
+               double rMin = 0.0, rMax = 1.0, rSpeed = 1.0, rSeed = 0.0;
+               if (nArgs == 1)
+               {
+                  rSpeed = scalar(0);
+               }
+               else if (nArgs >= 2)
+               {
+                  rMin = scalar(0);
+                  rMax = scalar(1);
+                  if (nArgs >= 3) rSpeed = scalar(2);
+                  if (nArgs >= 4) rSeed = scalar(3);
+               }
+               const double v = (b == ElemBuiltin::Sh) ? Sh(rMin, rMax, rSpeed, rSeed, env.t)
+                                                       : Rand(rMin, rMax, rSpeed, rSeed, env.t);
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = v;
+               return;
             }
-            const double v = (fn == "sh") ? Sh(rMin, rMax, rSpeed, rSeed, env.t)
-                                          : Rand(rMin, rMax, rSpeed, rSeed, env.t);
-            for (int l = 0; l < inst.lanes; ++l) dst.v[l] = v;
-            return;
-         }
 
-         if (fn == "if")
-         {
-            const double cond = scalar(0);
-            for (int l = 0; l < inst.lanes; ++l)
-               dst.v[l] = (cond != 0.0) ? lane(1, l) : lane(2, l);
-            return;
-         }
-
-         // Cross-lane builtins. Their result is NOT a function of lane l alone, so
-         // they cannot live in the lane loop below - and every one of them used to
-         // fall straight through that loop's if/else chain and leave 0.0 behind.
-         // That is why `length(P)` read zero for every vertex, which quietly made
-         // the shipping "Radial Ripple" and "Spherical Bulge" presets uniform
-         // instead of radial. The comment above this function already required
-         // every name ValidateFunction accepts to be handled here; it wasn't.
-         if (fn == "length" || fn == "normalize" || fn == "distance" ||
-             fn == "dot" || fn == "cross")
-         {
-            auto argLanesOf = [&](size_t a) -> int {
-               int n = (a < inst.argLanes.size()) ? inst.argLanes[a] : regs[inst.argRegs[a]].lanes;
-               return std::max(1, std::min(4, n));
-            };
-            const VectorResult& a0 = regs[inst.argRegs[0]];
-
-            if (fn == "length" || fn == "normalize")
+            case ElemBuiltin::If:
             {
-               const int n = argLanesOf(0);
+               const double cond = scalar(0);
+               for (int l = 0; l < inst.lanes; ++l)
+                  dst.v[l] = (cond != 0.0) ? lane(1, l) : lane(2, l);
+               return;
+            }
+
+            case ElemBuiltin::Length:
+            {
+               const VectorResult& a0 = regs[inst.argRegs[0]];
+               const int n = std::max(1, std::min(4, (!inst.argLanes.empty()) ? inst.argLanes[0] : a0.lanes));
+               double sum = 0.0;
+               for (int l = 0; l < n; ++l) sum += a0.v[l] * a0.v[l];
+               dst.lanes = 1;
+               dst.v[0] = std::sqrt(sum);
+               return;
+            }
+
+            case ElemBuiltin::Normalize:
+            {
+               const VectorResult& a0 = regs[inst.argRegs[0]];
+               const int n = std::max(1, std::min(4, (!inst.argLanes.empty()) ? inst.argLanes[0] : a0.lanes));
                double sum = 0.0;
                for (int l = 0; l < n; ++l) sum += a0.v[l] * a0.v[l];
                const double len = std::sqrt(sum);
-               if (fn == "length")
+               dst.lanes = inst.lanes;
+               if (len > 1e-20)
                {
-                  dst.lanes = 1;
-                  dst.v[0] = len;
+                  const double invLen = 1.0 / len;
+                  for (int l = 0; l < inst.lanes; ++l)
+                     dst.v[l] = (l < n) ? a0.v[l] * invLen : 0.0;
                }
                else
                {
-                  // A zero-length vector normalizes to zero rather than NaN: the
-                  // element domain has no per-vertex error channel, and one
-                  // degenerate vertex must not poison the whole mesh.
-                  dst.lanes = inst.lanes;
-                  for (int l = 0; l < inst.lanes; ++l)
-                     dst.v[l] = (len > 1e-20 && l < n) ? a0.v[l] / len : 0.0;
+                  for (int l = 0; l < inst.lanes; ++l) dst.v[l] = 0.0;
                }
                return;
             }
 
-            const VectorResult& a1 = regs[inst.argRegs[1]];
-            const int n = std::max(argLanesOf(0), argLanesOf(1));
-
-            if (fn == "distance")
+            case ElemBuiltin::Distance:
             {
+               const VectorResult& a0 = regs[inst.argRegs[0]];
+               const VectorResult& a1 = regs[inst.argRegs[1]];
+               const int n0 = std::max(1, std::min(4, (inst.argLanes.size() > 0) ? inst.argLanes[0] : a0.lanes));
+               const int n1 = std::max(1, std::min(4, (inst.argLanes.size() > 1) ? inst.argLanes[1] : a1.lanes));
+               const int n = std::max(n0, n1);
                double sum = 0.0;
                for (int l = 0; l < n; ++l)
                {
@@ -1076,8 +1146,13 @@ namespace Field
                return;
             }
 
-            if (fn == "dot")
+            case ElemBuiltin::Dot:
             {
+               const VectorResult& a0 = regs[inst.argRegs[0]];
+               const VectorResult& a1 = regs[inst.argRegs[1]];
+               const int n0 = std::max(1, std::min(4, (inst.argLanes.size() > 0) ? inst.argLanes[0] : a0.lanes));
+               const int n1 = std::max(1, std::min(4, (inst.argLanes.size() > 1) ? inst.argLanes[1] : a1.lanes));
+               const int n = std::max(n0, n1);
                double sum = 0.0;
                for (int l = 0; l < n; ++l) sum += a0.v[l] * a1.v[l];
                dst.lanes = 1;
@@ -1085,67 +1160,125 @@ namespace Field
                return;
             }
 
-            dst.lanes = 3;
-            dst.v[0] = a0.v[1] * a1.v[2] - a0.v[2] * a1.v[1];
-            dst.v[1] = a0.v[2] * a1.v[0] - a0.v[0] * a1.v[2];
-            dst.v[2] = a0.v[0] * a1.v[1] - a0.v[1] * a1.v[0];
-            return;
-         }
+            case ElemBuiltin::Cross:
+            {
+               const VectorResult& a0 = regs[inst.argRegs[0]];
+               const VectorResult& a1 = regs[inst.argRegs[1]];
+               dst.lanes = 3;
+               dst.v[0] = a0.v[1] * a1.v[2] - a0.v[2] * a1.v[1];
+               dst.v[1] = a0.v[2] * a1.v[0] - a0.v[0] * a1.v[2];
+               dst.v[2] = a0.v[0] * a1.v[1] - a0.v[1] * a1.v[0];
+               return;
+            }
 
-         for (int l = 0; l < inst.lanes; ++l)
-         {
-            double r = 0.0;
-            if (fn == "sin") r = std::sin(lane(0, l));
-            else if (fn == "cos") r = std::cos(lane(0, l));
-            else if (fn == "tan") r = std::tan(lane(0, l));
-            else if (fn == "tanh") r = std::tanh(lane(0, l));
-            else if (fn == "abs") r = std::fabs(lane(0, l));
-            else if (fn == "floor") r = std::floor(lane(0, l));
-            else if (fn == "ceil") r = std::ceil(lane(0, l));
-            // Matches Expression.cpp / FieldVM: round is floor(x + 0.5), not std::round.
-            else if (fn == "round") r = std::floor(lane(0, l) + 0.5);
-            else if (fn == "sign")
-            {
-               const double x = lane(0, l);
-               r = (x > 0.0) ? 1.0 : ((x < 0.0) ? -1.0 : 0.0);
-            }
-            else if (fn == "exp") r = Rule::Exp(lane(0, l));
-            // The element domain clamps rather than erroring: there is no per-element
-            // error channel, and a whole cook must not be lost to one bad vertex.
-            else if (fn == "sqrt") r = Rule::Sqrt(lane(0, l));
-            else if (fn == "log") r = Rule::Log(lane(0, l));
-            else if (fn == "min") r = std::min(lane(0, l), lane(1, l));
-            else if (fn == "max") r = std::max(lane(0, l), lane(1, l));
-            else if (fn == "pow") r = Rule::Pow(lane(0, l), lane(1, l));
-            else if (fn == "mod")
-            {
-               const double d = lane(1, l);
-               r = (d != 0.0) ? std::fmod(lane(0, l), d) : 0.0;
-            }
-            else if (fn == "step") r = (lane(1, l) < lane(0, l)) ? 0.0 : 1.0;
-            else if (fn == "fract") r = lane(0, l) - std::floor(lane(0, l));
-            else if (fn == "fmod")
-            {
-               const double d = lane(1, l);
-               r = (d != 0.0) ? std::fmod(lane(0, l), d) : 0.0;
-            }
-            else if (fn == "atan2") r = Rule::Atan2(lane(0, l), lane(1, l));
-            else if (PhaseShape::FieldBuiltin(fn.c_str(), shape)) r = PhaseShape::Apply(shape, lane(0, l), lane(1, l));
-            else if (fn == "clamp") r = Rule::Clamp(lane(0, l), lane(1, l), lane(2, l));
-            else if (fn == "lerp" || fn == "mix")
-            {
-               const double a = lane(0, l);
-               r = a + lane(2, l) * (lane(1, l) - a);
-            }
-            else if (fn == "smoothstep")
-            {
-               const double e0 = lane(0, l);
-               const double e1 = lane(1, l);
-               const double x = (e1 == e0) ? ((lane(2, l) < e0) ? 0.0 : 1.0)
-                                           : std::max(0.0, std::min(1.0, (lane(2, l) - e0) / (e1 - e0)));
-               r = (e1 == e0) ? x : x * x * (3.0 - 2.0 * x);
-            }
-            dst.v[l] = r;
+            case ElemBuiltin::Sin:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::sin(lane(0, l));
+               return;
+            case ElemBuiltin::Cos:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::cos(lane(0, l));
+               return;
+            case ElemBuiltin::Tan:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::tan(lane(0, l));
+               return;
+            case ElemBuiltin::Tanh:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::tanh(lane(0, l));
+               return;
+            case ElemBuiltin::Abs:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::fabs(lane(0, l));
+               return;
+            case ElemBuiltin::Floor:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::floor(lane(0, l));
+               return;
+            case ElemBuiltin::Ceil:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::ceil(lane(0, l));
+               return;
+            case ElemBuiltin::Round:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::floor(lane(0, l) + 0.5);
+               return;
+            case ElemBuiltin::Sign:
+               for (int l = 0; l < inst.lanes; ++l)
+               {
+                  const double x = lane(0, l);
+                  dst.v[l] = (x > 0.0) ? 1.0 : ((x < 0.0) ? -1.0 : 0.0);
+               }
+               return;
+            case ElemBuiltin::Exp:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Exp(lane(0, l));
+               return;
+            case ElemBuiltin::Sqrt:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Sqrt(lane(0, l));
+               return;
+            case ElemBuiltin::Log:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Log(lane(0, l));
+               return;
+            case ElemBuiltin::Min:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::min(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Max:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = std::max(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Pow:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Pow(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Mod:
+            case ElemBuiltin::Fmod:
+               for (int l = 0; l < inst.lanes; ++l)
+               {
+                  const double d = lane(1, l);
+                  dst.v[l] = (d != 0.0) ? std::fmod(lane(0, l), d) : 0.0;
+               }
+               return;
+            case ElemBuiltin::Step:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = (lane(1, l) < lane(0, l)) ? 0.0 : 1.0;
+               return;
+            case ElemBuiltin::Fract:
+               for (int l = 0; l < inst.lanes; ++l)
+               {
+                  const double x = lane(0, l);
+                  dst.v[l] = x - std::floor(x);
+               }
+               return;
+            case ElemBuiltin::Atan2:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Atan2(lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::Clamp:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = Rule::Clamp(lane(0, l), lane(1, l), lane(2, l));
+               return;
+            case ElemBuiltin::Lerp:
+               for (int l = 0; l < inst.lanes; ++l)
+               {
+                  const double a = lane(0, l);
+                  dst.v[l] = a + lane(2, l) * (lane(1, l) - a);
+               }
+               return;
+            case ElemBuiltin::Smoothstep:
+               for (int l = 0; l < inst.lanes; ++l)
+               {
+                  const double e0 = lane(0, l);
+                  const double e1 = lane(1, l);
+                  const double x = (e1 == e0) ? ((lane(2, l) < e0) ? 0.0 : 1.0)
+                                              : std::max(0.0, std::min(1.0, (lane(2, l) - e0) / (e1 - e0)));
+                  dst.v[l] = (e1 == e0) ? x : x * x * (3.0 - 2.0 * x);
+               }
+               return;
+            case ElemBuiltin::PhaseBend:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Bend, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhasePinch:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Pinch, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseMirror:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Mirror, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseSkew:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Skew, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::PhaseFormant:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = PhaseShape::Apply(PhaseShape::Kind::Formant, lane(0, l), lane(1, l));
+               return;
+            case ElemBuiltin::None:
+               for (int l = 0; l < inst.lanes; ++l) dst.v[l] = 0.0;
+               return;
          }
       }
 
@@ -1190,13 +1323,16 @@ namespace Field
    // through this: the hand-written chains used to disagree about which operators they
    // understood (`N /= x` and `Cd -= x` silently became plain assignment), which is the
    // same silent-wrong-answer bug class as a missing opcode.
-   static inline void ApplyCompound(float& slot, const std::string& op, double val)
+   static inline void ApplyCompound(float& slot, ElemCompoundOp op, double val)
    {
-      if (op == "+=") slot += (float)val;
-      else if (op == "-=") slot -= (float)val;
-      else if (op == "*=") slot *= (float)val;
-      else if (op == "/=") { if (val != 0.0) slot /= (float)val; }
-      else slot = (float)val;
+      switch (op)
+      {
+         case ElemCompoundOp::Assign: slot = (float)val; break;
+         case ElemCompoundOp::Add:    slot += (float)val; break;
+         case ElemCompoundOp::Sub:    slot -= (float)val; break;
+         case ElemCompoundOp::Mul:    slot *= (float)val; break;
+         case ElemCompoundOp::Div:    if (val != 0.0) slot /= (float)val; break;
+      }
    }
 
    bool ElementVM::ExecuteBlock(const ElementCompiledCode& block,
@@ -1438,7 +1574,7 @@ namespace Field
 
                const auto& src = regs[inst.src1];
                for (int l = 0; l < n; ++l)
-                  ApplyCompound(*comps[l], inst.stringData, (inst.src1Lanes == 1) ? src.v[0] : src.v[l]);
+                  ApplyCompound(*comps[l], inst.compoundOp, (inst.src1Lanes == 1) ? src.v[0] : src.v[l]);
                break;
             }
 
@@ -1459,7 +1595,7 @@ namespace Field
                {
                   int idx = inst.swizzleIndices[k];
                   if (idx < 0 || idx > 2 || comps[idx] == nullptr) continue;
-                  ApplyCompound(*comps[idx], inst.stringData, (inst.swizzleCount == 1) ? src.v[0] : src.v[k]);
+                  ApplyCompound(*comps[idx], inst.compoundOp, (inst.swizzleCount == 1) ? src.v[0] : src.v[k]);
                }
                break;
             }
@@ -1477,13 +1613,31 @@ namespace Field
                if (k < 0) k = 0;
                if (ctx.count > 0 && (size_t)k >= ctx.count) k = (long long)ctx.count - 1;
 
+               ElementLoadBind* bind = (ctx.inElementLoop && ctx.binds != nullptr) ? &ctx.binds[pc] : nullptr;
+               if (bind != nullptr && bind->kind == ElementLoadBind::NeighbourSnap)
+               {
+                  for (int l = 0; l < inst.lanes; ++l)
+                  {
+                     const std::vector<float>* laneVec = bind->lane[l];
+                     dst.v[l] = (laneVec && (size_t)k < laneVec->size()) ? (double)(*laneVec)[(size_t)k] : 0.0;
+                  }
+                  break;
+               }
+
                auto snap = mNeighbourSnapshot.find(inst.stringData);
+               if (bind != nullptr)
+               {
+                  bind->kind = ElementLoadBind::NeighbourSnap;
+                  bind->lanes = inst.lanes;
+                  for (int l = 0; l < 4; ++l) bind->lane[l] = nullptr;
+               }
                for (int l = 0; l < inst.lanes; ++l)
                {
                   double val = 0.0;
                   if (snap != mNeighbourSnapshot.end() && l < (int)snap->second.size())
                   {
                      const std::vector<float>& lane = snap->second[l];
+                     if (bind != nullptr && l < 4) bind->lane[l] = &lane;
                      if ((size_t)k < lane.size()) val = (double)lane[(size_t)k];
                   }
                   dst.v[l] = val;
@@ -1513,32 +1667,94 @@ namespace Field
             {
                const bool isComp = (inst.op == ElemOpcode::OpStoreAttribComp ||
                                     inst.op == ElemOpcode::OpStoreStateComp);
+               const auto& src = regs[inst.src1];
+               ElementLoadBind* bind = (ctx.inElementLoop && ctx.binds != nullptr) ? &ctx.binds[pc] : nullptr;
+
+               if (bind != nullptr && bind->kind != ElementLoadBind::Unresolved)
+               {
+                  if (bind->kind == ElementLoadBind::StoreElementCell)
+                  {
+                     const int n = isComp ? inst.swizzleCount : bind->lanes;
+                     for (int k = 0; k < n; ++k)
+                     {
+                        const int slot = isComp ? inst.swizzleIndices[k] : k;
+                        const double val = isComp
+                           ? ((inst.swizzleCount == 1) ? src.v[0] : src.v[k])
+                           : ((bind->lanes == 1 || inst.src1Lanes == 1) ? src.v[0] : src.v[k]);
+                        if (slot < 4 && bind->mutLane[slot] && ei < bind->mutLaneSize[slot])
+                           ApplyCompound(bind->mutLane[slot][ei], inst.compoundOp, val);
+                     }
+                  }
+                  else if (bind->kind == ElementLoadBind::StoreFrameCell)
+                  {
+                     const int n = isComp ? inst.swizzleCount : bind->lanes;
+                     for (int k = 0; k < n; ++k)
+                     {
+                        const int slot = isComp ? inst.swizzleIndices[k] : k;
+                        const double val = isComp
+                           ? ((inst.swizzleCount == 1) ? src.v[0] : src.v[k])
+                           : ((bind->lanes == 1 || inst.src1Lanes == 1) ? src.v[0] : src.v[k]);
+                        if (slot < 4 && bind->mutFrame[slot])
+                           ApplyCompound(*bind->mutFrame[slot], inst.compoundOp, val);
+                     }
+                  }
+                  else if (bind->kind == ElementLoadBind::StoreAttrib)
+                  {
+                     const int n = isComp ? inst.swizzleCount : inst.lanes;
+                     for (int k = 0; k < n; ++k)
+                     {
+                        const int slot = isComp ? inst.swizzleIndices[k] : k;
+                        if (slot >= 4 || !bind->mutLane[slot]) continue;
+                        const double val = isComp
+                           ? ((inst.swizzleCount == 1) ? src.v[0] : src.v[k])
+                           : ((src.lanes == 1) ? src.v[0] : src.v[k]);
+                        ApplyCompound(bind->mutLane[slot][ei], inst.compoundOp, val);
+                     }
+                  }
+                  break;
+               }
+
                const bool isState = (inst.op == ElemOpcode::OpStoreState ||
                                      inst.op == ElemOpcode::OpStoreStateComp);
 
                std::string name = inst.stringData;
-               std::string op = "=";
-               if (isState)
-               {
-                  op = inst.stringData2.empty() ? "=" : inst.stringData2;
-               }
-               else
+               ElemCompoundOp op = inst.compoundOp;
+               if (!isState)
                {
                   size_t colon = inst.stringData.find(':');
                   if (colon != std::string::npos)
                   {
                      name = inst.stringData.substr(0, colon);
-                     op = inst.stringData.substr(colon + 1);
+                     if (op == ElemCompoundOp::Assign && colon + 1 < inst.stringData.size())
+                        op = ResolveCompoundOp(inst.stringData.substr(colon + 1));
                   }
                }
-
-               const auto& src = regs[inst.src1];
 
                if (env.state && env.state->HasCell(name))
                {
                   const auto* cell = env.state->FindCell(name);
                   if (cell)
                   {
+                     if (bind != nullptr)
+                     {
+                        bind->lanes = cell->lanes;
+                        bind->kind = (cell->domain == Domain::Element)
+                           ? ElementLoadBind::StoreElementCell
+                           : ElementLoadBind::StoreFrameCell;
+                        for (int l = 0; l < cell->lanes && l < 4; ++l)
+                        {
+                           if (cell->domain == Domain::Element)
+                           {
+                              auto* lv = env.state->GetElementLane((size_t)(cell->slotOffset + l));
+                              bind->mutLane[l] = lv ? lv->data() : nullptr;
+                              bind->mutLaneSize[l] = lv ? lv->size() : 0;
+                           }
+                           else
+                           {
+                              bind->mutFrame[l] = env.state->GetFrameValue((size_t)(cell->slotOffset + l));
+                           }
+                        }
+                     }
                      int n = isComp ? inst.swizzleCount : cell->lanes;
                      for (int k = 0; k < n; ++k)
                      {
@@ -1567,6 +1783,17 @@ namespace Field
                if (ctx.store && ctx.store->HasAttrib(name))
                {
                   if (!requireElement("store to element attrib")) return false;
+                  if (bind != nullptr)
+                  {
+                     bind->kind = ElementLoadBind::StoreAttrib;
+                     bind->lanes = inst.lanes;
+                     for (int l = 0; l < 4; ++l)
+                     {
+                        auto* lv = ctx.store->GetAttribLane(name, l);
+                        bind->mutLane[l] = lv ? lv->data() : nullptr;
+                        bind->mutLaneSize[l] = lv ? lv->size() : 0;
+                     }
+                  }
                   int n = isComp ? inst.swizzleCount : inst.lanes;
                   for (int k = 0; k < n; ++k)
                   {
@@ -1578,7 +1805,11 @@ namespace Field
                      else val = (src.lanes == 1) ? src.v[0] : src.v[k];
                      ApplyCompound((*laneVec)[ei], op, val);
                   }
+                  break;
                }
+
+               if (bind != nullptr)
+                  bind->kind = ElementLoadBind::StoreNone;
                break;
             }
 
