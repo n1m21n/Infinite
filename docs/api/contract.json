@@ -1415,6 +1415,10 @@
 "label": {
 "required": false,
 "type": "text"
+},
+"want": {
+"required": false,
+"type": "any"
 }
 },
 "live.hear": {
@@ -1429,6 +1433,12 @@
 "wav": {
 "required": false,
 "type": "bool"
+}
+},
+"live.score": {
+"bars": {
+"required": false,
+"type": "int"
 }
 },
 "live.screen": {

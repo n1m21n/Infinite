@@ -721,6 +721,11 @@ void AudioEngine::ApplyNoteWiringIfNew(ProcessList* list)
       }
 
       queue->AdoptConsumers(count, heads);
+      bool feedsSound = false;
+      for (const NoteWire& wire : topo.noteWires)
+         if (wire.inbox == queue && wire.consumer != nullptr && wire.consumer->NoteOutbox() == nullptr)
+            feedsSound = true;
+      queue->SetFeedsSound(feedsSound);
    }
 
    // Every wire, including unconnected ones (inbox == nullptr, cursor == -1)
@@ -1769,6 +1774,8 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 
       transport.AdvanceAudioClock(frames);
       double segmentStageMs[kAudioStageCount] = { 0.0 };
+      NoteTap::SetBlock(transport.BlockStartBeats(),
+                        sampleRate > 0.0 ? (double)transport.BlockTempo() / 60.0 / sampleRate : 0.0);
       BeginCaptureSum(frames);
       if (tail != nullptr)
          RunTail(*tail, list, segment, segmentStageMs);

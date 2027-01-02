@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 216 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 217 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -1122,6 +1122,7 @@ Change the running patch on the beat; the edit is watched and taken back if the 
 | `at` | now / beat / bar | default bar |
 | `label` | text | default live_edit |
 | `allow_silence` | bool | default false |
+| `want` | any | words such as brighter, busier or more colourful; live.status says how each went |
 
 Answers: id, lands_at_beat, in_beats
 
@@ -1143,6 +1144,20 @@ Answers: peak_db, rms_db, lufs, silent, clipped_samples, broken_samples, ends_at
 
 ```json
 {"seconds": 2}
+```
+
+### live.score
+
+The live score of the last bars: notes and chords as played, and parts rated 0-100 from the real sound and picture
+
+| argument | type | |
+|---|---|---|
+| `bars` | int 1 to 8 | default 1 |
+
+Answers: text, bars
+
+```json
+{"bars": 2}
 ```
 
 ### live.screen

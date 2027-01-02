@@ -24,6 +24,7 @@ namespace app::live
 
       bool sCode = true;
       int sMarked = -1;
+      size_t sVerdicts = 0;
       double sMarkedAt = 0.0;
 
       struct Line
@@ -89,8 +90,9 @@ namespace app::live
          const double now = ImGui::GetTime();
          if (next == nullptr)
          {
-            if (sMarked != e->id)
-               sMarked = e->id, sMarkedAt = now;
+            // The verdicts arrive a bar later: the card comes back for them.
+            if (sMarked != e->id || sVerdicts != e->verdicts.size())
+               sMarked = e->id, sVerdicts = e->verdicts.size(), sMarkedAt = now;
             const bool settled = !e->result.empty() && e->result != "landed";
             // A refusal or a take-back stays twice as long: it is the thing to understand.
             if (now - sMarkedAt > kHoldBars * barSeconds * (settled ? 2.0 : 1.0))
@@ -114,7 +116,8 @@ namespace app::live
          const float row = LiveParts::LineHeight(UiType::Size::Body) + tok::space_1;
          const float mono = LiveParts::MonoLine();
 
-         const float h = pad + pad + row + row + mono * (float)lines.size() + (lines.empty() ? 0.0f : tok::space_2);
+         const size_t says = next != nullptr ? 0 : e->verdicts.size();
+         const float h = pad + pad + row + row + mono * (float)lines.size() + row * (float)says + (lines.empty() ? 0.0f : tok::space_2);
          const UiLayout::Rect r{ area.x, area.Bottom() - h, area.w, h };
          LiveParts::Card(dl, r);
          float y = r.y + pad;
@@ -130,6 +133,38 @@ namespace app::live
          {
             LiveParts::Code(dl, r, y, line.text, line.changed, next != nullptr, in);
             y += mono;
+         }
+         for (size_t i = 0; i < says; i++, y += row)
+            LiveParts::Text(dl, ImVec2(r.x + pad, y), e->verdicts[i], tok::alpha_head, UiType::Size::Body, UiType::Weight::Regular, r.w - pad - pad);
+      }
+
+      // The last bar's score in plain words: the number, the chords, and what is out of range.
+      void Rating(ImDrawList* dl, const UiLayout::Rect& area)
+      {
+         const score::Bar* b = LastBar();
+         if (b == nullptr || b->points < 0)
+            return;
+         std::vector<std::string> lines;
+         if (!b->chords.empty())
+            lines.push_back(std::string(I18n::T("Chords: ")) + b->chords);
+         for (const score::Part& part : b->parts)
+            if (part.points < 80)
+               lines.push_back(part.name + ": " + part.word);
+         if (lines.empty() || (lines.size() == 1 && !b->chords.empty()))
+            lines.push_back(I18n::T("Everything in range. Not a judge of taste."));
+         const float pad = tok::space_3;
+         const float row = LiveParts::LineHeight(UiType::Size::Body) + tok::space_1;
+         const float head = LiveParts::LineHeight(UiType::Size::Display, UiType::Weight::Semibold);
+         const UiLayout::Rect r{ area.x, area.y, area.w, pad + pad + head + tok::space_2 + row * (float)lines.size() };
+         LiveParts::Card(dl, r);
+         float y = r.y + pad;
+         LiveParts::Text(dl, ImVec2(r.x + pad, y), std::string(I18n::T("Score ")) + std::to_string(b->points) + I18n::T("  ·  bar ") + std::to_string(b->number),
+                         1.0f, UiType::Size::Display, UiType::Weight::Semibold, r.w - pad - pad);
+         y += head + tok::space_2;
+         for (const std::string& line : lines)
+         {
+            LiveParts::Text(dl, ImVec2(r.x + pad, y), line, tok::alpha_head, UiType::Size::Body, UiType::Weight::Regular, r.w - pad - pad);
+            y += row;
          }
       }
 
@@ -240,6 +275,7 @@ namespace app::live
       const float senses = side * 0.4f;
       const UiLayout::Rect heard{ all.Right() - pad - side, bar.y - tok::space_3 - senses, side, senses };
       Senses(dl, heard);
+      Rating(dl, { heard.x, all.y + pad, side, heard.y });
       Change(dl, { heard.x, all.y + pad, side, heard.y - tok::space_3 - all.y - pad });
 
       std::string said;

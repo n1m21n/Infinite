@@ -1,6 +1,8 @@
 #pragma once
 // Live coding on a running patch: what is playing (ears and eyes), edits that land on the beat, and the way back.
 // Design: docs/plans/live-coding/README.md. Main thread only.
+#include "app/graph/LiveScore.h"
+
 #include <string>
 #include <vector>
 
@@ -19,6 +21,9 @@ namespace app::live
       double lateMs = 0.0;               // how late it was applied (negative: early, to be heard on the beat)
       double appliedBeat = -1.0;         // -1: still waiting
       std::string result;                // "" while waiting or being watched: "landed", "refused: ...", "taken back: ..."
+      std::vector<std::string> wants;    // what it is meant to do ("brighter")
+      std::vector<std::string> verdicts; // one a want, once a whole bar has played after it
+      int wantsMet = 0;
    };
 
    const Edit* Waiting();                // the next one, or null
@@ -51,6 +56,8 @@ namespace app::live
       int width = 0, height = 0;
    };
    const Sensed& AgentSensed();
+
+   const score::Bar* LastBar();              // the newest rated bar, or null
 
    void DrawScreen();                        // LiveScreen.cpp
 }
