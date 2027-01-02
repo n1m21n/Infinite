@@ -197,6 +197,7 @@ namespace ParamHelp
       { "@fx", "spread", I18N_KEY("Difference between left and right, for a wider sound.") },
       { "@fx", "width", I18N_KEY("Stereo width of the effect.") },
       { "Reverb|Convolution Reverb", "size", I18N_KEY("How big the space sounds.") },
+      { "Shape Resonator", "size changes pitch", I18N_KEY("Off: the lowest mode is always at Tune. On: a bigger shape sounds lower, and Tune is the pitch of a flat square 1 unit wide.") },
       { "Reverb|Shape Resonator", "damping", I18N_KEY("How fast the high end fades in the tail. Higher sounds darker.") },
       { "Reverb", "predelay", I18N_KEY("A short gap before the reverb starts.") },
       { "Delay", "time", I18N_KEY("Time between the repeats.") },

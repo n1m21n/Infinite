@@ -187,7 +187,7 @@ namespace CanvasLink
                                      ed::CanvasToScreen(ImVec2((pin.rowMin.x + pin.rowMax.x) * 0.5f, (pin.rowMin.y + pin.rowMax.y) * 0.5f)) });
       for (GraphNode& gn : gNodes)
       {
-         if (gn.hiddenFromCanvas)
+         if (gn.OffCanvas())
             continue;
          const ImVec2 p = ed::GetNodePosition(gn.NodeId());
          const ImVec2 s = ed::GetNodeSize(gn.NodeId());

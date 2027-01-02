@@ -5,6 +5,7 @@
 #include <cstring>
 #include <numeric>
 #include <queue>
+#include <unordered_map>
 #include <vector>
 
 namespace MeshModalSolver
@@ -50,7 +51,7 @@ namespace
 
    // Merge vertices that share a cell of size `cell` (average position) and
    // drop triangles that collapse. Uses a flat open-addressing hash table.
-   Mesh3 Cluster(const Mesh3& in, double cell, const double lo[3])
+   Mesh3 Cluster(const Mesh3& in, double cell, const double lo[3], std::vector<int>* remapOut = nullptr)
    {
       Mesh3 out;
       const int nv = in.nv();
@@ -121,6 +122,14 @@ namespace
          out.tri.push_back(b);
          out.tri.push_back(c);
       }
+      if (remapOut)
+      {
+         if (remapOut->empty())
+            *remapOut = remap;
+         else
+            for (int& v : *remapOut)
+               v = v < 0 ? -1 : remap[v]; // compose with the earlier weld
+      }
       return out;
    }
 
@@ -180,7 +189,8 @@ namespace
       }
    };
 
-   Mesh3 DecimateQem(const Mesh3& in, int targetVerts, double diam, double regAlpha = 1e-2)
+   Mesh3 DecimateQem(const Mesh3& in, int targetVerts, double diam, double regAlpha = 1e-2,
+                     std::vector<int>* remapOut = nullptr)
    {
       const int n = in.nv();
       const int nf = (int)(in.tri.size() / 3);
@@ -188,6 +198,7 @@ namespace
          return in;
 
       const double invDiam2 = 1.0 / std::max(diam * diam, 1e-18);
+      std::vector<int> mergedInto(n, -1);
       std::vector<double> px(n), py(n), pz(n);
       for (int i = 0; i < n; i++)
       {
@@ -505,6 +516,7 @@ namespace
          pz[c.u] = c.tz;
          Q[c.u].Add(Q[c.v]);
          deadV[c.v] = 1;
+         mergedInto[c.v] = c.u;
          ver[c.u]++;
          liveVerts--;
 
@@ -555,6 +567,14 @@ namespace
          out.p.push_back(py[i]);
          out.p.push_back(pz[i]);
       }
+      if (remapOut)
+         for (int& v : *remapOut)
+         {
+            int at = v;
+            while (at >= 0 && remap[at] < 0)
+               at = mergedInto[at];
+            v = at < 0 ? -1 : remap[at];
+         }
       for (int f = 0; f < nf; f++)
       {
          if (tris[f].dead)
@@ -922,8 +942,196 @@ namespace
    // Eigen-solve of an assembled operator (edge list `edges`, lumped mass `mass`) on the welded/size-capped
    // vertex set `m`. If `mergeByMax` is true (point clouds), duplicate (u,v) weights combine via max;
    // otherwise (meshes/curves) they sum.
+   // Dense helpers for ModalTracker's small problem.
+   // Dense symmetric eigen-decomposition by cyclic Jacobi. a is n x n
+   // row-major (destroyed); eigenvalues to w, eigenvectors as columns of v.
+   void JacobiEigen(std::vector<double>& a, int n, std::vector<double>& w, std::vector<double>& v)
+   {
+      v.assign((size_t)n * n, 0.0);
+      for (int i = 0; i < n; i++)
+         v[(size_t)i * n + i] = 1.0;
+      for (int sweep = 0; sweep < 60; sweep++)
+      {
+         double off = 0.0;
+         for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++)
+               off += a[(size_t)i * n + j] * a[(size_t)i * n + j];
+         if (off < 1e-26)
+            break;
+         for (int p = 0; p < n - 1; p++)
+            for (int q = p + 1; q < n; q++)
+            {
+               const double apq = a[(size_t)p * n + q];
+               if (std::fabs(apq) < 1e-300)
+                  continue;
+               const double theta = (a[(size_t)q * n + q] - a[(size_t)p * n + p]) / (2.0 * apq);
+               const double t = (theta >= 0 ? 1.0 : -1.0) / (std::fabs(theta) + std::sqrt(theta * theta + 1.0));
+               const double c = 1.0 / std::sqrt(t * t + 1.0), s = t * c;
+               for (int k = 0; k < n; k++)
+               {
+                  const double akp = a[(size_t)k * n + p], akq = a[(size_t)k * n + q];
+                  a[(size_t)k * n + p] = c * akp - s * akq;
+                  a[(size_t)k * n + q] = s * akp + c * akq;
+               }
+               for (int k = 0; k < n; k++)
+               {
+                  const double apk = a[(size_t)p * n + k], aqk = a[(size_t)q * n + k];
+                  a[(size_t)p * n + k] = c * apk - s * aqk;
+                  a[(size_t)q * n + k] = s * apk + c * aqk;
+               }
+               for (int k = 0; k < n; k++)
+               {
+                  const double vkp = v[(size_t)k * n + p], vkq = v[(size_t)k * n + q];
+                  v[(size_t)k * n + p] = c * vkp - s * vkq;
+                  v[(size_t)k * n + q] = s * vkp + c * vkq;
+               }
+            }
+      }
+      w.resize(n);
+      for (int i = 0; i < n; i++)
+         w[i] = a[(size_t)i * n + i];
+   }
+
+   // Generalised small problem A x = lambda B x (B SPD). Ascending order;
+   // x columns are B-orthonormal. Returns false if B is not SPD.
+   bool SmallGeneralisedEigen(const std::vector<double>& A, const std::vector<double>& B, int n,
+                              std::vector<double>& lam, std::vector<double>& X)
+   {
+      // B = L L^T.
+      std::vector<double> L((size_t)n * n, 0.0);
+      for (int i = 0; i < n; i++)
+         for (int j = 0; j <= i; j++)
+         {
+            double s = B[(size_t)i * n + j];
+            for (int k = 0; k < j; k++)
+               s -= L[(size_t)i * n + k] * L[(size_t)j * n + k];
+            if (i == j)
+            {
+               if (s <= 1e-14)
+                  return false;
+               L[(size_t)i * n + i] = std::sqrt(s);
+            }
+            else
+               L[(size_t)i * n + j] = s / L[(size_t)j * n + j];
+         }
+      // C = L^-1 A L^-T.
+      std::vector<double> T((size_t)n * n), C((size_t)n * n);
+      for (int col = 0; col < n; col++) // T = L^-1 A, column by column
+         for (int i = 0; i < n; i++)
+         {
+            double s = A[(size_t)i * n + col];
+            for (int k = 0; k < i; k++)
+               s -= L[(size_t)i * n + k] * T[(size_t)k * n + col];
+            T[(size_t)i * n + col] = s / L[(size_t)i * n + i];
+         }
+      for (int row = 0; row < n; row++) // C = T L^-T, row by row
+         for (int i = 0; i < n; i++)
+         {
+            double s = T[(size_t)row * n + i];
+            for (int k = 0; k < i; k++)
+               s -= L[(size_t)i * n + k] * C[(size_t)row * n + k];
+            C[(size_t)row * n + i] = s / L[(size_t)i * n + i];
+         }
+      for (int i = 0; i < n; i++) // symmetrise
+         for (int j = i + 1; j < n; j++)
+            C[(size_t)i * n + j] = C[(size_t)j * n + i] = 0.5 * (C[(size_t)i * n + j] + C[(size_t)j * n + i]);
+      std::vector<double> w, V;
+      JacobiEigen(C, n, w, V);
+      std::vector<int> order(n);
+      for (int i = 0; i < n; i++)
+         order[i] = i;
+      std::sort(order.begin(), order.end(), [&](int a, int b) { return w[a] < w[b]; });
+      lam.resize(n);
+      X.assign((size_t)n * n, 0.0);
+      for (int c = 0; c < n; c++)
+      {
+         const int src = order[c];
+         lam[c] = w[src];
+         // x = L^-T y
+         for (int i = n - 1; i >= 0; i--)
+         {
+            double s = V[(size_t)i * n + src];
+            for (int k = i + 1; k < n; k++)
+               s -= L[(size_t)k * n + i] * X[(size_t)k * n + c];
+            X[(size_t)i * n + c] = s / L[(size_t)i * n + i];
+         }
+      }
+      return true;
+   }
+
+void BuildStiffness(const std::vector<std::unordered_map<int, double>>& w, Csr& S)
+{
+   const int n = (int)w.size();
+   S.n = n;
+   S.rowStart.assign(n + 1, 0);
+   S.col.clear();
+   S.val.clear();
+   for (int i = 0; i < n; i++)
+   {
+      double diag = 0.0;
+      std::vector<std::pair<int, double>> row;
+      for (const auto& kv : w[i])
+      {
+         const double wt = std::max(kv.second, 0.0); // keep it an M-matrix on obtuse triangles
+         if (wt <= 0.0)
+            continue;
+         row.emplace_back(kv.first, -wt);
+         diag += wt;
+      }
+      row.emplace_back(i, diag);
+      std::sort(row.begin(), row.end());
+      for (const auto& e : row)
+      {
+         S.col.push_back(e.first);
+         S.val.push_back(e.second);
+      }
+      S.rowStart[i + 1] = (int)S.col.size();
+   }
+}
+
+// Cotangent stiffness weights and lumped (vertex-area) mass of a triangle set.
+void CotWeights(const Mesh3& m, std::vector<std::unordered_map<int, double>>& w, std::vector<double>& mass)
+{
+   const int n = m.nv();
+   w.assign(n, {});
+   mass.assign(n, 0.0);
+   auto P = [&](int v, int a) { return m.p[3 * v + a]; };
+   for (size_t t = 0; t + 2 < m.tri.size(); t += 3)
+   {
+      const int idx[3] = { m.tri[t], m.tri[t + 1], m.tri[t + 2] };
+      auto cross = [](const double* a, const double* b, double* o) {
+         o[0] = a[1] * b[2] - a[2] * b[1];
+         o[1] = a[2] * b[0] - a[0] * b[2];
+         o[2] = a[0] * b[1] - a[1] * b[0];
+      };
+      double cr[3];
+      const double ab[3] = { P(idx[1], 0) - P(idx[0], 0), P(idx[1], 1) - P(idx[0], 1), P(idx[1], 2) - P(idx[0], 2) };
+      const double ac[3] = { P(idx[2], 0) - P(idx[0], 0), P(idx[2], 1) - P(idx[0], 1), P(idx[2], 2) - P(idx[0], 2) };
+      cross(ab, ac, cr);
+      const double area2 = std::sqrt(cr[0] * cr[0] + cr[1] * cr[1] + cr[2] * cr[2]);
+      if (area2 < 1e-18)
+         continue;
+      for (int k = 0; k < 3; k++)
+      {
+         // cot at corner k = dot(u, v) / |u x v|, u,v the two edges meeting at k.
+         const int i = idx[(k + 1) % 3], j = idx[(k + 2) % 3];
+         double u[3], vv[3];
+         for (int a = 0; a < 3; a++)
+         {
+            u[a] = P(i, a) - P(idx[k], a);
+            vv[a] = P(j, a) - P(idx[k], a);
+         }
+         const double dot = u[0] * vv[0] + u[1] * vv[1] + u[2] * vv[2];
+         const double wgt = 0.5 * dot / area2 * 2.0 * 0.5; // 0.5 * cot, cot = dot / area2
+         w[i][j] += wgt;
+         w[j][i] += wgt;
+         mass[idx[k]] += area2 * 0.5 / 3.0;
+      }
+   }
+}
+
    Modes SolveOperator(const Mesh3& m, std::vector<Edge>& edges, const std::vector<double>& mass, bool mergeByMax,
-                       double diam, const double ext[3], int maxModes, Modes result)
+                       double diam, const double ext[3], int maxModes, Modes result, Basis* basis = nullptr)
    {
       const int n = m.nv();
       auto P = [&](int v, int a) { return m.p[3 * v + a]; };
@@ -1365,12 +1573,104 @@ namespace
          }
       }
       result.valid = true;
+      if (basis)
+      {
+         // The tracker's space: one constant per connected part, then up to kMaxSlots Ritz vectors, the sounding
+         // ones first. All M-orthonormal.
+         std::vector<int> span;
+         for (int c = 0; c < curM && (int)span.size() < kMaxSlots; c++)
+            if (dTri[order[c]] > 1e-14 && 1.0 / dTri[order[c]] - sigma >= zeroTol)
+               span.push_back(order[c]);
+         const int columns = numComp + (int)span.size();
+         basis->solverVertices = n;
+         basis->columns = columns;
+         basis->firstMode = numComp;
+         basis->triangles = m.tri;
+         basis->vectors.assign((size_t)n * columns, 0.0);
+         for (int i = 0; i < n; i++)
+            basis->vectors[(size_t)comp[i] * n + i] = std::sqrt(invCompMass[comp[i]]);
+         for (size_t s = 0; s < span.size(); s++)
+         {
+            double* v = basis->vectors.data() + (numComp + s) * (size_t)n;
+            for (int j = 0; j < curM; j++)
+            {
+               const double z = Z[(size_t)j * curM + span[s]];
+               for (int i = 0; i < n; i++)
+                  v[i] += Q[(size_t)j * n + i] * z;
+            }
+            for (int i = 0; i < n; i++)
+               v[i] /= sqrtM[i];
+         }
+         // Each pick point as a raw vertex, so it stays glued to the same spot of the surface as the shape moves.
+         std::vector<int> rawOf(n, -1);
+         for (size_t r = 0; r < basis->remap.size(); r++)
+            if (rawOf[basis->remap[r]] < 0)
+               rawOf[basis->remap[r]] = (int)r;
+         for (int k = 0; k < kPickPoints; k++)
+            basis->pickVertex[k] = std::max(0, rawOf[pickVtx[k]]);
+         basis->valid = true;
+      }
       return result;
    }
 } // namespace
 
-Modes Solve(const float* positions, int numVertices, const uint32_t* indices, int numIndices, int maxModes, int vertexCap)
+bool SmallEigen(const std::vector<double>& A, const std::vector<double>& B, int n, std::vector<double>& lambda,
+                std::vector<double>& X)
 {
+   return SmallGeneralisedEigen(A, B, n, lambda, X);
+}
+
+bool Assemble(const Basis& basis, const float* positions, Operator& out)
+{
+   Mesh3 m;
+   const int n = basis.solverVertices;
+   m.p.assign((size_t)n * 3, 0.0);
+   std::vector<int> count(n, 0);
+   for (int r = 0; r < basis.rawVertices; r++)
+   {
+      const int v = basis.remap[r];
+      count[v]++;
+      for (int a = 0; a < 3; a++)
+      {
+         if (!std::isfinite(positions[3 * r + a]))
+            return false;
+         m.p[3 * v + a] += positions[3 * r + a];
+      }
+   }
+   double lo[3] = { 1e30, 1e30, 1e30 }, hi[3] = { -1e30, -1e30, -1e30 };
+   for (int v = 0; v < n; v++)
+      for (int a = 0; a < 3; a++)
+      {
+         m.p[3 * v + a] /= std::max(count[v], 1);
+         m.p[3 * v + a] += basis.offset[3 * v + a];
+         lo[a] = std::min(lo[a], m.p[3 * v + a]);
+         hi[a] = std::max(hi[a], m.p[3 * v + a]);
+      }
+   double d2 = 0.0;
+   for (int a = 0; a < 3; a++)
+      d2 += (hi[a] - lo[a]) * (hi[a] - lo[a]);
+   out.diameter = std::sqrt(d2);
+   if (!(out.diameter > 1e-9))
+      return false;
+   m.tri = basis.triangles;
+   std::vector<std::unordered_map<int, double>> w;
+   CotWeights(m, w, out.mass);
+   for (double& v : out.mass)
+      v = std::max(v, 1e-12);
+   Csr S;
+   BuildStiffness(w, S);
+   out.rowStart = std::move(S.rowStart);
+   out.col = std::move(S.col);
+   out.val = std::move(S.val);
+   return true;
+}
+
+
+Modes Solve(const float* positions, int numVertices, const uint32_t* indices, int numIndices, int maxModes, int vertexCap,
+            Basis* basis)
+{
+   if (basis)
+      *basis = Basis();
    Modes result;
    maxModes = std::clamp(maxModes, 1, kMaxModes);
    if (!positions || !indices || numVertices < 4 || numIndices < 3)
@@ -1405,7 +1705,8 @@ Modes Solve(const float* positions, int numVertices, const uint32_t* indices, in
       return result;
 
    // 1. Weld coincident vertices (flat-shaded meshes duplicate them per face).
-   Mesh3 m = Cluster(raw, diam * 1e-5, lo);
+   std::vector<int>* remap = basis ? &basis->remap : nullptr;
+   Mesh3 m = Cluster(raw, diam * 1e-5, lo, remap);
    result.weldedVertices = m.nv();
    // 2. Size cap: edge-length-regularized QEM decimation preserves thin shells,
    //    free boundaries, and FEM triangle quality; pre-cluster only extreme (>8x) scans,
@@ -1417,18 +1718,18 @@ Modes Solve(const float* positions, int numVertices, const uint32_t* indices, in
          double cell = diam / std::cbrt((double)(vertexCap * 4)) * 0.5;
          for (int it = 0; it < 20 && m.nv() > vertexCap * 4; it++)
          {
-            m = Cluster(m, cell, lo);
+            m = Cluster(m, cell, lo, remap);
             cell *= 1.25;
          }
       }
       if (m.nv() > vertexCap && m.tri.size() >= 12)
-         m = DecimateQem(m, vertexCap, diam, 1e-2);
+         m = DecimateQem(m, vertexCap, diam, 1e-2, remap);
       if (m.nv() > vertexCap)
       {
          double cell = diam / std::cbrt((double)vertexCap) * 0.5;
          for (int it = 0; it < 40 && m.nv() > vertexCap; it++)
          {
-            m = Cluster(m, cell, lo);
+            m = Cluster(m, cell, lo, remap);
             cell *= 1.25;
          }
       }
@@ -1468,7 +1769,28 @@ Modes Solve(const float* positions, int numVertices, const uint32_t* indices, in
          mass[idx[k]] += mTri;
       }
    }
-   return SolveOperator(m, edges, mass, false, diam, ext, maxModes, result);
+   // Tracking needs every raw vertex to have landed somewhere; if one did not, this mesh is solved in full each time.
+   if (basis && std::find(basis->remap.begin(), basis->remap.end(), -1) != basis->remap.end())
+      basis = nullptr;
+   if (basis)
+   {
+      basis->rawVertices = numVertices;
+      basis->indices.assign(indices, indices + numIndices);
+      // Decimation moves a vertex off the average of the raw ones it stands for; keep that shift.
+      std::vector<int> count(n, 0);
+      basis->offset.assign((size_t)n * 3, 0.0);
+      for (int r = 0; r < numVertices; r++)
+      {
+         const int v = basis->remap[r];
+         count[v]++;
+         for (int a = 0; a < 3; a++)
+            basis->offset[3 * v + a] -= positions[3 * r + a];
+      }
+      for (int v = 0; v < n; v++)
+         for (int a = 0; a < 3; a++)
+            basis->offset[3 * v + a] = m.p[3 * v + a] + basis->offset[3 * v + a] / std::max(count[v], 1);
+   }
+   return SolveOperator(m, edges, mass, false, diam, ext, maxModes, result, basis);
 }
 
 Modes SolveCloud(const float* positions, int numVertices, int maxModes, int vertexCap)

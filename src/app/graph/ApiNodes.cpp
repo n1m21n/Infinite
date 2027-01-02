@@ -1,6 +1,8 @@
 // What the node menu and the canvas do that no other command did: swap a node for another type, put one on a cable,
 // show a binding in the Modulation Matrix, arm a knob to record, feed a colour from a palette, star a node type, hand a
 // node to the chat, draw a material's ball and manage the Field Patcher's pages. Each calls what the menu row calls.
+#include "app/graph/GroupCollapse.h"
+#include "app/graph/GroupLibrary.h"
 #include "app/graph/ApiRegistry.h"
 
 #include <algorithm>
@@ -452,9 +454,153 @@ namespace app::api
       }
    }
 
+   namespace
+   {
+      // The node editor must be current while a group reads or moves canvas positions.
+      struct EditorScope
+      {
+         ed::EditorContext* previous = ed::GetCurrentEditor();
+         EditorScope() { ed::SetCurrentEditor(gEditor); }
+         ~EditorScope() { ed::SetCurrentEditor(previous); }
+      };
+
+      GroupNode* GroupOf(const json& p, GraphNode*& gn, std::string& error)
+      {
+         gn = NodeOf(p, "node", error);
+         auto* group = gn != nullptr ? dynamic_cast<GroupNode*>(gn->node.get()) : nullptr;
+         if (gn != nullptr && group == nullptr)
+            error = "that node is not a group";
+         return group;
+      }
+
+      // The menu rows "Collapse Group" and "Expand Group".
+      bool FoldGroup(const json& p, json& out, std::string& error)
+      {
+         GraphNode* gn = nullptr;
+         GroupNode* group = GroupOf(p, gn, error);
+         if (group == nullptr)
+            return false;
+         const bool on = p.value("on", true);
+         EditorScope editor;
+         SetGroupCollapsed(*gn, group, on);
+         if (group->collapsed != on)
+         {
+            error = "an empty group cannot be folded";
+            return false;
+         }
+         out = { { "collapsed", group->collapsed }, { "members", gGroupMembers[group].size() } };
+         return true;
+      }
+
+      // The "Save Group..." dialog.
+      bool SaveGroup(const json& p, json& out, std::string& error)
+      {
+         GraphNode* gn = nullptr;
+         if (GroupOf(p, gn, error) == nullptr)
+            return false;
+         const std::string name = p.value("name", std::string());
+         std::string replaceId;
+         for (const SavedGroup& g : ListSavedGroups())
+            if (g.name == name)
+               replaceId = g.id;
+         if (!replaceId.empty() && !p.value("replace", false))
+         {
+            error = "a saved group already has that name; pass replace to save over it";
+            return false;
+         }
+         EditorScope editor;
+         std::string message;
+         if (!SaveGroupToLibrary(gn->index, name, replaceId, message))
+         {
+            error = message;
+            return false;
+         }
+         out = { { "message", message } };
+         return true;
+      }
+
+      // The "Saved Groups" dialog: list, add, rename, delete.
+      bool GroupShelf(const json& p, json& out, std::string& error)
+      {
+         const std::string what = p.value("do", std::string("list"));
+         if (what == "list")
+         {
+            out["groups"] = json::array();
+            for (const SavedGroup& g : ListSavedGroups())
+               out["groups"].push_back({ { "name", g.name }, { "nodes", g.nodes }, { "media", g.files } });
+            return true;
+         }
+         const std::string name = p.value("name", std::string());
+         std::string id;
+         for (const SavedGroup& g : ListSavedGroups())
+            if (g.name == name)
+               id = g.id;
+         if (id.empty())
+         {
+            error = "no saved group has that name; do:list shows them";
+            return false;
+         }
+         EditorScope editor;
+         if (what == "add")
+         {
+            std::string message;
+            const ImVec2 at(p.value("x", gViewCenterCanvas.x), p.value("y", gViewCenterCanvas.y));
+            if (!AddSavedGroup(id, at, message))
+            {
+               error = message;
+               return false;
+            }
+         }
+         else if (what == "rename" && !RenameSavedGroup(id, p.value("to", std::string())))
+         {
+            error = "rename needs a new name in 'to'";
+            return false;
+         }
+         else if (what == "delete" && !DeleteSavedGroup(id))
+         {
+            error = "could not delete it";
+            return false;
+         }
+         out = { { "name", name } };
+         return true;
+      }
+   }
+
    void DeclareNodes()
    {
       Command c;
+      c = {};
+      c.name = "group.fold";
+      c.area = "nodes";
+      c.about = "Fold a group into one box, or open it again";
+      c.args = "node:node! on:bool=true {false opens it}";
+      c.returns = "collapsed, members";
+      c.example = R"({"node":1,"on":true})";
+      c.edits = true;
+      c.ownUndo = true;
+      c.run = FoldGroup;
+      Declare(c);
+
+      c = {};
+      c.name = "group.save";
+      c.area = "nodes";
+      c.about = "Keep a group and its media on this computer, to add to any patch";
+      c.args = "node:node! name:text! replace:bool=false";
+      c.returns = "message";
+      c.example = R"({"node":1,"name":"Soft keys"})";
+      c.run = SaveGroup;
+      Declare(c);
+
+      c = {};
+      c.name = "group.library";
+      c.area = "nodes";
+      c.about = "The saved groups: list them, add one to the patch, rename or delete one";
+      c.args = "do:list|add|rename|delete=list name:text to:text {the new name} x:number y:number {where an added group goes}";
+      c.returns = "groups or name";
+      c.example = R"({"do":"list"})";
+      c.run = GroupShelf;
+      Declare(c);
+
       c = {};
       c.name = "node.swap";
       c.area = "nodes";

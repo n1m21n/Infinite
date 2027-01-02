@@ -1,0 +1,88 @@
+infinite-patch 1
+# Shape Resonator: a ring that swells while it rings.
+# band Sound
+node 1 Notes Random Note Generator
+  id notes
+  pos 0 680
+  i scale minor pentatonic
+  i root A
+  i rangeLow 45
+  i rangeHigh 69
+  f rateBeats 2
+end
+node 2 Synths Analog
+  id pluck
+  pos 480 680
+  i wave1 square
+  f cutoff 3000
+  f attack 1
+  f decay 60
+  f sustain 0
+  f release 40
+  f volume 0.25
+end
+node 3 3D Torus
+  id ring
+  pos 0 0
+  i detail 24
+  f tube 0.25
+end
+node 4 AudioEffects Shape Resonator
+  id body
+  pos 1340 846
+  f decay 5
+  f damping 0.25
+  f modes 16
+  f mix 0.85
+  f tune 196
+end
+node 5 Modulators LFO
+  id swell
+  pos 0 2006
+  f rateBeats 24
+end
+node 6 3D Camera
+  id cam
+  pos 460 0
+  f distance 3.2
+  f elevation 38
+  f orbitPerBeat 0.05
+end
+node 7 3D Light
+  id sun
+  pos 920 0
+end
+node 8 3D Render 3D
+  id view
+  pos 1380 0
+end
+node 9 Utility Output
+  id out
+  pos 1900 0
+end
+node 10 Utility Audio Out
+  id speakers
+  pos 1960 680
+end
+node 11 Compositing Comment
+  pos 1340 680
+  s text A ring whose tube swells and thins on a slow LFO. The first mode stays on the note and the other modes slide past each other as the shape changes.
+  f width 320
+  f height 130
+end
+node 12 Compositing Comment
+  pos 0 1840
+  s text The LFO drives the torus tube. Patch a different LFO shape here to change how the overtones move.
+  f width 320
+  f height 130
+end
+note pluck 0 notes
+aud body 0 pluck
+geo body 1 ring
+mod ring tube swell 0 0 1 0.5 0.18 0.55
+geo view 0 ring
+geo view camera cam
+geo view light_1 sun
+cable out 0 view
+aud out 1 body
+aud speakers 0 body

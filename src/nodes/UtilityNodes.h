@@ -83,7 +83,21 @@ public:
       v.Float("width", width); v.Float("height", height);
       v.Color("color", color);
       v.Bool("on", on);
+      v.Bool("collapsed", collapsed);
+      v.Float("offsetX", offsetX); v.Float("offsetY", offsetY);
+      v.Text("members", membersText);
    }
+
+   // Collapsed to one box (GroupCollapse.h). The offset is the box's place relative to its members' top-left when it
+   // closed, so the members follow a moved box; membersText keeps the membership a closed box cannot see.
+   bool collapsed = false;
+   float offsetX = 0.0f, offsetY = 0.0f;
+   std::string membersText;
+
+   // The folded box's waveform history (peaks, oldest at waveHead). UI state, not saved.
+   static constexpr int kWaveColumns = 96;
+   float wave[kWaveColumns] = {};
+   int waveHead = 0;
 
    // The power button in the frame. Off stops the members cooking (pictures
    // hold black, sound fades out); on, they cook again.

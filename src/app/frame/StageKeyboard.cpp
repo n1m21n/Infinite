@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupCollapse.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/Tokens.gen.h"
 #include "app/ui/design/Keymap.h"
@@ -517,7 +518,8 @@ void DrawKeyboard(FrameCtx& fc)
             if (!items.empty())
                PushUndoCheckpoint("Duplicate");
             gSuppressUndoCheckpoints = true;
-            std::map<int, GraphNode*> newByOrig;
+            // Indices, not pointers: each SpawnNode can move the node list.
+            std::map<int, int> newIndexByOrig;
             for (const DupItem& item : items)
             {
                if (GraphNode* copy = SpawnNode(item.type, item.category, item.pos.x, item.pos.y))
@@ -542,10 +544,13 @@ void DrawKeyboard(FrameCtx& fc)
                   copy->showParams = item.params;
                   copy->showMiniViewport = item.miniViewport;
                   copy->showAdvancedParams = item.advancedParams;
-                  newByOrig[item.origIndex] = copy;
+                  newIndexByOrig[item.origIndex] = copy->index;
                   gPendingSelect.push_back(copy->NodeId());
                }
             }
+            std::map<int, GraphNode*> newByOrig;
+            for (const auto& [orig, index] : newIndexByOrig)
+               newByOrig[orig] = FindNodeByIndex(index);
             // Re-establish group membership among the duplicates.
             for (const DupItem& item : items)
             {
@@ -587,6 +592,14 @@ void DrawKeyboard(FrameCtx& fc)
          (!typing && !gArrangeFocused && Keymap::Pressed(Keymap::Act::Ungroup));
       gRequestGroup = false;
       gRequestUngroup = false;
+
+      // Shift+G folds or opens the selected groups, as their right-click menu does.
+      const bool doFold =
+         gRequestFoldGroup ||
+         (!typing && !gArrangeFocused && !gPerfMatrixFocused && Keymap::Pressed(Keymap::Act::FoldGroup));
+      gRequestFoldGroup = false;
+      if (doFold)
+         FoldSelectedGroups();
 
       // Cmd/Ctrl+Shift+G is member-scoped: selecting a group's header
       // dissolves that whole group (nodes go away as members, the group node
@@ -925,7 +938,7 @@ void DrawKeyboard(FrameCtx& fc)
             PushUndoCheckpoint("Paste");
          gSuppressUndoCheckpoints = true;
          ed::ClearSelection();
-         std::map<int, GraphNode*> newByOrig;
+         std::map<int, int> newIndexByOrig;   // see Duplicate: pointers do not survive the next spawn
          for (const PasteItem& item : items)
          {
             if (GraphNode* copy = SpawnNode(item.type, item.category, item.pos.x, item.pos.y))
@@ -946,9 +959,12 @@ void DrawKeyboard(FrameCtx& fc)
                copy->showParams = item.params; // what Duplicate keeps too
                copy->showMiniViewport = item.miniViewport;
                copy->showAdvancedParams = item.advancedParams;
-               newByOrig[item.origIndex] = copy;
+               newIndexByOrig[item.origIndex] = copy->index;
             }
          }
+         std::map<int, GraphNode*> newByOrig;
+         for (const auto& [orig, index] : newIndexByOrig)
+            newByOrig[orig] = FindNodeByIndex(index);
          // Re-establish group membership among the pasted copies.
          for (const PasteItem& item : items)
          {

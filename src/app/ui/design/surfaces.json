@@ -2094,6 +2094,9 @@
     "comment_min_lg": 120.0,
     "comment_min_sm": 60.0,
     "group_node_min": 120.0,
+    "group_wave_h": 64.0,
+    "group_controls_one_column": 3.0,
+    "group_wave_stroke": "{stroke.medium}",
     "grouprename_min": 60.0,
     "zoom_min": 0.01
    }

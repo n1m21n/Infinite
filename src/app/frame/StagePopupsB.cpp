@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupLibrary.h"
 #include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/Scrollbar.h"
 #include "app/ui/design/UiInteract.h"
@@ -300,7 +301,7 @@ void DrawPopupsB(FrameCtx& fc)
          std::transform(q.begin(), q.end(), q.begin(), ::tolower);
 
          const bool pickFirst = Keymap::Enter(false);
-         std::string spawnName, spawnCategory;
+         std::string spawnName, spawnCategory, savedGroup;
          int shown = 0;
 
          // Cable drop (except a modulator's output, which can bind to any node): list only the node types the cable
@@ -376,6 +377,25 @@ void DrawPopupsB(FrameCtx& fc)
                   MenuParts::EndMenu();
                }
             }
+            // Saved groups sit under the categories (not for a cable drop: a group has no one pin to take it).
+            if (gLinkDragSourcePin < 0)
+            {
+               MenuParts::Separator();
+               ImGui::SetNextWindowSizeConstraints(ImVec2(tok::stage_popups_b_window_w_xxs, 0), ImVec2(tok::stage_popups_b_window_w_lg, tok::stage_popups_b_window_h_sm));
+               if (MenuParts::SubMenu(T("Saved groups")))
+               {
+                  for (const SavedGroup& group : ListSavedGroups())
+                  {
+                     ImGui::PushID(group.id.c_str());
+                     if (MenuParts::Item(group.name.c_str(), nullptr))
+                        savedGroup = group.id;
+                     ImGui::PopID();
+                  }
+                  if (MenuParts::Item(L("Manage...")))
+                     OpenSavedGroupsDialog();
+                  MenuParts::EndMenu();
+               }
+            }
          }
          else
          {
@@ -409,8 +429,27 @@ void DrawPopupsB(FrameCtx& fc)
                   spawnCategory = t.second;
                }
             }
+            if (gLinkDragSourcePin < 0)
+               for (const SavedGroup& group : ListSavedGroups())
+                  if (NodeSearchMatches(group.name, q))
+                  {
+                     ++shown;
+                     ImGui::PushID(group.id.c_str());
+                     const bool picked = MenuParts::Item(group.name.c_str(), T("Saved group"));
+                     ImGui::PopID();
+                     if (picked || (shown == 1 && pickFirst))
+                        savedGroup = group.id;
+                  }
             if (shown == 0)
                ImGui::TextDisabled("%s", T("No matches"));
+         }
+
+         if (!savedGroup.empty())
+         {
+            std::string message;
+            AddSavedGroup(savedGroup, gSpawnPos, message);
+            gPatchStatus = message;
+            ImGui::CloseCurrentPopup();
          }
 
          if (!spawnName.empty())
@@ -560,6 +599,7 @@ void DrawPopupsB(FrameCtx& fc)
       }
 
       DrawSharePatchPopup();
+      DrawGroupLibraryDialogs();
 
       // Field build step 17: .infdev device Save name-prompt - same
       // deferred-popup discipline as "##dropdown" just above (opened from

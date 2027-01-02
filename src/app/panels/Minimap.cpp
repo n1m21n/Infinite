@@ -47,6 +47,8 @@ namespace app
       float minX = tok::minimap_min_x, minY = tok::minimap_min_y, maxX = -tok::minimap_max_x, maxY = -tok::minimap_max_y;
       for (const GraphNode& gn : gNodes)
       {
+         if (gn.hiddenByGroup)
+            continue;
          minX = std::min(minX, gn.liveX); maxX = std::max(maxX, gn.liveX + kNodeW);
          minY = std::min(minY, gn.liveY); maxY = std::max(maxY, gn.liveY + kNodeH);
       }
@@ -85,6 +87,8 @@ namespace app
 
       for (const GraphNode& gn : gNodes)
       {
+         if (gn.hiddenByGroup)
+            continue;
          const ImVec2 a = toMinimap(ImVec2(gn.liveX, gn.liveY));
          const ImVec2 b = toMinimap(ImVec2(gn.liveX + kNodeW, gn.liveY + kNodeH));
          const bool selected = ed::IsNodeSelected(gn.NodeId());
@@ -129,6 +133,8 @@ namespace app
          float bestDist = 1e18f;
          for (const GraphNode& gn : gNodes)
          {
+            if (gn.hiddenByGroup)
+               continue;
             const float dx = (gn.liveX + kNodeW * 0.5f) - worldX;
             const float dy = (gn.liveY + kNodeH * 0.5f) - worldY;
             const float dist = dx * dx + dy * dy;

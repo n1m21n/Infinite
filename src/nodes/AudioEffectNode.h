@@ -10,6 +10,7 @@
 #include "audio/EffectDefs.h"
 
 class AudioEffectRuntime; // AudioNode subclass, defined in AudioEffectNode.cpp
+class ShapeTune;
 
 // One class serves every entry in the EffectDefs table (Audio Filter today;
 // Dynamics/Delay/Reverb/Drive/Stereo/Pitch Time later) - exactly the way
@@ -45,6 +46,10 @@ public:
    int GetOutputWidth() const override { return 0; }
    int GetOutputHeight() const override { return 0; }
    void CookIfNeeded(int frameId) override;
+
+   // Main thread only. Shape Resonator's "tune shape" search (ShapeTune.h): started from its body, stepped by cooking.
+   void StartShapeTune();
+   const ShapeTune* ShapeTuning() const { return mShapeTune.get(); }
    void VisitParams(ParamVisitor& v) override;
    // A patch saved before Patch rev 4 keeps the sound it was made with.
    void BeforeLoadRev4() override { oldSound = mDef.hasOldSound; }
@@ -156,6 +161,7 @@ public:
 private:
    const EffectDef& mDef;
    std::vector<float> mParamValues;
+   std::shared_ptr<ShapeTune> mShapeTune;
    std::unique_ptr<AudioEffectRuntime> mAudioNode;
    int mLastCookFrame = -1;
    float mLevel = 0.0f;

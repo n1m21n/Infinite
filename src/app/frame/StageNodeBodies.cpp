@@ -1,5 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
 #include <unordered_map>
+#include "app/graph/GroupCollapse.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/UiInteract.h"
 #include "app/ui/design/GlyphDraw.h"
@@ -43,11 +44,667 @@ static void RunNodeIssueFix(GraphNode& gn, const NodeIssue& issue)
       break;
    }
 }
+// The params block of one node, by type.
+static void DispatchNodeParams(GraphNode& gn)
+   {
+      bool matched = true;
+      if (auto* n = dynamic_cast<ImageSourceNode*>(gn.node.get()))
+         DrawImageSourceParams(n);
+      else if (auto* n = dynamic_cast<SlideshowNode*>(gn.node.get()))
+         DrawSlideshowParams(n);
+      else if (auto* n = dynamic_cast<SyphonInNode*>(gn.node.get()))
+         DrawSyphonInParams(n);
+      else if (auto* n = dynamic_cast<NdiInNode*>(gn.node.get()))
+         DrawNdiInParams(n);
+      else if (auto* n = dynamic_cast<EnvironmentNode*>(gn.node.get()))
+         DrawEnvironmentParams(n);
+      else if (auto* n = dynamic_cast<VideoSourceNode*>(gn.node.get()))
+         DrawVideoParams(n);
+      else if (auto* n = dynamic_cast<VideoInNode*>(gn.node.get()))
+         DrawVideoInParams(n);
+      else if (auto* n = dynamic_cast<FitNode*>(gn.node.get()))
+         DrawFitParams(n);
+      else if (auto* n = dynamic_cast<ProjectionNode*>(gn.node.get()))
+         DrawProjectionParams(n);
+      else if (auto* n = dynamic_cast<LFONode*>(gn.node.get()))
+         DrawLFOParams(n);
+      else if (auto* n = dynamic_cast<RandomNode*>(gn.node.get()))
+         DrawRandomParams(n);
+      else if (auto* n = dynamic_cast<DriftNode*>(gn.node.get()))
+         DrawDriftParams(gn, n);
+      else if (auto* n = dynamic_cast<MovesNode*>(gn.node.get()))
+         DrawMovesParams(n);
+      else if (auto* n = dynamic_cast<PredictiveModulatorNode*>(gn.node.get()))
+         DrawPredictiveModulatorParams(n);
+      else if (auto* n = dynamic_cast<PatternNode*>(gn.node.get()))
+         DrawPatternParams(n);
+      else if (auto* n = dynamic_cast<MathNode*>(gn.node.get()))
+         DrawMathParams(n);
+      else if (auto* n = dynamic_cast<CompareNode*>(gn.node.get()))
+         DrawCompareParams(n);
+      else if (auto* n = dynamic_cast<LogicGateNode*>(gn.node.get()))
+         DrawLogicGateParams(n);
+      else if (auto* n = dynamic_cast<BrainSourceNode*>(gn.node.get()))
+         DrawBrainSourceParams(n);
+      else if (auto* n = dynamic_cast<BrainSculptNode*>(gn.node.get()))
+         DrawBrainSculptParams(n);
+      else if (auto* n = dynamic_cast<RangeToRangeNode*>(gn.node.get()))
+         DrawRangeToRangeParams(n);
+      else if (auto* n = dynamic_cast<SmoothNode*>(gn.node.get()))
+         DrawSmoothParams(n);
+      else if (auto* n = dynamic_cast<InvertNode*>(gn.node.get()))
+         DrawInvertParams(n);
+      else if (auto* n = dynamic_cast<ModDepthNode*>(gn.node.get()))
+         DrawModDepthParams(n);
+      else if (auto* n = dynamic_cast<ModCurveNode*>(gn.node.get()))
+         DrawModCurveParams(n);
+      else if (auto* n = dynamic_cast<MSEGNode*>(gn.node.get()))
+         DrawMSEGParams(n);
+      else if (auto* n = dynamic_cast<VoiceSpreadNode*>(gn.node.get()))
+         DrawVoiceSpreadParams(n);
+      else if (auto* n = dynamic_cast<NoteExpressionNode*>(gn.node.get()))
+         DrawNoteExpressionParams(n);
+      else if (auto* n = dynamic_cast<CVToPitchNode*>(gn.node.get()))
+         DrawCVToPitchParams(n);
+      else if (auto* n = dynamic_cast<NoteToCVNode*>(gn.node.get()))
+         DrawNoteToCVParams(n);
+      else if (auto* n = dynamic_cast<VelocityToCVNode*>(gn.node.get()))
+         DrawVelocityToCVParams(n);
+      else if (auto* n = dynamic_cast<MidiOutNode*>(gn.node.get()))
+         DrawMidiOutParams(n);
+      else if (auto* n = dynamic_cast<CVRecorderNode*>(gn.node.get()))
+         DrawCVRecorderParams(n);
+      else if (auto* n = dynamic_cast<MacroKnobNode*>(gn.node.get()))
+         DrawMacroKnobParams(n);
+      else if (auto* n = dynamic_cast<MacroSliderNode*>(gn.node.get()))
+         DrawMacroSliderParams(n);
+      else if (auto* n = dynamic_cast<MacroBipolarKnobNode*>(gn.node.get()))
+         DrawMacroBipolarKnobParams(n);
+      else if (auto* n = dynamic_cast<MacroXYNode*>(gn.node.get()))
+         DrawMacroXYParams(n);
+      else if (auto* n = dynamic_cast<MacroToggleNode*>(gn.node.get()))
+         DrawMacroToggleParams(n);
+      else if (auto* n = dynamic_cast<MacroTriggerNode*>(gn.node.get()))
+         DrawMacroTriggerParams(n);
+      else if (auto* n = dynamic_cast<MacroNumBoxNode*>(gn.node.get()))
+         DrawMacroNumBoxParams(n);
+      else if (auto* n = dynamic_cast<MacroRadioSelectorNode*>(gn.node.get()))
+         DrawMacroRadioSelectorParams(n);
+      else if (auto* n = dynamic_cast<MacroStepGateNode*>(gn.node.get()))
+         DrawMacroStepGateParams(n);
+      else if (auto* n = dynamic_cast<MidiCCNode*>(gn.node.get()))
+         DrawMidiCCParams(n);
+      else if (auto* n = dynamic_cast<MidiTriggerNode*>(gn.node.get()))
+         DrawMidiTriggerParams(n);
+      else if (auto* n = dynamic_cast<NoiseNode*>(gn.node.get()))
+         DrawNoiseParams(n);
+      else if (auto* n = dynamic_cast<TextureNode*>(gn.node.get()))
+         DrawTextureParams(n);
+      else if (auto* n = dynamic_cast<RampNode*>(gn.node.get()))
+         DrawRampParams(n);
+      else if (auto* n = dynamic_cast<PaletteNode*>(gn.node.get()))
+         DrawPaletteParams(n);
+      else if (auto* n = dynamic_cast<GeometryNode*>(gn.node.get()))
+         DrawGeometryParams(n);
+      else if (auto* n = dynamic_cast<ModelSourceNode*>(gn.node.get()))
+         DrawModelParams(n);
+      else if (auto* n = dynamic_cast<Text3DNode*>(gn.node.get()))
+         DrawText3DParams(n);
+      else if (auto* n = dynamic_cast<MeshToPointsNode*>(gn.node.get()))
+         DrawMeshToPointsParams(n);
+      else if (auto* n = dynamic_cast<MeshResynthNode*>(gn.node.get()))
+         DrawMeshResynthParams(n);
+      else if (auto* n = dynamic_cast<ImageToPointsNode*>(gn.node.get()))
+         DrawImageToPointsParams(n);
+      else if (auto* n = dynamic_cast<DepthProjectionNode*>(gn.node.get()))
+         DrawDepthProjectionParams(n);
+      else if (auto* n = dynamic_cast<CommentNode*>(gn.node.get()))
+         DrawCommentParams(n);
+      else if (auto* n = dynamic_cast<PathNode*>(gn.node.get()))
+         DrawPathParams(n);
+      else if (auto* n = dynamic_cast<GeometryTableNode*>(gn.node.get()))
+         DrawGeometryTableParams(n);
+      else if (auto* n = dynamic_cast<ScreenPointNode*>(gn.node.get()))
+         DrawScreenPointParams(n);
+      else if (auto* n = dynamic_cast<ConstantNode*>(gn.node.get()))
+      {
+         ModSlider("value", &n->value, 0.0f, 1.0f);
+      }
+      else if (auto* n = dynamic_cast<OscReceiveNode*>(gn.node.get()))
+         DrawOscReceiveParams(n);
+      else if (auto* n = dynamic_cast<OscSendNode*>(gn.node.get()))
+         DrawOscSendParams(n);
+      else if (auto* n = dynamic_cast<MaterialNode*>(gn.node.get()))
+         DrawMaterialParams(n);
+      else if (auto* n = dynamic_cast<MappingNode*>(gn.node.get()))
+         DrawMappingParams(n);
+      else if (auto* n = dynamic_cast<ShadeCoordNode*>(gn.node.get()))
+         DrawShadeCoordParams(n);
+      else if (auto* n = dynamic_cast<ShadeMappingNode*>(gn.node.get()))
+         DrawShadeMappingParams(n);
+      else if (auto* n = dynamic_cast<ShadeCheckerNode*>(gn.node.get()))
+         DrawShadeCheckerParams(n);
+      else if (auto* n = dynamic_cast<ShadeNoiseNode*>(gn.node.get()))
+         DrawShadeNoiseParams(n);
+      else if (auto* n = dynamic_cast<ShadeVoronoiNode*>(gn.node.get()))
+         DrawShadeVoronoiParams(n);
+      else if (auto* n = dynamic_cast<ShadeGradientNode*>(gn.node.get()))
+         DrawShadeGradientParams(n);
+      else if (auto* n = dynamic_cast<ShadeBrickNode*>(gn.node.get()))
+         DrawShadeBrickParams(n);
+      else if (auto* n = dynamic_cast<ShadeImageNode*>(gn.node.get()))
+         DrawShadeImageParams(n);
+      else if (auto* n = dynamic_cast<ShadeMathNode*>(gn.node.get()))
+         DrawShadeMathParams(n);
+      else if (auto* n = dynamic_cast<ShadeVectorMathNode*>(gn.node.get()))
+         DrawShadeVectorMathParams(n);
+      else if (auto* n = dynamic_cast<ShadeMixNode*>(gn.node.get()))
+         DrawShadeMixParams(n);
+      else if (auto* n = dynamic_cast<ShadeRampNode*>(gn.node.get()))
+         DrawShadeRampParams(n);
+      else if (auto* n = dynamic_cast<ShadeMapRangeNode*>(gn.node.get()))
+         DrawShadeMapRangeParams(n);
+      else if (auto* n = dynamic_cast<ShadeSeparateNode*>(gn.node.get()))
+         DrawShadeSeparateParams(n);
+      else if (auto* n = dynamic_cast<ShadeCombineNode*>(gn.node.get()))
+         DrawShadeCombineParams(n);
+      else if (auto* n = dynamic_cast<ShadeCurvesNode*>(gn.node.get()))
+         DrawShadeCurvesParams(n);
+      else if (auto* n = dynamic_cast<ShadeBumpNode*>(gn.node.get()))
+         DrawShadeBumpParams(n);
+      else if (auto* n = dynamic_cast<ShadeNormalMapNode*>(gn.node.get()))
+         DrawShadeNormalMapParams(n);
+      else if (auto* n = dynamic_cast<ShadeFresnelNode*>(gn.node.get()))
+         DrawShadeFresnelParams(n);
+      else if (auto* n = dynamic_cast<ShadeLayerWeightNode*>(gn.node.get()))
+         DrawShadeLayerWeightParams(n);
+      else if (auto* n = dynamic_cast<ShadeGeometryNode*>(gn.node.get()))
+         DrawShadeGeometryParams(n);
+      else if (auto* n = dynamic_cast<ParticleSystemNode*>(gn.node.get()))
+         DrawParticleSystemParams(n);
+      else if (auto* n = dynamic_cast<ClothNode*>(gn.node.get()))
+         DrawClothParams(n);
+      else if (auto* n = dynamic_cast<WindFieldNode*>(gn.node.get()))
+         DrawWindFieldParams(n);
+      else if (auto* n = dynamic_cast<RigidBodyNode*>(gn.node.get()))
+         DrawRigidBodyParams(n);
+      else if (auto* n = dynamic_cast<LSystemNode*>(gn.node.get()))
+         DrawLSystemParams(n);
+      else if (auto* n = dynamic_cast<JoinGeometryNode*>(gn.node.get()))
+         DrawJoinGeometryParams(n);
+      else if (auto* n = dynamic_cast<MetaBallNode*>(gn.node.get()))
+         DrawMetaBallParams(n);
+      else if (auto* n = dynamic_cast<CurveNode*>(gn.node.get()))
+         DrawCurveParams(n);
+      else if (auto* n = dynamic_cast<OceanNode*>(gn.node.get()))
+         DrawOceanParams(n);
+      else if (dynamic_cast<NullNode*>(gn.node.get()) != nullptr ||
+               dynamic_cast<Null3DNode*>(gn.node.get()) != nullptr)
+         ImGui::TextDisabled("%s", T("pass-through"));
+      else
+         matched = false;
+      // MSVC caps nested blocks at 128; one long else-if chain overflows it, so the chain is split in two.
+      if (!matched)
+      {
+         if (auto* n = dynamic_cast<GeometryOpNode*>(gn.node.get()))
+            DrawGeometryOpParams(n);
+         else if (auto* n = dynamic_cast<DisplacementNode*>(gn.node.get()))
+            DrawDisplacementParams(n);
+         else if (auto* n = dynamic_cast<GeometryFeedbackNode*>(gn.node.get()))
+            DrawGeometryFeedbackParams(n);
+         else if (auto* n = dynamic_cast<AudioDisplacementNode*>(gn.node.get()))
+            DrawAudioDisplacementParams(n);
+         else if (auto* n = dynamic_cast<AudioRibbonNode*>(gn.node.get()))
+            DrawAudioRibbonParams(n);
+         else if (auto* n = dynamic_cast<AudioTextureNode*>(gn.node.get()))
+            DrawAudioTextureParams(n);
+         else if (auto* n = dynamic_cast<AudioColorRampNode*>(gn.node.get()))
+            DrawAudioColorRampParams(n);
+         else if (auto* n = dynamic_cast<SetColorNode*>(gn.node.get()))
+            DrawSetColorParams(n);
+         else if (auto* n = dynamic_cast<InstanceOnPointsNode*>(gn.node.get()))
+            DrawInstanceParams(n);
+         else if (auto* n = dynamic_cast<WrapNode*>(gn.node.get()))
+            DrawWrapParams(n);
+         else if (auto* n = dynamic_cast<DistributePointsOnFacesNode*>(gn.node.get()))
+            DrawDistributePointsOnFacesParams(n);
+         else if (auto* n = dynamic_cast<PointsToVerticesNode*>(gn.node.get()))
+            DrawPointsToVerticesParams(n);
+         else if (auto* n = dynamic_cast<ProximityLinesNode*>(gn.node.get()))
+            DrawProximityLinesParams(n);
+         else if (auto* n = dynamic_cast<PointTrailsNode*>(gn.node.get()))
+            DrawPointTrailsParams(n);
+         else if (auto* n = dynamic_cast<CurveOpsNode*>(gn.node.get()))
+            DrawCurveOpsParams(n);
+         else if (auto* n = dynamic_cast<ArmatureNode*>(gn.node.get()))
+            DrawArmatureParams(n);
+         else if (auto* n = dynamic_cast<SweepNode*>(gn.node.get()))
+            DrawSweepParams(n);
+         else if (auto* n = dynamic_cast<RevolveNode*>(gn.node.get()))
+            DrawRevolveParams(n);
+         else if (auto* n = dynamic_cast<DelaunayMeshNode*>(gn.node.get()))
+            DrawDelaunayParams(n);
+         else if (auto* n = dynamic_cast<DistributePointsInGridNode*>(gn.node.get()))
+            DrawDistributePointsInGridParams(n);
+         else if (auto* n = dynamic_cast<MergeByDistanceNode*>(gn.node.get()))
+            DrawMergeByDistanceParams(n);
+         else if (auto* n = dynamic_cast<BakeNode*>(gn.node.get()))
+            DrawBakeParams(n);
+         else if (auto* n = dynamic_cast<SculptNode*>(gn.node.get()))
+            DrawSculptParams(n);
+         else if (auto* n = dynamic_cast<EditMeshNode*>(gn.node.get()))
+            DrawEditMeshParams(n);
+         else if (auto* n = dynamic_cast<Switcher3DNode*>(gn.node.get()))
+            DrawSwitcher3DParams(n);
+         else if (auto* n = dynamic_cast<Group3DNode*>(gn.node.get()))
+            DrawGroup3DParams(n);
+         else if (auto* n = dynamic_cast<CameraNode*>(gn.node.get()))
+            DrawCameraParams(n);
+         else if (auto* n = dynamic_cast<LightNode*>(gn.node.get()))
+            DrawLightParams(n);
+         else if (auto* n = dynamic_cast<Render3DNode*>(gn.node.get()))
+            DrawRender3DParams(n);
+         else if (auto* n = dynamic_cast<Scene3DNode*>(gn.node.get()))
+            DrawScene3DParams(n);
+         else if (dynamic_cast<Scene2DNode*>(gn.node.get()) != nullptr)
+            DrawScene2DBody(gn);
+         else if (auto* n = dynamic_cast<ImageAnalyzeNode*>(gn.node.get()))
+            DrawImageAnalyzeParams(n);
+         else if (auto* n = dynamic_cast<TrackNodeBase*>(gn.node.get()))
+            DrawTrackParams(n);
+         else if (auto* n = dynamic_cast<NullModulatorNode*>(gn.node.get()))
+            DrawNullModulatorParams(n);
+         else if (auto* n = dynamic_cast<AudioFileNode*>(gn.node.get()))
+            DrawAudioFileParams(n);
+         else if (auto* n = dynamic_cast<AudioAnalyzeNode*>(gn.node.get()))
+            DrawAudioAnalyzeParams(n);
+         else if (auto* n = dynamic_cast<ResynthNode*>(gn.node.get()))
+            DrawResynthParams(n);
+         else if (auto* n = dynamic_cast<CurvesNode*>(gn.node.get()))
+            DrawCurvesParams(n);
+         else if (auto* n = dynamic_cast<PredictiveColoringNode*>(gn.node.get()))
+            DrawPredictiveColoringParams(n);
+         else if (auto* n = dynamic_cast<ColorRampNode*>(gn.node.get()))
+            DrawColorRampParams(n);
+         else if (auto* n = dynamic_cast<RemoveBgNode*>(gn.node.get()))
+            DrawRemoveBgParams(n);
+         else if (auto* n = dynamic_cast<DrawNode*>(gn.node.get()))
+            DrawDrawParams(n);
+         else if (auto* n = dynamic_cast<FeedbackNode*>(gn.node.get()))
+            DrawFeedbackParams(n);
+         else if (auto* n = dynamic_cast<TrailsNode*>(gn.node.get()))
+            DrawTrailsParams(n);
+         else if (auto* n = dynamic_cast<OpticalFlowNode*>(gn.node.get()))
+            DrawOpticalFlowParams(n);
+         else if (auto* n = dynamic_cast<TimeMachineNode*>(gn.node.get()))
+            DrawTimeMachineParams(n);
+         else if (auto* n = dynamic_cast<FluidNode*>(gn.node.get()))
+            DrawFluidParams(n);
+         else if (auto* n = dynamic_cast<VolumeNode*>(gn.node.get()))
+            DrawVolumeParams(n);
+         else if (auto* n = dynamic_cast<SmokeNode*>(gn.node.get()))
+            DrawSmokeParams(n);
+         else if (auto* n = dynamic_cast<LiquidNode*>(gn.node.get()))
+            DrawLiquidParams(n);
+         else if (auto* n = dynamic_cast<TerrainNode*>(gn.node.get()))
+            DrawTerrainParams(n);
+         else if (auto* n = dynamic_cast<WalkerNode*>(gn.node.get()))
+            DrawWalkerParams(n);
+         else if (auto* n = dynamic_cast<TreeNode*>(gn.node.get()))
+            DrawTreeParams(n);
+         else if (auto* n = dynamic_cast<ForestNode*>(gn.node.get()))
+            DrawForestParams(n);
+         else if (auto* n = dynamic_cast<SandNode*>(gn.node.get()))
+            DrawSandParams(n);
+         else if (auto* n = dynamic_cast<ReactionDiffusionNode*>(gn.node.get()))
+            DrawReactionDiffusionParams(n);
+         else if (auto* n = dynamic_cast<SwitcherNode*>(gn.node.get()))
+            DrawSwitcherParams(n);
+         else if (auto* n = dynamic_cast<ShapeNode*>(gn.node.get()))
+            DrawShapeParams(n);
+         else if (auto* n = dynamic_cast<FormulaNode*>(gn.node.get()))
+            DrawFormulaParams(n);
+         else if (auto* n = dynamic_cast<FieldElementNode*>(gn.node.get()))
+            DrawFieldElementParams(n);
+         else if (auto* n = dynamic_cast<FieldPrimitiveNode*>(gn.node.get()))
+            DrawFieldPrimitiveParams(n);
+         else if (auto* n = dynamic_cast<FieldPixelNode*>(gn.node.get()))
+            DrawFieldPixelParams(n);
+         else if (auto* n = dynamic_cast<SketchNode*>(gn.node.get()))
+            DrawSketchParams(n);
+         else if (auto* n = dynamic_cast<Sketch3DNode*>(gn.node.get()))
+            DrawSketch3DParams(n);
+         else if (auto* n = dynamic_cast<FieldSampleNode*>(gn.node.get()))
+            DrawFieldSampleParams(n);
+         else if (auto* n = dynamic_cast<SpectralFieldNode*>(gn.node.get()))
+            DrawSpectralFieldParams(n);
+         else if (auto* n = dynamic_cast<FieldSynthNode*>(gn.node.get()))
+            DrawFieldSynthParams(n);
+         else if (auto* n = dynamic_cast<FieldNotesNode*>(gn.node.get()))
+            DrawFieldNotesParams(n);
+         else if (auto* n = dynamic_cast<FieldGraphNode*>(gn.node.get()))
+            DrawFieldGraphParams(n);
+         else if (auto* n = dynamic_cast<TextNode*>(gn.node.get()))
+            DrawTextParams(n);
+         else if (auto* n = dynamic_cast<LayerStackNode*>(gn.node.get()))
+            DrawLayerStackParams(n);
+         else if (auto* n = dynamic_cast<BlendNode*>(gn.node.get()))
+            DrawBlendParams(n);
+         else if (auto* n = dynamic_cast<FilterNode*>(gn.node.get()))
+            DrawFilterParams(n);
+         else if (auto* n = dynamic_cast<OutputNode*>(gn.node.get()))
+         {
+            if (n->exportImagePath.empty())
+            {
+               n->exportImagePath = AppPaths::DesktopDir() + "/infinite_output." + (n->imageFormat == 1 ? "jpg" : "png");
+            }
+            if (n->recordVideoPath.empty())
+            {
+               n->recordVideoPath = AppPaths::DesktopDir() + "/infinite_output." + (n->videoFormat == 1 ? "mov" : "mp4");
+            }
+
+            char imgBuf[512];
+            snprintf(imgBuf, sizeof(imgBuf), "%s", n->exportImagePath.c_str());
+            ImGui::SetNextItemWidth(kPreviewSize);
+            if (FieldWell::InputText("##imagePath", imgBuf, sizeof(imgBuf)))
+            {
+               n->exportImagePath = imgBuf;
+               std::string low = n->exportImagePath;
+               for (char& c : low) c = (char)tolower((unsigned char)c);
+               if (low.length() >= 4 && (low.rfind(".jpg") == low.length() - 4 || low.rfind(".jpeg") == low.length() - 5))
+                  n->imageFormat = 1;
+               else if (low.length() >= 4 && low.rfind(".png") == low.length() - 4)
+                  n->imageFormat = 0;
+               gPatchDirty = true;
+            }
+
+            const float halfBtnW = (kPreviewSize - ImGui::GetStyle().ItemSpacing.x) / tok::stage_node_half_btn_w_ratio;
+            const bool pngActive = (n->imageFormat == 0);
+            if (pngActive)
+               PushSelectedButtonColors();
+            if (ActionButton::Draw(L(".png##imgPng"), ImVec2(halfBtnW, 0)))
+            {
+               n->imageFormat = 0;
+               size_t dot = n->exportImagePath.rfind('.');
+               if (dot != std::string::npos)
+                  n->exportImagePath = n->exportImagePath.substr(0, dot) + ".png";
+               else
+                  n->exportImagePath += ".png";
+               gPatchDirty = true;
+            }
+            if (pngActive)
+               PopSelectedButtonColors();
+            Ui::SameRow();
+
+            const bool jpgActive = (n->imageFormat == 1);
+            if (jpgActive)
+               PushSelectedButtonColors();
+            if (ActionButton::Draw(L(".jpg##imgJpg"), ImVec2(halfBtnW, 0)))
+            {
+               n->imageFormat = 1;
+               size_t dot = n->exportImagePath.rfind('.');
+               if (dot != std::string::npos)
+                  n->exportImagePath = n->exportImagePath.substr(0, dot) + ".jpg";
+               else
+                  n->exportImagePath += ".jpg";
+               gPatchDirty = true;
+            }
+            if (jpgActive)
+               PopSelectedButtonColors();
+
+            if (ActionButton::Draw(L("Export Image"), ImVec2(kPreviewSize, 0)))
+               ExportImage(n, n->exportImagePath, std::clamp(n->jpegQuality, 1, 100));
+
+            Ui::Spacer(Ui::Space::S1);
+
+            char vidBuf[512];
+            snprintf(vidBuf, sizeof(vidBuf), "%s", n->recordVideoPath.c_str());
+            ImGui::SetNextItemWidth(kPreviewSize);
+            if (FieldWell::InputText("##videoPath", vidBuf, sizeof(vidBuf)))
+            {
+               n->recordVideoPath = vidBuf;
+               std::string low = n->recordVideoPath;
+               for (char& c : low) c = (char)tolower((unsigned char)c);
+               if (low.length() >= 4 && low.rfind(".mov") == low.length() - 4)
+                  n->videoFormat = 1;
+               else if (low.length() >= 4 && low.rfind(".mp4") == low.length() - 4)
+                  n->videoFormat = 0;
+               gPatchDirty = true;
+            }
+
+            Ui::BeginDisabled(n->IsRecording());
+            const bool mp4Active = (n->videoFormat == 0);
+            if (mp4Active)
+               PushSelectedButtonColors();
+            if (ActionButton::Draw(L(".mp4##vidMp4"), ImVec2(halfBtnW, 0)))
+            {
+               n->videoFormat = 0;
+               size_t dot = n->recordVideoPath.rfind('.');
+               if (dot != std::string::npos)
+                  n->recordVideoPath = n->recordVideoPath.substr(0, dot) + ".mp4";
+               else
+                  n->recordVideoPath += ".mp4";
+               gPatchDirty = true;
+            }
+            if (mp4Active)
+               PopSelectedButtonColors();
+            Ui::SameRow();
+
+            const bool movActive = (n->videoFormat == 1);
+            if (movActive)
+               PushSelectedButtonColors();
+            if (ActionButton::Draw(L(".mov##vidMov"), ImVec2(halfBtnW, 0)))
+            {
+               n->videoFormat = 1;
+               size_t dot = n->recordVideoPath.rfind('.');
+               if (dot != std::string::npos)
+                  n->recordVideoPath = n->recordVideoPath.substr(0, dot) + ".mov";
+               else
+                  n->recordVideoPath += ".mov";
+               gPatchDirty = true;
+            }
+            if (movActive)
+               PopSelectedButtonColors();
+            Ui::EndDisabled();
+
+            // Both of these are read once, at StartRecording, and latched
+            // for the take - the recorder fixes its frame rate and its
+            // audio track up front and cannot change either mid-stream.
+            // Leaving them live meant dragging fps during a take silently
+            // did nothing; now it also has to not desync the pacing that
+            // reads it, so say plainly that the take owns them.
+            Ui::BeginDisabled(n->IsRecording());
+            ImGui::SetNextItemWidth(kParamWidth);
+            FieldWell::Slider<int>("##recfps", &n->recordFps, params::Output::record_fps_lo, params::Output::record_fps_hi, T("%d fps"));
+
+            ModCheckbox(L("include audio"), &n->includeAudio);
+            Ui::EndDisabled();
+            if (n->IsRecording() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+               Tip::Show("%s", T("locked for the current take"));
+            if (n->includeAudio && n->AudioInput().IsConnected())
+            {
+               INode* src = n->AudioInput().GetSource();
+               std::string srcName = "connected audio";
+               if (auto* af = dynamic_cast<AudioFileNode*>(src))
+                  srcName = af->FileName().empty() ? "Audio File" : af->FileName();
+               else
+               {
+                  for (GraphNode& srcGn : gNodes)
+                  {
+                     if (srcGn.node.get() == src)
+                     {
+                        srcName = NodeTitleWithInstance(srcGn);
+                        break;
+                     }
+                  }
+               }
+               ImGui::TextDisabled(T("from: %s"), srcName.c_str());
+            }
+
+            // Inside a DAW there is no live video recording (the DAW records audio).
+            if (Platform::PluginModeActive())
+            {
+            }
+            else if (n->StopRequested() || n->IsFinalizing())
+            {
+               // StopRequested(): the actual StopRecordingAsync() call
+               // runs at the top of next frame, once this "finalizing"
+               // state has had a chance to reach the screen - see the
+               // pump next to glfwPollEvents(). IsFinalizing(): the
+               // encoder join + movie finalize is running on a background
+               // thread and can take a while on a long/backlogged take,
+               // but doesn't block this UI - a new take can't be started
+               // here (the button stays disabled) since StartRecording()
+               // would otherwise briefly block on WaitForFinalize().
+               Ui::BeginDisabled();
+               ActionButton::Draw(L("Finalizing..."), ImVec2(kPreviewSize, 0));
+               Ui::EndDisabled();
+               // PendingFrames() reads the live handle, which has already
+               // been handed off to the background thread once
+               // IsFinalizing() is true - nothing left here to report.
+               const int pending = n->StopRequested() ? n->PendingFrames() : 0;
+               if (pending > 0)
+                  ImGui::TextDisabled(T("finishing up, %d frames left"), pending);
+            }
+            else if (n->IsRecording())
+            {
+               if (ActionButton::Draw(L("Stop recording"), ImVec2(kPreviewSize, 0), ActionButton::Kind::Record))
+                  n->RequestStopRecording();
+               ImGui::TextColored(tok::V4(tok::stage_node_shade), T("REC  %d frames"), n->RecordedFrames());
+               const int pending = n->PendingFrames();
+               const int dropped = n->DroppedFrames();
+               if (pending > 0)
+               {
+                  Ui::SameRow();
+                  ImGui::TextDisabled(T("(%d pending)"), pending);
+               }
+               if (dropped > 0)
+               {
+                  // Same orange as the VST3 blocklist warning - "this is a
+                  // problem, not an error": the encoder is losing frames,
+                  // but recording is continuing.
+                  ImGui::TextColored(tok::RoleV4(tok::col::state_warn), T("%d frames dropped - encoder can't keep up"), dropped);
+               }
+            }
+            else
+            {
+               if (ActionButton::Draw(L("Record video"), ImVec2(kPreviewSize, 0)))
+                  n->StartRecording(n->recordVideoPath);
+            }
+            if (!n->RecordStatus().empty())
+            {
+               PushTextWrapWidth(kPreviewSize);
+               ImGui::TextDisabled("%s", n->RecordStatus().c_str());
+               PopTextWrapWidth();
+            }
+
+            // Inside a DAW the DAW bounces: no offline take.
+            if (!Platform::PluginModeActive())
+            {
+               Ui::Spacer(Ui::Space::S2);
+               NodeSeparator();
+               ImGui::TextDisabled("%s", T("Offline Render"));
+
+               // A take drives the whole patch's Transport/AudioEngine, not
+               // just this node - only one can ever be in flight regardless
+               // of which OutputNode started it, and it can't overlap this
+               // node's own live recording either (both would fight over the
+               // same recordVideoPath/EnsureFbo-sized mOut).
+               const bool thisNodeRendering = gOfflineRender.node == n;
+               const bool otherSessionActive = gOfflineRender.active && !thisNodeRendering;
+
+               // Unit/caption lives inside the field's right edge (R1), not outside the node.
+               auto fieldUnit = [](const char* unit) { NodeCardParts::FieldUnit(unit); };
+               Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || gOfflineRender.active);
+               ImGui::SetNextItemWidth(kParamWidth);
+               FieldWell::InputInt("##renderfps", &n->offlineFps);
+               fieldUnit(T("render fps"));
+               n->offlineFps = std::clamp(n->offlineFps, 1, 240);
+
+               // Duration is typed, not dragged: a render queue's length is a
+               // number the user knows ("give me 45 seconds"), and hitting an
+               // exact value on a 1..600 slider is fiddly. The presets are
+               // the common takes; the field takes anything up to an hour.
+               ImGui::SetNextItemWidth(kParamWidth);
+               FieldWell::InputInt("##renderdur", &n->offlineDurationSeconds);
+               fieldUnit(T("duration (s)"));
+               n->offlineDurationSeconds = std::clamp(n->offlineDurationSeconds, 1, 3600);
+               for (int preset : { 15, 30, 45, 60 })
+               {
+                  ImGui::PushID(preset);
+                  const bool selected = n->offlineDurationSeconds == preset;
+                  if (ActionButton::Draw((std::to_string(preset) + "s").c_str(), ImVec2(kParamWidth * tok::stage_node_s_x, 0),
+                                         selected ? ActionButton::Kind::Selected : ActionButton::Kind::Plain))
+                     n->offlineDurationSeconds = preset;
+                  ImGui::PopID();
+                  if (preset != 60)
+                     Ui::SameRow();
+               }
+
+               ImGui::SetNextItemWidth(kParamWidth);
+               FieldWell::InputInt("##renderpre", &n->offlinePrerollFrames);
+               fieldUnit(T("preroll frames"));
+               n->offlinePrerollFrames = std::clamp(n->offlinePrerollFrames, 0, 600);
+               Ui::EndDisabled();
+
+               ImGui::TextDisabled(T("%d frames @ %dfps"), n->offlineDurationSeconds * n->offlineFps, n->offlineFps);
+
+               if (thisNodeRendering)
+               {
+                  // The floating DrawOfflineRenderProgressWindow carries the
+                  // live progress/Cancel button; this is just a disabled
+                  // placeholder so the button doesn't visually disappear.
+                  Ui::BeginDisabled();
+                  ActionButton::Draw(L("Rendering..."), ImVec2(kPreviewSize, 0));
+                  Ui::EndDisabled();
+               }
+               else
+               {
+                  Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || otherSessionActive);
+                  if (ActionButton::Draw(L("Render"), ImVec2(kPreviewSize, 0)))
+                     StartOfflineRenderSession(n);
+                  Ui::EndDisabled();
+               }
+            }
+         }
+         else if (auto* n = dynamic_cast<SyphonOutNode*>(gn.node.get()))
+            DrawSyphonOutParams(n);
+         else if (auto* n = dynamic_cast<NdiOutNode*>(gn.node.get()))
+            DrawNdiOutParams(n);
+      }
+   }
+
+// A node nobody can see still has its pointers registered for modulation, expressions and gestures: the same
+// register-only pass a node with its eye shut makes, without a node to draw in.
+static void RegisterHiddenNodeParams(GraphNode& gn)
+{
+   ImGuiWindow* window = ImGui::GetCurrentWindow();
+   const bool savedSkipItems = window->SkipItems;
+   const ImVec2 savedCursor = window->DC.CursorPos;
+   BeginNodeParams(gn.index);
+   gParamRegisterOnly = true;
+   window->SkipItems = true;
+   ImGui::GetWindowDrawList()->PushClipRect(ImVec2(0.0f, 0.0f), ImVec2(0.0f, 0.0f), false);
+   ImGui::PushID(gn.index);
+   if (IsAudioBodyNode(gn.node.get()))
+      DrawAudioNodeBody(gn);
+   else
+      DispatchNodeParams(gn);
+   ImGui::PopID();
+   ImGui::GetWindowDrawList()->PopClipRect();
+   window->SkipItems = savedSkipItems;
+   window->DC.CursorPos = savedCursor;
+   window->DC.IsSetPos = false;
+   gParamRegisterOnly = false;
+   EndNodeParams();
+}
+
 void DrawNodeBodies(FrameCtx& fc)
 {
    // Every envelope panel publishes its rect here each frame (PublishWtTestRect), not only the
    // Wavetable body that clears it, so a patch with no Wavetable grew it forever (~1 MB/min).
    gWtTestRects.clear();
+   GroupCollapseRefresh();
    auto& frameId = fc.frameId;
    auto& benchB6Stages = fc.benchB6Stages;
    auto& benchStagesSample = fc.benchStagesSample;
@@ -84,6 +741,22 @@ void DrawNodeBodies(FrameCtx& fc)
          if (gn.hiddenFromCanvas)
          {
             RegisterScene2DParams(gn);
+            continue;
+         }
+
+         // Inside a collapsed group: not drawn, but whatever drives its parameters keeps doing so.
+         if (gn.hiddenByGroup)
+         {
+            if (gn.needsPosition)
+            {
+               ed::SetNodePosition(gn.NodeId(), ImVec2(gn.spawnX, gn.spawnY));
+               gn.needsPosition = false;
+            }
+            const ImVec2 at = ed::GetNodePosition(gn.NodeId());
+            gn.liveX = at.x;
+            gn.liveY = at.y;
+            if (gn.IsParamDriven() || gHeadlessProbeAll || gn.index == gParamProbeNode)
+               RegisterHiddenNodeParams(gn);
             continue;
          }
 
@@ -134,7 +807,10 @@ void DrawNodeBodies(FrameCtx& fc)
 
          if (auto* group = dynamic_cast<GroupNode*>(gn.node.get()))
          {
-            DrawGroupNode(gn, group);
+            if (group->collapsed)
+               DrawCollapsedGroupNode(gn, group);
+            else
+               DrawGroupNode(gn, group);
             continue;
          }
 
@@ -877,633 +1553,7 @@ void DrawNodeBodies(FrameCtx& fc)
             ImGui::GetWindowDrawList()->PushClipRect(ImVec2(0.0f, 0.0f), ImVec2(0.0f, 0.0f), false);
          }
          if (!isAudioBody && !isComment && (paramsOpen || registerOnlyParams))
-         {
-            bool matched = true;
-            if (auto* n = dynamic_cast<ImageSourceNode*>(gn.node.get()))
-               DrawImageSourceParams(n);
-            else if (auto* n = dynamic_cast<SlideshowNode*>(gn.node.get()))
-               DrawSlideshowParams(n);
-            else if (auto* n = dynamic_cast<SyphonInNode*>(gn.node.get()))
-               DrawSyphonInParams(n);
-            else if (auto* n = dynamic_cast<NdiInNode*>(gn.node.get()))
-               DrawNdiInParams(n);
-            else if (auto* n = dynamic_cast<EnvironmentNode*>(gn.node.get()))
-               DrawEnvironmentParams(n);
-            else if (auto* n = dynamic_cast<VideoSourceNode*>(gn.node.get()))
-               DrawVideoParams(n);
-            else if (auto* n = dynamic_cast<VideoInNode*>(gn.node.get()))
-               DrawVideoInParams(n);
-            else if (auto* n = dynamic_cast<FitNode*>(gn.node.get()))
-               DrawFitParams(n);
-            else if (auto* n = dynamic_cast<ProjectionNode*>(gn.node.get()))
-               DrawProjectionParams(n);
-            else if (auto* n = dynamic_cast<LFONode*>(gn.node.get()))
-               DrawLFOParams(n);
-            else if (auto* n = dynamic_cast<RandomNode*>(gn.node.get()))
-               DrawRandomParams(n);
-            else if (auto* n = dynamic_cast<DriftNode*>(gn.node.get()))
-               DrawDriftParams(gn, n);
-            else if (auto* n = dynamic_cast<MovesNode*>(gn.node.get()))
-               DrawMovesParams(n);
-            else if (auto* n = dynamic_cast<PredictiveModulatorNode*>(gn.node.get()))
-               DrawPredictiveModulatorParams(n);
-            else if (auto* n = dynamic_cast<PatternNode*>(gn.node.get()))
-               DrawPatternParams(n);
-            else if (auto* n = dynamic_cast<MathNode*>(gn.node.get()))
-               DrawMathParams(n);
-            else if (auto* n = dynamic_cast<CompareNode*>(gn.node.get()))
-               DrawCompareParams(n);
-            else if (auto* n = dynamic_cast<LogicGateNode*>(gn.node.get()))
-               DrawLogicGateParams(n);
-            else if (auto* n = dynamic_cast<BrainSourceNode*>(gn.node.get()))
-               DrawBrainSourceParams(n);
-            else if (auto* n = dynamic_cast<BrainSculptNode*>(gn.node.get()))
-               DrawBrainSculptParams(n);
-            else if (auto* n = dynamic_cast<RangeToRangeNode*>(gn.node.get()))
-               DrawRangeToRangeParams(n);
-            else if (auto* n = dynamic_cast<SmoothNode*>(gn.node.get()))
-               DrawSmoothParams(n);
-            else if (auto* n = dynamic_cast<InvertNode*>(gn.node.get()))
-               DrawInvertParams(n);
-            else if (auto* n = dynamic_cast<ModDepthNode*>(gn.node.get()))
-               DrawModDepthParams(n);
-            else if (auto* n = dynamic_cast<ModCurveNode*>(gn.node.get()))
-               DrawModCurveParams(n);
-            else if (auto* n = dynamic_cast<MSEGNode*>(gn.node.get()))
-               DrawMSEGParams(n);
-            else if (auto* n = dynamic_cast<VoiceSpreadNode*>(gn.node.get()))
-               DrawVoiceSpreadParams(n);
-            else if (auto* n = dynamic_cast<NoteExpressionNode*>(gn.node.get()))
-               DrawNoteExpressionParams(n);
-            else if (auto* n = dynamic_cast<CVToPitchNode*>(gn.node.get()))
-               DrawCVToPitchParams(n);
-            else if (auto* n = dynamic_cast<NoteToCVNode*>(gn.node.get()))
-               DrawNoteToCVParams(n);
-            else if (auto* n = dynamic_cast<VelocityToCVNode*>(gn.node.get()))
-               DrawVelocityToCVParams(n);
-            else if (auto* n = dynamic_cast<MidiOutNode*>(gn.node.get()))
-               DrawMidiOutParams(n);
-            else if (auto* n = dynamic_cast<CVRecorderNode*>(gn.node.get()))
-               DrawCVRecorderParams(n);
-            else if (auto* n = dynamic_cast<MacroKnobNode*>(gn.node.get()))
-               DrawMacroKnobParams(n);
-            else if (auto* n = dynamic_cast<MacroSliderNode*>(gn.node.get()))
-               DrawMacroSliderParams(n);
-            else if (auto* n = dynamic_cast<MacroBipolarKnobNode*>(gn.node.get()))
-               DrawMacroBipolarKnobParams(n);
-            else if (auto* n = dynamic_cast<MacroXYNode*>(gn.node.get()))
-               DrawMacroXYParams(n);
-            else if (auto* n = dynamic_cast<MacroToggleNode*>(gn.node.get()))
-               DrawMacroToggleParams(n);
-            else if (auto* n = dynamic_cast<MacroTriggerNode*>(gn.node.get()))
-               DrawMacroTriggerParams(n);
-            else if (auto* n = dynamic_cast<MacroNumBoxNode*>(gn.node.get()))
-               DrawMacroNumBoxParams(n);
-            else if (auto* n = dynamic_cast<MacroRadioSelectorNode*>(gn.node.get()))
-               DrawMacroRadioSelectorParams(n);
-            else if (auto* n = dynamic_cast<MacroStepGateNode*>(gn.node.get()))
-               DrawMacroStepGateParams(n);
-            else if (auto* n = dynamic_cast<MidiCCNode*>(gn.node.get()))
-               DrawMidiCCParams(n);
-            else if (auto* n = dynamic_cast<MidiTriggerNode*>(gn.node.get()))
-               DrawMidiTriggerParams(n);
-            else if (auto* n = dynamic_cast<NoiseNode*>(gn.node.get()))
-               DrawNoiseParams(n);
-            else if (auto* n = dynamic_cast<TextureNode*>(gn.node.get()))
-               DrawTextureParams(n);
-            else if (auto* n = dynamic_cast<RampNode*>(gn.node.get()))
-               DrawRampParams(n);
-            else if (auto* n = dynamic_cast<PaletteNode*>(gn.node.get()))
-               DrawPaletteParams(n);
-            else if (auto* n = dynamic_cast<GeometryNode*>(gn.node.get()))
-               DrawGeometryParams(n);
-            else if (auto* n = dynamic_cast<ModelSourceNode*>(gn.node.get()))
-               DrawModelParams(n);
-            else if (auto* n = dynamic_cast<Text3DNode*>(gn.node.get()))
-               DrawText3DParams(n);
-            else if (auto* n = dynamic_cast<MeshToPointsNode*>(gn.node.get()))
-               DrawMeshToPointsParams(n);
-            else if (auto* n = dynamic_cast<MeshResynthNode*>(gn.node.get()))
-               DrawMeshResynthParams(n);
-            else if (auto* n = dynamic_cast<ImageToPointsNode*>(gn.node.get()))
-               DrawImageToPointsParams(n);
-            else if (auto* n = dynamic_cast<DepthProjectionNode*>(gn.node.get()))
-               DrawDepthProjectionParams(n);
-            else if (auto* n = dynamic_cast<CommentNode*>(gn.node.get()))
-               DrawCommentParams(n);
-            else if (auto* n = dynamic_cast<PathNode*>(gn.node.get()))
-               DrawPathParams(n);
-            else if (auto* n = dynamic_cast<GeometryTableNode*>(gn.node.get()))
-               DrawGeometryTableParams(n);
-            else if (auto* n = dynamic_cast<ScreenPointNode*>(gn.node.get()))
-               DrawScreenPointParams(n);
-            else if (auto* n = dynamic_cast<ConstantNode*>(gn.node.get()))
-            {
-               ModSlider("value", &n->value, 0.0f, 1.0f);
-            }
-            else if (auto* n = dynamic_cast<OscReceiveNode*>(gn.node.get()))
-               DrawOscReceiveParams(n);
-            else if (auto* n = dynamic_cast<OscSendNode*>(gn.node.get()))
-               DrawOscSendParams(n);
-            else if (auto* n = dynamic_cast<MaterialNode*>(gn.node.get()))
-               DrawMaterialParams(n);
-            else if (auto* n = dynamic_cast<MappingNode*>(gn.node.get()))
-               DrawMappingParams(n);
-            else if (auto* n = dynamic_cast<ShadeCoordNode*>(gn.node.get()))
-               DrawShadeCoordParams(n);
-            else if (auto* n = dynamic_cast<ShadeMappingNode*>(gn.node.get()))
-               DrawShadeMappingParams(n);
-            else if (auto* n = dynamic_cast<ShadeCheckerNode*>(gn.node.get()))
-               DrawShadeCheckerParams(n);
-            else if (auto* n = dynamic_cast<ShadeNoiseNode*>(gn.node.get()))
-               DrawShadeNoiseParams(n);
-            else if (auto* n = dynamic_cast<ShadeVoronoiNode*>(gn.node.get()))
-               DrawShadeVoronoiParams(n);
-            else if (auto* n = dynamic_cast<ShadeGradientNode*>(gn.node.get()))
-               DrawShadeGradientParams(n);
-            else if (auto* n = dynamic_cast<ShadeBrickNode*>(gn.node.get()))
-               DrawShadeBrickParams(n);
-            else if (auto* n = dynamic_cast<ShadeImageNode*>(gn.node.get()))
-               DrawShadeImageParams(n);
-            else if (auto* n = dynamic_cast<ShadeMathNode*>(gn.node.get()))
-               DrawShadeMathParams(n);
-            else if (auto* n = dynamic_cast<ShadeVectorMathNode*>(gn.node.get()))
-               DrawShadeVectorMathParams(n);
-            else if (auto* n = dynamic_cast<ShadeMixNode*>(gn.node.get()))
-               DrawShadeMixParams(n);
-            else if (auto* n = dynamic_cast<ShadeRampNode*>(gn.node.get()))
-               DrawShadeRampParams(n);
-            else if (auto* n = dynamic_cast<ShadeMapRangeNode*>(gn.node.get()))
-               DrawShadeMapRangeParams(n);
-            else if (auto* n = dynamic_cast<ShadeSeparateNode*>(gn.node.get()))
-               DrawShadeSeparateParams(n);
-            else if (auto* n = dynamic_cast<ShadeCombineNode*>(gn.node.get()))
-               DrawShadeCombineParams(n);
-            else if (auto* n = dynamic_cast<ShadeCurvesNode*>(gn.node.get()))
-               DrawShadeCurvesParams(n);
-            else if (auto* n = dynamic_cast<ShadeBumpNode*>(gn.node.get()))
-               DrawShadeBumpParams(n);
-            else if (auto* n = dynamic_cast<ShadeNormalMapNode*>(gn.node.get()))
-               DrawShadeNormalMapParams(n);
-            else if (auto* n = dynamic_cast<ShadeFresnelNode*>(gn.node.get()))
-               DrawShadeFresnelParams(n);
-            else if (auto* n = dynamic_cast<ShadeLayerWeightNode*>(gn.node.get()))
-               DrawShadeLayerWeightParams(n);
-            else if (auto* n = dynamic_cast<ShadeGeometryNode*>(gn.node.get()))
-               DrawShadeGeometryParams(n);
-            else if (auto* n = dynamic_cast<ParticleSystemNode*>(gn.node.get()))
-               DrawParticleSystemParams(n);
-            else if (auto* n = dynamic_cast<ClothNode*>(gn.node.get()))
-               DrawClothParams(n);
-            else if (auto* n = dynamic_cast<WindFieldNode*>(gn.node.get()))
-               DrawWindFieldParams(n);
-            else if (auto* n = dynamic_cast<RigidBodyNode*>(gn.node.get()))
-               DrawRigidBodyParams(n);
-            else if (auto* n = dynamic_cast<LSystemNode*>(gn.node.get()))
-               DrawLSystemParams(n);
-            else if (auto* n = dynamic_cast<JoinGeometryNode*>(gn.node.get()))
-               DrawJoinGeometryParams(n);
-            else if (auto* n = dynamic_cast<MetaBallNode*>(gn.node.get()))
-               DrawMetaBallParams(n);
-            else if (auto* n = dynamic_cast<CurveNode*>(gn.node.get()))
-               DrawCurveParams(n);
-            else if (auto* n = dynamic_cast<OceanNode*>(gn.node.get()))
-               DrawOceanParams(n);
-            else if (dynamic_cast<NullNode*>(gn.node.get()) != nullptr ||
-                     dynamic_cast<Null3DNode*>(gn.node.get()) != nullptr)
-               ImGui::TextDisabled("%s", T("pass-through"));
-            else
-               matched = false;
-            // MSVC caps nested blocks at 128; one long else-if chain overflows it, so the chain is split in two.
-            if (!matched)
-            {
-               if (auto* n = dynamic_cast<GeometryOpNode*>(gn.node.get()))
-                  DrawGeometryOpParams(n);
-               else if (auto* n = dynamic_cast<DisplacementNode*>(gn.node.get()))
-                  DrawDisplacementParams(n);
-               else if (auto* n = dynamic_cast<GeometryFeedbackNode*>(gn.node.get()))
-                  DrawGeometryFeedbackParams(n);
-               else if (auto* n = dynamic_cast<AudioDisplacementNode*>(gn.node.get()))
-                  DrawAudioDisplacementParams(n);
-               else if (auto* n = dynamic_cast<AudioRibbonNode*>(gn.node.get()))
-                  DrawAudioRibbonParams(n);
-               else if (auto* n = dynamic_cast<AudioTextureNode*>(gn.node.get()))
-                  DrawAudioTextureParams(n);
-               else if (auto* n = dynamic_cast<AudioColorRampNode*>(gn.node.get()))
-                  DrawAudioColorRampParams(n);
-               else if (auto* n = dynamic_cast<SetColorNode*>(gn.node.get()))
-                  DrawSetColorParams(n);
-               else if (auto* n = dynamic_cast<InstanceOnPointsNode*>(gn.node.get()))
-                  DrawInstanceParams(n);
-               else if (auto* n = dynamic_cast<WrapNode*>(gn.node.get()))
-                  DrawWrapParams(n);
-               else if (auto* n = dynamic_cast<DistributePointsOnFacesNode*>(gn.node.get()))
-                  DrawDistributePointsOnFacesParams(n);
-               else if (auto* n = dynamic_cast<PointsToVerticesNode*>(gn.node.get()))
-                  DrawPointsToVerticesParams(n);
-               else if (auto* n = dynamic_cast<ProximityLinesNode*>(gn.node.get()))
-                  DrawProximityLinesParams(n);
-               else if (auto* n = dynamic_cast<PointTrailsNode*>(gn.node.get()))
-                  DrawPointTrailsParams(n);
-               else if (auto* n = dynamic_cast<CurveOpsNode*>(gn.node.get()))
-                  DrawCurveOpsParams(n);
-               else if (auto* n = dynamic_cast<ArmatureNode*>(gn.node.get()))
-                  DrawArmatureParams(n);
-               else if (auto* n = dynamic_cast<SweepNode*>(gn.node.get()))
-                  DrawSweepParams(n);
-               else if (auto* n = dynamic_cast<RevolveNode*>(gn.node.get()))
-                  DrawRevolveParams(n);
-               else if (auto* n = dynamic_cast<DelaunayMeshNode*>(gn.node.get()))
-                  DrawDelaunayParams(n);
-               else if (auto* n = dynamic_cast<DistributePointsInGridNode*>(gn.node.get()))
-                  DrawDistributePointsInGridParams(n);
-               else if (auto* n = dynamic_cast<MergeByDistanceNode*>(gn.node.get()))
-                  DrawMergeByDistanceParams(n);
-               else if (auto* n = dynamic_cast<BakeNode*>(gn.node.get()))
-                  DrawBakeParams(n);
-               else if (auto* n = dynamic_cast<SculptNode*>(gn.node.get()))
-                  DrawSculptParams(n);
-               else if (auto* n = dynamic_cast<EditMeshNode*>(gn.node.get()))
-                  DrawEditMeshParams(n);
-               else if (auto* n = dynamic_cast<Switcher3DNode*>(gn.node.get()))
-                  DrawSwitcher3DParams(n);
-               else if (auto* n = dynamic_cast<Group3DNode*>(gn.node.get()))
-                  DrawGroup3DParams(n);
-               else if (auto* n = dynamic_cast<CameraNode*>(gn.node.get()))
-                  DrawCameraParams(n);
-               else if (auto* n = dynamic_cast<LightNode*>(gn.node.get()))
-                  DrawLightParams(n);
-               else if (auto* n = dynamic_cast<Render3DNode*>(gn.node.get()))
-                  DrawRender3DParams(n);
-               else if (auto* n = dynamic_cast<Scene3DNode*>(gn.node.get()))
-                  DrawScene3DParams(n);
-               else if (dynamic_cast<Scene2DNode*>(gn.node.get()) != nullptr)
-                  DrawScene2DBody(gn);
-               else if (auto* n = dynamic_cast<ImageAnalyzeNode*>(gn.node.get()))
-                  DrawImageAnalyzeParams(n);
-               else if (auto* n = dynamic_cast<TrackNodeBase*>(gn.node.get()))
-                  DrawTrackParams(n);
-               else if (auto* n = dynamic_cast<NullModulatorNode*>(gn.node.get()))
-                  DrawNullModulatorParams(n);
-               else if (auto* n = dynamic_cast<AudioFileNode*>(gn.node.get()))
-                  DrawAudioFileParams(n);
-               else if (auto* n = dynamic_cast<AudioAnalyzeNode*>(gn.node.get()))
-                  DrawAudioAnalyzeParams(n);
-               else if (auto* n = dynamic_cast<ResynthNode*>(gn.node.get()))
-                  DrawResynthParams(n);
-               else if (auto* n = dynamic_cast<CurvesNode*>(gn.node.get()))
-                  DrawCurvesParams(n);
-               else if (auto* n = dynamic_cast<PredictiveColoringNode*>(gn.node.get()))
-                  DrawPredictiveColoringParams(n);
-               else if (auto* n = dynamic_cast<ColorRampNode*>(gn.node.get()))
-                  DrawColorRampParams(n);
-               else if (auto* n = dynamic_cast<RemoveBgNode*>(gn.node.get()))
-                  DrawRemoveBgParams(n);
-               else if (auto* n = dynamic_cast<DrawNode*>(gn.node.get()))
-                  DrawDrawParams(n);
-               else if (auto* n = dynamic_cast<FeedbackNode*>(gn.node.get()))
-                  DrawFeedbackParams(n);
-               else if (auto* n = dynamic_cast<TrailsNode*>(gn.node.get()))
-                  DrawTrailsParams(n);
-               else if (auto* n = dynamic_cast<OpticalFlowNode*>(gn.node.get()))
-                  DrawOpticalFlowParams(n);
-               else if (auto* n = dynamic_cast<TimeMachineNode*>(gn.node.get()))
-                  DrawTimeMachineParams(n);
-               else if (auto* n = dynamic_cast<FluidNode*>(gn.node.get()))
-                  DrawFluidParams(n);
-               else if (auto* n = dynamic_cast<VolumeNode*>(gn.node.get()))
-                  DrawVolumeParams(n);
-               else if (auto* n = dynamic_cast<SmokeNode*>(gn.node.get()))
-                  DrawSmokeParams(n);
-               else if (auto* n = dynamic_cast<LiquidNode*>(gn.node.get()))
-                  DrawLiquidParams(n);
-               else if (auto* n = dynamic_cast<TerrainNode*>(gn.node.get()))
-                  DrawTerrainParams(n);
-               else if (auto* n = dynamic_cast<WalkerNode*>(gn.node.get()))
-                  DrawWalkerParams(n);
-               else if (auto* n = dynamic_cast<TreeNode*>(gn.node.get()))
-                  DrawTreeParams(n);
-               else if (auto* n = dynamic_cast<ForestNode*>(gn.node.get()))
-                  DrawForestParams(n);
-               else if (auto* n = dynamic_cast<SandNode*>(gn.node.get()))
-                  DrawSandParams(n);
-               else if (auto* n = dynamic_cast<ReactionDiffusionNode*>(gn.node.get()))
-                  DrawReactionDiffusionParams(n);
-               else if (auto* n = dynamic_cast<SwitcherNode*>(gn.node.get()))
-                  DrawSwitcherParams(n);
-               else if (auto* n = dynamic_cast<ShapeNode*>(gn.node.get()))
-                  DrawShapeParams(n);
-               else if (auto* n = dynamic_cast<FormulaNode*>(gn.node.get()))
-                  DrawFormulaParams(n);
-               else if (auto* n = dynamic_cast<FieldElementNode*>(gn.node.get()))
-                  DrawFieldElementParams(n);
-               else if (auto* n = dynamic_cast<FieldPrimitiveNode*>(gn.node.get()))
-                  DrawFieldPrimitiveParams(n);
-               else if (auto* n = dynamic_cast<FieldPixelNode*>(gn.node.get()))
-                  DrawFieldPixelParams(n);
-               else if (auto* n = dynamic_cast<SketchNode*>(gn.node.get()))
-                  DrawSketchParams(n);
-               else if (auto* n = dynamic_cast<Sketch3DNode*>(gn.node.get()))
-                  DrawSketch3DParams(n);
-               else if (auto* n = dynamic_cast<FieldSampleNode*>(gn.node.get()))
-                  DrawFieldSampleParams(n);
-               else if (auto* n = dynamic_cast<SpectralFieldNode*>(gn.node.get()))
-                  DrawSpectralFieldParams(n);
-               else if (auto* n = dynamic_cast<FieldSynthNode*>(gn.node.get()))
-                  DrawFieldSynthParams(n);
-               else if (auto* n = dynamic_cast<FieldNotesNode*>(gn.node.get()))
-                  DrawFieldNotesParams(n);
-               else if (auto* n = dynamic_cast<FieldGraphNode*>(gn.node.get()))
-                  DrawFieldGraphParams(n);
-               else if (auto* n = dynamic_cast<TextNode*>(gn.node.get()))
-                  DrawTextParams(n);
-               else if (auto* n = dynamic_cast<LayerStackNode*>(gn.node.get()))
-                  DrawLayerStackParams(n);
-               else if (auto* n = dynamic_cast<BlendNode*>(gn.node.get()))
-                  DrawBlendParams(n);
-               else if (auto* n = dynamic_cast<FilterNode*>(gn.node.get()))
-                  DrawFilterParams(n);
-               else if (auto* n = dynamic_cast<OutputNode*>(gn.node.get()))
-               {
-                  if (n->exportImagePath.empty())
-                  {
-                     n->exportImagePath = AppPaths::DesktopDir() + "/infinite_output." + (n->imageFormat == 1 ? "jpg" : "png");
-                  }
-                  if (n->recordVideoPath.empty())
-                  {
-                     n->recordVideoPath = AppPaths::DesktopDir() + "/infinite_output." + (n->videoFormat == 1 ? "mov" : "mp4");
-                  }
-
-                  char imgBuf[512];
-                  snprintf(imgBuf, sizeof(imgBuf), "%s", n->exportImagePath.c_str());
-                  ImGui::SetNextItemWidth(kPreviewSize);
-                  if (FieldWell::InputText("##imagePath", imgBuf, sizeof(imgBuf)))
-                  {
-                     n->exportImagePath = imgBuf;
-                     std::string low = n->exportImagePath;
-                     for (char& c : low) c = (char)tolower((unsigned char)c);
-                     if (low.length() >= 4 && (low.rfind(".jpg") == low.length() - 4 || low.rfind(".jpeg") == low.length() - 5))
-                        n->imageFormat = 1;
-                     else if (low.length() >= 4 && low.rfind(".png") == low.length() - 4)
-                        n->imageFormat = 0;
-                     gPatchDirty = true;
-                  }
-
-                  const float halfBtnW = (kPreviewSize - ImGui::GetStyle().ItemSpacing.x) / tok::stage_node_half_btn_w_ratio;
-                  const bool pngActive = (n->imageFormat == 0);
-                  if (pngActive)
-                     PushSelectedButtonColors();
-                  if (ActionButton::Draw(L(".png##imgPng"), ImVec2(halfBtnW, 0)))
-                  {
-                     n->imageFormat = 0;
-                     size_t dot = n->exportImagePath.rfind('.');
-                     if (dot != std::string::npos)
-                        n->exportImagePath = n->exportImagePath.substr(0, dot) + ".png";
-                     else
-                        n->exportImagePath += ".png";
-                     gPatchDirty = true;
-                  }
-                  if (pngActive)
-                     PopSelectedButtonColors();
-                  Ui::SameRow();
-
-                  const bool jpgActive = (n->imageFormat == 1);
-                  if (jpgActive)
-                     PushSelectedButtonColors();
-                  if (ActionButton::Draw(L(".jpg##imgJpg"), ImVec2(halfBtnW, 0)))
-                  {
-                     n->imageFormat = 1;
-                     size_t dot = n->exportImagePath.rfind('.');
-                     if (dot != std::string::npos)
-                        n->exportImagePath = n->exportImagePath.substr(0, dot) + ".jpg";
-                     else
-                        n->exportImagePath += ".jpg";
-                     gPatchDirty = true;
-                  }
-                  if (jpgActive)
-                     PopSelectedButtonColors();
-
-                  if (ActionButton::Draw(L("Export Image"), ImVec2(kPreviewSize, 0)))
-                     ExportImage(n, n->exportImagePath, std::clamp(n->jpegQuality, 1, 100));
-
-                  Ui::Spacer(Ui::Space::S1);
-
-                  char vidBuf[512];
-                  snprintf(vidBuf, sizeof(vidBuf), "%s", n->recordVideoPath.c_str());
-                  ImGui::SetNextItemWidth(kPreviewSize);
-                  if (FieldWell::InputText("##videoPath", vidBuf, sizeof(vidBuf)))
-                  {
-                     n->recordVideoPath = vidBuf;
-                     std::string low = n->recordVideoPath;
-                     for (char& c : low) c = (char)tolower((unsigned char)c);
-                     if (low.length() >= 4 && low.rfind(".mov") == low.length() - 4)
-                        n->videoFormat = 1;
-                     else if (low.length() >= 4 && low.rfind(".mp4") == low.length() - 4)
-                        n->videoFormat = 0;
-                     gPatchDirty = true;
-                  }
-
-                  Ui::BeginDisabled(n->IsRecording());
-                  const bool mp4Active = (n->videoFormat == 0);
-                  if (mp4Active)
-                     PushSelectedButtonColors();
-                  if (ActionButton::Draw(L(".mp4##vidMp4"), ImVec2(halfBtnW, 0)))
-                  {
-                     n->videoFormat = 0;
-                     size_t dot = n->recordVideoPath.rfind('.');
-                     if (dot != std::string::npos)
-                        n->recordVideoPath = n->recordVideoPath.substr(0, dot) + ".mp4";
-                     else
-                        n->recordVideoPath += ".mp4";
-                     gPatchDirty = true;
-                  }
-                  if (mp4Active)
-                     PopSelectedButtonColors();
-                  Ui::SameRow();
-
-                  const bool movActive = (n->videoFormat == 1);
-                  if (movActive)
-                     PushSelectedButtonColors();
-                  if (ActionButton::Draw(L(".mov##vidMov"), ImVec2(halfBtnW, 0)))
-                  {
-                     n->videoFormat = 1;
-                     size_t dot = n->recordVideoPath.rfind('.');
-                     if (dot != std::string::npos)
-                        n->recordVideoPath = n->recordVideoPath.substr(0, dot) + ".mov";
-                     else
-                        n->recordVideoPath += ".mov";
-                     gPatchDirty = true;
-                  }
-                  if (movActive)
-                     PopSelectedButtonColors();
-                  Ui::EndDisabled();
-
-                  // Both of these are read once, at StartRecording, and latched
-                  // for the take - the recorder fixes its frame rate and its
-                  // audio track up front and cannot change either mid-stream.
-                  // Leaving them live meant dragging fps during a take silently
-                  // did nothing; now it also has to not desync the pacing that
-                  // reads it, so say plainly that the take owns them.
-                  Ui::BeginDisabled(n->IsRecording());
-                  ImGui::SetNextItemWidth(kParamWidth);
-                  FieldWell::Slider<int>("##recfps", &n->recordFps, params::Output::record_fps_lo, params::Output::record_fps_hi, T("%d fps"));
-
-                  ModCheckbox(L("include audio"), &n->includeAudio);
-                  Ui::EndDisabled();
-                  if (n->IsRecording() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
-                     Tip::Show("%s", T("locked for the current take"));
-                  if (n->includeAudio && n->AudioInput().IsConnected())
-                  {
-                     INode* src = n->AudioInput().GetSource();
-                     std::string srcName = "connected audio";
-                     if (auto* af = dynamic_cast<AudioFileNode*>(src))
-                        srcName = af->FileName().empty() ? "Audio File" : af->FileName();
-                     else
-                     {
-                        for (GraphNode& srcGn : gNodes)
-                        {
-                           if (srcGn.node.get() == src)
-                           {
-                              srcName = NodeTitleWithInstance(srcGn);
-                              break;
-                           }
-                        }
-                     }
-                     ImGui::TextDisabled(T("from: %s"), srcName.c_str());
-                  }
-
-                  // Inside a DAW there is no live video recording (the DAW records audio).
-                  if (Platform::PluginModeActive())
-                  {
-                  }
-                  else if (n->StopRequested() || n->IsFinalizing())
-                  {
-                     // StopRequested(): the actual StopRecordingAsync() call
-                     // runs at the top of next frame, once this "finalizing"
-                     // state has had a chance to reach the screen - see the
-                     // pump next to glfwPollEvents(). IsFinalizing(): the
-                     // encoder join + movie finalize is running on a background
-                     // thread and can take a while on a long/backlogged take,
-                     // but doesn't block this UI - a new take can't be started
-                     // here (the button stays disabled) since StartRecording()
-                     // would otherwise briefly block on WaitForFinalize().
-                     Ui::BeginDisabled();
-                     ActionButton::Draw(L("Finalizing..."), ImVec2(kPreviewSize, 0));
-                     Ui::EndDisabled();
-                     // PendingFrames() reads the live handle, which has already
-                     // been handed off to the background thread once
-                     // IsFinalizing() is true - nothing left here to report.
-                     const int pending = n->StopRequested() ? n->PendingFrames() : 0;
-                     if (pending > 0)
-                        ImGui::TextDisabled(T("finishing up, %d frames left"), pending);
-                  }
-                  else if (n->IsRecording())
-                  {
-                     if (ActionButton::Draw(L("Stop recording"), ImVec2(kPreviewSize, 0), ActionButton::Kind::Record))
-                        n->RequestStopRecording();
-                     ImGui::TextColored(tok::V4(tok::stage_node_shade), T("REC  %d frames"), n->RecordedFrames());
-                     const int pending = n->PendingFrames();
-                     const int dropped = n->DroppedFrames();
-                     if (pending > 0)
-                     {
-                        Ui::SameRow();
-                        ImGui::TextDisabled(T("(%d pending)"), pending);
-                     }
-                     if (dropped > 0)
-                     {
-                        // Same orange as the VST3 blocklist warning - "this is a
-                        // problem, not an error": the encoder is losing frames,
-                        // but recording is continuing.
-                        ImGui::TextColored(tok::RoleV4(tok::col::state_warn), T("%d frames dropped - encoder can't keep up"), dropped);
-                     }
-                  }
-                  else
-                  {
-                     if (ActionButton::Draw(L("Record video"), ImVec2(kPreviewSize, 0)))
-                        n->StartRecording(n->recordVideoPath);
-                  }
-                  if (!n->RecordStatus().empty())
-                  {
-                     PushTextWrapWidth(kPreviewSize);
-                     ImGui::TextDisabled("%s", n->RecordStatus().c_str());
-                     PopTextWrapWidth();
-                  }
-
-                  // Inside a DAW the DAW bounces: no offline take.
-                  if (!Platform::PluginModeActive())
-                  {
-                     Ui::Spacer(Ui::Space::S2);
-                     NodeSeparator();
-                     ImGui::TextDisabled("%s", T("Offline Render"));
-
-                     // A take drives the whole patch's Transport/AudioEngine, not
-                     // just this node - only one can ever be in flight regardless
-                     // of which OutputNode started it, and it can't overlap this
-                     // node's own live recording either (both would fight over the
-                     // same recordVideoPath/EnsureFbo-sized mOut).
-                     const bool thisNodeRendering = gOfflineRender.node == n;
-                     const bool otherSessionActive = gOfflineRender.active && !thisNodeRendering;
-
-                     // Unit/caption lives inside the field's right edge (R1), not outside the node.
-                     auto fieldUnit = [](const char* unit) { NodeCardParts::FieldUnit(unit); };
-                     Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || gOfflineRender.active);
-                     ImGui::SetNextItemWidth(kParamWidth);
-                     FieldWell::InputInt("##renderfps", &n->offlineFps);
-                     fieldUnit(T("render fps"));
-                     n->offlineFps = std::clamp(n->offlineFps, 1, 240);
-
-                     // Duration is typed, not dragged: a render queue's length is a
-                     // number the user knows ("give me 45 seconds"), and hitting an
-                     // exact value on a 1..600 slider is fiddly. The presets are
-                     // the common takes; the field takes anything up to an hour.
-                     ImGui::SetNextItemWidth(kParamWidth);
-                     FieldWell::InputInt("##renderdur", &n->offlineDurationSeconds);
-                     fieldUnit(T("duration (s)"));
-                     n->offlineDurationSeconds = std::clamp(n->offlineDurationSeconds, 1, 3600);
-                     for (int preset : { 15, 30, 45, 60 })
-                     {
-                        ImGui::PushID(preset);
-                        const bool selected = n->offlineDurationSeconds == preset;
-                        if (ActionButton::Draw((std::to_string(preset) + "s").c_str(), ImVec2(kParamWidth * tok::stage_node_s_x, 0),
-                                               selected ? ActionButton::Kind::Selected : ActionButton::Kind::Plain))
-                           n->offlineDurationSeconds = preset;
-                        ImGui::PopID();
-                        if (preset != 60)
-                           Ui::SameRow();
-                     }
-
-                     ImGui::SetNextItemWidth(kParamWidth);
-                     FieldWell::InputInt("##renderpre", &n->offlinePrerollFrames);
-                     fieldUnit(T("preroll frames"));
-                     n->offlinePrerollFrames = std::clamp(n->offlinePrerollFrames, 0, 600);
-                     Ui::EndDisabled();
-
-                     ImGui::TextDisabled(T("%d frames @ %dfps"), n->offlineDurationSeconds * n->offlineFps, n->offlineFps);
-
-                     if (thisNodeRendering)
-                     {
-                        // The floating DrawOfflineRenderProgressWindow carries the
-                        // live progress/Cancel button; this is just a disabled
-                        // placeholder so the button doesn't visually disappear.
-                        Ui::BeginDisabled();
-                        ActionButton::Draw(L("Rendering..."), ImVec2(kPreviewSize, 0));
-                        Ui::EndDisabled();
-                     }
-                     else
-                     {
-                        Ui::BeginDisabled(n->IsRecording() || n->IsFinalizing() || otherSessionActive);
-                        if (ActionButton::Draw(L("Render"), ImVec2(kPreviewSize, 0)))
-                           StartOfflineRenderSession(n);
-                        Ui::EndDisabled();
-                     }
-                  }
-               }
-               else if (auto* n = dynamic_cast<SyphonOutNode*>(gn.node.get()))
-                  DrawSyphonOutParams(n);
-               else if (auto* n = dynamic_cast<NdiOutNode*>(gn.node.get()))
-                  DrawNdiOutParams(n);
-            }
-         }
+            DispatchNodeParams(gn);
          if (registerOnlyParams)
          {
             ImGui::GetWindowDrawList()->PopClipRect();

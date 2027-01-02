@@ -2117,6 +2117,9 @@ namespace tok
    constexpr float preview_comment_min_lg = 120.0f;
    constexpr float preview_comment_min_sm = 60.0f;
    constexpr float preview_group_node_min = 120.0f;
+   constexpr float preview_group_wave_h = 64.0f;
+   constexpr float preview_group_controls_one_column = 3.0f;
+   constexpr float preview_group_wave_stroke = stroke_medium;
    constexpr float preview_grouprename_min = 60.0f;
    constexpr float preview_zoom_min = 0.01f;
    constexpr float reorder_drag_glide_limit = 0.5f;

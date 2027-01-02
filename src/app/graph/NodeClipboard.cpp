@@ -3,6 +3,7 @@
 #include <cmath>
 #include <map>
 #include "app/AppShared.h"
+#include "app/graph/GroupCollapse.h"
 #include "core/Patch.h"
 #include "core/PatchLayout.h"
 
@@ -159,6 +160,9 @@ NodePasteResult NodeClipboardPaste(const std::string& text, const ImVec2& at)
          fgn->SetUid(FieldGraphNode::NewUid());
    }
    res.pasted = (int)res.newIndices.size();
+   // A collapsed group cannot see its members, so its saved list is carried over to the new numbers.
+   const std::set<int> pasted(res.newIndices.begin(), res.newIndices.end());
+   RestoreGroupMembers(remap, &pasted);
    // Field graph ownership names the copied children by their old index; only the new nodes are rewritten.
    for (int idx : res.newIndices)
       if (GraphNode* gn = FindNodeByIndex(idx))

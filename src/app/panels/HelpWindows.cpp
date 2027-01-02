@@ -163,7 +163,7 @@ namespace app
          { "Cycle Shaper", I18N_KEY("Replaces every wavecycle of the input with a clean geometric waveform (Sine, Square, Triangle) of the same period and peak amplitude. Timbre is rebuilt while pitch and rhythm survive. Latency is one wavecycle.") },
          { "Key-Snap", I18N_KEY("Moves every spectral peak of the sound to the nearest note of a scale, so chords and layered sources stay in key. Snap blends between untouched and fully in tune, glide sets how fast a peak slides to its new note, and global key follows the transport's key and scale. Latency is 42.7 ms (2048 samples).") },
          { "Convolution Reverb", I18N_KEY("A reverb whose room you design: shape (room, hall, chamber, tunnel), size, material (soft and dull to hard and bright), distance from the source, decay time and stereo spread. The node builds that room's impulse response in the background and the picture shows it. 'load file' uses a recorded impulse response instead (up to 10 s); the design controls then grey out. It adds no latency.") },
-         { "Shape Resonator", I18N_KEY("Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate.") },
+         { "Shape Resonator", I18N_KEY("Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate. Move the shape's vertices (an LFO on a Transform's scale, Twist's amount) and the ringing modes bend with it.") },
          { "Spectrum Slide", I18N_KEY("Morphs the sound into the one on the 'to' pin by sliding its spectral peaks toward the other's positions instead of cross-fading, so a 440 Hz tone becomes 880 Hz by passing through 660 Hz. Slide sets how far along the way; with nothing on 'to' it passes the sound through. Latency is 42.7 ms (2048 samples).") },
          { "Spec Blur", I18N_KEY("Streaming phase vocoder (N=2048, hop 512) that smears spectral magnitude in time. Transients dissolve into a harmonic cloud with tilt, phase diffusion and freeze. Latency is 42.7 ms (2048 samples); default mix is pinned at 1.0.") },
          { "MIDI Notes", I18N_KEY("Reads note events from a connected MIDI input device and outputs them as a note cable - the entry point for playing a synth or sampler from an external keyboard/controller. Turn on mpe for an MPE controller (Seaboard, Osmose, Linnstrument): each held note follows its own pitch bend. Pick the input device it listens to, or leave it on all inputs; Learn takes the device and channel from the next key you play.") },
@@ -679,6 +679,7 @@ namespace app
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Bypass Selection"), "B", I18N_KEY("Toggle bypass (power off) on the selected nodes. Canvas only - with the timeline focused, B is the blade tool instead") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Group Selection"), MODKEY "+G", I18N_KEY("Wrap selected nodes in a group box") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Ungroup"), MODKEY "+U / " MODKEY "+Shift+G", I18N_KEY("Dissolve the selected group without deleting nodes") },
+      { I18N_KEY("Edit & Canvas"), I18N_KEY("Collapse / Expand Group"), "Shift+G", I18N_KEY("Fold the selected group into one box, or open it again") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Add Node"), "Shift+N", I18N_KEY("Open quick type-to-filter node picker") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Add Note / Comment"), "/", I18N_KEY("Drop a comment note under mouse pointer") },
       { I18N_KEY("Edit & Canvas"), I18N_KEY("Edit History"), "Shift+U", I18N_KEY("Toggle the docked list of edits; click one to jump to it") },
@@ -1182,6 +1183,15 @@ namespace app
          ImGui::TextWrapped("%s", T("Two clips on different tracks should not share one source node: there is one playback position per node, so they cannot be retriggered independently. The inspector warns you when that happens, with a Make Unique button that gives the clip its own copy of the node - same inputs, same modulations, its own position."));
          ImGui::Spacing();
          ImGui::TextWrapped("%s", T("Right-click a track or group header to render or export just that track or group; the full patch export is still in the top bar."));
+      }
+
+      SectionCard::Begin();
+      if (PanelKit::FoldHeader(L("Groups"), true, true))
+      {
+         ImGui::Bullet(); ImGui::TextWrapped("%s", T("Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it."));
+         ImGui::Bullet(); ImGui::TextWrapped("%s", T("The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs."));
+         ImGui::Bullet(); ImGui::TextWrapped("%s", T("Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it."));
+         ImGui::Bullet(); ImGui::TextWrapped("%s", T("Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it."));
       }
 
       SectionCard::Begin();

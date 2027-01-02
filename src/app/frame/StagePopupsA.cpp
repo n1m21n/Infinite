@@ -1,4 +1,6 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/GroupCollapse.h"
+#include "app/graph/GroupLibrary.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/MenuParts.h"
 #include "app/ui/design/UiFmt.h"
@@ -178,9 +180,17 @@ void DrawPopupsA(FrameCtx& fc)
                }
                gRequestDuplicate = true;
             }
+            if (MenuParts::Item(g->collapsed ? L("Expand Group") : L("Collapse Group"), Keymap::Text(Keymap::Act::FoldGroup), false,
+                                g->collapsed || !gGroupMembers[g].empty()))
+               SetGroupCollapsed(*gn, g, !g->collapsed);
+            if (MenuParts::Item(L("Save Group..."), nullptr, false, !gGroupMembers[g].empty()))
+               OpenSaveGroupDialog(gn->index);
+            if (MenuParts::Item(L("Saved Groups...")))
+               OpenSavedGroupsDialog();
+            MenuParts::Separator();
             if (MenuParts::Item(g->on ? L("Turn Group Off") : L("Turn Group On")))
                g->on = !g->on;
-            if (MenuParts::Item(L("Ungroup")))
+            if (MenuParts::Item(L("Ungroup"), Keymap::Text(Keymap::Act::Ungroup)))
             {
                ed::ClearSelection();
                ed::SelectNode(gn->NodeId());
@@ -259,6 +269,15 @@ void DrawPopupsA(FrameCtx& fc)
             addToMenu(*gn);
             {
                GroupNode* owner = GroupOwning(gn->index); // greyed when no group owns the node
+               if (MenuParts::Item(L("Group"), Keymap::Text(Keymap::Act::Group), false, owner == nullptr))
+               {
+                  if (!ed::IsNodeSelected(gn->NodeId()))
+                  {
+                     ed::ClearSelection();
+                     ed::SelectNode(gn->NodeId());
+                  }
+                  gRequestGroup = true;
+               }
                if (MenuParts::Item(L("Ungroup"), nullptr, false, owner != nullptr))
                {
                   PushUndoCheckpoint();
@@ -431,6 +450,15 @@ void DrawPopupsA(FrameCtx& fc)
             }
             {
                GroupNode* owner = GroupOwning(gn->index); // greyed when no group owns the node
+               if (MenuParts::Item(L("Group"), Keymap::Text(Keymap::Act::Group), false, owner == nullptr))
+               {
+                  if (!ed::IsNodeSelected(gn->NodeId()))
+                  {
+                     ed::ClearSelection();
+                     ed::SelectNode(gn->NodeId());
+                  }
+                  gRequestGroup = true;
+               }
                if (MenuParts::Item(L("Ungroup"), nullptr, false, owner != nullptr))
                {
                   PushUndoCheckpoint();

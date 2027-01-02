@@ -249,6 +249,7 @@
   "src/app/bodies/VmpcBody.cpp": 5,
   "src/app/frame/CanvasLink.cpp": 1,
   "src/app/frame/StageLinks.cpp": 1,
+  "src/app/graph/GroupCollapse.cpp": 1,
   "src/app/panels/ArrangePanel.cpp": 33,
   "src/app/panels/ArrangeSessionGrid.cpp": 10,
   "src/app/panels/ArrangeSupport2.cpp": 1,

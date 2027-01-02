@@ -2721,6 +2721,10 @@ namespace params
       constexpr float decay_3_lo = 0.02f;
       constexpr float decay_3_hi = 20.0f;
       constexpr float modes_hi = 32.0f;
+      constexpr float shape_target_1_lo = 20.0f;
+      constexpr float shape_target_hi_1 = 2000.0f;
+      constexpr float shape_target_lo = 0.0f;
+      constexpr float shape_target_hi = 8000.0f;
       constexpr float modes_lo = 1.0f;
    }
 

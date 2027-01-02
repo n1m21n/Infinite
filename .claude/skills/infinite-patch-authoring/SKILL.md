@@ -279,7 +279,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Reverb` | audio:audio | out:audio | 7 | bypass |
 | `Ring Mod` | audio:audio | out:audio | 4 | bypass |
 | `Saturator` | audio:audio | out:audio | 10 | bypass |
-| `Shape Resonator` | audio:audio, shape:geometry | out:audio | 6 |  |
+| `Shape Resonator` | audio:audio, shape:geometry | out:audio | 10 |  |
 | `Spec Blur` | audio:audio | out:audio | 6 | bypass |
 | `Spectral Field` | in:audio | out:audio | 7 | bypass |
 | `Spectrum Slide` | audio:audio, to:audio | out:audio | 2 |  |

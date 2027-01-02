@@ -1,6 +1,7 @@
 #include "AudioEffectNode.h"
 #include "audio/dsp/ConvolutionKernel.h"
 #include "audio/dsp/ShapeResonatorKernel.h"
+#include "nodes/ShapeTune.h"
 
 #include <algorithm>
 #include <cmath>
@@ -346,6 +347,8 @@ void AudioEffectNode::CookIfNeeded(int frameId)
    // or the offline render's when no device is open).
    const double sampleRate = mAudioNode->PreparedRate();
    mAudioNode->Kernel().PushParams(*this, sampleRate > 0.0 ? sampleRate : 48000.0);
+   if (mShapeTune)
+      mShapeTune->Step(*this);
 
    float peak = 0.0f;
    if (mAudioNode->Meter().ReadLatest(peak))
@@ -382,6 +385,12 @@ AudioNode* AudioEffectNode::GetAudioNode()
    if (!mAudioNode)
       mAudioNode = std::make_unique<AudioEffectRuntime>(mDef);
    return mAudioNode.get();
+}
+
+void AudioEffectNode::StartShapeTune()
+{
+   const float targets[3] = { Param("target1"), Param("target2"), Param("target3") };
+   mShapeTune = std::make_shared<ShapeTune>(*this, targets, targets[2] > 0.0f ? 3 : (targets[1] > 0.0f ? 2 : 1));
 }
 
 int AudioEffectNode::LatencySamples() const

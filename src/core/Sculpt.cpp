@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -284,13 +285,13 @@ namespace Sculpt
       {
          unsigned int* const first = otherData + (size_t)t.pointFaceStart[p] * 2;
          unsigned int* const last = otherData + (size_t)t.pointFaceStart[p + 1] * 2;
-         const ptrdiff_t cnt = last - first;
+         const std::ptrdiff_t cnt = last - first;
          if (cnt <= 24)
          {
-            for (ptrdiff_t i = 1; i < cnt; i++)
+            for (std::ptrdiff_t i = 1; i < cnt; i++)
             {
                const unsigned int key = first[i];
-               ptrdiff_t j = i - 1;
+               std::ptrdiff_t j = i - 1;
                while (j >= 0 && first[j] > key)
                {
                   first[j + 1] = first[j];

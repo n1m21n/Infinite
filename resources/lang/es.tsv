@@ -1016,7 +1016,8 @@ Reshapes incoming note velocity through a response curve (soft/linear/hard, or a
 Right-click a track or group header to render or export just that track or group; the full patch export is still in the top bar.	Haz clic derecho en la cabecera de una pista o grupo para renderizar o exportar solo esa pista o grupo; la exportación completa del parche sigue en la barra superior.
 Right-click or double-click the canvas, then type to filter - or press Shift+N anywhere (Shift+N again closes it)	Haz clic derecho o doble clic en el lienzo y escribe para filtrar - o pulsa Shift+N en cualquier lugar (Shift+N de nuevo lo cierra)
 Rings the vibration modes of a geometry input.	Hace sonar los modos de vibración de una entrada de geometría.
-Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate.	Hace sonar los modos de vibración de la forma en el pin 'shape', como si golpearas ese objeto. Tune define el tono del modo más grave; los demás modos se derivan de la geometría de la forma, así que una placa plana suena a campana y una barra larga casi armónica. Pos es el punto donde se golpea y desde el que se escucha: un modo permanece en silencio si se golpea sobre su línea nodal. Sin forma conectada, suena una placa rectangular plana.
+Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate. Move the shape's vertices (an LFO on a Transform's scale, Twist's amount) and the ringing modes bend with it.	Hace sonar los modos de vibración de la forma en el pin 'shape', como si golpearas ese objeto. Tune define el tono del modo más grave; los demás modos se derivan de la geometría de la forma, así que una placa plana suena a campana y una barra larga casi armónica. Pos es el punto donde se golpea y desde el que se escucha: un modo permanece en silencio si se golpea sobre su línea nodal. Sin forma conectada, suena una placa rectangular plana. Mueve los vértices de la forma (un LFO en la escala de un Transform, la cantidad de un Twist) y los modos que suenan se doblan con ella.
+Off: the lowest mode is always at Tune. On: a bigger shape sounds lower, and Tune is the pitch of a flat square 1 unit wide.	Desactivado: el modo más grave siempre está en Tune. Activado: una forma más grande suena más grave, y Tune es el tono de un cuadrado plano de 1 unidad de ancho.
 Rotates pixels increasingly the closer they are to a centre point, like a whirlpool. Angle is the twist amount, Radius how far it reaches.	Gira los píxeles cada vez más cuanto más cerca están de un punto central, como un remolino. Angle es la cantidad de torsión, Radius hasta dónde llega.
 Rubber-band Select	Selección con rectángulo
 Rubber-band select	Selección con rectángulo
@@ -4890,6 +4891,42 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Membrana de percusión y casco de acero afinado de modelado físico: tom (modos exactos de Bessel del parche), timpani (timbal con carga de aire), tabla (tambor armónico con pasta syahi), handpan (campo tonal martillado 1:2:3 con brillo de la cavidad Gu) y bayan (tambor grave que curva el tono). position mueve el golpe del centro al borde con las formas modales radiales reales, tension sube el tono en los golpes fuertes antes de relajarse, tone fija la dureza de la maza o la mano, decay fija cuánto suena, damp apaga antes los modos altos y body mezcla la cavidad acoplada del timbal o del casco. 8 voces, controlado por notas.
 Where across the head you strike: center to rim. Changes which drum modes ring.	En qué punto del parche golpeas: del centro al borde. Cambia qué modos del tambor suenan.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Deshacer dentro de Infinite retrocede por lo que hiciste aquí. Deshacer en el DAW recupera el plugin entero como estaba, con las grabaciones.
+Collapse Group	Contraer grupo
+Expand Group	Expandir grupo
+Manage...	Administrar...
+Save Group...	Guardar grupo...
+Saved Groups...	Grupos guardados...
+Collapse the group into one box; its cables and modulation keep working	Contrae el grupo en una sola caja; sus cables y modulaciones siguen funcionando
+Drag nodes into the group before collapsing it	Arrastra nodos al grupo antes de contraerlo
+Saved group	Grupo guardado
+Saved groups	Grupos guardados
+Save name	Guardar nombre
+%d media file was not found	No se encontró %d archivo multimedia
+%d media file	%d archivo multimedia
+%d media files were not found	No se encontraron %d archivos multimedia
+%d media files	%d archivos multimedia
+A saved group already has this name. Saving replaces it.	Ya hay un grupo guardado con este nombre. Al guardar se reemplaza.
+Added group	Grupo añadido
+Could not save the group	No se pudo guardar el grupo
+Delete "%s"? Patches that use it keep working.	¿Eliminar "%s"? Los patches que lo usan siguen funcionando.
+Expand the group: show its nodes again	Expandir el grupo: vuelve a mostrar sus nodos
+Give the group a name	Pon un nombre al grupo
+Group name	Nombre del grupo
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	Conserva estos nodos, sus ajustes, los cables entre ellos y los medios que usan, listos para añadir a cualquier patch.
+No saved groups yet. Right-click a group and choose Save Group...	Aún no hay grupos guardados. Haz clic derecho en un grupo y elige Guardar grupo...
+Save group	Guardar grupo
+That saved group could not be read	No se pudo leer ese grupo guardado
+audio	audio
+colour	color
+video	vídeo
+Groups	Grupos
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	Selecciona nodos y pulsa Ctrl+G (Cmd+G en macOS) para agruparlos. Arrastra un nodo dentro o fuera de la caja para cambiar lo que pertenece al grupo.
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	El botón de contraer de la cabecera reduce el grupo a una sola caja. Los cables y la modulación siguen funcionando, y la caja muestra las salidas de vídeo y audio del grupo. (también con Mayús+G)
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	Haz clic derecho en un grupo y elige Guardar grupo... para conservarlo con sus medios; añádelo a cualquier patch desde la búsqueda de nodos o Edición > Grupos guardados..., donde también puedes renombrarlo y eliminarlo.
+audio off	audio apagado
+Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Pon un nodo Macro en un grupo y conéctalo a un ajuste. Se convierte en un control de la caja plegada, así puedes tocar el grupo sin abrirlo.
+Collapse / Expand Group	Contraer / expandir grupo
+Fold the selected group into one box, or open it again	Contraer el grupo seleccionado en una caja o volver a abrirlo
  s ago	 s atrás
 Add sound	Añadir sonido
 Agent has not listened	El agente no ha escuchado

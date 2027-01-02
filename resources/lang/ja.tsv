@@ -1016,7 +1016,8 @@ Reshapes incoming note velocity through a response curve (soft/linear/hard, or a
 Right-click a track or group header to render or export just that track or group; the full patch export is still in the top bar.	トラックまたはグループのヘッダーを右クリックすると、そのトラックまたはグループのみをレンダリング／書き出せます。パッチ全体の書き出しは引き続きトップバーにあります。
 Right-click or double-click the canvas, then type to filter - or press Shift+N anywhere (Shift+N again closes it)	キャンバスを右クリックまたはダブルクリックして入力で絞り込みます。または、どこでも Shift+N を押します（もう一度 Shift+N で閉じます）
 Rings the vibration modes of a geometry input.	ジオメトリ入力の振動モードを鳴らします。
-Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate.	'shape' ピンのシェイプの振動モードを、そのオブジェクトを叩いたように鳴らします。Tune は最低次モードのピッチを設定し、ほかのモードはシェイプのジオメトリから決まります。そのため、平らなプレートはベルのように、長いバーはほぼ倍音的に響きます。Pos は叩く位置と聴く位置で、節線上を叩くとそのモードは鳴りません。シェイプが接続されていない場合は、平らな長方形のプレートを鳴らします。
+Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate. Move the shape's vertices (an LFO on a Transform's scale, Twist's amount) and the ringing modes bend with it.	'shape' ピンのシェイプの振動モードを、そのオブジェクトを叩いたように鳴らします。Tune は最低次モードのピッチを設定し、ほかのモードはシェイプのジオメトリから決まります。そのため、平らなプレートはベルのように、長いバーはほぼ倍音的に響きます。Pos は叩く位置と聴く位置で、節線上を叩くとそのモードは鳴りません。シェイプが接続されていない場合は、平らな長方形のプレートを鳴らします。形の頂点を動かすと（Transform のスケールや Twist の量に LFO をつなぐなど）、鳴っているモードもそれに合わせて滑らかに変化します。
+Off: the lowest mode is always at Tune. On: a bigger shape sounds lower, and Tune is the pitch of a flat square 1 unit wide.	オフ：最も低いモードは常に Tune の高さになります。オン：形が大きいほど音が低くなり、Tune は幅 1 ユニットの平らな正方形の音高です。
 Rotates pixels increasingly the closer they are to a centre point, like a whirlpool. Angle is the twist amount, Radius how far it reaches.	ピクセルを中心点に近いほど強く回転させ、渦のように変形します。Angle はねじれの量、Radius は影響範囲です。
 Rubber-band Select	ラバーバンド選択
 Rubber-band select	ラバーバンド選択
@@ -4891,6 +4892,42 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理モデリングの打楽器の膜と調律されたスチールの胴：tom（正確なベッセル関数による膜のモード）、timpani（空気の負荷を受けるケトルドラム）、tabla（syahi を塗った倍音の整った太鼓）、handpan（1:2:3 に打ち出した音の面と Gu の空洞の輝き）、bayan（ピッチが曲がる低音の太鼓）。position は実際の放射方向のモードの形に沿って叩く位置を中心から縁へ動かし、tension は強く叩くとピッチを上げてから戻し、tone はマレットや手の硬さ、decay は鳴る長さを決め、damp は高いモードを早く暗くし、body は結合したケトルや胴の空洞を混ぜます。8 ボイス、ノート駆動。
 Where across the head you strike: center to rim. Changes which drum modes ring.	ヘッドのどこを叩くかです。中心から縁まで。鳴るモードが変わります。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Infinite の中で元に戻すと、ここで行った操作をさかのぼります。DAW で元に戻すと、録音も含めてプラグイン全体が元の状態で戻ります。
+Collapse Group	グループを折りたたむ
+Expand Group	グループを展開
+Manage...	管理...
+Save Group...	グループを保存...
+Saved Groups...	保存したグループ...
+Collapse the group into one box; its cables and modulation keep working	グループを1つの箱にまとめます。ケーブルとモジュレーションはそのまま動きます
+Drag nodes into the group before collapsing it	折りたたむ前にノードをグループにドラッグしてください
+Saved group	保存したグループ
+Saved groups	保存したグループ
+Save name	名前を保存
+%d media file was not found	メディアファイル %d 件が見つかりません
+%d media file	メディアファイル %d 件
+%d media files were not found	メディアファイル %d 件が見つかりません
+%d media files	メディアファイル %d 件
+A saved group already has this name. Saving replaces it.	同じ名前のグループがあります。保存すると置き換わります。
+Added group	グループを追加しました
+Could not save the group	グループを保存できませんでした
+Delete "%s"? Patches that use it keep working.	「%s」を削除しますか？使用中のパッチはそのまま動きます。
+Expand the group: show its nodes again	グループを展開してノードを表示します
+Give the group a name	グループに名前を付けてください
+Group name	グループ名
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	ノード、設定、ノード間のケーブル、使用メディアを保存し、どのパッチにも追加できます。
+No saved groups yet. Right-click a group and choose Save Group...	保存したグループはまだありません。グループを右クリックして「グループを保存...」を選びます
+Save group	グループを保存
+That saved group could not be read	保存したグループを読み込めませんでした
+audio	オーディオ
+colour	カラー
+video	映像
+Groups	グループ
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	ノードを選択して Ctrl+G（macOS は Cmd+G）でグループ化します。ノードを枠の内外へドラッグするとメンバーが変わります。
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	ヘッダーの折りたたみボタンでグループを1つの箱にまとめます。ケーブルとモジュレーションは動き続け、箱にはグループの映像と音声の出力が表示されます。（Shift+G でも可）
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	グループを右クリックして「グループを保存...」を選ぶと、メディアごと保存できます。ノード検索または「編集 > 保存したグループ...」から任意のパッチに追加でき、名前の変更や削除もそこで行えます。
+audio off	オーディオ停止中
+Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Macro ノードをグループに入れ、設定にケーブルでつなぐと、折りたたんだボックス上のコントロールになります。グループを開かずに演奏できます。
+Collapse / Expand Group	グループを折りたたむ / 展開
+Fold the selected group into one box, or open it again	選択したグループを1つのボックスに折りたたむか、再び開きます
  s ago	秒前
 Add sound	サウンドを追加
 Agent has not listened	エージェントはまだ聴いていません

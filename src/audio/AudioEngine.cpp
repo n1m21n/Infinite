@@ -1721,6 +1721,12 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
             level.store(top, std::memory_order_relaxed);
       }
    }
+   if (MeterRing* scope = entry.node->scopeRing.load(std::memory_order_acquire))
+   {
+      const int o = entry.node->scopeOutput.load(std::memory_order_relaxed);
+      if (o >= 0 && o < numOuts && outputPtrs[o] != nullptr)
+         entry.node->TapScope(*scope, *outputPtrs[o], numFrames);
+   }
    if (mOfflineTaps != nullptr)
       for (OfflineTap& tap : *mOfflineTaps)
       {

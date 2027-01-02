@@ -1,4 +1,5 @@
 // Comment, group, draw and preview node bodies (moved verbatim from main.cpp).
+#include "app/graph/GroupCollapse.h"
 #include "nodes/ImageSourceNode.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
@@ -305,7 +306,8 @@ namespace app
       for (int index : indices)
       {
          GraphNode* gn = FindNodeByIndex(index);
-         if (gn == nullptr)
+         // Folded away members take no room: the group's own box stands for them.
+         if (gn == nullptr || gn->hiddenByGroup)
             continue;
          const ImVec2 p = ed::GetNodePosition(gn->NodeId());
          const ImVec2 s = ed::GetNodeSize(gn->NodeId());
@@ -447,6 +449,56 @@ namespace app
    }
 
 
+   void DrawGroupName(GroupNode* n, float width)
+   {
+      const bool isLight = IsThemeLight();
+      if (isLight)
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
+                                      n->color[2] * tok::preview_group_node_y_lg, 1.0f));
+      else
+         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
+                                      n->color[2] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, 1.0f));
+      if (n->renaming)
+      {
+         if (n->renameJustStarted)
+         {
+            UiInteract::FocusHere();
+            n->renameJustStarted = false;
+         }
+         Ui::PushFrameFill(tok::V4(tok::preview_frame_bg_shade));
+         ImGui::SetNextItemWidth(std::max(tok::preview_grouprename_min, width));
+         static std::string sBefore;
+         const std::string typed = n->label;
+         const bool done = FieldWell::InputText("##grouprename", &n->label, ImGuiInputTextFlags_EnterReturnsTrue);
+         if (ImGui::IsItemActivated())
+            sBefore = typed;
+         if (done || ImGui::IsItemDeactivated())
+         {
+            // One undo step, only for a name that changed, holding the old one.
+            if (n->label != sBefore)
+            {
+               const std::string after = n->label;
+               n->label = sBefore;
+               PushUndoCheckpoint("Rename group");
+               n->label = after;
+            }
+            n->renaming = false;
+         }
+         ImGui::PopStyleColor();
+      }
+      else
+      {
+         ImGui::TextUnformatted(n->label.c_str());
+         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+         {
+            n->renaming = true;
+            n->renameJustStarted = true;
+         }
+      }
+      ImGui::PopStyleColor();
+   }
+
+
    // Drawn as an ed::Group() rather than through the normal pin/param flow: a
    // group has no image in or out, and it needs the library's own notion of
    // "group" (a node the editor drags its geometric contents along with) to
@@ -500,6 +552,13 @@ namespace app
       if (ImGui::IsItemHovered())
          HelpTip("%s", n->on ? T("Turn the group off: its nodes stop cooking and go silent") : T("Turn the group on"));
       FormParts::Inline();
+      if (GlyphToggle::Draw("##groupcollapse", IconsInfinite::Fold, IconsInfinite::Fold, false, tok::glyph_toggle_w, false,
+                            !gGroupMembers[n].empty()))
+         SetGroupCollapsed(gn, n, true);
+      if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+         HelpTip("%s", gGroupMembers[n].empty() ? T("Drag nodes into the group before collapsing it")
+                                                : T("Collapse the group into one box; its cables and modulation keep working"));
+      FormParts::Inline();
       if (ColourChip::Draw("##groupcolor", n->color, ImVec2(tok::preview_group_node_color_button_w, tok::preview_group_node_color_button_h)))
       {
          gColor.target = n->color;
@@ -508,50 +567,7 @@ namespace app
          gColor.justOpened = true;
       }
       Ui::SameRow();
-      if (isLight)
-         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_lg, n->color[1] * tok::preview_group_node_y_lg,
-                                      n->color[2] * tok::preview_group_node_y_lg, 1.0f));
-      else
-         Ui::PushTextTone(ImVec4(n->color[0] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, n->color[1] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md,
-                                      n->color[2] * tok::preview_group_node_y_sm + tok::preview_group_node_y_md, 1.0f));
-      if (n->renaming)
-      {
-         if (n->renameJustStarted)
-         {
-            UiInteract::FocusHere();
-            n->renameJustStarted = false;
-         }
-         Ui::PushFrameFill(tok::V4(tok::preview_frame_bg_shade));
-         ImGui::SetNextItemWidth(std::max(tok::preview_grouprename_min, n->width - tok::preview_group_node_span));
-         static std::string sBefore;
-         const std::string typed = n->label;
-         const bool done = FieldWell::InputText("##grouprename", &n->label, ImGuiInputTextFlags_EnterReturnsTrue);
-         if (ImGui::IsItemActivated())
-            sBefore = typed;
-         if (done || ImGui::IsItemDeactivated())
-         {
-            // One undo step, only for a name that changed, holding the old one.
-            if (n->label != sBefore)
-            {
-               const std::string after = n->label;
-               n->label = sBefore;
-               PushUndoCheckpoint("Rename group");
-               n->label = after;
-            }
-            n->renaming = false;
-         }
-         ImGui::PopStyleColor();
-      }
-      else
-      {
-         ImGui::TextUnformatted(n->label.c_str());
-         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-         {
-            n->renaming = true;
-            n->renameJustStarted = true;
-         }
-      }
-      ImGui::PopStyleColor();
+      DrawGroupName(n, n->width - tok::preview_group_node_span);
       ImGui::EndGroup();
       const ImVec2 headerSize = ImGui::GetItemRectSize();
       ed::Group(ImVec2(n->width, n->height));

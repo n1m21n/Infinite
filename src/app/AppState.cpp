@@ -338,6 +338,7 @@ bool gHeadlessNeedProbe = false;
    bool gRequestGroup = false;
 
    bool gRequestUngroup = false;
+   bool gRequestFoldGroup = false;
 
    bool gRequestBypass = false;
 

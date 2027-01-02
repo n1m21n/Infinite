@@ -1,5 +1,6 @@
 #include <set>
 // Per-frame modulation + palette application (runtime code that sat among the fixtures in main.cpp).
+#include "app/graph/GroupCollapse.h"
 #include "app/graph/LearningLog.h"
 #include "app/AppShared.h"
 #include "core/bci/BciTypes.h"
@@ -857,6 +858,12 @@ void ApplyModulationAndPalette(int frameId, bool isNormalFrame)
          child->node->CookIfNeeded(frameId);
       }
    }
+
+   // Members of a collapsed group are not drawn, so nothing else would pull them to cook.
+   GroupCollapseRefresh();
+   for (GraphNode& gn : gNodes)
+      if (gn.hiddenByGroup)
+         gn.node->CookIfNeeded(frameId);
 
    // A 3D View made from its panel stays off the canvas until Convert to node,
    // and so does the Output its Render buttons wired to it.

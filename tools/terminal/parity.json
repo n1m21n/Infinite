@@ -86,6 +86,7 @@
   "frame/StagePopupsA.cpp:Font Size": "set <comment> fontSize",
   "frame/StagePopupsA.cpp:Fullscreen": "node <node> window fullscreen",
   "frame/StagePopupsA.cpp:Transparent window": "node <node> window transparent",
+  "frame/StagePopupsA.cpp:Group": "group",
   "frame/StagePopupsA.cpp:Help": "describe <type>",
   "frame/StagePopupsA.cpp:Hide params": "node <node> params off",
   "frame/StagePopupsA.cpp:Hide viewport": "node <node> viewport off",
@@ -494,6 +495,10 @@
   "frame/StagePopupsA.cpp:Add to": "submenu heading; its items (2D View, 3D View, Session, Timeline) are mapped one by one",
   "frame/StagePopupsA.cpp:View": "submenu heading; its items (Show params, Show viewport, Open in ...) are mapped one by one",
   "panels/PerfPanel.cpp:MIDI": "submenu heading; MIDI learn waits for a person, Clear MIDI Binding is `perf unmidi`",
-  "panels/TerminalPanel.cpp:Fullscreen": "window placement of a panel, a choice about the person's screen"
+  "panels/TerminalPanel.cpp:Fullscreen": "window placement of a panel, a choice about the person's screen",
+  "frame/StagePopupsA.cpp:Save Group...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StagePopupsA.cpp:Saved Groups...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StageMenuBar.cpp:Saved Groups...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StagePopupsB.cpp:Manage...": "opens the saved-groups dialog; by command: infinite call group.save or group.library"
  }
 }

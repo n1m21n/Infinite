@@ -698,6 +698,8 @@ extern bool gRequestGroup;
 
 extern bool gRequestUngroup;
 
+extern bool gRequestFoldGroup;
+
 extern bool gRequestBypass;
 
 extern bool gRequestCopy;
@@ -2542,7 +2544,8 @@ bool BypassToggle(bool bypassed);
 bool CanRestart(INode* node);
 void RestartToggle(INode* node);
 
-void DrawPin(int pinId, ed::PinKind kind, const char* label, bool labelFirst = false);
+// pivotOnDot: cables meet the dot itself, for pins whose label is long.
+void DrawPin(int pinId, ed::PinKind kind, const char* label, bool labelFirst = false, bool pivotOnDot = false);
 
 #ifndef NDEBUG
 
@@ -4599,6 +4602,8 @@ ImVec2 ClusterOffset(const std::set<int>& indices);
 void PruneDeadGroups();
 
 void DrawGroupNode(GraphNode& gn, GroupNode* n);
+// A group's name, renamed in place on double-click.
+void DrawGroupName(GroupNode* n, float width);
 
 void DrawDrawParams(DrawNode* n);
 

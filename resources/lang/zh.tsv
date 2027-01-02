@@ -1016,7 +1016,8 @@ Reshapes incoming note velocity through a response curve (soft/linear/hard, or a
 Right-click a track or group header to render or export just that track or group; the full patch export is still in the top bar.	右键点击轨道或组标题，可仅渲染或导出该轨道或组；完整补丁导出仍在顶部栏。
 Right-click or double-click the canvas, then type to filter - or press Shift+N anywhere (Shift+N again closes it)	右键或双击画布，然后输入进行筛选——或在任意位置按 Shift+N（再按 Shift+N 关闭）
 Rings the vibration modes of a geometry input.	使几何体输入的振动模态发声。
-Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate.	使 'shape' 引脚上形状的振动模态发声，如同敲击该物体。Tune 设置最低模态的音高；其他模态由形状的几何决定，因此平板听起来像钟，长条几乎是谐波的。Pos 是敲击和拾音的位置：在节线上敲击时该模态保持静默。未连接形状时，它使一块平坦的矩形板发声。
+Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate. Move the shape's vertices (an LFO on a Transform's scale, Twist's amount) and the ringing modes bend with it.	使 'shape' 引脚上形状的振动模态发声，如同敲击该物体。Tune 设置最低模态的音高；其他模态由形状的几何决定，因此平板听起来像钟，长条几乎是谐波的。Pos 是敲击和拾音的位置：在节线上敲击时该模态保持静默。未连接形状时，它使一块平坦的矩形板发声。移动形状的顶点（用 LFO 控制 Transform 的缩放或 Twist 的数值），正在鸣响的模态会随之滑动。
+Off: the lowest mode is always at Tune. On: a bigger shape sounds lower, and Tune is the pitch of a flat square 1 unit wide.	关：最低振动模态始终位于 Tune。开：形状越大声音越低，Tune 是宽 1 个单位的平面正方形的音高。
 Rotates pixels increasingly the closer they are to a centre point, like a whirlpool. Angle is the twist amount, Radius how far it reaches.	越靠近中心点，像素旋转越多，如同漩涡。Angle 是扭转量，Radius 是作用范围。
 Rubber-band Select	框选
 Rubber-band select	框选
@@ -4891,6 +4892,42 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理建模的打击鼓皮与调音钢壳：tom（精确的贝塞尔鼓皮模态）、timpani（受空气负载的定音鼓）、tabla（带 syahi 鼓膏的谐音鼓）、handpan（1:2:3 锤制音区，带 Gu 腔的微光）和 bayan（可弯音的低音鼓）。position 按真实的径向模态形状把敲击点从中心移到边缘，tension 在重击时先把音高拉高再放松，tone 设定鼓槌或手的硬度，decay 设定鸣响时间，damp 让高次模态更快变暗，body 混入耦合的鼓腔或钢壳空腔。8 复音，由音符驱动。
 Where across the head you strike: center to rim. Changes which drum modes ring.	敲在鼓皮的哪个位置：从中心到边缘，会改变哪些鼓模态发声。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	在 Infinite 里撤销，会逐步退回你在这里的操作。在 DAW 里撤销，会把整个插件恢复原样，包括录音。
+Collapse Group	折叠编组
+Expand Group	展开编组
+Manage...	管理...
+Save Group...	保存编组...
+Saved Groups...	已保存的编组...
+Collapse the group into one box; its cables and modulation keep working	将编组折叠为一个方框；连线和调制照常工作
+Drag nodes into the group before collapsing it	折叠前请先把节点拖入编组
+Saved group	已保存的编组
+Saved groups	已保存的编组
+Save name	保存名称
+%d media file was not found	未找到 %d 个媒体文件
+%d media file	%d 个媒体文件
+%d media files were not found	未找到 %d 个媒体文件
+%d media files	%d 个媒体文件
+A saved group already has this name. Saving replaces it.	已有同名编组。保存将替换它。
+Added group	已添加编组
+Could not save the group	无法保存编组
+Delete "%s"? Patches that use it keep working.	删除“%s”？使用它的工程仍可正常工作。
+Expand the group: show its nodes again	展开编组：重新显示其中的节点
+Give the group a name	请给编组命名
+Group name	编组名称
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	保存这些节点、设置、它们之间的连线以及所用媒体，可添加到任何工程。
+No saved groups yet. Right-click a group and choose Save Group...	还没有已保存的编组。右键点击编组并选择“保存编组...”
+Save group	保存编组
+That saved group could not be read	无法读取该编组
+audio	音频
+colour	颜色
+video	视频
+Groups	编组
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	选中节点后按 Ctrl+G（macOS 为 Cmd+G）即可编组。将节点拖入或拖出方框可更改成员。
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	标题栏中的折叠按钮可将编组收成一个方框。连线和调制照常工作，方框上显示编组的视频和音频输出。（也可按 Shift+G）
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	右键点击编组并选择“保存编组...”可连同媒体一起保存；之后可通过节点搜索或“编辑 > 已保存的编组...”添加到任何工程，也可在那里重命名和删除。
+audio off	音频已关闭
+Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	把一个 Macro 节点放进编组,并用线缆连到某个设置上。它会成为折叠框上的控件,不用展开编组就能演奏。
+Collapse / Expand Group	折叠/展开组
+Fold the selected group into one box, or open it again	将所选组折叠为一个方框，或重新展开
  s ago	秒前
 Add sound	添加声音
 Agent has not listened	智能体尚未聆听

@@ -1016,7 +1016,8 @@ Reshapes incoming note velocity through a response curve (soft/linear/hard, or a
 Right-click a track or group header to render or export just that track or group; the full patch export is still in the top bar.	Щёлкните правой кнопкой по заголовку дорожки или группы, чтобы отрендерить или экспортировать только эту дорожку или группу; экспорт всего патча остаётся в верхней панели.
 Right-click or double-click the canvas, then type to filter - or press Shift+N anywhere (Shift+N again closes it)	Щёлкните правой кнопкой или дважды щёлкните по холсту, затем вводите текст для фильтра - или нажмите Shift+N в любом месте (повторное Shift+N закрывает его)
 Rings the vibration modes of a geometry input.	Возбуждает моды колебаний входной геометрии.
-Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate.	Возбуждает моды колебаний формы на пине 'shape', как будто по этому объекту ударили. Tune задаёт высоту самой низкой моды; остальные моды следуют из геометрии формы, поэтому плоская пластина звучит как колокол, а длинный брусок - почти гармонично. Pos - точка удара и прослушивания: мода молчит, если ударить по её узловой линии. Без подключённой формы звенит плоская прямоугольная пластина.
+Rings the vibration modes of the shape on the 'shape' pin, like striking that object. Tune sets the lowest mode's pitch; the other modes follow from the shape's geometry, so a flat plate sounds bell-like and a long bar nearly harmonic. Pos is where it is struck and heard from: a mode stays silent when struck on its node line. With no shape connected it rings a flat rectangular plate. Move the shape's vertices (an LFO on a Transform's scale, Twist's amount) and the ringing modes bend with it.	Возбуждает моды колебаний формы на пине 'shape', как будто по этому объекту ударили. Tune задаёт высоту самой низкой моды; остальные моды следуют из геометрии формы, поэтому плоская пластина звучит как колокол, а длинный брусок - почти гармонично. Pos - точка удара и прослушивания: мода молчит, если ударить по её узловой линии. Без подключённой формы звенит плоская прямоугольная пластина. Двигайте вершины формы (LFO на масштабе Transform или на значении Twist), и звучащие моды плавно изменяются вместе с ней.
+Off: the lowest mode is always at Tune. On: a bigger shape sounds lower, and Tune is the pitch of a flat square 1 unit wide.	Выкл.: самая низкая мода всегда на частоте Tune. Вкл.: чем больше форма, тем ниже звук, а Tune — это высота плоского квадрата шириной 1 единица.
 Rotates pixels increasingly the closer they are to a centre point, like a whirlpool. Angle is the twist amount, Radius how far it reaches.	Вращает пиксели тем сильнее, чем ближе они к центру, как водоворот. Angle - величина закручивания, Radius - дальность действия.
 Rubber-band Select	Выделение рамкой
 Rubber-band select	Выделение рамкой
@@ -4897,6 +4898,42 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	Физически смоделированная ударная мембрана и настроенный стальной корпус: tom (точные бесселевы моды мембраны), timpani (литавры с воздушной нагрузкой), tabla (гармонический барабан с пастой syahi), handpan (выкованное тоновое поле 1:2:3 с мерцанием полости Gu) и bayan (басовый барабан с изгибом тона). position сдвигает удар от центра к краю по настоящим радиальным формам мод, tension поднимает высоту при сильных ударах, прежде чем она опустится, tone задаёт жёсткость колотушки или руки, decay — время звучания, damp быстрее приглушает верхние моды, а body подмешивает связанную полость котла или корпуса. 8 голосов, управляется нотами.
 Where across the head you strike: center to rim. Changes which drum modes ring.	В каком месте мембраны вы ударяете: от центра к краю. Меняет, какие моды барабана звучат.
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	Отмена внутри Infinite возвращает на шаг назад то, что вы делали здесь. Отмена в DAW возвращает весь плагин таким, каким он был, вместе с записями.
+Collapse Group	Свернуть группу
+Expand Group	Развернуть группу
+Manage...	Управление...
+Save Group...	Сохранить группу...
+Saved Groups...	Сохранённые группы...
+Collapse the group into one box; its cables and modulation keep working	Свернуть группу в один блок; кабели и модуляция продолжают работать
+Drag nodes into the group before collapsing it	Перед сворачиванием перетащите узлы в группу
+Saved group	Сохранённая группа
+Saved groups	Сохранённые группы
+Save name	Сохранить имя
+%d media file was not found	Не найден %d медиафайл
+%d media file	%d медиафайл
+%d media files were not found	Не найдено медиафайлов: %d
+%d media files	Медиафайлов: %d
+A saved group already has this name. Saving replaces it.	Группа с таким именем уже есть. Сохранение заменит её.
+Added group	Группа добавлена
+Could not save the group	Не удалось сохранить группу
+Delete "%s"? Patches that use it keep working.	Удалить «%s»? Патчи, где она используется, продолжат работать.
+Expand the group: show its nodes again	Развернуть группу: снова показать узлы
+Give the group a name	Назовите группу
+Group name	Имя группы
+Keeps these nodes, their settings, the cables between them and the media they use, ready to add to any patch.	Сохраняет эти узлы, их настройки, кабели между ними и используемые медиа, чтобы добавить в любой патч.
+No saved groups yet. Right-click a group and choose Save Group...	Пока нет сохранённых групп. Щёлкните группу правой кнопкой и выберите «Сохранить группу...»
+Save group	Сохранить группу
+That saved group could not be read	Не удалось прочитать сохранённую группу
+audio	аудио
+colour	цвет
+video	видео
+Groups	Группы
+Select nodes and press Ctrl+G (Cmd+G on macOS) to group them. Drag a node into or out of the box to change what belongs to it.	Выделите узлы и нажмите Ctrl+G (Cmd+G в macOS), чтобы сгруппировать их. Перетаскивайте узлы в рамку или из неё, чтобы менять состав группы.
+The fold button in the header, or Shift+G, collapses the group into one box. Cables and modulation keep working, and the box shows the group's video and audio outputs.	Кнопка сворачивания в заголовке сжимает группу в один блок. Кабели и модуляция продолжают работать, а на блоке видны видео- и аудиовыходы группы. (или Shift+G)
+Right-click a group and choose Save Group... to keep it with its media, then add it to any patch from the add-node search or Edit > Saved Groups..., where you can also rename and delete it.	Щёлкните группу правой кнопкой и выберите «Сохранить группу...», чтобы сохранить её вместе с медиа; затем добавляйте её в любой патч через поиск узлов или Правка > Сохранённые группы..., где её можно переименовать и удалить.
+audio off	звук выключен
+Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Поместите узел Macro в группу и подключите его кабелем к настройке. Он станет регулятором на свёрнутом блоке, и группой можно играть, не раскрывая её.
+Collapse / Expand Group	Свернуть / развернуть группу
+Fold the selected group into one box, or open it again	Свернуть выбранную группу в один блок или снова открыть
  s ago	 с назад
 Add sound	Добавить звук
 Agent has not listened	Агент ещё не слушал

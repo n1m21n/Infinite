@@ -1,0 +1,90 @@
+infinite-patch 1
+# Shape Resonator: notes reshape a ball while it rings.
+# band Sound
+node 1 Notes Random Note Generator
+  id notes
+  pos 0 680
+  i scale minor pentatonic
+  i root D
+  i rangeLow 48
+  i rangeHigh 72
+  f rateBeats 2
+end
+node 2 Synths Analog
+  id pluck
+  pos 480 680
+  i wave1 square
+  f cutoff 3000
+  f attack 1
+  f decay 60
+  f sustain 0
+  f release 40
+  f volume 0.25
+end
+node 3 3D Sphere
+  id ball
+  pos 0 0
+  i detail 24
+end
+node 4 3D Transform
+  id squash
+  pos 460 0
+end
+node 5 AudioEffects Shape Resonator
+  id body
+  pos 1340 846
+  f decay 4
+  f damping 0.3
+  f modes 16
+  f mix 0.85
+  f tune 330
+  f sizePitch 1
+end
+node 6 Modulators Note to CV
+  id pitchcv
+  pos 0 1840
+  i rangeLow 48
+  i rangeHigh 72
+  f glideMs 350
+end
+node 7 3D Camera
+  id cam
+  pos 920 0
+  f distance 3.2
+  f elevation 38
+  f orbitPerBeat 0.05
+end
+node 8 3D Light
+  id sun
+  pos 1380 0
+end
+node 9 3D Render 3D
+  id view
+  pos 1840 0
+end
+node 10 Utility Output
+  id out
+  pos 2360 0
+end
+node 11 Utility Audio Out
+  id speakers
+  pos 1960 680
+end
+node 12 Compositing Comment
+  pos 1340 680
+  s text Each note stretches the ball: high notes make it tall and thin, low notes leave it round. The glide on Note to CV makes the shape move smoothly, and the ring glides with it.
+  f width 320
+  f height 130
+end
+note pluck 0 notes
+aud body 0 pluck
+note pitchcv 0 notes
+geo squash 0 ball
+geo body 1 squash
+mod squash scaleY pitchcv 0 0 1 0.5 0.6 2.4
+geo view 0 squash
+geo view camera cam
+geo view light_1 sun
+cable out 0 view
+aud out 1 body
+aud speakers 0 body
