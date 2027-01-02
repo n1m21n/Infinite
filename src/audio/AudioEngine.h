@@ -484,8 +484,16 @@ public:
    // What was actually played, the last seconds of it.
    const LiveTap& Live() const { return mLiveTap; }
    // One node's own output, kept whole, for the live screen to record a single layer.
-   const LiveTap& Solo() const { return mSoloTap; }
-   void SetSolo(const AudioNode* node) { mSoloNode.store(node, std::memory_order_relaxed); }
+   // One node's own output, for recording a single layer.
+   const LiveTap& Tapped() const { return mNodeTap; }
+   void SetTapped(const AudioNode* node) { mTappedNode.store(node, std::memory_order_relaxed); }
+   // The live screen's mute and solo: these nodes send silence on. Their own picture and recording stay.
+   static constexpr int kSilenced = 32;
+   void SetSilenced(const AudioNode* const* nodes, int count)
+   {
+      for (int i = 0; i < kSilenced; i++)
+         mSilenced[i].store(i < count ? nodes[i] : nullptr, std::memory_order_relaxed);
+   }
    CheckWindow ReadCheckWindow() const;
    float MasterOverPeak() const;
    float MasterOverPeakHold() const;
@@ -743,8 +751,9 @@ private:
    std::atomic<float> mBlockPeakCeil { 0.0f };
    void AccumulateCheckWindow(float peak, double sumSq, uint64_t samples, uint64_t nonFinite, uint64_t over);
    LiveTap mLiveTap;
-   LiveTap mSoloTap;
-   std::atomic<const AudioNode*> mSoloNode { nullptr };
+   LiveTap mNodeTap;
+   std::atomic<const AudioNode*> mTappedNode { nullptr };
+   std::atomic<const AudioNode*> mSilenced[kSilenced] {};
    std::atomic<uint32_t> mCheckResetReq { 0 }, mCheckResetAck { 0 };
    std::atomic<float> mCheckPeak { 0.0f };
    std::atomic<double> mCheckSumSq { 0.0 };

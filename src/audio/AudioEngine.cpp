@@ -1682,12 +1682,22 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       PartTap::Write(entry.partSlot, o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
                      NoteTap::gBlockBeat.load(std::memory_order_relaxed), NoteTap::gBeatsPerSample.load(std::memory_order_relaxed));
    }
-   if (entry.node == mSoloNode.load(std::memory_order_relaxed) && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
+   if (entry.node == mTappedNode.load(std::memory_order_relaxed) && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
    {
       const AudioBuffer& o = *outputPtrs[0];
-      mSoloTap.Write(o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
+      mNodeTap.Write(o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
                      NoteTap::gBlockBeat.load(std::memory_order_relaxed));
    }
+   if (mOfflineTaps == nullptr)
+      for (const std::atomic<const AudioNode*>& quiet : mSilenced)
+         if (quiet.load(std::memory_order_relaxed) == entry.node)
+         {
+            for (int o = 0; o < numOuts; o++)
+               if (outputPtrs[o] != nullptr)
+                  for (int ch = 0; ch < outputPtrs[o]->numChannels; ch++)
+                     std::fill(outputPtrs[o]->channels[ch], outputPtrs[o]->channels[ch] + numFrames, 0.0f);
+            break;
+         }
    if (mOfflineTaps != nullptr)
       for (OfflineTap& tap : *mOfflineTaps)
       {

@@ -27,6 +27,7 @@ namespace app::live
          bool on = false;
          Take what = Take::Both;
          bool solo = false;              // one layer's sound, not the master
+         uint64_t layer = 0;
          Platform::RecorderHandle* movie = nullptr;
          std::unique_ptr<AudioFileWriter> wave;
          std::string path, note;
@@ -113,7 +114,7 @@ namespace app::live
          if (sTake.what == Take::Picture)
             return;
          std::vector<float> l, r;
-         const uint64_t got = (sTake.solo ? AudioEngine::Instance().Solo() : AudioEngine::Instance().Live()).ReadFrom(sTake.cursor, l, r);
+         const uint64_t got = (sTake.solo ? AudioEngine::Instance().Tapped() : AudioEngine::Instance().Live()).ReadFrom(sTake.cursor, l, r);
          // Anything lost is written as silence, so the sound stays in step with the picture.
          const size_t lost = (size_t)(got - std::min(got, sTake.cursor));
          std::vector<float> both((lost + l.size()) * kChannels, 0.0f);
@@ -133,6 +134,8 @@ namespace app::live
          sTake.soundFrames += (uint64_t)frames;
       }
    }
+
+   uint64_t RecordingLayer() { return Recording() ? sTake.layer : 0; }
 
    bool StartTake(Take what, uint64_t layer)
    {
@@ -158,10 +161,11 @@ namespace app::live
          return false;
       sTake.what = what;
       sTake.solo = node != nullptr;
-      AudioEngine::Instance().SetSolo(node);
+      sTake.layer = node != nullptr ? layer : 0;
+      AudioEngine::Instance().SetTapped(node);
       sTake.soundFrames = 0;
       sTake.pictures = 0;
-      sTake.cursor = (sTake.solo ? AudioEngine::Instance().Solo() : AudioEngine::Instance().Live()).Written();
+      sTake.cursor = (sTake.solo ? AudioEngine::Instance().Tapped() : AudioEngine::Instance().Live()).Written();
       sTake.startedAt = ImGui::GetTime();
       if (what == Take::Sound)
       {
@@ -202,7 +206,7 @@ namespace app::live
          return;
       TakeSound();
       sTake.on = false;
-      AudioEngine::Instance().SetSolo(nullptr);
+      AudioEngine::Instance().SetTapped(nullptr);
       if (sTake.copy != 0)
       {
          glDeleteTextures(1, &sTake.copy);

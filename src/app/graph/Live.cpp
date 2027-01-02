@@ -63,6 +63,7 @@ namespace app::live
       bool sPaused = false, sTaken = false, sScreen = false;
       double sUsedAt = -1e9, sSawAt = -1e9;
       std::set<uint64_t> sHeld;
+      std::set<uint64_t> sMuted, sSoloed;
       bool sActing = false;                  // the person is making the change, so their holds do not apply
       Sensed sSensed;
 
@@ -536,7 +537,7 @@ namespace app::live
             std::string why;
             if (now.broken > 0)
                why = "the sound broke (NaN or infinity)";
-            else if (q.heardBefore && !q.allowSilence && t.IsPlaying() && now.frames > 0 && now.peak <= kQuiet)
+            else if (q.heardBefore && !q.allowSilence && sMuted.empty() && sSoloed.empty() && t.IsPlaying() && now.frames > 0 && now.peak <= kQuiet)
                why = "the sound went silent";
             std::string error;
             if (!why.empty())
@@ -782,6 +783,7 @@ namespace app::live
 
    void Tick()
    {
+      ApplySilence();
       const Transport& t = Transport::Instance();
       if (!sPaused && !sTaken && !sQueue.empty() &&
           (!t.IsPlaying() || t.Beats() + LeadBeats() >= sQueue.front().edit.target))
@@ -855,6 +857,23 @@ namespace app::live
       return false;
    }
 
+   bool Muted(uint64_t uid) { return sMuted.count(uid) > 0; }
+   bool Soloed(uint64_t uid) { return sSoloed.count(uid) > 0; }
+   void SetMuted(uint64_t uid, bool on)
+   {
+      if (on)
+         sMuted.insert(uid);
+      else
+         sMuted.erase(uid);
+   }
+   void SetSoloed(uint64_t uid, bool on)
+   {
+      if (on)
+         sSoloed.insert(uid);
+      else
+         sSoloed.erase(uid);
+   }
+
    bool ScreenShown() { return sScreen; }
    const Sensed& AgentSensed() { return sSensed; }
 
@@ -875,6 +894,43 @@ namespace app::live
             if (NoteCable* c = node->NoteInputSlot(slot); c != nullptr && c->IsConnected() && Reaches(from, c->GetSource(), depth + 1))
                return true;
          return false;
+      }
+
+      // Muted, or not part of any soloed layer's signal.
+      bool Silenced(const GraphNode& gn)
+      {
+         if (sMuted.count(gn.uid) > 0)
+            return true;
+         if (sSoloed.empty())
+            return false;
+         for (uint64_t uid : sSoloed)
+            if (const GraphNode* solo = FindNodeByUid(uid))
+               if (Reaches(gn.node.get(), solo->node.get()) || Reaches(solo->node.get(), gn.node.get()))
+                  return false;
+         return true;
+      }
+
+      // Tells the audio thread which nodes to keep quiet. Only instruments are cut by a solo: what feeds and what
+      // follows a soloed one keeps playing.
+      void ApplySilence()
+      {
+         if (!sScreen)
+            sMuted.clear(), sSoloed.clear();
+         static bool sWasQuiet = false;
+         const AudioNode* quiet[AudioEngine::kSilenced] = {};
+         int count = 0;
+         if (!sMuted.empty() || !sSoloed.empty())
+            for (const GraphNode& gn : gNodes)
+            {
+               auto* source = dynamic_cast<IAudioSource*>(gn.node.get());
+               const bool lane = Pinned(gn.uid) || (source != nullptr && Feeders(const_cast<GraphNode&>(gn)).empty());
+               if (source != nullptr && source->GetAudioNode() != nullptr && count < AudioEngine::kSilenced &&
+                   (sMuted.count(gn.uid) > 0 || (lane && Silenced(gn))))
+                  quiet[count++] = source->GetAudioNode();
+            }
+         if (count > 0 || sWasQuiet)
+            AudioEngine::Instance().SetSilenced(quiet, count);
+         sWasQuiet = count > 0;
       }
    }
 
@@ -1045,7 +1101,7 @@ namespace app::live
          Lane lane;
          lane.uid = owner->uid;
          lane.held = Held(owner->uid);
-         lane.muted = owner->node->bypassed;
+         lane.muted = Silenced(*owner);
          lane.name = PartName(*owner);
          for (const INode* node : touched)
             lane.changing = lane.changing || Reaches(node, owner->node.get()) || Reaches(owner->node.get(), node);

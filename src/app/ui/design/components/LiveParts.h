@@ -2,6 +2,9 @@
 // the beat marks, the code with its changed lines and the heard waveform. State and layout stay in LiveScreen.
 // Nothing blinks: a mark appears once and fades once.
 #pragma once
+#include "app/ui/design/GlyphDraw.h"
+#include "app/ui/design/components/ArrangeParts.h"
+#include "app/ui/design/components/Tip.h"
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -33,8 +36,8 @@ namespace LiveParts
    }
    inline void End() { ImGui::End(); }
 
-   inline bool Dismissed() { return ImGui::IsWindowFocused() && ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
-   inline bool ToggledCode() { return ImGui::IsWindowFocused() && ImGui::IsKeyPressed(ImGuiKey_H, false); }
+   inline bool Dismissed() { return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Escape, false); }
+   inline bool ToggledCode() { return ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_H, false); }
 
    inline ImU32 Ink(float alpha)
    {
@@ -95,23 +98,16 @@ namespace LiveParts
       }
    }
 
-   // A line of code inside `card`. A changed one has a wash and a bar at the side (the bar says so without colour);
-   // `fresh` runs 0 to 1 once after it lands, and a line still waiting is only faintly washed.
-   inline void Code(ImDrawList* dl, const UiLayout::Rect& card, float y, const std::string& text, bool changed, bool waiting, float fresh)
+   // A line of code inside `card`. A changed one is in full ink with a + before it (so it reads without colour),
+   // the lines around it dim. `fresh` runs 0 to 1 once after it lands.
+   inline void Code(ImDrawList* dl, const UiLayout::Rect& card, float y, const std::string& text, bool changed, bool diff, float fresh)
    {
       const float h = MonoLine();
       const float pad = tok::space_4;
-      if (changed)
-      {
-         ImVec4 accent = app::AccentEmphasisSelected();
-         accent.w = waiting ? tok::alpha_fill_rest : tok::alpha_fill_on + (1.0f - fresh) * tok::alpha_fill_on;
-         dl->AddRectFilled(ImVec2(card.x + tok::space_2, y), ImVec2(card.Right() - tok::space_2, y + h), ImGui::GetColorU32(accent), tok::radius_control);
-         accent.w = 1.0f;
-         dl->AddRectFilled(ImVec2(card.x + tok::space_2, y), ImVec2(card.x + tok::space_2 + tok::space_0_5, y + h), ImGui::GetColorU32(accent));
-      }
+      const std::string line = diff ? (changed ? "+ " : "  ") + text : text;
       ImGui::PushFont(app::TerminalMonoFont(), 0.0f);
       dl->PushClipRect(ImVec2(card.x + pad, y), ImVec2(card.Right() - pad, y + h), true);
-      dl->AddText(ImVec2(card.x + pad, y), Ink(changed ? 1.0f : tok::alpha_head), text.c_str());
+      dl->AddText(ImVec2(card.x + pad, y), Ink(changed ? tok::alpha_head + (1.0f - tok::alpha_head) * fresh : tok::alpha_head), line.c_str());
       dl->PopClipRect();
       ImGui::PopFont();
    }
@@ -147,21 +143,85 @@ namespace LiveParts
    }
    inline void Clip(ImDrawList* dl, const UiLayout::Rect& r) { dl->PushClipRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), true); }
    inline void Unclip(ImDrawList* dl) { dl->PopClipRect(); }
-   inline void Chip(ImDrawList* dl, ImVec2 at, ImU32 hue, float line)
-   {
-      dl->AddRectFilled(ImVec2(at.x, at.y + tok::space_0_5), ImVec2(at.x + tok::space_2, at.y + line - tok::space_0_5), hue, tok::radius_control);
-   }
-   // A small filled tag, so "about to change" is found without relying on the layer's colour.
+   // A word in the accent colour, so "changing" is found without relying on anything but its wording.
    inline void Flag(ImDrawList* dl, ImVec2 at, const char* text)
    {
-      const ImVec2 size = ImGui::CalcTextSize(text);
-      ImVec4 accent = app::AccentEmphasisSelected();
-      accent.w = tok::alpha_fill_on;
-      dl->AddRectFilled(at, ImVec2(at.x + size.x + tok::space_2, at.y + size.y), ImGui::GetColorU32(accent), tok::radius_control);
-      dl->AddText(ImVec2(at.x + tok::space_1, at.y), Ink(1.0f), text);
+      dl->AddText(at, ImGui::GetColorU32(app::AccentEmphasisSelected()), text);
    }
-   // The record light: steady, and beside the word, so it does not rest on colour or blink.
-   inline void RecordDot(ImDrawList* dl, ImVec2 centre) { dl->AddCircleFilled(centre, tok::space_1, tok::U32(tok::record)); }
+
+   // A clickable area over something already drawn, with a hand cursor and a plain outline on hover.
+   inline bool Hit(ImDrawList* dl, const char* id, const UiLayout::Rect& r)
+   {
+      if (r.w <= 0.0f || r.h <= 0.0f)
+         return false;
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
+      {
+         ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+         dl->AddRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Surface::Ink(Surface::Tone::Hover), tok::radius_control);
+      }
+      ImGui::SetCursorScreenPos(back);
+      return clicked;
+   }
+
+   // A popup: a card whose rows scroll when they do not fit. Pair with PanelEnd(). Returns the width for rows.
+   inline float PanelBegin(const UiLayout::Rect& r)
+   {
+      Card(ImGui::GetWindowDrawList(), r);
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      ImGui::BeginChild("##livepopup", ImVec2(r.w, r.h), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
+      ImGui::Indent(tok::space_3);
+      ImGui::SetCursorPosY(tok::space_3);
+      return r.w - tok::space_3 - tok::space_3;
+   }
+   // Returns the height the rows needed.
+   inline float PanelEnd()
+   {
+      const float used = ImGui::GetCursorPosY() + tok::space_2;
+      ImGui::EndChild();
+      return used;
+   }
+   // A square icon button, its name on hover. `on` fills it with `onCol`.
+   inline bool Icon(const char* id, const UiLayout::Rect& r, const char* g, const char* tip, bool on = false, ImU32 onCol = 0)
+   {
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      const bool hover = ImGui::IsItemHovered() || ImGui::IsItemFocused();
+      const ImVec2 q(r.Right(), r.Bottom());
+      if (on)
+         dl->AddRectFilled(ImVec2(r.x, r.y), q, onCol != 0 ? onCol : ImGui::GetColorU32(app::AccentEmphasisSelected()), tok::radius_control);
+      else
+         dl->AddRectFilled(ImVec2(r.x, r.y), q, Surface::Ink(hover ? Surface::Tone::Hover : Surface::Tone::Rest), tok::radius_control);
+      glyph::Draw(dl, ImVec2(r.CenterX(), r.CenterY()), tok::icon_md, Ink(on || hover ? 1.0f : tok::alpha_head), g);
+      if (hover)
+         Tip::Show("%s", tip);
+      ImGui::SetCursorScreenPos(back);
+      return clicked;
+   }
+
+   // The desk's lettered key (M, S), drawn as the timeline's.
+   inline bool Letter(const char* id, const UiLayout::Rect& r, const char* letter, const char* tip, bool on, ImU32 onCol)
+   {
+      const ImVec2 back = ImGui::GetCursorScreenPos();
+      ImGui::SetCursorScreenPos(ImVec2(r.x, r.y));
+      const bool clicked = ImGui::InvisibleButton(id, ImVec2(r.w, r.h));
+      const bool hover = ImGui::IsItemHovered() || ImGui::IsItemFocused();
+      ArrangeParts::MixToggle(ImGui::GetWindowDrawList(), ImVec2(r.x, r.y), r.h, letter, on, hover ? 1.0f : 0.0f, ImGui::ColorConvertU32ToFloat4(onCol));
+      if (hover)
+         Tip::Show("%s", tip);
+      ImGui::SetCursorScreenPos(back);
+      return clicked;
+   }
+
+   // A silenced layer's colour: still there, no longer loud.
+   inline ImU32 Faded(ImU32 c) { return (c & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, (int)(255.0f * tok::alpha_head * 0.5f)); }
+
+   inline bool Typing() { return ImGui::GetIO().WantTextInput; }
+
    inline void Rule(ImDrawList* dl, const UiLayout::Rect& r)
    {
       dl->AddLine(ImVec2(r.x, r.y), ImVec2(r.Right(), r.y), Surface::Ink(Surface::Tone::Hover), tok::border_hairline);
@@ -218,13 +278,5 @@ namespace LiveParts
    {
       const float x = r.x + at * r.w;
       dl->AddLine(ImVec2(x, r.y), ImVec2(x, r.Bottom()), Ink(alpha), strong ? tok::space_0_5 : tok::border_hairline);
-   }
-   inline void Landing(ImDrawList* dl, const UiLayout::Rect& r, float at)
-   {
-      ImVec4 accent = app::AccentEmphasisSelected();
-      accent.w = tok::alpha_fill_rest;
-      dl->AddRectFilled(ImVec2(r.x + at * r.w, r.y), ImVec2(r.Right(), r.Bottom()), ImGui::GetColorU32(accent));
-      accent.w = 1.0f;
-      dl->AddLine(ImVec2(r.x + at * r.w, r.y), ImVec2(r.x + at * r.w, r.Bottom()), ImGui::GetColorU32(accent), tok::space_0_5);
    }
 }
