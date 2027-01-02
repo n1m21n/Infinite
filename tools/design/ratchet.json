@@ -1,17 +1,7 @@
 {
  "colours": {},
  "widgets": {
-  "src/app/AppShared.h": 1,
-  "src/app/bodies/AudioNodeBodies.cpp": 3,
-  "src/app/bodies/PreviewBodies.cpp": 1,
-  "src/app/frame/StageNodeBodies.cpp": 1,
-  "src/app/frame/StagePopupsB.cpp": 6,
-  "src/app/frame/StageSidePanels.cpp": 2,
-  "src/app/panels/ArrangePanel.cpp": 8,
-  "src/app/panels/ArrangeRender.cpp": 4,
-  "src/app/panels/ChatPanel.cpp": 4,
-  "src/app/panels/PerfPanel.cpp": 4,
-  "src/app/panels/View2DText.cpp": 4
+  "src/app/panels/ArrangePanel.cpp": 1
  },
  "sizes": {
   "src/app/bodies/AudioBodyKit.cpp": 1,
@@ -138,23 +128,11 @@
   "ctl_separators": {},
   "ctl_sliders": {},
   "ctl_style_colours": {
-   "src/app/AppShared.h": 1,
-   "src/app/bodies/AudioNodeBodies.cpp": 3,
-   "src/app/bodies/PreviewBodies.cpp": 5,
-   "src/app/frame/StageNodeBodies.cpp": 6,
-   "src/app/frame/StagePopupsB.cpp": 4,
-   "src/app/frame/StageSidePanels.cpp": 2,
-   "src/app/panels/ArrangePanel.cpp": 7,
-   "src/app/panels/ArrangeRender.cpp": 2,
-   "src/app/panels/ChatPanel.cpp": 1,
-   "src/app/panels/PerfPanel.cpp": 4,
-   "src/app/panels/View2DText.cpp": 4
+   "src/app/bodies/PreviewBodies.cpp": 4,
+   "src/app/frame/StageNodeBodies.cpp": 6
   },
   "ctl_style_vars": {
-   "src/app/frame/StageNodeBodies.cpp": 7,
-   "src/app/frame/StagePopupsB.cpp": 2,
-   "src/app/panels/ArrangeRender.cpp": 2,
-   "src/app/panels/ChatPanel.cpp": 3
+   "src/app/frame/StageNodeBodies.cpp": 6
   },
   "ctl_tables_lists": {},
   "ctl_tabs": {},

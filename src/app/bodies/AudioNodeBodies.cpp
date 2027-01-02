@@ -163,9 +163,9 @@ namespace app
                ModSlider(label, &m.value, m.minValue, m.maxValue, "%.3f", cellW - unmapBtnW - tok::space_1, /*audioStyle=*/true);
                Ui::SameRow(Ui::Space::S0_5);
                ImGui::PushID(i + 40000);
-               ImGui::PushStyleColor(ImGuiCol_Button, tok::RoleV4(tok::col::ink_black, 0.0f));
-               ImGui::PushStyleColor(ImGuiCol_ButtonHovered, tok::RoleV4(tok::col::state_err_hover));
-               ImGui::PushStyleColor(ImGuiCol_ButtonActive, tok::RoleV4(tok::col::state_err_dark_muted));
+               Ui::PushButtonTones(tok::RoleV4(tok::col::ink_black, 0.0f),
+                                   tok::RoleV4(tok::col::state_err_hover),
+                                   tok::RoleV4(tok::col::state_err_dark_muted));
                if (ActionButton::Draw("x"))
                {
                   PushUndoCheckpoint();

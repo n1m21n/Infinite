@@ -3638,8 +3638,8 @@ void EndAudioSection();
          if (h.modulated)
          {
             bool shown = *value;
-            ImGui::PushStyleColor(ImGuiCol_CheckMark, IsThemeLight() ? tok::BaseV4(tok::col::state_warn)
-                                                                     : tok::BaseV4(tok::col::role_modulation));
+            Ui::PushCheckMarkTone(IsThemeLight() ? tok::BaseV4(tok::col::state_warn)
+                                                 : tok::BaseV4(tok::col::role_modulation));
             Ui::BeginDisabled();
             NodeCheckbox(label, &shown, true);
             Ui::EndDisabled();
