@@ -1049,6 +1049,9 @@ namespace app
          const nlohmann::json broken = { { "errors", { { { "code", "W_NONFINITE" } }, { { "code", "E_SKETCH_COMPILE" }, { "message", "line 1" } }, { { "code", "E_TIMEOUT" } } } } };
          check(codes(broken, "x", true) == "W_NONFINITE E_SKETCH_COMPILE ", "broken values and code errors; a timeout is not the patch's fault");
          check(codes(nlohmann::json(), "x", true).empty(), "no result is no finding");
+         const nlohmann::json unfed = { { "errors", { { { "code", "E_NO_AUDIO" } }, { { "code", "W_OUTPUT_EMPTY" } } } } };
+         check(codes(unfed, "x", true) == "E_NO_AUDIO " && codes(unfed, "x", false) == "W_OUTPUT_EMPTY " && codes(unfed, "unplug it", false).empty(),
+               "a sink with nothing plugged in is read");
       }
 
       std::printf("CHATTEST %s\n", ok ? "PASS" : "FAIL");

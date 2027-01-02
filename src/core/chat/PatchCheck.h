@@ -11,7 +11,7 @@ namespace chat
 {
    struct CheckProblem
    {
-      std::string code;  // W_SILENT, W_CLIPPING, W_NONFINITE, W_BLACK_FRAME, W_UNCONNECTED, E_*COMPILE*
+      std::string code;  // W_SILENT, W_CLIPPING, W_NONFINITE, W_BLACK_FRAME, W_UNCONNECTED, E_NO_AUDIO, W_OUTPUT_EMPTY, E_*COMPILE*
       std::string text;  // plain words, shown to the user and sent to the agent
    };
 
