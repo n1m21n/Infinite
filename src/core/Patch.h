@@ -142,7 +142,8 @@ namespace Patch
    // nodes that fixed a behaviour keep the old one, so a patch saved before the fix sounds as it did.
    // Rev 2: a missing key is the node's default, the documented rule for hand-written patches.
    // Rev 4: audio effects whose sound was fixed (AudioEffectNode::oldSound).
-   constexpr int kRevision = 4;
+   // Rev 5: synth amp envelopes round their corners; older files keep them hard ("snap").
+   constexpr int kRevision = 5;
 
    struct NodeRecord
    {

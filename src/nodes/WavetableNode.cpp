@@ -41,6 +41,7 @@ void WavetableNode::CookIfNeeded(int frameId)
    params.pitchBend = pitchBend;
    params.fmDepth = fmDepth;
    params.fmMode = fmMode;
+   params.snap = snap;
 
    mAudioNode->PushParams(params);
 }
@@ -116,6 +117,7 @@ void WavetableNode::VisitParams(ParamVisitor& v)
    v.Float("pitchBend", pitchBend);
    v.Float("fmDepth", fmDepth);
    v.Int("fmMode", fmMode);
+   v.Bool("snap", snap);
 
    // Per-engine names are prefixed rather than indexed generically so a saved
    // patch stays readable and a future third engine can't silently renumber

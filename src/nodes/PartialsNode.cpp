@@ -121,6 +121,7 @@ namespace
       float amp[kMaxPartials] = {};
       float dAmp[kMaxPartials] = {};
       Envelope env;
+      float last = 0.0f; // the last sample out, for the cut fade
    };
 }
 
@@ -172,14 +173,17 @@ public:
       mMailbox.PrepareToPlay(mSampleRate);
       for (auto& v : mVoices)
          v.env.SetSampleRate(mSampleRate);
+      mSteal.SetSampleRate(mSampleRate);
       Reset();
    }
 
    void Reset() override
    {
+      mSteal.Reset();
       for (auto& v : mVoices)
       {
          v.active = false;
+         v.last = 0.0f;
          v.env.NoteOff();
          v.env.ResetLevel();
       }
@@ -284,7 +288,8 @@ public:
                if (b)
                   res += (ResidualAt(*b, v.u) - res) * morph;
                s += res * noise;
-               y += s * v.env.Process() * v.velocity;
+               v.last = s * v.env.Process() * v.velocity;
+               y += v.last;
 
                v.u += du;
                if (v.u >= 1.0f)
@@ -306,6 +311,7 @@ public:
             }
          }
 
+         y += mSteal.Next();
          y *= volume;
          if (!std::isfinite(y))
             y = 0.0f;
@@ -440,7 +446,10 @@ private:
       PartialsVoice& v = mVoices[slot];
       // Every note starts the sample from the top, from silence: a
       // resynthesised attack is the sample's own, so it is never smeared
-      // into whatever the voice was playing.
+      // into whatever the voice was playing. What it was playing fades out.
+      if (v.active)
+         mSteal.Take(v.last);
+      v.last = 0.0f;
       v.active = true;
       v.ended = false;
       v.note = e.note;
@@ -466,6 +475,7 @@ private:
    uint64_t mNextAge = 1;
    SampleSlotT<PartialsModel> mSlots[2];
 
+   DspMath::StealFade mSteal;
    ParamMailbox mMailbox;
    NoteEventQueue* mNoteInbox = nullptr;
    int mNoteCursor = -1;

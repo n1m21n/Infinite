@@ -225,6 +225,8 @@ public:
    virtual void BeforeLoadRev3() {}
    // The same for rev 4 files.
    virtual void BeforeLoadRev4() {}
+   // The same for rev 5 files.
+   virtual void BeforeLoadRev5() {}
 
    // Address of the pointer field backing geometry input `slot`, or nullptr if
    // this node has no geometry input there. Lets connect/disconnect/rebuild be

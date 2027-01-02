@@ -103,6 +103,8 @@ public:
    int algorithm = 0;
    float feedback = 0.0f; // 0..1, operator 4 into itself
    float volume = 0.7f;
+   bool snap = false; // operator envelopes keep their hard corners
+   void BeforeLoadRev5() override { snap = true; }
    Operator ops[FMDsp::kNumOps];
 
    NoteCable noteInput;

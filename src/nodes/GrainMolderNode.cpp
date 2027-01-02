@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "audio/DspMath.h"
 #include "audio/AudioBuffer.h"
 #include "audio/AudioFileWriter.h"
 #include "audio/AudioNode.h"
@@ -87,12 +88,20 @@ public:
       mVoiceId.assign(kMaxVoices, 0);
       mVoiceDir.assign(kMaxVoices, 1);
       mVoiceBend.assign(kMaxVoices, 0.0f);
+      mVoiceLastL.assign(kMaxVoices, 0.0f);
+      mVoiceLastR.assign(kMaxVoices, 0.0f);
    }
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
    {
       mSampleRate = sampleRate;
       mVoices.SetSampleRate(sampleRate);
+      mStealL.SetSampleRate(sampleRate);
+      mStealR.SetSampleRate(sampleRate);
+      mStealL.Reset();
+      mStealR.Reset();
+      for (int v = 0; v < mVoices.NumVoices(); v++)
+         mVoiceLastL[v] = mVoiceLastR[v] = 0.0f;
       mVoices.SetADSR(2.0f, 0.0f, 1.0f, 15.0f);
       mSelfEnv.SetSampleRate(sampleRate);
       mSelfEnv.SetADSR(2.0f, 0.0f, 1.0f, 15.0f);
@@ -269,7 +278,7 @@ public:
             evtIdx++;
          }
 
-         float sampleL = 0.0f, sampleR = 0.0f;
+         float sampleL = mStealL.Next(), sampleR = mStealR.Next();
 
          for (int v = 0; v < mVoices.NumVoices(); v++)
          {
@@ -288,6 +297,8 @@ public:
 
             sampleL += sL;
             sampleR += sR;
+            mVoiceLastL[v] = sL;
+            mVoiceLastR[v] = sR;
 
             if (AdvanceVoicePosition(mVoicePos[v], mVoiceDir[v], loop, pingpong, rate, 1.0f, startPos, endPos))
                mVoices.NoteOff(mVoiceId[v]);
@@ -386,6 +397,9 @@ private:
       const float endFrac = std::max(startFrac + 0.001f, mEnd.load(std::memory_order_relaxed));
 
       const int idx = mVoices.NoteOn(note, velocity, voiceId);
+      mStealL.Take(mVoiceLastL[idx]);
+      mStealR.Take(mVoiceLastR[idx]);
+      mVoiceLastL[idx] = mVoiceLastR[idx] = 0.0f;
       const int baseDir = reverseOn ? -1 : 1;
       mVoiceDir[idx] = baseDir;
 
@@ -453,6 +467,8 @@ private:
    std::vector<int> mVoiceId;
    std::vector<int> mVoiceDir;
    std::vector<float> mVoiceBend;
+   std::vector<float> mVoiceLastL, mVoiceLastR; // last output of each voice, for the steal fade
+   DspMath::StealFade mStealL, mStealR;
    int mLastTriggeredVoice = -1;
 
    Envelope mSelfEnv;

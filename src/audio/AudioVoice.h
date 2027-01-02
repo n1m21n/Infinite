@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -13,7 +14,22 @@
 class Envelope
 {
 public:
-   void SetSampleRate(double sr) { mSampleRate = sr > 0.0 ? sr : 44100.0; }
+   void SetSampleRate(double sr)
+   {
+      mSampleRate = sr > 0.0 ? sr : 44100.0;
+      mSoftCoef = 1.0f - (float)std::exp(-1.0 / (kSoftSec * mSampleRate));
+   }
+
+   // Rounds the corners of the straight segments (a short one-pole on the
+   // output), so a 0 ms attack or release and the turn into the decay do not
+   // click. Off by default: an amp envelope turns it on unless its node's
+   // "snap" is set.
+   void SetSoft(bool soft)
+   {
+      if (soft && !mSoft)
+         mOut = mLevel;
+      mSoft = soft;
+   }
 
    void SetADSR(float attackMs, float decayMs, float sustainLevel, float releaseMs)
    {
@@ -36,6 +52,7 @@ public:
    void ResetLevel()
    {
       mLevel = 0.0f;
+      mOut = 0.0f;
    }
 
    void NoteOff()
@@ -86,10 +103,15 @@ public:
             }
             break;
       }
-      return mLevel;
+      if (!mSoft)
+         return mLevel;
+      mOut += (mLevel - mOut) * mSoftCoef;
+      if (mStage == Stage::Idle && mOut < 1.0e-4f)
+         mOut = 0.0f;
+      return mOut;
    }
 
-   bool IsActive() const { return mStage != Stage::Idle; }
+   bool IsActive() const { return mStage != Stage::Idle || (mSoft && mOut > 0.0f); }
    float Level() const { return mLevel; }
 
 private:
@@ -110,7 +132,12 @@ private:
       return samples > 0.0f ? span / samples : span;
    }
 
+   static constexpr double kSoftSec = 0.0015;
+
    double mSampleRate = 44100.0;
+   bool mSoft = false;
+   float mSoftCoef = 1.0f;
+   float mOut = 0.0f; // the rounded level, while mSoft
    Stage mStage = Stage::Idle;
    float mLevel = 0.0f;
    float mAttackInc = 1.0f;

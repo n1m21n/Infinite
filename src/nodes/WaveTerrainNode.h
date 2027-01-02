@@ -101,6 +101,9 @@ public:
    float ampSustain = 0.75f;   // 0..1
    float ampRelease = 200.0f;  // ms
 
+   bool snap = false;          // amp envelope keeps its hard corners
+   void BeforeLoadRev5() override { snap = true; }
+
    // Filter & Envelope
    int filterType = 1;         // SynthModes::FilterType (Off, LP/HP 12/24/36, BP12/24, notch12/24)
    float cutoff = 10000.0f;    // Hz

@@ -204,6 +204,7 @@ public:
       mAmpAdsr[1].store(n.ampDecay, std::memory_order_relaxed);
       mAmpAdsr[2].store(n.ampSustain, std::memory_order_relaxed);
       mAmpAdsr[3].store(n.ampRelease, std::memory_order_relaxed);
+      mSnap.store(n.snap ? 1 : 0, std::memory_order_relaxed);
 
       mFilterAdsr[0].store(n.filterAttack, std::memory_order_relaxed);
       mFilterAdsr[1].store(n.filterDecay, std::memory_order_relaxed);
@@ -297,8 +298,11 @@ public:
                v.note = event.note;
                v.voiceId = event.voiceId;
                v.velocity = event.velocity;
+               if (wasInactive)
+                  v.velGain.Snap(v.velocity);
                v.age = ++mAgeCounter;
                v.amp.SetADSR(ampA, ampD, ampS, ampR);
+               v.amp.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
                v.amp.NoteOn();
                v.filt.SetADSR(fltA, fltD, fltS, fltR);
                v.filt.NoteOn();
@@ -384,6 +388,7 @@ public:
                if (!v.active)
                   continue;
 
+               v.amp.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
                const float ampEnv = v.amp.Process();
                const float filtEnv = v.filt.Process();
 
@@ -414,7 +419,7 @@ public:
                float vOutL = 0.0f, vOutR = 0.0f;
                RenderVoice(v, bank, voiceHz, unison, position, detune, stereoWidth, filterType, cutoff, resonance, filtEnv, filterAmount, vOutL, vOutR);
 
-               const float gain = ampEnv * v.velocity;
+               const float gain = ampEnv * v.velGain.Next(v.velocity);
                frameSumL += vOutL * gain;
                frameSumR += vOutR * gain;
             }
@@ -471,6 +476,7 @@ private:
       double phase[kMaxUnison] = {};
       Envelope amp;
       Envelope filt;
+      DspMath::VelGlide velGain;
       DspMath::TptSvf filter[2][SynthModes::kMaxFilterStages];
       DspMath::CombFilter comb[2];
 
@@ -487,6 +493,7 @@ private:
          for (int u = 0; u < kMaxUnison; u++)
             phase[u] = 0.0;
          amp.SetSampleRate(sampleRate);
+         velGain.SetSampleRate(sampleRate);
          filt.SetSampleRate(sampleRate);
          for (int c = 0; c < 2; c++)
          {
@@ -606,6 +613,7 @@ private:
    std::atomic<int> mFilterType{1};
    std::atomic<float> mFilterAmount{0.0f};
 
+   std::atomic<int> mSnap{ 0 };
    std::atomic<float> mAmpAdsr[4]{5.0f, 250.0f, 0.75f, 200.0f};
    std::atomic<float> mFilterAdsr[4]{5.0f, 300.0f, 0.4f, 250.0f};
 
@@ -889,6 +897,7 @@ void WaveTerrainNode::VisitParams(ParamVisitor& v)
    v.Float("ampDecay", ampDecay);
    v.Float("ampSustain", ampSustain);
    v.Float("ampRelease", ampRelease);
+   v.Bool("snap", snap);
 
    v.Int("filterType", filterType);
    v.Float("cutoff", cutoff);

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <vector>
 
+#include "audio/DspMath.h"
 #include "audio/AudioBuffer.h"
 #include "audio/AudioNode.h"
 #include "platform/AppPaths.h"
@@ -136,6 +137,8 @@ public:
       mVoiceId.assign(kMaxVoices, 0);
       mVoiceDir.assign(kMaxVoices, 1);
       mVoiceBend.assign(kMaxVoices, 0.0f);
+      mVoiceLastL.assign(kMaxVoices, 0.0f);
+      mVoiceLastR.assign(kMaxVoices, 0.0f);
    }
 
    void PrepareToPlay(double sampleRate, int /*maxBlockSize*/) override
@@ -153,6 +156,12 @@ public:
       // No envelope shaping to speak of - fast fixed attack/release just
       // enough to avoid a click on trigger/steal, not a musical parameter.
       mVoices.SetSampleRate(sampleRate);
+      mStealL.SetSampleRate(sampleRate);
+      mStealR.SetSampleRate(sampleRate);
+      mStealL.Reset();
+      mStealR.Reset();
+      for (int v = 0; v < mVoices.NumVoices(); v++)
+         mVoiceLastL[v] = mVoiceLastR[v] = 0.0f;
       mVoices.SetADSR(2.0f, 0.0f, 1.0f, 15.0f);
       mSelfEnv.SetSampleRate(sampleRate);
       mSelfEnv.SetADSR(2.0f, 0.0f, 1.0f, 15.0f);
@@ -405,7 +414,7 @@ public:
          const float fadeInMs = mMailbox.SmoothedValue(kFadeInParam);
          const float fadeOutMs = mMailbox.SmoothedValue(kFadeOutParam);
 
-         float sampleL = 0.0f, sampleR = 0.0f;
+         float sampleL = mStealL.Next(), sampleR = mStealR.Next();
 
          for (int v = 0; v < mVoices.NumVoices(); v++)
          {
@@ -428,6 +437,7 @@ public:
                               FadeGain(mVoicePos[v], startPos, endPos, (float)mVoiceDir[v] * speedSign,
                                        fadeInMs, fadeOutMs, rate, mSampleRate);
             const float s = raw * env * mVoices.VelocityAt(v);
+            mVoiceLastL[v] = mVoiceLastR[v] = s;
 
             sampleL += s;
             sampleR += s; // mono-summed voice, panned centre - no per-voice pan control in this minimal node
@@ -550,6 +560,9 @@ private:
       const float endFrac = std::max(startFrac + 0.001f, mEnd.load(std::memory_order_relaxed));
 
       const int idx = mVoices.NoteOn(note, velocity, voiceId);
+      mStealL.Take(mVoiceLastL[idx]);
+      mStealR.Take(mVoiceLastR[idx]);
+      mVoiceLastL[idx] = mVoiceLastR[idx] = 0.0f;
       const int baseDir = reverseOn ? -1 : 1;
       mVoiceDir[idx] = baseDir;
       const float initialDirSign = (float)baseDir * (speed < 0.0f ? -1.0f : 1.0f);
@@ -633,6 +646,8 @@ private:
    std::vector<int> mVoiceId;
    std::vector<int> mVoiceDir; // +1 forward, -1 backward; ping-pong flips this at each edge
    std::vector<float> mVoiceBend; // live bendSemitones from the note chain (Pitch Bend), updated in place on bendUpdate
+   std::vector<float> mVoiceLastL, mVoiceLastR; // last output of each voice, for the steal fade
+   DspMath::StealFade mStealL, mStealR;
    int mLastTriggeredVoice = -1;
 
    // The self lane's dedicated voice state - see SelfOwner's declaration

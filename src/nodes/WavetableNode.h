@@ -109,6 +109,7 @@ struct WavetableSynthParams
    float pitchBend = 0.0f;
    float fmDepth = 0.0f;
    int fmMode = 0; // 0: Phase Modulation, 1: Linear Through-Zero FM
+   bool snap = false; // amp envelopes keep their hard corners
 };
 
 class WavetableNode : public INode, public IAudioSource, public VoiceMod::IVoiceModTarget
@@ -188,6 +189,9 @@ public:
    float pitchBend = 0.0f;   // -2..2 semitones
    float fmDepth = 0.0f;     // audio-rate FM / PM modulation depth
    int fmMode = 0;           // 0 = Phase Modulation, 1 = Linear Through-Zero FM
+   bool snap = false;        // amp envelopes keep their hard corners
+
+   void BeforeLoadRev5() override { snap = true; }
 
    NoteCable noteInput;
    AudioCable fmInput;

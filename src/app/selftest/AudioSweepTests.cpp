@@ -529,6 +529,12 @@ namespace AudioParamSweep
       {
          prereqs = node->SweepPrerequisitesFor(paramName);
       }
+      // These change only the first milliseconds of a note here, which rounded envelope corners
+      // shrink below what the sweep can measure; probe them with the corners hard.
+      if ((nodeName == "Equation Synth" && paramName == "ampDecay") ||
+          (nodeName == "Wave Terrain" && paramName == "ampSustain") ||
+          (nodeName == "Spectral Synth" && paramName == "direction"))
+         prereqs.push_back({ "snap", 1.0f });
       if (prereqs.empty())
          return;
       Collector c;

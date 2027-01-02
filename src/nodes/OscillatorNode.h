@@ -67,6 +67,9 @@ public:
    float pitchBend = 0.0f;   // -2..2 semitones global pitch bend
    float fmDepth = 0.0f;     // audio-rate FM / PM depth
    int fmMode = 0;           // 0 = Phase Modulation, 1 = Linear Through-Zero FM
+   bool snap = false;        // amp envelope keeps its hard corners
+
+   void BeforeLoadRev5() override { snap = true; }
 
    NoteCable noteInput;
    AudioCable fmInput;

@@ -624,7 +624,7 @@ namespace app
       ImGui::PushID("amp");
       DrawEnvelopePanel("amp envelope  -  drag the handles", "##analogAmpEnv", &n->attack,
                         &n->decay, &n->sustain, &n->release, nullptr, 0.0f, 0.0f, nullptr,
-                        tok::Role(tok::col::accent_alt, tok::audio_node_envelope_alpha));
+                        tok::Role(tok::col::accent_alt, tok::audio_node_envelope_alpha), nullptr, &n->snap);
       ImGui::PopID();
 
       Ui::Spacer(Ui::Space::S0_5);

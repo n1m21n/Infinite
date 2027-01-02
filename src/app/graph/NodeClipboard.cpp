@@ -141,6 +141,8 @@ NodePasteResult NodeClipboardPaste(const std::string& text, const ImVec2& at)
       spawned->node->bypassed = rec.bypassed;
       spawned->showMiniViewport = rec.showMiniViewport;
       spawned->showAdvancedParams = rec.showAdvancedParams;
+      if (Patch::SavedBefore(data, rec, 5))
+         spawned->node->BeforeLoadRev5();
       if (Patch::SavedBefore(data, rec, 4))
          spawned->node->BeforeLoadRev4();
       if (Patch::SavedBefore(data, rec, 3))

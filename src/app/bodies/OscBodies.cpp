@@ -1290,11 +1290,18 @@ namespace app
    void DrawEnvelopePanel(const char* title, const char* curveId, float* attackMs, float* decayMs,
                           float* sustain, float* releaseMs, float* amount, float amountLo,
                           float amountHi, const char* amountFmt, ImU32 color,
-                          const ::ModShapes::Ahdsr* shape)
+                          const ::ModShapes::Ahdsr* shape, bool* snap)
    {
       BeginAudioSection(title);
       DrawEnvelopeFields(curveId, attackMs, decayMs, sustain, releaseMs, amount, amountLo, amountHi,
                          amountFmt, color, shape);
+      // "snap" keeps the hard corners (they can click).
+      if (snap != nullptr)
+      {
+         AudioKnobRow row(tok::osc_oscillator_body_audio_knob_row_layout, ImGui::GetFrameHeight());
+         row.Checkbox("snap", snap);
+         row.End();
+      }
       EndAudioSection();
    }
 
@@ -1525,6 +1532,12 @@ namespace app
                           "fm depth", &n->fmDepth, params::Wavetable::fm_depth_lo, params::Wavetable::fm_depth_hi, "%.2f");
          row.End();
       }
+      // "snap" keeps both amp envelopes' hard corners (they can click).
+      {
+         AudioKnobRow row(tok::osc_oscillator_body_audio_knob_row_layout, ImGui::GetFrameHeight());
+         row.Checkbox("snap##wtSnap", &n->snap);
+         row.End();
+      }
       EndAudioSection();
 
       EndAudioBody();
@@ -1737,7 +1750,7 @@ namespace app
       ImGui::PushID("amp");
       DrawEnvelopePanel("amp envelope  -  drag the handles", "##oscAmpEnv", &eng.ampAttack,
                         &eng.ampDecay, &eng.ampSustain, &eng.ampRelease, nullptr, 0.0f, 0.0f, nullptr,
-                        tok::Role(tok::col::accent_alt, tok::osc_envelope_alpha_lg));
+                        tok::Role(tok::col::accent_alt, tok::osc_envelope_alpha_lg), nullptr, &n->snap);
       ImGui::PopID();
 
       Ui::Spacer(Ui::Space::S1_5);
@@ -2012,6 +2025,15 @@ namespace app
          EndAudioSection();
          ImGui::PopID();
       }
+
+      // "snap" keeps the operator envelopes' hard corners (they can click).
+      BeginAudioSection("envelopes");
+      {
+         AudioKnobRow row(tok::osc_oscillator_body_audio_knob_row_layout, ImGui::GetFrameHeight());
+         row.Checkbox("snap##fmSnap", &n->snap);
+         row.End();
+      }
+      EndAudioSection();
 
       EndAudioBody();
    }
@@ -2732,7 +2754,7 @@ namespace app
       ImGui::PushID("amp");
       DrawEnvelopePanel("amp envelope", "##wtAmpEnv", &n->ampAttack,
                         &n->ampDecay, &n->ampSustain, &n->ampRelease, nullptr, 0.0f, 0.0f, nullptr,
-                        tok::Role(tok::col::accent_alt_vivid_warm_lo, tok::osc_envelope_alpha_md));
+                        tok::Role(tok::col::accent_alt_vivid_warm_lo, tok::osc_envelope_alpha_md), nullptr, &n->snap);
       ImGui::PopID();
 
       Ui::Spacer(Ui::Space::S1_5);
@@ -3000,7 +3022,7 @@ namespace app
       ImGui::PushID("amp");
       DrawEnvelopePanel("amp envelope", "##eqAmpEnv", &n->ampAttack,
                         &n->ampDecay, &n->ampSustain, &n->ampRelease, nullptr, 0.0f, 0.0f, nullptr,
-                        tok::Role(tok::col::accent_alt_vivid_warm_lo, tok::osc_envelope_alpha_md));
+                        tok::Role(tok::col::accent_alt_vivid_warm_lo, tok::osc_envelope_alpha_md), nullptr, &n->snap);
       ImGui::PopID();
 
       EndAudioBody();
@@ -3352,7 +3374,7 @@ namespace app
       ImGui::PushID("amp");
       DrawEnvelopePanel("amp envelope", "##specAmpEnv", &n->ampAttack,
                         &n->ampDecay, &n->ampSustain, &n->ampRelease, nullptr, 0.0f, 0.0f, nullptr,
-                        tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_envelope_alpha_md));
+                        tok::Role(tok::col::viz_teal_pale_cool_lo, tok::osc_envelope_alpha_md), nullptr, &n->snap);
       ImGui::PopID();
 
       Ui::Spacer(Ui::Space::S1_5);
