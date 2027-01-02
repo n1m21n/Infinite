@@ -1676,6 +1676,380 @@ namespace Field
          }
       }
 
+      // Main-thread straight-line register bytecode optimizer:
+      // constant folding, algebraic identities, copy propagation, pure-op CSE,
+      // and backward dead-code elimination. Zero audio-thread cost.
+      {
+         auto writesDst = [](SampleOp op) -> bool {
+            return op != SampleOp::Nop && op != SampleOp::StoreState && op != SampleOp::StoreTable && op != SampleOp::EmitNote;
+         };
+         auto hasSideEffect = [](SampleOp op) -> bool {
+            switch (op)
+            {
+               case SampleOp::StoreState:
+               case SampleOp::Delay:
+               case SampleOp::StoreTable:
+               case SampleOp::EmitNote:
+               case SampleOp::Rand:
+               case SampleOp::SvfLp:
+               case SampleOp::SvfHp:
+               case SampleOp::SvfBp:
+               case SampleOp::OnePole:
+               case SampleOp::DcBlock:
+               case SampleOp::AdaaTanh:
+               case SampleOp::Allpass:
+                  return true;
+               default:
+                  return false;
+            }
+         };
+         auto isPureCse = [](SampleOp op) -> bool {
+            switch (op)
+            {
+               case SampleOp::LoadImm:
+               case SampleOp::LoadIn:
+               case SampleOp::LoadSr:
+               case SampleOp::LoadN:
+               case SampleOp::LoadFreq:
+               case SampleOp::LoadGate:
+               case SampleOp::LoadNoteOn:
+               case SampleOp::LoadNotePitch:
+               case SampleOp::LoadNoteVel:
+               case SampleOp::LoadNoteNum:
+               case SampleOp::LoadBeat:
+               case SampleOp::LoadDeclaredIn:
+               case SampleOp::LoadParam:
+               case SampleOp::LoadState:
+               case SampleOp::LoadBin:
+               case SampleOp::LoadBins:
+               case SampleOp::LoadBinHz:
+               case SampleOp::LoadHop:
+               case SampleOp::Add:
+               case SampleOp::Sub:
+               case SampleOp::Mul:
+               case SampleOp::Div:
+               case SampleOp::Mod:
+               case SampleOp::Pow:
+               case SampleOp::Neg:
+               case SampleOp::Lt:
+               case SampleOp::Le:
+               case SampleOp::Gt:
+               case SampleOp::Ge:
+               case SampleOp::Eq:
+               case SampleOp::Ne:
+               case SampleOp::LogAnd:
+               case SampleOp::LogOr:
+               case SampleOp::LogNot:
+               case SampleOp::Select:
+               case SampleOp::Sin:
+               case SampleOp::Cos:
+               case SampleOp::Tan:
+               case SampleOp::Tanh:
+               case SampleOp::Sqrt:
+               case SampleOp::Abs:
+               case SampleOp::Floor:
+               case SampleOp::Ceil:
+               case SampleOp::Fract:
+               case SampleOp::Exp:
+               case SampleOp::Log:
+               case SampleOp::Min:
+               case SampleOp::Max:
+               case SampleOp::Clamp:
+               case SampleOp::PhaseShape:
+               case SampleOp::BlepSaw:
+               case SampleOp::BlepPulse:
+                  return true;
+               default:
+                  return false;
+            }
+         };
+         auto usesRegA = [](SampleOp op) -> bool {
+            switch (op)
+            {
+               case SampleOp::Tick: case SampleOp::Deg: case SampleOp::EmitNote: case SampleOp::Move:
+               case SampleOp::Add: case SampleOp::Sub: case SampleOp::Mul: case SampleOp::Div:
+               case SampleOp::Mod: case SampleOp::Pow: case SampleOp::Neg:
+               case SampleOp::Lt: case SampleOp::Le: case SampleOp::Gt: case SampleOp::Ge:
+               case SampleOp::Eq: case SampleOp::Ne: case SampleOp::LogAnd: case SampleOp::LogOr:
+               case SampleOp::LogNot: case SampleOp::Select:
+               case SampleOp::Sin: case SampleOp::Cos: case SampleOp::Tan: case SampleOp::Tanh:
+               case SampleOp::Sqrt: case SampleOp::Abs: case SampleOp::Floor: case SampleOp::Ceil:
+               case SampleOp::Fract: case SampleOp::Exp: case SampleOp::Log:
+               case SampleOp::Min: case SampleOp::Max: case SampleOp::Clamp:
+               case SampleOp::PhaseShape: case SampleOp::BlepSaw: case SampleOp::BlepPulse:
+               case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
+               case SampleOp::OnePole: case SampleOp::DcBlock: case SampleOp::AdaaTanh:
+               case SampleOp::BinAt:
+                  return true;
+               default:
+                  return false;
+            }
+         };
+         auto usesRegB = [](SampleOp op) -> bool {
+            switch (op)
+            {
+               case SampleOp::StoreState: case SampleOp::Delay: case SampleOp::LoadTable:
+               case SampleOp::StoreTable: case SampleOp::EmitNote:
+               case SampleOp::Add: case SampleOp::Sub: case SampleOp::Mul: case SampleOp::Div:
+               case SampleOp::Mod: case SampleOp::Pow:
+               case SampleOp::Lt: case SampleOp::Le: case SampleOp::Gt: case SampleOp::Ge:
+               case SampleOp::Eq: case SampleOp::Ne: case SampleOp::LogAnd: case SampleOp::LogOr:
+               case SampleOp::Select: case SampleOp::Min: case SampleOp::Max: case SampleOp::Clamp:
+               case SampleOp::PhaseShape: case SampleOp::BlepSaw: case SampleOp::BlepPulse:
+               case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
+               case SampleOp::OnePole: case SampleOp::Allpass:
+                  return true;
+               default:
+                  return false;
+            }
+         };
+         auto usesRegC = [](SampleOp op) -> bool {
+            switch (op)
+            {
+               case SampleOp::StoreTable: case SampleOp::EmitNote: case SampleOp::Select:
+               case SampleOp::Clamp: case SampleOp::BlepPulse:
+               case SampleOp::SvfLp: case SampleOp::SvfHp: case SampleOp::SvfBp:
+               case SampleOp::Allpass:
+                  return true;
+               default:
+                  return false;
+            }
+         };
+
+         // Only run copy-prop/CSE when every register is single-assignment (standard for BackendRegister).
+         bool isSsa = true;
+         uint8_t writeCount[kSampleMaxRegs] = {};
+         for (const SampleInstr& ins : outProgram.code)
+         {
+            if (writesDst(ins.op))
+            {
+               if (++writeCount[ins.dst] > 1) { isSsa = false; break; }
+            }
+         }
+         // Spectral pre-populated registers (0..2 = mag/phase/freq) are read before written.
+         if (spectralHost)
+         {
+            for (int r = 0; r < 3; r++)
+               if (writeCount[r] > 0) isSsa = false;
+         }
+
+         if (isSsa && !outProgram.code.empty())
+         {
+            uint8_t alias[kSampleMaxRegs];
+            bool isConst[kSampleMaxRegs] = {};
+            float constVal[kSampleMaxRegs] = {};
+            for (int r = 0; r < kSampleMaxRegs; r++) alias[r] = (uint8_t)r;
+
+            struct CseKey
+            {
+               uint8_t op, a, b, c;
+               uint32_t immBits;
+               bool operator==(const CseKey& o) const {
+                  return op == o.op && a == o.a && b == o.b && c == o.c && immBits == o.immBits;
+               }
+            };
+            struct CseHash
+            {
+               size_t operator()(const CseKey& k) const {
+                  uint64_t h = ((uint64_t)k.op << 24) | ((uint64_t)k.a << 16) | ((uint64_t)k.b << 8) | k.c;
+                  h = (h << 32) | k.immBits;
+                  h ^= h >> 30; h *= 0xbf58476d1ce4e5b9ull; h ^= h >> 27;
+                  return (size_t)h;
+               }
+            };
+            std::unordered_map<CseKey, uint8_t, CseHash> cse;
+            cse.reserve(outProgram.code.size() * 2);
+
+            auto floatBits = [](float f) -> uint32_t {
+               uint32_t b = 0;
+               std::memcpy(&b, &f, sizeof(b));
+               return b;
+            };
+
+            for (SampleInstr& ins : outProgram.code)
+            {
+               if (usesRegA(ins.op)) ins.a = alias[ins.a];
+               if (usesRegB(ins.op)) ins.b = alias[ins.b];
+               if (usesRegC(ins.op)) ins.c = alias[ins.c];
+               if (ins.op == SampleOp::EmitNote) ins.dst = alias[ins.dst];
+
+               // 1. Copy propagation on Move
+               if (ins.op == SampleOp::Move)
+               {
+                  alias[ins.dst] = ins.a;
+                  isConst[ins.dst] = isConst[ins.a];
+                  constVal[ins.dst] = constVal[ins.a];
+                  ins.op = SampleOp::Nop;
+                  continue;
+               }
+
+               // 2. Algebraic identities
+               if (ins.op == SampleOp::Add)
+               {
+                  if (isConst[ins.b] && constVal[ins.b] == 0.0f) { alias[ins.dst] = ins.a; isConst[ins.dst] = isConst[ins.a]; constVal[ins.dst] = constVal[ins.a]; ins.op = SampleOp::Nop; continue; }
+                  if (isConst[ins.a] && constVal[ins.a] == 0.0f) { alias[ins.dst] = ins.b; isConst[ins.dst] = isConst[ins.b]; constVal[ins.dst] = constVal[ins.b]; ins.op = SampleOp::Nop; continue; }
+               }
+               else if (ins.op == SampleOp::Sub)
+               {
+                  if (isConst[ins.b] && constVal[ins.b] == 0.0f) { alias[ins.dst] = ins.a; isConst[ins.dst] = isConst[ins.a]; constVal[ins.dst] = constVal[ins.a]; ins.op = SampleOp::Nop; continue; }
+               }
+               else if (ins.op == SampleOp::Mul)
+               {
+                  if (isConst[ins.b] && constVal[ins.b] == 1.0f) { alias[ins.dst] = ins.a; isConst[ins.dst] = isConst[ins.a]; constVal[ins.dst] = constVal[ins.a]; ins.op = SampleOp::Nop; continue; }
+                  if (isConst[ins.a] && constVal[ins.a] == 1.0f) { alias[ins.dst] = ins.b; isConst[ins.dst] = isConst[ins.b]; constVal[ins.dst] = constVal[ins.b]; ins.op = SampleOp::Nop; continue; }
+                  if ((isConst[ins.b] && constVal[ins.b] == 0.0f) || (isConst[ins.a] && constVal[ins.a] == 0.0f))
+                  {
+                     ins.op = SampleOp::LoadImm; ins.a = ins.b = ins.c = 0; ins.imm = 0.0f;
+                  }
+               }
+               else if (ins.op == SampleOp::Div)
+               {
+                  if (isConst[ins.b] && constVal[ins.b] == 1.0f) { alias[ins.dst] = ins.a; isConst[ins.dst] = isConst[ins.a]; constVal[ins.dst] = constVal[ins.a]; ins.op = SampleOp::Nop; continue; }
+               }
+
+               // 3. Constant folding on pure ops
+               bool folded = false;
+               float fv = 0.0f;
+               if (ins.op == SampleOp::LoadImm)
+               {
+                  isConst[ins.dst] = true;
+                  constVal[ins.dst] = ins.imm;
+               }
+               else if (usesRegA(ins.op) && isConst[ins.a] && !usesRegB(ins.op) && !usesRegC(ins.op))
+               {
+                  const float a = constVal[ins.a];
+                  switch (ins.op)
+                  {
+                     case SampleOp::Neg: fv = -a; folded = true; break;
+                     case SampleOp::LogNot: fv = (a == 0.0f) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Sin: fv = sinf(a); folded = true; break;
+                     case SampleOp::Cos: fv = cosf(a); folded = true; break;
+                     case SampleOp::Tan: fv = tanf(a); folded = true; break;
+                     case SampleOp::Tanh: fv = tanhf(a); folded = true; break;
+                     case SampleOp::Sqrt: fv = sqrtf(a > 0.0f ? a : 0.0f); folded = true; break;
+                     case SampleOp::Abs: fv = fabsf(a); folded = true; break;
+                     case SampleOp::Floor: fv = floorf(a); folded = true; break;
+                     case SampleOp::Ceil: fv = ceilf(a); folded = true; break;
+                     case SampleOp::Fract: fv = a - floorf(a); folded = true; break;
+                     case SampleOp::Exp: fv = expf(a); folded = true; break;
+                     case SampleOp::Log: fv = logf(a > 1e-9f ? a : 1e-9f); folded = true; break;
+                     default: break;
+                  }
+               }
+               else if (usesRegA(ins.op) && usesRegB(ins.op) && !usesRegC(ins.op) && isConst[ins.a] && isConst[ins.b])
+               {
+                  const float a = constVal[ins.a], b = constVal[ins.b];
+                  switch (ins.op)
+                  {
+                     case SampleOp::Add: fv = a + b; folded = true; break;
+                     case SampleOp::Sub: fv = a - b; folded = true; break;
+                     case SampleOp::Mul: fv = a * b; folded = true; break;
+                     case SampleOp::Div: fv = (b != 0.0f) ? a / b : 0.0f; folded = true; break;
+                     case SampleOp::Mod: fv = (b != 0.0f) ? fmodf(a, b) : 0.0f; folded = true; break;
+                     case SampleOp::Pow: fv = powf(a, b); folded = true; break;
+                     case SampleOp::Min: fv = fminf(a, b); folded = true; break;
+                     case SampleOp::Max: fv = fmaxf(a, b); folded = true; break;
+                     case SampleOp::Lt: fv = (a < b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Le: fv = (a <= b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Gt: fv = (a > b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Ge: fv = (a >= b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Eq: fv = (a == b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::Ne: fv = (a != b) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::LogAnd: fv = (a != 0.0f && b != 0.0f) ? 1.0f : 0.0f; folded = true; break;
+                     case SampleOp::LogOr: fv = (a != 0.0f || b != 0.0f) ? 1.0f : 0.0f; folded = true; break;
+                     default: break;
+                  }
+               }
+               else if (ins.op == SampleOp::Select && isConst[ins.a])
+               {
+                  const uint8_t chosen = (constVal[ins.a] != 0.0f) ? ins.b : ins.c;
+                  alias[ins.dst] = chosen;
+                  isConst[ins.dst] = isConst[chosen];
+                  constVal[ins.dst] = constVal[chosen];
+                  ins.op = SampleOp::Nop;
+                  continue;
+               }
+               else if (ins.op == SampleOp::Clamp && isConst[ins.a] && isConst[ins.b] && isConst[ins.c])
+               {
+                  fv = fminf(fmaxf(constVal[ins.a], constVal[ins.b]), constVal[ins.c]);
+                  folded = true;
+               }
+
+               if (folded && std::isfinite(fv))
+               {
+                  ins.op = SampleOp::LoadImm;
+                  ins.a = ins.b = ins.c = 0;
+                  ins.imm = fv;
+                  isConst[ins.dst] = true;
+                  constVal[ins.dst] = fv;
+               }
+
+               // 4. Common Subexpression Elimination (CSE / GVN) for pure ops
+               if (isPureCse(ins.op))
+               {
+                  uint8_t ka = ins.a, kb = ins.b;
+                  if ((ins.op == SampleOp::Add || ins.op == SampleOp::Mul || ins.op == SampleOp::Min ||
+                       ins.op == SampleOp::Max || ins.op == SampleOp::Eq || ins.op == SampleOp::Ne) && ka > kb)
+                     std::swap(ka, kb);
+                  const CseKey key { (uint8_t)ins.op, ka, kb, ins.c, floatBits(ins.imm) };
+                  auto it = cse.find(key);
+                  if (it != cse.end())
+                  {
+                     alias[ins.dst] = it->second;
+                     isConst[ins.dst] = isConst[it->second];
+                     constVal[ins.dst] = constVal[it->second];
+                     ins.op = SampleOp::Nop;
+                     continue;
+                  }
+                  cse.emplace(key, ins.dst);
+               }
+            }
+
+            // Remap output registers through copy/CSE aliases
+            auto remapOut = [&](int& reg) {
+               if (reg >= 0 && reg < kSampleMaxRegs) reg = (int)alias[reg];
+            };
+            remapOut(outProgram.outReg);
+            remapOut(outProgram.magOutReg);
+            remapOut(outProgram.phaseOutReg);
+            remapOut(outProgram.freqOutReg);
+            remapOut(outProgram.publishReg);
+
+            // 5. Backward Dead Code Elimination (DCE)
+            bool live[kSampleMaxRegs] = {};
+            auto markLive = [&](int reg) {
+               if (reg >= 0 && reg < kSampleMaxRegs) live[reg] = true;
+            };
+            markLive(outProgram.outReg);
+            markLive(outProgram.magOutReg);
+            markLive(outProgram.phaseOutReg);
+            markLive(outProgram.freqOutReg);
+            markLive(outProgram.publishReg);
+
+            std::vector<uint8_t> keep(outProgram.code.size(), 0);
+            for (int i = (int)outProgram.code.size() - 1; i >= 0; --i)
+            {
+               const SampleInstr& ins = outProgram.code[(size_t)i];
+               if (ins.op == SampleOp::Nop)
+                  continue;
+               const bool needed = hasSideEffect(ins.op) || (writesDst(ins.op) && live[ins.dst]);
+               if (!needed)
+                  continue;
+               keep[(size_t)i] = 1;
+               if (usesRegA(ins.op)) live[ins.a] = true;
+               if (usesRegB(ins.op)) live[ins.b] = true;
+               if (usesRegC(ins.op)) live[ins.c] = true;
+               if (ins.op == SampleOp::EmitNote) live[ins.dst] = true;
+            }
+
+            std::vector<SampleInstr> compacted;
+            compacted.reserve(outProgram.code.size());
+            for (size_t i = 0; i < outProgram.code.size(); i++)
+               if (keep[i]) compacted.push_back(outProgram.code[i]);
+            outProgram.code.swap(compacted);
+         }
+      }
+
       outProgram.valid = true;
       return true;
    }

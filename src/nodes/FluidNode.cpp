@@ -243,13 +243,36 @@ namespace
       "   fragColor = vec4(s, 0.0, 0.0, 1.0);\n"
       "}\n";
 
-   // fine pressure + the coarse correction, bilinear.
+   // fine pressure + the coarse correction, obstacle-aware bilinear so solid
+   // coarse cells (which stay at 0) do not smear zero into adjacent fluid cells.
    const char* kProlongBody =
       "uniform sampler2D uFine;\n"
       "uniform sampler2D uCoarse;\n"
+      "uniform sampler2D uFineObs;\n"
+      "uniform sampler2D uCoarseObs;\n"
       "void main() {\n"
-      "   float f = texelFetch(uFine, ivec2(gl_FragCoord.xy), 0).x;\n"
-      "   fragColor = vec4(f + texture(uCoarse, vUv).x, 0.0, 0.0, 1.0);\n"
+      "   ivec2 fp = ivec2(gl_FragCoord.xy);\n"
+      "   ivec2 fsz = textureSize(uFine, 0);\n"
+      "   float f = texelFetch(uFine, fp, 0).x;\n"
+      "   if (solidAt(uFineObs, fp, fsz)) { fragColor = vec4(f, 0.0, 0.0, 1.0); return; }\n"
+      "   ivec2 csz = textureSize(uCoarse, 0);\n"
+      "   vec2 cu = ((vec2(fp) + 0.5) / vec2(fsz)) * vec2(csz) - 0.5;\n"
+      "   ivec2 c0 = ivec2(floor(cu));\n"
+      "   vec2 fr = cu - vec2(c0);\n"
+      "   ivec2 p00 = clamp(c0, ivec2(0), csz - 1);\n"
+      "   ivec2 p10 = clamp(c0 + ivec2(1, 0), ivec2(0), csz - 1);\n"
+      "   ivec2 p01 = clamp(c0 + ivec2(0, 1), ivec2(0), csz - 1);\n"
+      "   ivec2 p11 = clamp(c0 + ivec2(1, 1), ivec2(0), csz - 1);\n"
+      "   float w00 = solidAt(uCoarseObs, p00, csz) ? 0.0 : (1.0 - fr.x) * (1.0 - fr.y);\n"
+      "   float w10 = solidAt(uCoarseObs, p10, csz) ? 0.0 : fr.x * (1.0 - fr.y);\n"
+      "   float w01 = solidAt(uCoarseObs, p01, csz) ? 0.0 : (1.0 - fr.x) * fr.y;\n"
+      "   float w11 = solidAt(uCoarseObs, p11, csz) ? 0.0 : fr.x * fr.y;\n"
+      "   float ws = w00 + w10 + w01 + w11;\n"
+      "   float c = ws > 1e-6\n"
+      "      ? (w00 * texelFetch(uCoarse, p00, 0).x + w10 * texelFetch(uCoarse, p10, 0).x\n"
+      "       + w01 * texelFetch(uCoarse, p01, 0).x + w11 * texelFetch(uCoarse, p11, 0).x) / ws\n"
+      "      : 0.0;\n"
+      "   fragColor = vec4(f + c, 0.0, 0.0, 1.0);\n"
       "}\n";
 
    const char* kGradBody =
@@ -464,7 +487,7 @@ void FluidNode::CookIfNeeded(int frameId)
    mLevels = 1;
    mLvW[0] = simW;
    mLvH[0] = simH;
-   while (mLevels < kMaxLevels && std::min(mLvW[mLevels - 1], mLvH[mLevels - 1]) >= 32)
+   while (mLevels < kMaxLevels && std::min(mLvW[mLevels - 1], mLvH[mLevels - 1]) >= 8)
    {
       mLvW[mLevels] = (mLvW[mLevels - 1] + 1) / 2;
       mLvH[mLevels] = (mLvH[mLevels - 1] + 1) / 2;
@@ -602,36 +625,46 @@ void FluidNode::CookIfNeeded(int frameId)
             cur[l] = dst;
          }
       };
-      const int pre = std::max(1, iters / 2), post = std::max(1, iters - iters / 2);
-      for (int l = 0; l < mLevels - 1; l++)
+      // Repeated lightweight V-cycles, warm-started from last frame's pressure:
+      // spreading `iters` across multiple V-cycles (instead of one V-cycle with
+      // many fine passes) reduces low-frequency divergence exponentially for the
+      // same fine-grid work.
+      const int nCycles = mLevels > 1 ? std::max(1, (iters + 4) / 8) : 1;
+      const int fineSmooth = mLevels > 1 ? std::max(2, iters / (2 * nCycles)) : std::max(1, iters / 2);
+      for (int cyc = 0; cyc < nCycles; cyc++)
       {
-         smooth(l, l == 0 ? pre : 6);
-         GLUtil::RunShaderPass(*const_cast<GLUtil::Fbo*>(lvRes[l]), mProgResid, [&]()
+         for (int l = 0; l < mLevels - 1; l++)
          {
-            Bind(mProgResid, 0, GLUtil::FboTexture(*lvP[l][cur[l]]), "uPress");
-            Bind(mProgResid, 1, GLUtil::FboTexture(*lvRhs[l]), "uDiv");
-            Bind(mProgResid, 2, GLUtil::FboTexture(*lvObs[l]), "uObs");
-         });
-         GLUtil::RunShaderPass(*const_cast<GLUtil::Fbo*>(lvRhs[l + 1]), mProgRestrict, [&]()
+            smooth(l, l == 0 ? fineSmooth : 4);
+            GLUtil::RunShaderPass(*const_cast<GLUtil::Fbo*>(lvRes[l]), mProgResid, [&]()
+            {
+               Bind(mProgResid, 0, GLUtil::FboTexture(*lvP[l][cur[l]]), "uPress");
+               Bind(mProgResid, 1, GLUtil::FboTexture(*lvRhs[l]), "uDiv");
+               Bind(mProgResid, 2, GLUtil::FboTexture(*lvObs[l]), "uObs");
+            });
+            GLUtil::RunShaderPass(*const_cast<GLUtil::Fbo*>(lvRhs[l + 1]), mProgRestrict, [&]()
+            {
+               Bind(mProgRestrict, 0, GLUtil::FboTexture(*lvRes[l]), "uFine");
+            });
+            // The correction starts from zero. Only the first buffer needs it:
+            // the first smoothing pass writes every cell of the other.
+            GLUtil::RunShaderPass(*lvP[l + 1][0], mProgZero, []() {});
+            cur[l + 1] = 0;
+         }
+         smooth(mLevels - 1, mLevels > 1 ? 24 : std::max(1, iters - fineSmooth));
+         for (int l = mLevels - 2; l >= 0; l--)
          {
-            Bind(mProgRestrict, 0, GLUtil::FboTexture(*lvRes[l]), "uFine");
-         });
-         // The correction starts from zero. Only the first buffer needs it:
-         // the first smoothing pass writes every cell of the other.
-         GLUtil::RunShaderPass(*lvP[l + 1][0], mProgZero, []() {});
-         cur[l + 1] = 0;
-      }
-      smooth(mLevels - 1, mLevels > 1 ? 30 : post);
-      for (int l = mLevels - 2; l >= 0; l--)
-      {
-         const int src = cur[l], dst = 1 - cur[l];
-         GLUtil::RunShaderPass(*lvP[l][dst], mProgProlong, [&]()
-         {
-            Bind(mProgProlong, 0, GLUtil::FboTexture(*lvP[l][src]), "uFine");
-            Bind(mProgProlong, 1, GLUtil::FboTexture(*lvP[l + 1][cur[l + 1]]), "uCoarse");
-         });
-         cur[l] = dst;
-         smooth(l, l == 0 ? post : 6);
+            const int src = cur[l], dst = 1 - cur[l];
+            GLUtil::RunShaderPass(*lvP[l][dst], mProgProlong, [&]()
+            {
+               Bind(mProgProlong, 0, GLUtil::FboTexture(*lvP[l][src]), "uFine");
+               Bind(mProgProlong, 1, GLUtil::FboTexture(*lvP[l + 1][cur[l + 1]]), "uCoarse");
+               Bind(mProgProlong, 2, GLUtil::FboTexture(*lvObs[l]), "uFineObs");
+               Bind(mProgProlong, 3, GLUtil::FboTexture(*lvObs[l + 1]), "uCoarseObs");
+            });
+            cur[l] = dst;
+            smooth(l, l == 0 ? fineSmooth : 4);
+         }
       }
       mPressCur = cur[0];
    }

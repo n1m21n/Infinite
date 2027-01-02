@@ -7,12 +7,118 @@
 
 #include <algorithm>
 #include <cmath>
-#include <map>
+#include <cstdint>
 #include <queue>
-#include <tuple>
+#include <vector>
 
 namespace
 {
+   struct FlatWeldMap
+   {
+      struct Slot { long long x, y, z; int val = -1; };
+      std::vector<Slot> slots;
+      size_t mask = 0;
+
+      explicit FlatWeldMap(size_t expected)
+      {
+         size_t cap = 16;
+         while (cap < expected * 2) cap <<= 1;
+         slots.resize(cap);
+         mask = cap - 1;
+      }
+
+      static inline size_t Hash(long long x, long long y, long long z)
+      {
+         uint64_t h = (uint64_t)x * 0x9e3779b97f4a7c15ull;
+         h ^= (uint64_t)y * 0xbf58476d1ce4e5b9ull;
+         h ^= (uint64_t)z * 0x94d049bb133111ebull;
+         h ^= h >> 30; h *= 0xbf58476d1ce4e5b9ull; h ^= h >> 27;
+         return (size_t)h;
+      }
+
+      inline int FindOrInsert(long long x, long long y, long long z, int newVal)
+      {
+         size_t idx = Hash(x, y, z) & mask;
+         for (;;)
+         {
+            Slot& s = slots[idx];
+            if (s.val < 0) { s.x = x; s.y = y; s.z = z; s.val = newVal; return newVal; }
+            if (s.x == x && s.y == y && s.z == z) return s.val;
+            idx = (idx + 1) & mask;
+         }
+      }
+   };
+
+   struct FlatEdgeCount
+   {
+      struct Slot { uint64_t key = ~0ull; int count = 0; };
+      std::vector<Slot> slots;
+      size_t mask = 0;
+      size_t size = 0;
+
+      explicit FlatEdgeCount(size_t expected)
+      {
+         size_t cap = 16;
+         while (cap < expected * 2) cap <<= 1;
+         slots.resize(cap);
+         mask = cap - 1;
+      }
+
+      static inline uint64_t Pack(int a, int b)
+      {
+         const uint32_t lo = (uint32_t)(a < b ? a : b);
+         const uint32_t hi = (uint32_t)(a < b ? b : a);
+         return ((uint64_t)lo << 32) | hi;
+      }
+
+      static inline size_t Hash(uint64_t k)
+      {
+         k ^= k >> 30; k *= 0xbf58476d1ce4e5b9ull; k ^= k >> 27; k *= 0x94d049bb133111ebull;
+         return (size_t)(k ^ (k >> 31));
+      }
+
+      inline void Increment(int a, int b)
+      {
+         if ((size + 1) * 2 >= slots.size()) Rehash(slots.size() * 2);
+         const uint64_t key = Pack(a, b);
+         size_t idx = Hash(key) & mask;
+         for (;;)
+         {
+            Slot& s = slots[idx];
+            if (s.key == ~0ull) { s.key = key; s.count = 1; size++; return; }
+            if (s.key == key) { s.count++; return; }
+            idx = (idx + 1) & mask;
+         }
+      }
+
+      inline int Get(int a, int b) const
+      {
+         const uint64_t key = Pack(a, b);
+         size_t idx = Hash(key) & mask;
+         for (;;)
+         {
+            const Slot& s = slots[idx];
+            if (s.key == ~0ull) return 0;
+            if (s.key == key) return s.count;
+            idx = (idx + 1) & mask;
+         }
+      }
+
+      void Rehash(size_t newCap)
+      {
+         std::vector<Slot> next(newCap);
+         const size_t newMask = newCap - 1;
+         for (const Slot& s : slots)
+         {
+            if (s.key == ~0ull) continue;
+            size_t idx = Hash(s.key) & newMask;
+            while (next[idx].key != ~0ull) idx = (idx + 1) & newMask;
+            next[idx] = s;
+         }
+         slots.swap(next);
+         mask = newMask;
+      }
+   };
    struct Quadric
    {
       double q[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }; // a2 ab ac ad b2 bc bd c2 cd d2
@@ -61,27 +167,30 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
    const double diag = std::max(std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) +
                                            (hi[2] - lo[2]) * (hi[2] - lo[2])), 1e-9);
    const double cell = diag * 1e-6;
-   std::map<std::tuple<long long, long long, long long>, int> weld;
+   const double invCell = 1.0 / cell;
+   FlatWeldMap weld(nv);
    std::vector<int> grp(nv);
    std::vector<std::array<double, 3>> pos;
+   pos.reserve(nv);
    for (size_t i = 0; i < nv; i++)
    {
       const Vertex& v = in.vertices[i];
-      const auto key = std::make_tuple((long long)std::llround(v.px / cell), (long long)std::llround(v.py / cell),
-                                        (long long)std::llround(v.pz / cell));
-      auto it = weld.find(key);
-      if (it == weld.end())
-      {
-         it = weld.emplace(key, (int)pos.size()).first;
+      const long long kx = (long long)std::llround(v.px * invCell);
+      const long long ky = (long long)std::llround(v.py * invCell);
+      const long long kz = (long long)std::llround(v.pz * invCell);
+      const int nextId = (int)pos.size();
+      const int g = weld.FindOrInsert(kx, ky, kz, nextId);
+      if (g == nextId)
          pos.push_back({ v.px, v.py, v.pz });
-      }
-      grp[i] = it->second;
+      grp[i] = g;
    }
    const int ng = (int)pos.size();
 
    // ---- faces: original vertex ids, group ids
    std::vector<std::array<unsigned, 3>> fv;
    std::vector<std::array<int, 3>> fg;
+   fv.reserve(nf);
+   fg.reserve(nf);
    for (size_t f = 0; f < nf; f++)
    {
       const unsigned a = in.indices[f * 3], b = in.indices[f * 3 + 1], c = in.indices[f * 3 + 2];
@@ -111,10 +220,10 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
    };
 
    // ---- border groups and quadrics
-   std::map<std::pair<int, int>, int> edgeUse;
+   FlatEdgeCount edgeUse(fg.size() * 2 + 16);
    for (const auto& g : fg)
       for (int k = 0; k < 3; k++)
-         edgeUse[{ std::min(g[k], g[(k + 1) % 3]), std::max(g[k], g[(k + 1) % 3]) }]++;
+         edgeUse.Increment(g[k], g[(k + 1) % 3]);
    std::vector<char> border(ng, 0);
    std::vector<Quadric> Q(ng);
    for (size_t f = 0; f < fg.size(); f++)
@@ -131,7 +240,7 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
       {
          Q[fg[f][k]].AddPlane(nx, ny, nz, d, area);
          const int a = fg[f][k], b = fg[f][(k + 1) % 3];
-         if (edgeUse[{ std::min(a, b), std::max(a, b) }] == 1)
+         if (edgeUse.Get(a, b) == 1)
          {
             border[a] = border[b] = 1;
             // Plane through the border edge, perpendicular to the face: keeps
@@ -165,17 +274,29 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
          for (int k = 0; k < 3; k++)
             if (fg[f][k] != g) out.push_back(fg[f][k]);
       }
-      std::sort(out.begin(), out.end());
+      const size_t n = out.size();
+      if (n <= 32)
+      {
+         for (size_t i = 1; i < n; i++)
+         {
+            const int key = out[i];
+            size_t j = i;
+            while (j > 0 && out[j - 1] > key) { out[j] = out[j - 1]; j--; }
+            out[j] = key;
+         }
+      }
+      else
+         std::sort(out.begin(), out.end());
       out.erase(std::unique(out.begin(), out.end()), out.end());
    };
 
-   std::priority_queue<Cand> heap;
-   auto push = [&](int a, int b)
+   std::vector<Cand> heapBuf;
+   heapBuf.reserve(edgeUse.size * 2);
+   auto makeCand = [&](int a, int b, Cand& c) -> bool
    {
-      if (lockBorder && (border[a] || border[b])) return;
+      if (lockBorder && (border[a] || border[b])) return false;
       Quadric s = Q[a];
       s.Add(Q[b]);
-      Cand c;
       c.a = a; c.b = b; c.va = ver[a]; c.vb = ver[b];
       const double mid[3] = { (pos[a][0] + pos[b][0]) * 0.5, (pos[a][1] + pos[b][1]) * 0.5, (pos[a][2] + pos[b][2]) * 0.5 };
       const double pa[3] = { pos[a][0], pos[a][1], pos[a][2] }, pb[3] = { pos[b][0], pos[b][1], pos[b][2] };
@@ -184,9 +305,21 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
       if (cb < c.cost) { best = pb; c.cost = cb; }
       if (cm < c.cost) { best = mid; c.cost = cm; }
       for (int k = 0; k < 3; k++) c.p[k] = best[k];
-      heap.push(c);
+      return true;
    };
-   for (const auto& e : edgeUse) push(e.first.first, e.first.second);
+   for (const auto& slot : edgeUse.slots)
+   {
+      if (slot.key == ~0ull) continue;
+      Cand c;
+      if (makeCand((int)(slot.key >> 32), (int)(slot.key & 0xffffffffu), c))
+         heapBuf.push_back(c);
+   }
+   std::priority_queue<Cand, std::vector<Cand>> heap(std::less<Cand>(), std::move(heapBuf));
+   auto push = [&](int a, int b)
+   {
+      Cand c;
+      if (makeCand(a, b, c)) heap.push(c);
+   };
 
    std::vector<int> na, nb;
    while (aliveCount > target && !heap.empty())
@@ -200,7 +333,12 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
       neighbours(c.a, na);
       neighbours(c.b, nb);
       int common = 0;
-      for (int x : na) if (std::binary_search(nb.begin(), nb.end(), x)) common++;
+      for (size_t ia = 0, ib = 0; ia < na.size() && ib < nb.size(); )
+      {
+         if (na[ia] == nb[ib]) { common++; ia++; ib++; }
+         else if (na[ia] < nb[ib]) ia++;
+         else ib++;
+      }
       int sharedFaces = 0;
       for (int f : vf[c.a])
          if (alive[f] && (fg[f][0] == c.b || fg[f][1] == c.b || fg[f][2] == c.b)) sharedFaces++;
@@ -223,11 +361,11 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
             pos[c.b] = { c.p[0], c.p[1], c.p[2] };
             triNormal(g[0], g[1], g[2], after);
             pos[c.a] = sa; pos[c.b] = sb;
-            const double lb = std::sqrt(before[0] * before[0] + before[1] * before[1] + before[2] * before[2]);
-            const double la = std::sqrt(after[0] * after[0] + after[1] * after[1] + after[2] * after[2]);
-            if (lb < 1e-18) continue;
-            if (la < lb * 1e-3 ||
-                (before[0] * after[0] + before[1] * after[1] + before[2] * after[2]) < 0.2 * lb * la)
+            const double lb2 = before[0] * before[0] + before[1] * before[1] + before[2] * before[2];
+            if (lb2 < 1e-36) continue;
+            const double la2 = after[0] * after[0] + after[1] * after[1] + after[2] * after[2];
+            const double dot = before[0] * after[0] + before[1] * after[1] + before[2] * after[2];
+            if (la2 < lb2 * 1e-6 || dot <= 0.0 || dot * dot < 0.04 * lb2 * la2)
             { bad = true; return; }
          }
       };
@@ -252,6 +390,15 @@ Mesh MeshOps::Decimate(const Mesh& in, float ratio, bool lockBorder)
       parent[c.a] = c.b;
       ver[c.b]++;
       vf[c.a].clear();
+      // Compact dead face references out of vf[c.b] so repeated merges into one
+      // vertex (e.g. coplanar regions) stay O(degree) instead of growing O(N^2).
+      {
+         auto& list = vf[c.b];
+         size_t w = 0;
+         for (size_t r = 0; r < list.size(); r++)
+            if (alive[list[r]]) list[w++] = list[r];
+         list.resize(w);
+      }
 
       neighbours(c.b, nb);
       for (int x : nb) push(std::min(c.b, x), std::max(c.b, x));

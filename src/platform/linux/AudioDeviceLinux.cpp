@@ -283,8 +283,10 @@ namespace
 
       float* planar[kMaxChannels];
       for (int ch = 0; ch < chs; ch++)
+      {
          planar[ch] = self->planarScratch.data() + (size_t)ch * kPlanarCapacity;
-      std::fill(self->planarScratch.begin(), self->planarScratch.begin() + (size_t)chs * frames, 0.0f);
+         std::fill(planar[ch], planar[ch] + frames, 0.0f);
+      }
 
       if (self->callback != nullptr)
          self->callback(planar, chs, frames, self->userData);

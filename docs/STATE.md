@@ -16,7 +16,7 @@ Last updated: **2027-01-02**. Detail: [OVERVIEW.md](OVERVIEW.md).
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Audio graph with delay compensation and multi-core pool; about 30 DSP kernels; VST3/AU hosting with crash guard | Cycle Shaper alias level misses its gate | get CI green and merge |
+| Audio graph with delay compensation and multi-core pool; about 30 DSP kernels; VST3/AU hosting with crash guard; Cycle Shaper 500 Hz alias bug fixed (`972b94c3f`: −92.41 → −138.75 dB); shared zero-latency `AsymTanhAdaa` rolled out to 5 analog effects (`17de95bad`, `5bd4f7fa6`); `SamplePreviewPlayer` TSan race, `AudioEngine` startup gap race, and Linux planar channel-1 zeroing bug fixed | Confirm Linux lifecycle CI under TSan | confirm on CI |
 | OpenGL renderer, offline export, headless rendering | Projector frame timing misses in the heavy benchmark | projector pacing |
 | Infinite as VST3/AU plugin | Windows x64 plugin validation fails on CI | find the cause |
 | Metal real-time renderer, headless, behind a flag | no visible toggle; weak bounce light in closed rooms; status page and run log disagree | reconcile the two, then close Milestone 1 |
@@ -39,7 +39,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| 403 user-facing types across 3D, effects, compositing, sources, modulators, audio, notes, synths, shader, utility, macros, prediction | Fluid divergence above its bound | fix or restate the bound |
+| 403 user-facing types across 3D, effects, compositing, sources, modulators, audio, notes, synths, shader, utility, macros, prediction; Fluid multigrid solver upgraded (coarser levels + obstacle-aware prolongation + multi-V-cycle: CPU twin 120-iter divergence `0.00916 / 0.02823 → 0.000011`, awaiting GPU CI confirmation) | Fluid GPU `COMPAUDIT` confirmation on CI | confirm on CI |
 | Save/load, modulation and teardown sweeps | Instance on Points: CPU `PointPose`/`Rebuild` cut 2.07× (`f43b53066`: 494.1 µs → 238.6 µs at 10k points); full-frame 3.1 ms vs 1.3 ms target awaiting end-to-end re-profile | re-profile full frame |
 | | 457 audio parameter rows accepted as "no audible change" | review the largest: VMPC, MPC, Wavetable |
 | | `node_param_audit.md` out of date; Field Modulator not referenced by any test found | regenerate, add a test |
