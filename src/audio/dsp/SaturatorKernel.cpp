@@ -184,16 +184,32 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
       }
 
       float os[kMaxChannels][MinPhaseOversampler::kMaxFactor];
-      for (int ch = 0; ch < numChannels; ch++)
+      int chUp = 0;
+      for (; chUp + 1 < numChannels; chUp += 2)
       {
-         float x = in.channels[ch][i];
+         float x0 = in.channels[chUp][i];
+         float x1 = in.channels[chUp + 1][i];
          if (routing == kFeedback)
          {
-            const float delayed = mFeedbackLine[ch][(size_t)mFeedbackPos];
-            mFeedbackLpState[ch] = delayed + mFeedbackLpCoef * (mFeedbackLpState[ch] - delayed);
-            x += feedback * mFeedbackLpState[ch];
+            const float d0 = mFeedbackLine[chUp][(size_t)mFeedbackPos];
+            const float d1 = mFeedbackLine[chUp + 1][(size_t)mFeedbackPos];
+            mFeedbackLpState[chUp] = d0 + mFeedbackLpCoef * (mFeedbackLpState[chUp] - d0);
+            mFeedbackLpState[chUp + 1] = d1 + mFeedbackLpCoef * (mFeedbackLpState[chUp + 1] - d1);
+            x0 += feedback * mFeedbackLpState[chUp];
+            x1 += feedback * mFeedbackLpState[chUp + 1];
          }
-         mOversampler.Up(ch, x, os[ch]);
+         mOversampler.UpStereo(chUp >> 1, x0, x1, os[chUp], os[chUp + 1]);
+      }
+      for (; chUp < numChannels; chUp++)
+      {
+         float x = in.channels[chUp][i];
+         if (routing == kFeedback)
+         {
+            const float delayed = mFeedbackLine[chUp][(size_t)mFeedbackPos];
+            mFeedbackLpState[chUp] = delayed + mFeedbackLpCoef * (mFeedbackLpState[chUp] - delayed);
+            x += feedback * mFeedbackLpState[chUp];
+         }
+         mOversampler.Up(chUp, x, os[chUp]);
       }
 
       if (useSerialAdaa2)
@@ -256,12 +272,28 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
          }
       }
 
-      for (int ch = 0; ch < numChannels; ch++)
+      const float totalOutGain = outputGain * mSwitchGain * mModelSwitch.Gain();
+      int chDn = 0;
+      for (; chDn + 1 < numChannels; chDn += 2)
       {
-         const float y = mDcBlockers[ch].Process(mOversampler.Down(ch, os[ch]));
+         float d0 = 0.0f, d1 = 0.0f;
+         mOversampler.DownStereo(chDn >> 1, os[chDn], os[chDn + 1], d0, d1);
+         const float y0 = mDcBlockers[chDn].Process(d0);
+         const float y1 = mDcBlockers[chDn + 1].Process(d1);
          if (routing == kFeedback)
-            mFeedbackLine[ch][(size_t)mFeedbackPos] = y;
-         out.channels[ch][i] = y * outputGain * mSwitchGain * mModelSwitch.Gain();
+         {
+            mFeedbackLine[chDn][(size_t)mFeedbackPos] = y0;
+            mFeedbackLine[chDn + 1][(size_t)mFeedbackPos] = y1;
+         }
+         out.channels[chDn][i] = y0 * totalOutGain;
+         out.channels[chDn + 1][i] = y1 * totalOutGain;
+      }
+      for (; chDn < numChannels; chDn++)
+      {
+         const float y = mDcBlockers[chDn].Process(mOversampler.Down(chDn, os[chDn]));
+         if (routing == kFeedback)
+            mFeedbackLine[chDn][(size_t)mFeedbackPos] = y;
+         out.channels[chDn][i] = y * totalOutGain;
       }
       if (routing == kFeedback && ++mFeedbackPos >= mFeedbackDelay)
          mFeedbackPos = 0;
@@ -293,17 +325,37 @@ bool SaturatorKernel::ProcessDry(const AudioBuffer& in, AudioBuffer& dry)
 {
    const int numChannels = std::min(in.numChannels, std::min(dry.numChannels, kMaxChannels));
    const bool bands = mActiveRouting == kBands;
-   for (int ch = 0; ch < numChannels; ch++)
+   const int factor = mDryOversampler.Factor();
+   int ch = 0;
+   for (; ch + 1 < numChannels; ch += 2)
+   {
+      const int pair = ch >> 1;
+      for (int i = 0; i < dry.numFrames; i++)
+      {
+         float os0[MinPhaseOversampler::kMaxFactor], os1[MinPhaseOversampler::kMaxFactor];
+         mDryOversampler.UpStereo(pair, in.channels[ch][i], in.channels[ch + 1][i], os0, os1);
+         if (bands)
+         {
+            for (int k = 0; k < factor; k++)
+            {
+               os0[k] = mDryAllpassHigh[ch].Process(mDryAllpassLow[ch].Process(os0[k]));
+               os1[k] = mDryAllpassHigh[ch + 1].Process(mDryAllpassLow[ch + 1].Process(os1[k]));
+            }
+         }
+         mDryOversampler.DownStereo(pair, os0, os1, dry.channels[ch][i], dry.channels[ch + 1][i]);
+      }
+   }
+   for (; ch < numChannels; ch++)
       for (int i = 0; i < dry.numFrames; i++)
       {
          float os[MinPhaseOversampler::kMaxFactor];
          mDryOversampler.Up(ch, in.channels[ch][i], os);
          if (bands)
-            for (int k = 0; k < mDryOversampler.Factor(); k++)
+            for (int k = 0; k < factor; k++)
                os[k] = mDryAllpassHigh[ch].Process(mDryAllpassLow[ch].Process(os[k]));
          dry.channels[ch][i] = mDryOversampler.Down(ch, os);
       }
-   for (int ch = numChannels; ch < dry.numChannels; ch++)
-      std::fill(dry.channels[ch], dry.channels[ch] + dry.numFrames, 0.0f);
+   for (int c = numChannels; c < dry.numChannels; c++)
+      std::fill(dry.channels[c], dry.channels[c] + dry.numFrames, 0.0f);
    return true;
 }
