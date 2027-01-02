@@ -961,9 +961,18 @@ namespace MeshOps
          return false;
       const std::vector<unsigned int> weld = BuildWeldMap(in);
       const size_t T = in.indices.size() / 3;
-      auto key = [](unsigned int a, unsigned int b) { return std::make_pair(std::min(a, b), std::max(a, b)); };
+      auto key = [](unsigned int a, unsigned int b) -> uint64_t {
+         const uint32_t lo = a < b ? a : b;
+         const uint32_t hi = a < b ? b : a;
+         return ((uint64_t)lo << 32) | hi;
+      };
+      struct DiagPair
+      {
+         int count = 0;
+         size_t t[2] = { 0, 0 };
+      };
       std::vector<int> diag(T);
-      std::map<std::pair<unsigned int, unsigned int>, std::vector<size_t>> across;
+      FlatU64Map<DiagPair> across(T + 16);
       for (size_t t = 0; t < T; t++)
       {
          unsigned int w[3];
@@ -986,14 +995,18 @@ namespace MeshOps
             if (k != best && l2[k] * 1.5f > l2[best])
                return false;   // no clear diagonal: a real triangle
          diag[t] = best;
-         across[key(w[best], w[(best + 1) % 3])].push_back(t);
+         DiagPair& dp = across.GetOrInsert(key(w[best], w[(best + 1) % 3]));
+         if (dp.count < 2)
+            dp.t[dp.count] = t;
+         dp.count++;
       }
-      struct Poly
+      struct Quad
       {
-         std::vector<unsigned int> v;
-         std::vector<std::array<float, 2>> uv;
+         unsigned int v[4];
+         float uv[4][2];
       };
-      std::vector<Poly> polys;
+      std::vector<Quad> polys;
+      polys.reserve(T / 2);
       std::vector<std::array<double, 3>> P(in.vertices.size());
       for (size_t i = 0; i < in.vertices.size(); i++)
          P[i] = { in.vertices[weld[i]].px, in.vertices[weld[i]].py, in.vertices[weld[i]].pz };
@@ -1004,21 +1017,23 @@ namespace MeshOps
             continue;
          const int k = diag[t];
          const unsigned int u = weld[in.indices[t * 3 + k]], v = weld[in.indices[t * 3 + (k + 1) % 3]];
-         const std::vector<size_t>& pair = across[key(u, v)];
-         if (pair.size() != 2)
+         const DiagPair* pair = across.Find(key(u, v));
+         if (pair == nullptr || pair->count != 2)
             return false;
-         const size_t p = pair[0] == t ? pair[1] : pair[0];
+         const size_t p = pair->t[0] == t ? pair->t[1] : pair->t[0];
          const int j = diag[p];
          // The partner must call the same edge its diagonal, running the other way.
          if (weld[in.indices[p * 3 + j]] != v || weld[in.indices[p * 3 + (j + 1) % 3]] != u)
             return false;
          const unsigned int corner[4] = { in.indices[t * 3 + k], in.indices[p * 3 + (j + 2) % 3],
                                           in.indices[t * 3 + (k + 1) % 3], in.indices[t * 3 + (k + 2) % 3] };
-         Poly q;
-         for (unsigned int c : corner)
+         Quad q;
+         for (int ci = 0; ci < 4; ci++)
          {
-            q.v.push_back(weld[c]);
-            q.uv.push_back({ in.vertices[c].u, in.vertices[c].v });
+            const unsigned int c = corner[ci];
+            q.v[ci] = weld[c];
+            q.uv[ci][0] = in.vertices[c].u;
+            q.uv[ci][1] = in.vertices[c].v;
          }
          polys.push_back(q);
          done[t] = done[p] = 1;
@@ -1032,60 +1047,68 @@ namespace MeshOps
       {
          if (polys.size() > 60000)
             break;
-         std::map<std::pair<unsigned int, unsigned int>, std::vector<size_t>> edgeFaces;
+         struct EdgeRec
+         {
+            int count = 0;
+            unsigned int f0 = 0, f1 = 0;
+            unsigned int point = ~0u;
+         };
+         FlatU64Map<EdgeRec> edgeFaces(polys.size() * 2 + 16);
          for (size_t f = 0; f < polys.size(); f++)
-            for (size_t i = 0; i < polys[f].v.size(); i++)
-               edgeFaces[key(polys[f].v[i], polys[f].v[(i + 1) % polys[f].v.size()])].push_back(f);
+            for (int i = 0; i < 4; i++)
+            {
+               EdgeRec& er = edgeFaces.GetOrInsert(key(polys[f].v[i], polys[f].v[(i + 1) & 3]));
+               if (er.count == 0) er.f0 = (unsigned int)f;
+               else if (er.count == 1) er.f1 = (unsigned int)f;
+               er.count++;
+            }
          const size_t nOld = P.size();
+         P.reserve(nOld + polys.size() + edgeFaces.count);
          std::vector<unsigned int> facePoint(polys.size());
          for (size_t f = 0; f < polys.size(); f++)
          {
+            const Quad& q = polys[f];
             std::array<double, 3> c = { 0, 0, 0 };
-            for (unsigned int v : polys[f].v)
+            for (int i = 0; i < 4; i++)
                for (int a = 0; a < 3; a++)
-                  c[a] += P[v][a] / polys[f].v.size();
+                  c[a] += P[q.v[i]][a] * 0.25;
             facePoint[f] = (unsigned int)P.size();
             P.push_back(c);
-         }
-         std::map<std::pair<unsigned int, unsigned int>, unsigned int> edgePoint;
-         std::vector<std::array<double, 3>> mid;   // per edge point, the plain midpoint
-         for (const auto& e : edgeFaces)
-         {
-            std::array<double, 3> m;
-            for (int a = 0; a < 3; a++)
-               m[a] = (P[e.first.first][a] + P[e.first.second][a]) * 0.5;
-            std::array<double, 3> r = m;
-            if (e.second.size() == 2)
-               for (int a = 0; a < 3; a++)
-                  r[a] = (P[e.first.first][a] + P[e.first.second][a] + P[facePoint[e.second[0]]][a] + P[facePoint[e.second[1]]][a]) * 0.25;
-            edgePoint[e.first] = (unsigned int)P.size();
-            P.push_back(lerp(m, r, blendD));
-            mid.push_back(m);
          }
          // Original vertices: (F + 2R + (n-3)P) / n inside, (6P + two boundary neighbours) / 8 on a boundary.
          std::vector<std::array<double, 3>> F(nOld), R(nOld), B(nOld);
          std::vector<int> nf(nOld, 0), ne(nOld, 0), nb(nOld, 0);
          for (size_t f = 0; f < polys.size(); f++)
-            for (unsigned int v : polys[f].v)
+            for (int i = 0; i < 4; i++)
             {
+               const unsigned int v = polys[f].v[i];
                nf[v]++;
                for (int a = 0; a < 3; a++)
                   F[v][a] += P[facePoint[f]][a];
             }
-         for (const auto& e : edgeFaces)
+         for (auto& slot : edgeFaces.slots)
          {
-            for (unsigned int v : { e.first.first, e.first.second })
-            {
-               const unsigned int o = v == e.first.first ? e.first.second : e.first.first;
-               ne[v]++;
+            if (slot.key == ~0ull)
+               continue;
+            const unsigned int va = (unsigned int)(slot.key >> 32);
+            const unsigned int vb = (unsigned int)(slot.key & 0xffffffffu);
+            EdgeRec& er = slot.val;
+            std::array<double, 3> m;
+            for (int a = 0; a < 3; a++)
+               m[a] = (P[va][a] + P[vb][a]) * 0.5;
+            std::array<double, 3> r = m;
+            if (er.count == 2)
                for (int a = 0; a < 3; a++)
-                  R[v][a] += (P[e.first.first][a] + P[e.first.second][a]) * 0.5;
-               if (e.second.size() != 2)
-               {
-                  nb[v]++;
-                  for (int a = 0; a < 3; a++)
-                     B[v][a] += P[o][a];
-               }
+                  r[a] = (P[va][a] + P[vb][a] + P[facePoint[er.f0]][a] + P[facePoint[er.f1]][a]) * 0.25;
+            er.point = (unsigned int)P.size();
+            P.push_back(lerp(m, r, blendD));
+
+            ne[va]++; ne[vb]++;
+            for (int a = 0; a < 3; a++) { R[va][a] += m[a]; R[vb][a] += m[a]; }
+            if (er.count != 2)
+            {
+               nb[va]++; nb[vb]++;
+               for (int a = 0; a < 3; a++) { B[va][a] += P[vb][a]; B[vb][a] += P[va][a]; }
             }
          }
          std::vector<std::array<double, 3>> moved(P.begin(), P.begin() + nOld);
@@ -1105,24 +1128,29 @@ namespace MeshOps
             }
             moved[v] = lerp(P[v], r, blendD);
          }
-         std::vector<Poly> next;
+         std::vector<Quad> next;
+         next.reserve(polys.size() * 4);
          for (size_t f = 0; f < polys.size(); f++)
          {
-            const Poly& q = polys[f];
-            const size_t n = q.v.size();
-            std::array<float, 2> c = { 0, 0 };
-            for (const auto& t : q.uv)
+            const Quad& q = polys[f];
+            const float cu = (q.uv[0][0] + q.uv[1][0] + q.uv[2][0] + q.uv[3][0]) * 0.25f;
+            const float cv = (q.uv[0][1] + q.uv[1][1] + q.uv[2][1] + q.uv[3][1]) * 0.25f;
+            const unsigned int ep[4] = {
+               edgeFaces.Find(key(q.v[0], q.v[1]))->point,
+               edgeFaces.Find(key(q.v[1], q.v[2]))->point,
+               edgeFaces.Find(key(q.v[2], q.v[3]))->point,
+               edgeFaces.Find(key(q.v[3], q.v[0]))->point
+            };
+            const unsigned int fp = facePoint[f];
+            for (int i = 0; i < 4; i++)
             {
-               c[0] += t[0] / n;
-               c[1] += t[1] / n;
-            }
-            for (size_t i = 0; i < n; i++)
-            {
-               const size_t nx = (i + 1) % n, pv = (i + n - 1) % n;
-               Poly s;
-               s.v = { q.v[i], edgePoint[key(q.v[i], q.v[nx])], facePoint[f], edgePoint[key(q.v[pv], q.v[i])] };
-               s.uv = { q.uv[i], { (q.uv[i][0] + q.uv[nx][0]) * 0.5f, (q.uv[i][1] + q.uv[nx][1]) * 0.5f }, c,
-                        { (q.uv[pv][0] + q.uv[i][0]) * 0.5f, (q.uv[pv][1] + q.uv[i][1]) * 0.5f } };
+               const int nx = (i + 1) & 3, pv = (i + 3) & 3;
+               Quad s;
+               s.v[0] = q.v[i]; s.v[1] = ep[i]; s.v[2] = fp; s.v[3] = ep[pv];
+               s.uv[0][0] = q.uv[i][0]; s.uv[0][1] = q.uv[i][1];
+               s.uv[1][0] = (q.uv[i][0] + q.uv[nx][0]) * 0.5f; s.uv[1][1] = (q.uv[i][1] + q.uv[nx][1]) * 0.5f;
+               s.uv[2][0] = cu; s.uv[2][1] = cv;
+               s.uv[3][0] = (q.uv[pv][0] + q.uv[i][0]) * 0.5f; s.uv[3][1] = (q.uv[pv][1] + q.uv[i][1]) * 0.5f;
                next.push_back(s);
             }
          }
@@ -1137,32 +1165,30 @@ namespace MeshOps
          const size_t nv = P.size();
          std::vector<std::array<double, 3>> E(nv), D(nv), L(P);
          std::vector<int> ne(nv, 0);
-         std::map<std::pair<unsigned int, unsigned int>, int> uses;
-         for (const Poly& q : polys)
-            for (size_t i = 0; i < 4; i++)
-               uses[key(q.v[i], q.v[(i + 1) % 4])]++;
+         FlatU64Map<int> uses(polys.size() * 2 + 16);
+         for (const Quad& q : polys)
+            for (int i = 0; i < 4; i++)
+               uses.GetOrInsert(key(q.v[i], q.v[(i + 1) & 3]))++;
          std::vector<int> onBoundary(nv, 0);
          std::vector<std::array<double, 3>> Bd(nv);
-         for (const auto& e : uses)
+         for (const auto& slot : uses.slots)
          {
-            for (unsigned int v : { e.first.first, e.first.second })
+            if (slot.key == ~0ull)
+               continue;
+            const unsigned int va = (unsigned int)(slot.key >> 32);
+            const unsigned int vb = (unsigned int)(slot.key & 0xffffffffu);
+            ne[va]++; ne[vb]++;
+            for (int a = 0; a < 3; a++) { E[va][a] += P[vb][a]; E[vb][a] += P[va][a]; }
+            if (slot.val == 1)
             {
-               const unsigned int o = v == e.first.first ? e.first.second : e.first.first;
-               ne[v]++;
-               for (int a = 0; a < 3; a++)
-                  E[v][a] += P[o][a];
-               if (e.second == 1)
-               {
-                  onBoundary[v]++;
-                  for (int a = 0; a < 3; a++)
-                     Bd[v][a] += P[o][a];
-               }
+               onBoundary[va]++; onBoundary[vb]++;
+               for (int a = 0; a < 3; a++) { Bd[va][a] += P[vb][a]; Bd[vb][a] += P[va][a]; }
             }
          }
-         for (const Poly& q : polys)
-            for (size_t i = 0; i < 4; i++)
+         for (const Quad& q : polys)
+            for (int i = 0; i < 4; i++)
                for (int a = 0; a < 3; a++)
-                  D[q.v[i]][a] += P[q.v[(i + 2) % 4]][a];
+                  D[q.v[i]][a] += P[q.v[(i + 2) & 3]][a];
          for (size_t v = 0; v < nv; v++)
          {
             if (!ne[v])
@@ -1182,15 +1208,19 @@ namespace MeshOps
       }
 
       Mesh m;
-      std::map<std::tuple<unsigned int, int, int>, unsigned int> index;
-      for (const Poly& q : polys)
+      m.vertices.reserve(P.size() + polys.size() / 4);
+      m.indices.reserve(polys.size() * 6);
+      FlatWeldTable index(P.size() + polys.size() / 4 + 16);
+      for (const Quad& q : polys)
       {
          unsigned int idx[4];
          for (int i = 0; i < 4; i++)
          {
-            const auto k = std::make_tuple(q.v[i], (int)std::lround(q.uv[i][0] * 1e5f), (int)std::lround(q.uv[i][1] * 1e5f));
-            auto it = index.find(k);
-            if (it == index.end())
+            const long long ku = (long long)std::lround(q.uv[i][0] * 1e5f);
+            const long long kv = (long long)std::lround(q.uv[i][1] * 1e5f);
+            const unsigned int nextId = (unsigned int)m.vertices.size();
+            const unsigned int id = index.FindOrInsert((long long)q.v[i], ku, kv, nextId);
+            if (id == nextId)
             {
                Vertex w;
                w.px = (float)P[q.v[i]][0];
@@ -1198,10 +1228,9 @@ namespace MeshOps
                w.pz = (float)P[q.v[i]][2];
                w.u = q.uv[i][0];
                w.v = q.uv[i][1];
-               it = index.emplace(k, (unsigned int)m.vertices.size()).first;
                m.vertices.push_back(w);
             }
-            idx[i] = it->second;
+            idx[i] = id;
          }
          const unsigned int tri[6] = { idx[0], idx[1], idx[2], idx[0], idx[2], idx[3] };
          m.indices.insert(m.indices.end(), tri, tri + 6);
@@ -2587,10 +2616,11 @@ namespace MeshOps
       const size_t tris = in.indices.size() / 3;
       if (tris == 0)
          return RecalculateNormals(in, false, flip);
+      const size_t nv = in.vertices.size();
       const std::vector<unsigned int> weld = BuildWeldMap(in);
       std::vector<float> fn(tris * 3, 0.0f);   // area-weighted
       std::vector<float> fu(tris * 3, 0.0f);   // unit
-      std::vector<std::vector<unsigned int>> around(in.vertices.size());
+      std::vector<unsigned int> off(nv + 1, 0);
       for (size_t t = 0; t < tris; t++)
       {
          const Vertex& a = in.vertices[in.indices[t * 3]];
@@ -2603,8 +2633,16 @@ namespace MeshOps
          fn[t * 3] = nx; fn[t * 3 + 1] = ny; fn[t * 3 + 2] = nz;
          if (len > 1e-12f) { fu[t * 3] = nx / len; fu[t * 3 + 1] = ny / len; fu[t * 3 + 2] = nz / len; }
          for (int k = 0; k < 3; k++)
-            around[weld[in.indices[t * 3 + k]]].push_back((unsigned int)t);
+            off[weld[in.indices[t * 3 + k]] + 1]++;
       }
+      for (size_t v = 0; v < nv; v++)
+         off[v + 1] += off[v];
+      std::vector<unsigned int> around(tris * 3);
+      std::vector<unsigned int> cur(off.begin(), off.begin() + nv);
+      for (size_t t = 0; t < tris; t++)
+         for (int k = 0; k < 3; k++)
+            around[cur[weld[in.indices[t * 3 + k]]]++] = (unsigned int)t;
+
       const float cosLimit = std::cos(angleDeg * 3.14159265f / 180.0f) - 1e-5f;
       Mesh out;
       out.vertices.reserve(in.indices.size());
@@ -2617,9 +2655,11 @@ namespace MeshOps
          for (int k : order)
          {
             const unsigned int src = in.indices[t * 3 + k];
+            const unsigned int wv = weld[src];
             float nx = 0, ny = 0, nz = 0;
-            for (unsigned int o : around[weld[src]])
+            for (unsigned int i = off[wv], e = off[wv + 1]; i < e; i++)
             {
+               const unsigned int o = around[i];
                const float d = fu[t * 3] * fu[o * 3] + fu[t * 3 + 1] * fu[o * 3 + 1] + fu[t * 3 + 2] * fu[o * 3 + 2];
                if (o == t || d >= cosLimit) { nx += fn[o * 3]; ny += fn[o * 3 + 1]; nz += fn[o * 3 + 2]; }
             }

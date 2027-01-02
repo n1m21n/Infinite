@@ -91,12 +91,19 @@ void PitchShiftKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*
 
    const float aFast = 1.0f - std::exp(-1.0f / (0.0005f * (float)mSampleRate));
    const float aSlow = 1.0f - std::exp(-1.0f / (0.050f * (float)mSampleRate));
+   float prevSemitones = std::numeric_limits<float>::quiet_NaN();
+   double cachedRatio = 1.0;
    for (int i = 0; i < out.numFrames; i++)
    {
       const float semitones = mMailbox.SmoothedValue(kSemitones);
       const float grainMs = std::clamp(mMailbox.SmoothedValue(kGrainMs), 10.0f, kMaxGrainMs);
       const double grain = grainMs * 0.001 * mSampleRate;
-      const double ratio = std::pow(2.0, semitones / 12.0);
+      if (semitones != prevSemitones)
+      {
+         prevSemitones = semitones;
+         cachedRatio = std::pow(2.0, semitones / 12.0);
+      }
+      const double ratio = cachedRatio;
       const double drift = 1.0 - ratio; // delay change per sample: < 0 shifting up
 
       const float inL = in.channels[0][i];
