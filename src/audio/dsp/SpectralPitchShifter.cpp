@@ -9,6 +9,7 @@
 namespace
 {
    constexpr float kTwoPi = 6.28318530717958647692f;
+   constexpr float kInvTwoPi = 0.15915494309189533577f;
    constexpr float kPeakRelFloor = 1.0e-4f; // -80 dB re the frame's strongest bin
    constexpr float kPeakAbsFloor = 1.0e-7f;
    // Spectral flux (summed magnitude rise / summed magnitude) above which a
@@ -18,9 +19,12 @@ namespace
 
    inline float WrapPi(float x)
    {
-      while (x > 3.14159265f)
+      // O(1) range reduction to (-pi, pi] (replaces O(k) while-loop reduction
+      // where k * hopAdv reached ~3200 rad at bin 2047).
+      x -= kTwoPi * std::nearbyintf(x * kInvTwoPi);
+      if (x > 3.14159265f)
          x -= kTwoPi;
-      while (x <= -3.14159265f)
+      else if (x <= -3.14159265f)
          x += kTwoPi;
       return x;
    }
@@ -82,28 +86,48 @@ float SpectralPitchShifter::Process(int ch, float x, double ratio)
    c.fifo[(size_t)c.fifoCount++] = x;
    if (c.fifoCount >= kFftSize)
    {
-      // Zero-phase framing: the windowed frame is rotated by N/2 so the
-      // window's centre sits at sample 0. A sinusoid's main-lobe bins then
-      // share one phase instead of alternating sign bin to bin, which is
-      // what lets a region be resampled at a fractional bin offset (an
-      // interpolation between alternating-sign bins cancels itself).
-      for (int n = 0; n < kFftSize; n++)
-         mTime[(size_t)((n + kFftSize / 2) & (kFftSize - 1))] = c.fifo[(size_t)n] * mWindow[(size_t)n];
-      mFft.Forward(mTime.data(), kLog2Fft, mRe.data(), mIm.data());
+      // Zero-phase framing: split into two contiguous half-buffers so the
+      // compiler vectorises cleanly without per-sample index masking.
+      constexpr int kHalf = kFftSize / 2;
+      const float* fifo = c.fifo.data();
+      const float* win = mWindow.data();
+      float* timeBuf = mTime.data();
+      for (int n = 0; n < kHalf; n++)
+         timeBuf[n + kHalf] = fifo[n] * win[n];
+      for (int n = 0; n < kHalf; n++)
+         timeBuf[n] = fifo[n + kHalf] * win[n + kHalf];
+
+      mFft.Forward(timeBuf, kLog2Fft, mRe.data(), mIm.data());
+      float* rePtr = mRe.data();
+      float* imPtr = mIm.data();
       for (int k = 0; k < kBins; k++)
       {
-         mRe[(size_t)k] *= 0.5f; // PortableFft's bins are x2 (vDSP zrip convention)
-         mIm[(size_t)k] *= 0.5f;
+         rePtr[k] *= 0.5f; // PortableFft's bins are x2 (vDSP zrip convention)
+         imPtr[k] *= 0.5f;
       }
 
       Frame(c, ratio);
 
       // Hann analysis x Hann synthesis at 75% overlap sums to 1.5.
       const float normScale = 1.0f / ((float)kFftSize * 1.5f);
-      mFft.Inverse(mOutRe.data(), mOutIm.data(), kLog2Fft, mTime.data());
-      for (int n = 0; n < kFftSize; n++)
-         c.ola[(size_t)((c.olaRead + n) & olaMask)] +=
-            mTime[(size_t)((n + kFftSize / 2) & (kFftSize - 1))] * mWindow[(size_t)n] * normScale;
+      mFft.Inverse(mOutRe.data(), mOutIm.data(), kLog2Fft, timeBuf);
+
+      // Un-rotate and overlap-add in contiguous chunks without per-sample masking.
+      float* ola = c.ola.data();
+      auto addSpan = [&](int dstStart, const float* src, const float* w, int count) {
+         const int first = std::min(count, kOlaSize - dstStart);
+         float* d0 = ola + dstStart;
+         for (int i = 0; i < first; i++)
+            d0[i] += src[i] * w[i] * normScale;
+         const int rem = count - first;
+         if (rem > 0)
+         {
+            for (int i = 0; i < rem; i++)
+               ola[i] += src[first + i] * w[first + i] * normScale;
+         }
+      };
+      addSpan(c.olaRead, timeBuf + kHalf, win, kHalf);
+      addSpan((c.olaRead + kHalf) & olaMask, timeBuf, win + kHalf, kHalf);
 
       std::memmove(c.fifo.data(), c.fifo.data() + kHop, (size_t)(kFftSize - kHop) * sizeof(float));
       c.fifoCount = kFftSize - kHop;
@@ -115,24 +139,33 @@ void SpectralPitchShifter::Frame(Channel& c, double ratioD)
 {
    const float ratio = (float)ratioD;
    const float hopAdv = kTwoPi * (float)kHop / (float)kFftSize;
+   const float invHopAdv = 1.0f / hopAdv;
 
    // 1. Magnitude, phase, instantaneous frequency (bins); onset flux.
    float maxMag = 0.0f;
    double flux = 0.0, total = 0.0;
+   const float* reIn = mRe.data();
+   const float* imIn = mIm.data();
+   float* phasePrev = c.phasePrev.data();
+   float* magPrev = c.magPrev.data();
+   float* magArr = mMag.data();
+   float* phaseArr = mPhase.data();
+   float* instArr = mInst.data();
+
    for (int k = 1; k < kBins; k++)
    {
-      const float re = mRe[(size_t)k], im = mIm[(size_t)k];
+      const float re = reIn[k], im = imIn[k];
       const float mag = sqrtf(re * re + im * im);
       const float phase = atan2f(im, re);
-      const float dev = WrapPi(phase - c.phasePrev[(size_t)k] - (float)k * hopAdv);
-      c.phasePrev[(size_t)k] = phase;
-      mMag[(size_t)k] = mag;
-      mPhase[(size_t)k] = phase;
-      mInst[(size_t)k] = (float)k + dev / hopAdv;
+      const float dev = WrapPi(phase - phasePrev[k] - (float)k * hopAdv);
+      phasePrev[k] = phase;
+      magArr[k] = mag;
+      phaseArr[k] = phase;
+      instArr[k] = (float)k + dev * invHopAdv;
       maxMag = std::max(maxMag, mag);
-      flux += std::max(0.0f, mag - c.magPrev[(size_t)k]);
+      flux += std::max(0.0f, mag - magPrev[k]);
       total += mag;
-      c.magPrev[(size_t)k] = mag;
+      magPrev[k] = mag;
    }
    const bool onset = total > 1.0e-9 && flux / total > kOnsetFlux;
 
@@ -176,25 +209,28 @@ void SpectralPitchShifter::Frame(Channel& c, double ratioD)
    }
 
    // 3. Move each peak's region to the shifted frequency, phase-locked.
+   // Cache each inter-peak valley once so it is not scanned twice.
+   int prevValley = 0;
    for (int pi = 0; pi < numPeaks; pi++)
    {
       const int p = peaks[pi];
-      int lo = 1, hi = kBins - 1;
-      if (pi > 0)
-      {
-         int v = peaks[pi - 1];
-         for (int k = peaks[pi - 1]; k <= p; k++)
-            if (mMag[(size_t)k] < mMag[(size_t)v])
-               v = k;
-         lo = std::min(v + 1, p); // the valley bin belongs to the region below
-      }
+      const int lo = (pi > 0) ? std::min(prevValley + 1, p) : 1;
+      int hi = kBins - 1;
       if (pi + 1 < numPeaks)
       {
          int v = p;
-         for (int k = p; k <= peaks[pi + 1]; k++)
-            if (mMag[(size_t)k] < mMag[(size_t)v])
+         const int pNext = peaks[pi + 1];
+         float vMag = magArr[v];
+         for (int k = p + 1; k <= pNext; k++)
+         {
+            if (magArr[k] < vMag)
+            {
+               vMag = magArr[k];
                v = k;
+            }
+         }
          hi = v;
+         prevValley = v;
       }
 
       // The region moves by the exact (fractional) number of bins that puts

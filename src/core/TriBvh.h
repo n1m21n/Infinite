@@ -29,91 +29,190 @@ namespace tribvh
    // to few hundred thousand triangles a bake sees.
    struct Bvh
    {
+      // Compact 32-byte node (2 nodes per 64-byte cache line).
+      // Leaf: count > 0, firstOrRight = first index into `triData`.
+      // Interior: count == 0, left child is implicitly (nodeIdx + 1), right child is firstOrRight.
       struct Node
       {
-         V3 lo, hi;
-         int left = -1, right = -1, first = 0, count = 0;
+         V3 lo;
+         int firstOrRight = 0;
+         V3 hi;
+         int count = 0;
       };
+      struct Tri
+      {
+         V3 a, e1, e2;
+      };
+      struct BuildItem
+      {
+         int triIdx;
+         float cx, cy, cz;
+      };
+
       std::vector<Node> nodes;
-      std::vector<int> tris;
-      std::vector<V3> a, e1, e2;
+      std::vector<Tri> triData;
 
       // Triangles from a flat position list (3 floats a vertex, stride floats apart) and an index list.
       void Build(const float* pos, size_t stride, const unsigned int* idx, size_t indexCount)
       {
          const int n = (int)(indexCount / 3);
-         a.resize(n); e1.resize(n); e2.resize(n); tris.resize(n);
-         std::vector<V3> centre(n);
+         std::vector<Tri> raw(n);
+         std::vector<BuildItem> items(n);
          auto P = [&](unsigned int i) { const float* q = pos + (size_t)i * stride; return V3{ q[0], q[1], q[2] }; };
          for (int f = 0; f < n; f++)
          {
             const V3 p0 = P(idx[f * 3]), p1 = P(idx[f * 3 + 1]), p2 = P(idx[f * 3 + 2]);
-            a[f] = p0; e1[f] = p1 - p0; e2[f] = p2 - p0;
-            centre[f] = (p0 + p1 + p2) * (1.0f / 3.0f);
-            tris[f] = f;
+            raw[f] = { p0, p1 - p0, p2 - p0 };
+            items[f] = { f, (p0.x + p1.x + p2.x) * (1.0f / 3.0f),
+                            (p0.y + p1.y + p2.y) * (1.0f / 3.0f),
+                            (p0.z + p1.z + p2.z) * (1.0f / 3.0f) };
          }
          nodes.clear();
-         nodes.reserve(n * 2 + 1);
-         if (n > 0)
-            Split(0, n, centre);
+         triData.clear();
+         if (n == 0)
+            return;
+         nodes.reserve((size_t)n * 2 + 1);
+         triData.resize((size_t)n);
+         Split(0, n, items, raw);
       }
 
       // The split axis comes from the centroids' extent; a node's box is its leaves' triangles or its children's
-      // union, so each triangle's corners are read once.
-      int Split(int first, int count, const std::vector<V3>& centre)
+      // union, so each triangle's corners are read once. Leaves pack triangles contiguously into `triData`.
+      int Split(int first, int count, std::vector<BuildItem>& items, const std::vector<Tri>& raw)
       {
          const int index = (int)nodes.size();
          nodes.push_back(Node{});
          V3 lo = { 1e30f, 1e30f, 1e30f }, hi = { -1e30f, -1e30f, -1e30f };
          auto grow = [&](V3 p) {
-            lo = { std::min(lo.x, p.x), std::min(lo.y, p.y), std::min(lo.z, p.z) };
-            hi = { std::max(hi.x, p.x), std::max(hi.y, p.y), std::max(hi.z, p.z) };
+            lo.x = std::min(lo.x, p.x); lo.y = std::min(lo.y, p.y); lo.z = std::min(lo.z, p.z);
+            hi.x = std::max(hi.x, p.x); hi.y = std::max(hi.y, p.y); hi.z = std::max(hi.z, p.z);
          };
          if (count <= 4)
          {
             for (int i = first; i < first + count; i++)
             {
-               const int f = tris[i];
-               grow(a[f]); grow(a[f] + e1[f]); grow(a[f] + e2[f]);
+               const Tri& tr = raw[(size_t)items[(size_t)i].triIdx];
+               triData[(size_t)i] = tr;
+               grow(tr.a);
+               grow(tr.a + tr.e1);
+               grow(tr.a + tr.e2);
             }
-            nodes[index].lo = lo; nodes[index].hi = hi;
-            nodes[index].first = first;
-            nodes[index].count = count;
+            nodes[(size_t)index].lo = lo;
+            nodes[(size_t)index].hi = hi;
+            nodes[(size_t)index].firstOrRight = first;
+            nodes[(size_t)index].count = count;
             return index;
          }
          for (int i = first; i < first + count; i++)
-            grow(centre[tris[i]]);
+         {
+            const BuildItem& it = items[(size_t)i];
+            lo.x = std::min(lo.x, it.cx); lo.y = std::min(lo.y, it.cy); lo.z = std::min(lo.z, it.cz);
+            hi.x = std::max(hi.x, it.cx); hi.y = std::max(hi.y, it.cy); hi.z = std::max(hi.z, it.cz);
+         }
          const V3 ext = hi - lo;
          const int axis = (ext.x > ext.y && ext.x > ext.z) ? 0 : (ext.y > ext.z ? 1 : 2);
-         auto key = [&](int f) { return axis == 0 ? centre[f].x : axis == 1 ? centre[f].y : centre[f].z; };
          const int mid = first + count / 2;
-         std::nth_element(tris.begin() + first, tris.begin() + mid, tris.begin() + first + count,
-                          [&](int l, int r) { return key(l) < key(r); });
-         const int left = Split(first, mid - first, centre);
-         const int right = Split(mid, first + count - mid, centre);
-         const Node &l = nodes[left], &r = nodes[right];
-         nodes[index].lo = { std::min(l.lo.x, r.lo.x), std::min(l.lo.y, r.lo.y), std::min(l.lo.z, r.lo.z) };
-         nodes[index].hi = { std::max(l.hi.x, r.hi.x), std::max(l.hi.y, r.hi.y), std::max(l.hi.z, r.hi.z) };
-         nodes[index].left = left;
-         nodes[index].right = right;
+         if (axis == 0)
+            std::nth_element(items.begin() + first, items.begin() + mid, items.begin() + first + count,
+                             [](const BuildItem& l, const BuildItem& r) { return l.cx < r.cx; });
+         else if (axis == 1)
+            std::nth_element(items.begin() + first, items.begin() + mid, items.begin() + first + count,
+                             [](const BuildItem& l, const BuildItem& r) { return l.cy < r.cy; });
+         else
+            std::nth_element(items.begin() + first, items.begin() + mid, items.begin() + first + count,
+                             [](const BuildItem& l, const BuildItem& r) { return l.cz < r.cz; });
+
+         const int left = Split(first, mid - first, items, raw); // always == index + 1
+         const int right = Split(mid, first + count - mid, items, raw);
+         const Node &l = nodes[(size_t)left], &r = nodes[(size_t)right];
+         nodes[(size_t)index].lo = { std::min(l.lo.x, r.lo.x), std::min(l.lo.y, r.lo.y), std::min(l.lo.z, r.lo.z) };
+         nodes[(size_t)index].hi = { std::max(l.hi.x, r.hi.x), std::max(l.hi.y, r.hi.y), std::max(l.hi.z, r.hi.z) };
+         nodes[(size_t)index].firstOrRight = right;
+         nodes[(size_t)index].count = 0;
          return index;
       }
 
-      static bool HitBox(const Node& n, V3 o, V3 inv, float tMax)
+      static inline float HitBoxDist(const Node& n, V3 inv, V3 negOInv, float best)
       {
-         float t0 = 0.0f, t1 = tMax;
-         const float lo[3] = { n.lo.x, n.lo.y, n.lo.z }, hi[3] = { n.hi.x, n.hi.y, n.hi.z };
-         const float oo[3] = { o.x, o.y, o.z }, ii[3] = { inv.x, inv.y, inv.z };
-         for (int k = 0; k < 3; k++)
+         const float tx0 = n.lo.x * inv.x + negOInv.x;
+         const float tx1 = n.hi.x * inv.x + negOInv.x;
+         float tmin = std::min(tx0, tx1);
+         float tmax = std::max(tx0, tx1);
+
+         const float ty0 = n.lo.y * inv.y + negOInv.y;
+         const float ty1 = n.hi.y * inv.y + negOInv.y;
+         tmin = std::max(tmin, std::min(ty0, ty1));
+         tmax = std::min(tmax, std::max(ty0, ty1));
+
+         const float tz0 = n.lo.z * inv.z + negOInv.z;
+         const float tz1 = n.hi.z * inv.z + negOInv.z;
+         tmin = std::max(tmin, std::min(tz0, tz1));
+         tmax = std::min(tmax, std::max(tz0, tz1));
+
+         return (tmax >= 0.0f && tmin <= std::min(tmax, best)) ? std::max(tmin, 0.0f) : 1e30f;
+      }
+
+      static inline bool IntersectTri(const Tri& tr, V3 o, V3 d, float& best)
+      {
+         // Division-free Moller-Trumbore (both sides): reject on u, v, and t*det
+         // before paying for a single floating-point divide.
+         const V3 p = Cross(d, tr.e2);
+         const float det = Dot(tr.e1, p);
+         if (det > 1e-12f)
          {
-            float ta = (lo[k] - oo[k]) * ii[k], tb = (hi[k] - oo[k]) * ii[k];
-            if (ta > tb) std::swap(ta, tb);
-            t0 = std::max(t0, ta);
-            t1 = std::min(t1, tb);
-            if (t0 > t1)
+            const V3 s = o - tr.a;
+            const float u = Dot(s, p);
+            if (u < 0.0f || u > det)
                return false;
+            const V3 q = Cross(s, tr.e1);
+            const float v = Dot(d, q);
+            if (v < 0.0f || u + v > det)
+               return false;
+            const float t = Dot(tr.e2, q);
+            if (t > 0.0f && t < best * det)
+            {
+               best = t / det;
+               return true;
+            }
          }
-         return true;
+         else if (det < -1e-12f)
+         {
+            const V3 s = o - tr.a;
+            const float u = Dot(s, p);
+            if (u > 0.0f || u < det)
+               return false;
+            const V3 q = Cross(s, tr.e1);
+            const float v = Dot(d, q);
+            if (v > 0.0f || u + v < det)
+               return false;
+            const float t = Dot(tr.e2, q);
+            if (t < 0.0f && t > best * det)
+            {
+               best = t / det;
+               return true;
+            }
+         }
+         return false;
+      }
+
+      static inline bool HitBox(const Node& n, V3 inv, V3 negOInv, float best)
+      {
+         const float tx0 = n.lo.x * inv.x + negOInv.x;
+         const float tx1 = n.hi.x * inv.x + negOInv.x;
+         float tmin = std::min(tx0, tx1);
+         float tmax = std::max(tx0, tx1);
+
+         const float ty0 = n.lo.y * inv.y + negOInv.y;
+         const float ty1 = n.hi.y * inv.y + negOInv.y;
+         tmin = std::max(tmin, std::min(ty0, ty1));
+         tmax = std::min(tmax, std::max(ty0, ty1));
+
+         const float tz0 = n.lo.z * inv.z + negOInv.z;
+         const float tz1 = n.hi.z * inv.z + negOInv.z;
+         tmin = std::max(tmin, std::min(tz0, tz1));
+         tmax = std::min(tmax, std::max(tz0, tz1));
+
+         return tmax >= 0.0f && tmin <= std::min(tmax, best);
       }
 
       // Nearest hit distance below tMax, or tMax. anyHit stops at the first.
@@ -124,50 +223,108 @@ namespace tribvh
          const V3 inv = { 1.0f / (std::fabs(d.x) > 1e-12f ? d.x : 1e-12f),
                           1.0f / (std::fabs(d.y) > 1e-12f ? d.y : 1e-12f),
                           1.0f / (std::fabs(d.z) > 1e-12f ? d.z : 1e-12f) };
-         int stack[64];
-         int sp = 0;
-         stack[sp++] = 0;
+         const V3 negOInv = { -o.x * inv.x, -o.y * inv.y, -o.z * inv.z };
+
+         const Node* nodePtr = nodes.data();
+         const Tri* triPtr = triData.data();
          float best = tMax;
-         while (sp > 0)
+
+         if (anyHit)
          {
-            const Node& n = nodes[stack[--sp]];
-            if (!HitBox(n, o, inv, best))
-               continue;
-            if (n.left < 0)
+            if (!HitBox(nodePtr[0], inv, negOInv, best))
+               return tMax;
+            int stack[64];
+            int sp = 0;
+            int cur = 0;
+            while (true)
             {
-               for (int i = n.first; i < n.first + n.count; i++)
+               const Node& n = nodePtr[cur];
+               if (n.count > 0)
                {
-                  const int f = tris[i];
-                  // Moller-Trumbore, both sides.
-                  const V3 p = Cross(d, e2[f]);
-                  const float det = Dot(e1[f], p);
-                  if (std::fabs(det) < 1e-12f)
-                     continue;
-                  const float id = 1.0f / det;
-                  const V3 s = o - a[f];
-                  const float u = Dot(s, p) * id;
-                  if (u < 0.0f || u > 1.0f)
-                     continue;
-                  const V3 q = Cross(s, e1[f]);
-                  const float v = Dot(d, q) * id;
-                  if (v < 0.0f || u + v > 1.0f)
-                     continue;
-                  const float t = Dot(e2[f], q) * id;
-                  if (t > 0.0f && t < best)
-                  {
-                     best = t;
-                     if (anyHit)
+                  const Tri* tr = triPtr + n.firstOrRight;
+                  const int cnt = n.count;
+                  for (int i = 0; i < cnt; i++)
+                     if (IntersectTri(tr[i], o, d, best))
                         return best;
-                  }
                }
-            }
-            else if (sp < 62)
-            {
-               stack[sp++] = n.left;
-               stack[sp++] = n.right;
+               else
+               {
+                  const int leftIdx = cur + 1;
+                  const int rightIdx = n.firstOrRight;
+                  const bool hitL = HitBox(nodePtr[leftIdx], inv, negOInv, best);
+                  const bool hitR = HitBox(nodePtr[rightIdx], inv, negOInv, best);
+                  if (hitL && hitR)
+                  {
+                     if (sp < 64) stack[sp++] = rightIdx;
+                     cur = leftIdx;
+                     continue;
+                  }
+                  if (hitL) { cur = leftIdx; continue; }
+                  if (hitR) { cur = rightIdx; continue; }
+               }
+               if (sp == 0)
+                  return tMax;
+               cur = stack[--sp];
             }
          }
-         return best;
+
+         if (HitBoxDist(nodePtr[0], inv, negOInv, best) >= 1e29f)
+            return tMax;
+
+         struct StackEntry { int idx; float dist; };
+         StackEntry stack[64];
+         int sp = 0;
+         int cur = 0;
+
+         while (true)
+         {
+            const Node& n = nodePtr[cur];
+            if (n.count > 0)
+            {
+               const Tri* tr = triPtr + n.firstOrRight;
+               const int cnt = n.count;
+               for (int i = 0; i < cnt; i++)
+                  IntersectTri(tr[i], o, d, best);
+            }
+            else
+            {
+               const int leftIdx = cur + 1;
+               const int rightIdx = n.firstOrRight;
+               const float dL = HitBoxDist(nodePtr[leftIdx], inv, negOInv, best);
+               const float dR = HitBoxDist(nodePtr[rightIdx], inv, negOInv, best);
+               const bool hitL = dL < 1e29f;
+               const bool hitR = dR < 1e29f;
+               if (hitL && hitR)
+               {
+                  if (dL <= dR)
+                  {
+                     if (sp < 64) stack[sp++] = { rightIdx, dR };
+                     cur = leftIdx;
+                  }
+                  else
+                  {
+                     if (sp < 64) stack[sp++] = { leftIdx, dL };
+                     cur = rightIdx;
+                  }
+                  continue;
+               }
+               if (hitL) { cur = leftIdx; continue; }
+               if (hitR) { cur = rightIdx; continue; }
+            }
+
+            // Pop next node whose entry distance is still closer than `best`.
+            while (true)
+            {
+               if (sp == 0)
+                  return best;
+               const StackEntry e = stack[--sp];
+               if (e.dist <= best)
+               {
+                  cur = e.idx;
+                  break;
+               }
+            }
+         }
       }
    };
 

@@ -36,6 +36,7 @@ public:
    static constexpr int kMaxModes = MeshModalSolver::kMaxModes;
    static constexpr int kMaxSlots = MeshModalSolver::kMaxSlots; // resonators; at most kMaxModes sound at once
    static constexpr int kMaxChannels = 2;
+   static_assert(kMaxSlots % 4 == 0, "the SIMD loop pads the slot count to a multiple of four");
 
    ShapeResonatorKernel();
    ~ShapeResonatorKernel() override;
@@ -62,10 +63,10 @@ private:
       // turns by (c, s) = r (cos w, sin w) per sample. Unlike a direct-form
       // two-pole, its stored energy does not depend on w, so moving tune
       // while a mode rings only bends its pitch instead of rescaling it.
-      float bIn[kMaxSlots] = {};
-      float c[kMaxSlots] = {};
-      float s[kMaxSlots] = {};
-      float gOut[kMaxSlots] = {};
+      alignas(16) float bIn[kMaxSlots] = {};
+      alignas(16) float c[kMaxSlots] = {};
+      alignas(16) float s[kMaxSlots] = {};
+      alignas(16) float gOut[kMaxSlots] = {};
    };
 
    // What the worker solves: triangles, a point cloud (no indices) or a curve.
@@ -122,6 +123,6 @@ private:
 
    // --- audio thread ---
    Coeffs mCur, mTarget;
-   float mRe[kMaxChannels][kMaxSlots] = {};
-   float mIm[kMaxChannels][kMaxSlots] = {};
+   alignas(16) float mRe[kMaxChannels][kMaxSlots] = {};
+   alignas(16) float mIm[kMaxChannels][kMaxSlots] = {};
 };

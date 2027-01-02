@@ -81,9 +81,70 @@ namespace Field
       OpReturn
    };
 
+   enum class ElemBuiltin : uint8_t
+   {
+      None = 0,
+      Sin,
+      Cos,
+      Tan,
+      Tanh,
+      Abs,
+      Floor,
+      Ceil,
+      Round,
+      Sign,
+      Exp,
+      Sqrt,
+      Log,
+      Min,
+      Max,
+      Pow,
+      Mod,
+      Step,
+      Fract,
+      Fmod,
+      Atan2,
+      Clamp,
+      Lerp,
+      Smoothstep,
+      If,
+      Length,
+      Normalize,
+      Distance,
+      Dot,
+      Cross,
+      Rand,
+      Sh,
+      Noise3,
+      Noise4,
+      Fbm,
+      Voronoi3,
+      Wave,
+      Brick,
+      Checker,
+      Gradient,
+      White,
+      PhaseBend,
+      PhasePinch,
+      PhaseMirror,
+      PhaseSkew,
+      PhaseFormant
+   };
+
+   enum class ElemCompoundOp : uint8_t
+   {
+      Assign = 0,
+      Add,
+      Sub,
+      Mul,
+      Div
+   };
+
    struct ElemInstruction
    {
       ElemOpcode op = ElemOpcode::OpReturn;
+      ElemBuiltin builtin = ElemBuiltin::None;
+      ElemCompoundOp compoundOp = ElemCompoundOp::Assign;
       int dst = 0;
       int src1 = 0;
       int src2 = 0;
@@ -147,11 +208,27 @@ namespace Field
    // one Execute only: the pointers belong to that cook's store and state.
    struct ElementLoadBind
    {
-      enum Kind : unsigned char { Unresolved = 0, ElementCell, FrameCell, Attrib, FrameVar, EnvScalar };
+      enum Kind : unsigned char
+      {
+         Unresolved = 0,
+         ElementCell,
+         FrameCell,
+         Attrib,
+         FrameVar,
+         EnvScalar,
+         StoreElementCell,
+         StoreFrameCell,
+         StoreAttrib,
+         StoreNone,
+         NeighbourSnap
+      };
       Kind kind = Unresolved;
       int lanes = 0;
-      const std::vector<float>* lane[4] = { nullptr, nullptr, nullptr, nullptr }; // ElementCell, Attrib
+      const std::vector<float>* lane[4] = { nullptr, nullptr, nullptr, nullptr }; // ElementCell, Attrib, NeighbourSnap
+      float* mutLane[4] = { nullptr, nullptr, nullptr, nullptr };                 // StoreElementCell, StoreAttrib (raw data)
+      size_t mutLaneSize[4] = { 0, 0, 0, 0 };                                     // StoreElementCell, StoreAttrib
       const float* frame[4] = { nullptr, nullptr, nullptr, nullptr };             // FrameCell
+      float* mutFrame[4] = { nullptr, nullptr, nullptr, nullptr };                // StoreFrameCell
       const VectorResult* frameVar = nullptr;                                      // FrameVar (map entry, stable)
       double scalar = 0.0;                                                         // EnvScalar
    };

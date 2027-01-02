@@ -6,11 +6,44 @@
 
 #include "audio/AudioBuffer.h"
 #include "audio/DspMath.h"
+#include "audio/dsp/SimdF4.h"
 #include "nodes/AudioEffectNode.h"
 #include "nodes/Geometry3DNodes.h"
 
 namespace
 {
+   inline float HorizontalSum(VoiceSimd::F4 v)
+   {
+#if defined(INFINITE_F4_NEON)
+      return vaddvq_f32(v.v);
+#elif defined(INFINITE_F4_SSE)
+      __m128 shuf = _mm_shuffle_ps(v.v, v.v, _MM_SHUFFLE(2, 3, 0, 1));
+      __m128 sums = _mm_add_ps(v.v, shuf);
+      shuf = _mm_movehl_ps(shuf, sums);
+      return _mm_cvtss_f32(_mm_add_ss(sums, shuf));
+#else
+      return (v.v[0] + v.v[1]) + (v.v[2] + v.v[3]);
+#endif
+   }
+
+   inline VoiceSimd::F4 MulAdd(VoiceSimd::F4 a, VoiceSimd::F4 b, VoiceSimd::F4 c)
+   {
+#if defined(INFINITE_F4_NEON)
+      return VoiceSimd::F4(vfmaq_f32(c.v, a.v, b.v));
+#else
+      return a * b + c;
+#endif
+   }
+
+   inline VoiceSimd::F4 NegMulAdd(VoiceSimd::F4 a, VoiceSimd::F4 b, VoiceSimd::F4 c)
+   {
+#if defined(INFINITE_F4_NEON)
+      return VoiceSimd::F4(vfmsq_f32(c.v, a.v, b.v));
+#else
+      return c - a * b;
+#endif
+   }
+
    // Plate shown until a geometry is cabled: a 1.5 x 1 rectangle. Not a square -
    // a square's modes come in degenerate pairs, which the solver may return as
    // any mix of the pair, so its mode shapes would depend on solver noise.
@@ -382,10 +415,25 @@ void ShapeResonatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer
    // never steps. With the coupled form a moving tune bends a ringing mode's
    // pitch without rescaling it; a per-block step (the old 0.35 per block)
    // still read as a +15..19 dB transient in FXAUDIT's click test.
-   const int frames = std::max(1, out.numFrames);
-   const float k = 1.0f - std::exp(-(float)frames / (0.02f * (float)mSampleRate));
+   const int numFrames = out.numFrames;
+   if (numFrames <= 0)
+      return;
+
+   const float k = 1.0f - std::exp(-(float)numFrames / (0.02f * (float)mSampleRate));
    const Coeffs from = mCur;
    const int n = std::max(mCur.n, mTarget.n);
+   if (n == 0)
+   {
+      for (int ch = 0; ch < out.numChannels; ch++)
+         std::memset(out.channels[ch], 0, (size_t)numFrames * sizeof(float));
+      return;
+   }
+
+   const float invFrames = 1.0f / (float)numFrames;
+   alignas(16) float curBIn[kMaxSlots], curC[kMaxSlots], curS[kMaxSlots], curGOut[kMaxSlots];
+   alignas(16) float stepBIn[kMaxSlots], stepC[kMaxSlots], stepS[kMaxSlots], stepGOut[kMaxSlots];
+
+   bool steady = true;
    for (int m = 0; m < n; m++)
    {
       const bool tIn = m < mTarget.n;
@@ -393,12 +441,24 @@ void ShapeResonatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer
       const float tc = tIn ? mTarget.c[m] : mCur.c[m];
       const float ts = tIn ? mTarget.s[m] : mCur.s[m];
       const float tg = tIn ? mTarget.gOut[m] : 0.0f;
+      float fb, fc, fs, fg;
       if (m >= from.n)
       {
          // A mode joining: at its pitch from the start, fading in.
          mCur.c[m] = tc;
          mCur.s[m] = ts;
          mCur.bIn[m] = mCur.gOut[m] = 0.0f;
+         fb = 0.0f;
+         fc = tc;
+         fs = ts;
+         fg = 0.0f;
+      }
+      else
+      {
+         fb = from.bIn[m];
+         fc = from.c[m];
+         fs = from.s[m];
+         fg = from.gOut[m];
       }
       mCur.bIn[m] += (tb - mCur.bIn[m]) * k;
       // A chord between two points of the circle is inside it, so the glide
@@ -406,73 +466,212 @@ void ShapeResonatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer
       mCur.c[m] += (tc - mCur.c[m]) * k;
       mCur.s[m] += (ts - mCur.s[m]) * k;
       mCur.gOut[m] += (tg - mCur.gOut[m]) * k;
+
+      curBIn[m] = fb;
+      curC[m] = fc;
+      curS[m] = fs;
+      curGOut[m] = fg;
+
+      const float sb = (mCur.bIn[m] - fb) * invFrames;
+      const float sc = (mCur.c[m] - fc) * invFrames;
+      const float ss = (mCur.s[m] - fs) * invFrames;
+      const float sg = (mCur.gOut[m] - fg) * invFrames;
+      stepBIn[m] = sb;
+      stepC[m] = sc;
+      stepS[m] = ss;
+      stepGOut[m] = sg;
+      if (sb != 0.0f || sc != 0.0f || ss != 0.0f || sg != 0.0f)
+         steady = false;
    }
    mCur.n = n;
-   const float invFrames = 1.0f / (float)frames;
 
-   const int channels = std::min(in.numChannels, kMaxChannels);
-   for (int ch = 0; ch < out.numChannels; ch++)
+   const int padded = (n + 3) & ~3;
+   for (int m = n; m < padded; m++)
    {
-      const int src = std::min(ch, channels - 1);
-      const float* x = in.channels[src];
-      float* y = out.channels[ch];
-      const int cs = std::min(ch, kMaxChannels - 1);
-      float* re = mRe[cs];
-      float* im = mIm[cs];
-      Coeffs cur = from, step;
-      bool gliding = false;
-      for (int m = 0; m < n; m++)
+      curBIn[m] = 0.0f;
+      curC[m] = 1.0f;
+      curS[m] = 0.0f;
+      curGOut[m] = 0.0f;
+      stepBIn[m] = 0.0f;
+      stepC[m] = 0.0f;
+      stepS[m] = 0.0f;
+      stepGOut[m] = 0.0f;
+   }
+
+   using VoiceSimd::F4;
+   const int channels = std::min(in.numChannels, kMaxChannels);
+
+   // Fast stereo path: sample-outer, mode-inner 4-wide SIMD sharing coefficients
+   // across L and R, keeping 8 independent mode chains in flight and doing one
+   // horizontal reduction per sample.
+   if (out.numChannels == 2 && channels == 2)
+   {
+      const float* xL = in.channels[0];
+      const float* xR = in.channels[1];
+      float* yL = out.channels[0];
+      float* yR = out.channels[1];
+      float* reL = mRe[0];
+      float* imL = mIm[0];
+      float* reR = mRe[1];
+      float* imR = mIm[1];
+
+      if (steady)
       {
-         if (m >= from.n)
+         for (int idx = 0; idx < numFrames; idx++)
          {
-            cur.c[m] = mCur.c[m];
-            cur.s[m] = mCur.s[m];
-            cur.bIn[m] = cur.gOut[m] = 0.0f;
-         }
-         step.bIn[m] = (mCur.bIn[m] - cur.bIn[m]) * invFrames;
-         step.c[m] = (mCur.c[m] - cur.c[m]) * invFrames;
-         step.s[m] = (mCur.s[m] - cur.s[m]) * invFrames;
-         step.gOut[m] = (mCur.gOut[m] - cur.gOut[m]) * invFrames;
-         if (step.bIn[m] != 0.0f || step.c[m] != 0.0f || step.s[m] != 0.0f || step.gOut[m] != 0.0f)
-            gliding = true;
-      }
-      if (gliding)
-      {
-         for (int s = 0; s < out.numFrames; s++)
-         {
-            const float xs = x[s];
-            float sum = 0.0f;
-            for (int m = 0; m < n; m++)
+            const F4 vxL(xL[idx]);
+            const F4 vxR(xR[idx]);
+            F4 accL(0.0f);
+            F4 accR(0.0f);
+
+            for (int m = 0; m < padded; m += 4)
             {
-               cur.bIn[m] += step.bIn[m];
-               cur.c[m] += step.c[m];
-               cur.s[m] += step.s[m];
-               cur.gOut[m] += step.gOut[m];
-               const float t = re[m] + cur.bIn[m] * xs;
-               re[m] = cur.c[m] * t - cur.s[m] * im[m];
-               im[m] = cur.s[m] * t + cur.c[m] * im[m];
-               sum += cur.gOut[m] * im[m];
+               const F4 bIn  = F4::Load(curBIn + m);
+               const F4 c    = F4::Load(curC + m);
+               const F4 s    = F4::Load(curS + m);
+               const F4 gOut = F4::Load(curGOut + m);
+
+               F4 rL = F4::Load(reL + m);
+               F4 iL = F4::Load(imL + m);
+               const F4 tL = MulAdd(bIn, vxL, rL);
+               rL = NegMulAdd(s, iL, c * tL);
+               iL = MulAdd(c, iL, s * tL);
+               accL = MulAdd(gOut, iL, accL);
+               rL.Store(reL + m);
+               iL.Store(imL + m);
+
+               F4 rR = F4::Load(reR + m);
+               F4 iR = F4::Load(imR + m);
+               const F4 tR = MulAdd(bIn, vxR, rR);
+               rR = NegMulAdd(s, iR, c * tR);
+               iR = MulAdd(c, iR, s * tR);
+               accR = MulAdd(gOut, iR, accR);
+               rR.Store(reR + m);
+               iR.Store(imR + m);
             }
-            // Safety clip only: linear below the knee, so normal hits pass clean;
-            // a sustained tone parked on a long-ringing mode still builds (a
-            // resonator's steady-state gain is ~1/sqrt(1-r)) and is bounded here.
-            y[s] = DspMath::SoftCeiling(sum);
+
+            yL[idx] = DspMath::SoftCeiling(HorizontalSum(accL));
+            yR[idx] = DspMath::SoftCeiling(HorizontalSum(accR));
          }
       }
       else
       {
-         for (int s = 0; s < out.numFrames; s++)
+         for (int idx = 0; idx < numFrames; idx++)
          {
-            const float xs = x[s];
-            float sum = 0.0f;
-            for (int m = 0; m < n; m++)
+            const F4 vxL(xL[idx]);
+            const F4 vxR(xR[idx]);
+            F4 accL(0.0f);
+            F4 accR(0.0f);
+
+            for (int m = 0; m < padded; m += 4)
             {
-               const float t = re[m] + cur.bIn[m] * xs;
-               re[m] = cur.c[m] * t - cur.s[m] * im[m];
-               im[m] = cur.s[m] * t + cur.c[m] * im[m];
-               sum += cur.gOut[m] * im[m];
+               const F4 bIn  = F4::Load(curBIn + m)  + F4::Load(stepBIn + m);
+               const F4 c    = F4::Load(curC + m)    + F4::Load(stepC + m);
+               const F4 s    = F4::Load(curS + m)    + F4::Load(stepS + m);
+               const F4 gOut = F4::Load(curGOut + m) + F4::Load(stepGOut + m);
+               bIn.Store(curBIn + m);
+               c.Store(curC + m);
+               s.Store(curS + m);
+               gOut.Store(curGOut + m);
+
+               F4 rL = F4::Load(reL + m);
+               F4 iL = F4::Load(imL + m);
+               const F4 tL = MulAdd(bIn, vxL, rL);
+               rL = NegMulAdd(s, iL, c * tL);
+               iL = MulAdd(c, iL, s * tL);
+               accL = MulAdd(gOut, iL, accL);
+               rL.Store(reL + m);
+               iL.Store(imL + m);
+
+               F4 rR = F4::Load(reR + m);
+               F4 iR = F4::Load(imR + m);
+               const F4 tR = MulAdd(bIn, vxR, rR);
+               rR = NegMulAdd(s, iR, c * tR);
+               iR = MulAdd(c, iR, s * tR);
+               accR = MulAdd(gOut, iR, accR);
+               rR.Store(reR + m);
+               iR.Store(imR + m);
             }
-            y[s] = DspMath::SoftCeiling(sum);
+
+            yL[idx] = DspMath::SoftCeiling(HorizontalSum(accL));
+            yR[idx] = DspMath::SoftCeiling(HorizontalSum(accR));
+         }
+      }
+   }
+   else
+   {
+      for (int ch = 0; ch < out.numChannels; ch++)
+      {
+         const int src = std::min(ch, channels - 1);
+         const float* x = in.channels[src];
+         float* y = out.channels[ch];
+         const int cs = std::min(ch, kMaxChannels - 1);
+         float* re = mRe[cs];
+         float* im = mIm[cs];
+
+         if (steady)
+         {
+            for (int idx = 0; idx < numFrames; idx++)
+            {
+               const F4 vx(x[idx]);
+               F4 acc(0.0f);
+
+               for (int m = 0; m < padded; m += 4)
+               {
+                  const F4 bIn  = F4::Load(curBIn + m);
+                  const F4 c    = F4::Load(curC + m);
+                  const F4 s    = F4::Load(curS + m);
+                  const F4 gOut = F4::Load(curGOut + m);
+
+                  F4 r = F4::Load(re + m);
+                  F4 i = F4::Load(im + m);
+                  const F4 t = MulAdd(bIn, vx, r);
+                  r = NegMulAdd(s, i, c * t);
+                  i = MulAdd(c, i, s * t);
+                  acc = MulAdd(gOut, i, acc);
+                  r.Store(re + m);
+                  i.Store(im + m);
+               }
+
+               y[idx] = DspMath::SoftCeiling(HorizontalSum(acc));
+            }
+         }
+         else
+         {
+            alignas(16) float chBIn[kMaxSlots], chC[kMaxSlots], chS[kMaxSlots], chGOut[kMaxSlots];
+            std::memcpy(chBIn, curBIn, (size_t)padded * sizeof(float));
+            std::memcpy(chC, curC, (size_t)padded * sizeof(float));
+            std::memcpy(chS, curS, (size_t)padded * sizeof(float));
+            std::memcpy(chGOut, curGOut, (size_t)padded * sizeof(float));
+
+            for (int idx = 0; idx < numFrames; idx++)
+            {
+               const F4 vx(x[idx]);
+               F4 acc(0.0f);
+
+               for (int m = 0; m < padded; m += 4)
+               {
+                  const F4 bIn  = F4::Load(chBIn + m)  + F4::Load(stepBIn + m);
+                  const F4 c    = F4::Load(chC + m)    + F4::Load(stepC + m);
+                  const F4 s    = F4::Load(chS + m)    + F4::Load(stepS + m);
+                  const F4 gOut = F4::Load(chGOut + m) + F4::Load(stepGOut + m);
+                  bIn.Store(chBIn + m);
+                  c.Store(chC + m);
+                  s.Store(chS + m);
+                  gOut.Store(chGOut + m);
+
+                  F4 r = F4::Load(re + m);
+                  F4 i = F4::Load(im + m);
+                  const F4 t = MulAdd(bIn, vx, r);
+                  r = NegMulAdd(s, i, c * t);
+                  i = MulAdd(c, i, s * t);
+                  acc = MulAdd(gOut, i, acc);
+                  r.Store(re + m);
+                  i.Store(im + m);
+               }
+
+               y[idx] = DspMath::SoftCeiling(HorizontalSum(acc));
+            }
          }
       }
    }
