@@ -16,7 +16,7 @@ Last updated: **2027-01-02**. Detail: [OVERVIEW.md](OVERVIEW.md).
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| Audio graph with delay compensation and multi-core pool; about 30 DSP kernels; VST3/AU hosting with crash guard | Cycle Shaper alias level misses its gate | get CI green and merge |
+| Audio graph with delay compensation and multi-core pool; about 30 DSP kernels; VST3/AU hosting with crash guard; Cycle Shaper 500 Hz alias bug fixed (`CrossingFraction` Newton guard + gate snap: −92.41 dB → −138.75 dB) | Audio lifecycle tests flaky on Linux | confirm on CI |
 | OpenGL renderer, offline export, headless rendering | Projector frame timing misses in the heavy benchmark | projector pacing |
 | Infinite as VST3/AU plugin | Windows x64 plugin validation fails on CI | find the cause |
 | Metal real-time renderer, headless, behind a flag | no visible toggle; weak bounce light in closed rooms; status page and run log disagree | reconcile the two, then close Milestone 1 |
