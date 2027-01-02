@@ -91,6 +91,7 @@ struct AudioTopologyEntry
    // The input pin a bypassed module passes through (AudioNode::ApplyBypass), -1 for none.
    int bypassInput = -1;
    int partSlot = -1; // its lane in PartTap, set on the audio thread with the note wiring
+   bool pinned = false;   // the person put it on the live screen: it gets a lane whatever feeds it
 
    // Plugin/effect delay compensation (PDC): per input pin, the pin's source
    // branch needs a CompensationDelay so every pin merging into this node
@@ -482,6 +483,9 @@ public:
 
    // What was actually played, the last seconds of it.
    const LiveTap& Live() const { return mLiveTap; }
+   // One node's own output, kept whole, for the live screen to record a single layer.
+   const LiveTap& Solo() const { return mSoloTap; }
+   void SetSolo(const AudioNode* node) { mSoloNode.store(node, std::memory_order_relaxed); }
    CheckWindow ReadCheckWindow() const;
    float MasterOverPeak() const;
    float MasterOverPeakHold() const;
@@ -739,6 +743,8 @@ private:
    std::atomic<float> mBlockPeakCeil { 0.0f };
    void AccumulateCheckWindow(float peak, double sumSq, uint64_t samples, uint64_t nonFinite, uint64_t over);
    LiveTap mLiveTap;
+   LiveTap mSoloTap;
+   std::atomic<const AudioNode*> mSoloNode { nullptr };
    std::atomic<uint32_t> mCheckResetReq { 0 }, mCheckResetAck { 0 };
    std::atomic<float> mCheckPeak { 0.0f };
    std::atomic<double> mCheckSumSq { 0.0 };

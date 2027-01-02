@@ -20,20 +20,20 @@ namespace app::live
 {
    namespace
    {
-      constexpr int kFps = 30;
       constexpr size_t kChannels = 2;
 
       struct State
       {
          bool on = false;
          Take what = Take::Both;
+         bool solo = false;              // one layer's sound, not the master
          Platform::RecorderHandle* movie = nullptr;
          std::unique_ptr<AudioFileWriter> wave;
          std::string path, note;
          double noteAt = 0.0, startedAt = 0.0, rate = 0.0;
          uint64_t cursor = 0;            // the next audio frame to take
          uint64_t soundFrames = 0;
-         int pictures = 0, width = 0, height = 0;
+         int pictures = 0, width = 0, height = 0, fps = 30;
          unsigned int fbo[2] = { 0, 0 }, copy = 0;
          std::thread closing;            // finishing a movie can take seconds
          std::atomic<bool> closed { false };
@@ -52,7 +52,7 @@ namespace app::live
       }
 
       // A new file on the Desktop (home when there is none), never over an existing one.
-      std::string NewPath(const char* extension)
+      std::string NewPath(const std::string& layer, const char* extension)
       {
          std::string dir = AppPaths::DesktopDir();
          if (!AppPaths::DirExists(dir))
@@ -60,7 +60,10 @@ namespace app::live
          char when[64] = {};
          const std::time_t now = std::time(nullptr);
          std::strftime(when, sizeof when, "%Y-%m-%d at %H.%M.%S", std::localtime(&now));
-         const std::string stem = dir + "/Infinite live " + when;
+         std::string of;
+         for (char c : layer)
+            of += std::isalnum((unsigned char)c) || c == ' ' || c == '-' || c == '_' ? c : '_';
+         const std::string stem = dir + "/Infinite live " + (of.empty() ? "" : of + " ") + when;
          std::string path = stem + extension;
          std::error_code ec;
          for (int i = 2; std::filesystem::exists(std::filesystem::u8path(path), ec); i++)
@@ -110,7 +113,7 @@ namespace app::live
          if (sTake.what == Take::Picture)
             return;
          std::vector<float> l, r;
-         const uint64_t got = AudioEngine::Instance().Live().ReadFrom(sTake.cursor, l, r);
+         const uint64_t got = (sTake.solo ? AudioEngine::Instance().Solo() : AudioEngine::Instance().Live()).ReadFrom(sTake.cursor, l, r);
          // Anything lost is written as silence, so the sound stays in step with the picture.
          const size_t lost = (size_t)(got - std::min(got, sTake.cursor));
          std::vector<float> both((lost + l.size()) * kChannels, 0.0f);
@@ -131,7 +134,7 @@ namespace app::live
       }
    }
 
-   bool StartTake(Take what)
+   bool StartTake(Take what, uint64_t layer)
    {
       if (sTake.on || sTake.closing.joinable())
          return false;
@@ -147,14 +150,22 @@ namespace app::live
          Say(I18n::T("Audio is off, so there is no sound to record"));
          return false;
       }
+      AudioNode* node = nullptr;
+      if (GraphNode* gn = layer != 0 ? FindNodeByUid(layer) : nullptr)
+         if (auto* source = dynamic_cast<IAudioSource*>(gn->node.get()))
+            node = source->GetAudioNode();
+      if (layer != 0 && node == nullptr)
+         return false;
       sTake.what = what;
+      sTake.solo = node != nullptr;
+      AudioEngine::Instance().SetSolo(node);
       sTake.soundFrames = 0;
       sTake.pictures = 0;
-      sTake.cursor = AudioEngine::Instance().Live().Written();
+      sTake.cursor = (sTake.solo ? AudioEngine::Instance().Solo() : AudioEngine::Instance().Live()).Written();
       sTake.startedAt = ImGui::GetTime();
       if (what == Take::Sound)
       {
-         sTake.path = NewPath(".wav");
+         sTake.path = NewPath(NodeName(layer), ".wav");
          sTake.wave = std::make_unique<AudioFileWriter>();
          if (!sTake.wave->Open(sTake.path, sTake.rate, 2))
          {
@@ -168,9 +179,10 @@ namespace app::live
          // H.264 needs even sides; the size is locked for the take.
          sTake.width = out->node->GetOutputWidth() & ~1;
          sTake.height = out->node->GetOutputHeight() & ~1;
-         sTake.path = NewPath(".mp4");
+         sTake.path = NewPath(std::string(), ".mp4");
          std::string error;
-         sTake.movie = Platform::RecorderStart(sTake.path, sTake.width, sTake.height, kFps, error, std::string(), false,
+         sTake.fps = Prefs().fps;
+         sTake.movie = Platform::RecorderStart(sTake.path, sTake.width, sTake.height, sTake.fps, error, std::string(), false,
                                                what == Take::Both ? sTake.rate : 0.0, 2);
          if (sTake.movie == nullptr)
          {
@@ -190,6 +202,7 @@ namespace app::live
          return;
       TakeSound();
       sTake.on = false;
+      AudioEngine::Instance().SetSolo(nullptr);
       if (sTake.copy != 0)
       {
          glDeleteTextures(1, &sTake.copy);
@@ -235,11 +248,11 @@ namespace app::live
          return;
       // With sound, the sound is the clock; without, the wall is. A slow frame is repeated, never skipped.
       const double seconds = sTake.what == Take::Both ? (double)sTake.soundFrames / sTake.rate : ImGui::GetTime() - sTake.startedAt;
-      const int due = (int)std::floor(seconds * kFps) - sTake.pictures;
+      const int due = (int)std::floor(seconds * sTake.fps) - sTake.pictures;
       std::vector<unsigned char> pixels;
       if (due <= 0 || !ReadPicture(pixels))
          return;
-      for (int i = 0; i < std::min(due, kFps * 2); i++)
+      for (int i = 0; i < std::min(due, sTake.fps + sTake.fps); i++)
          if (Platform::RecorderAppend(sTake.movie, pixels))
             sTake.pictures++;
    }

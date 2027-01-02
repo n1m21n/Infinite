@@ -31,85 +31,129 @@ namespace app
    };
 
 
+   namespace
+   {
+      // The inputs an Audio In can take (a device and a channel), and which one it has now.
+      std::vector<AudioInChoice> AudioInChoices(AudioInputNode* n, int& current)
+      {
+         std::vector<AudioInChoice> choices;
+         const bool host = n->ReadsHost();
+         const std::vector<Platform::AudioDeviceInfo> devices = host || Platform::gNoDevices ? std::vector<Platform::AudioDeviceInfo>() : Platform::AudioListDevices();
+
+         if (host)
+         {
+            // Inside the plugin: the host's buses, never a device.
+            const int kMain = AudioInputNode::kSourceHostMain, kSide = AudioInputNode::kSourceHostSidechain;
+            choices.push_back({ "Host: Stereo (1+2)", "Host: Stereo", "Host", 0, 0, kMain });
+            choices.push_back({ "Host: Input 1 (Mono)", "Host: In 1", "Host", 0, 1, kMain });
+            choices.push_back({ "Host: Input 2 (Mono)", "Host: In 2", "Host", 0, 2, kMain });
+            choices.push_back({ "Sidechain: Stereo (1+2)", "Sidechain: Stereo", "Sidechain", 0, 0, kSide });
+            choices.push_back({ "Sidechain: Input 1 (Mono)", "Sidechain: In 1", "Sidechain", 0, 1, kSide });
+            choices.push_back({ "Sidechain: Input 2 (Mono)", "Sidechain: In 2", "Sidechain", 0, 2, kSide });
+         }
+         else
+         {
+            // System Default options
+            choices.push_back({ "Default: Stereo (1+2)", "Default: Stereo", "System Default", 0, 0 });
+            choices.push_back({ "Default: Input 1 (Mono)", "Default: In 1", "System Default", 0, 1 });
+            choices.push_back({ "Default: Input 2 (Mono)", "Default: In 2", "System Default", 0, 2 });
+         }
+
+         for (const Platform::AudioDeviceInfo& d : devices)
+         {
+            if (!d.isInput)
+               continue;
+
+            const int chCount = std::max(1, d.inputChannels > 0 ? d.inputChannels : 2);
+            const std::string devPrefix = d.name + ": ";
+
+            if (chCount >= 2)
+            {
+               choices.push_back({ devPrefix + "Stereo (1+2)", devPrefix + "Stereo", d.name, d.deviceId, 0 });
+               choices.push_back({ devPrefix + "Input 1 (Mono)", devPrefix + "In 1", d.name, d.deviceId, 1 });
+               choices.push_back({ devPrefix + "Input 2 (Mono)", devPrefix + "In 2", d.name, d.deviceId, 2 });
+               for (int ch = 3; ch <= chCount; ch++)
+               {
+                  char lbl[64], sname[64];
+                  snprintf(lbl, sizeof(lbl), "%sInput %d (Mono)", devPrefix.c_str(), ch);
+                  snprintf(sname, sizeof(sname), "%sIn %d", devPrefix.c_str(), ch);
+                  choices.push_back({ lbl, sname, d.name, d.deviceId, ch });
+               }
+            }
+            else
+            {
+               choices.push_back({ devPrefix + "Input 1 (Mono)", devPrefix + "In 1", d.name, d.deviceId, 1 });
+            }
+         }
+
+         int currentIdx = 0;
+         const int wantSource = host ? (n->source == AudioInputNode::kSourceHostSidechain ? AudioInputNode::kSourceHostSidechain
+                                                                                            : AudioInputNode::kSourceHostMain)
+                                     : AudioInputNode::kSourceDefault;
+         for (int i = 0; i < (int)choices.size(); i++)
+         {
+            if (host)
+            {
+               if (choices[i].source == wantSource && choices[i].channelMode == n->channelMode)
+               {
+                  currentIdx = i;
+                  break;
+               }
+               continue;
+            }
+            if (choices[i].channelMode == n->channelMode &&
+                ((n->deviceId == 0 && choices[i].deviceId == 0) ||
+                 (n->deviceId != 0 && (choices[i].deviceId == (uint32_t)n->deviceId || choices[i].category == n->deviceName))))
+            {
+               currentIdx = i;
+               break;
+            }
+         }
+         current = currentIdx;
+         return choices;
+      }
+
+      void PickAudioIn(AudioInputNode* n, const AudioInChoice& choice)
+      {
+         PushUndoCheckpoint();
+         n->channelMode = choice.channelMode;
+         if (choice.source != AudioInputNode::kSourceDefault)
+         {
+            n->source = choice.source; // host bus: the device choice stays as it was
+            return;
+         }
+         n->source = AudioInputNode::kSourceDefault;
+         n->deviceId = (int)choice.deviceId;
+         n->deviceName = choice.category;
+         Platform::AudioInputCaptureSetDevice(choice.deviceId);
+      }
+   }
+
+   std::vector<std::string> AudioInOptions(AudioInputNode* n, int& current)
+   {
+      std::vector<std::string> out;
+      for (const AudioInChoice& c : AudioInChoices(n, current))
+         out.push_back(c.label);
+      return out;
+   }
+
+   void AudioInChoose(AudioInputNode* n, int choice)
+   {
+      int current = 0;
+      const std::vector<AudioInChoice> choices = AudioInChoices(n, current);
+      if (choice >= 0 && choice < (int)choices.size())
+         PickAudioIn(n, choices[choice]);
+   }
+
    // Mirror image of Audio Out's body (a terminal with no controls at all) -
    // Audio In has an input channel/device selector and a trim fader.
    // The stat line reports the active input and whether the mic tap is
    // actually live (Platform::AudioInputCaptureIsRunning).
    void DrawAudioInBody(GraphNode& gn, AudioInputNode* n)
    {
-      std::vector<AudioInChoice> choices;
-      const bool host = n->ReadsHost();
-      const std::vector<Platform::AudioDeviceInfo> devices = host || Platform::gNoDevices ? std::vector<Platform::AudioDeviceInfo>() : Platform::AudioListDevices();
-
-      if (host)
-      {
-         // Inside the plugin: the host's buses, never a device.
-         const int kMain = AudioInputNode::kSourceHostMain, kSide = AudioInputNode::kSourceHostSidechain;
-         choices.push_back({ "Host: Stereo (1+2)", "Host: Stereo", "Host", 0, 0, kMain });
-         choices.push_back({ "Host: Input 1 (Mono)", "Host: In 1", "Host", 0, 1, kMain });
-         choices.push_back({ "Host: Input 2 (Mono)", "Host: In 2", "Host", 0, 2, kMain });
-         choices.push_back({ "Sidechain: Stereo (1+2)", "Sidechain: Stereo", "Sidechain", 0, 0, kSide });
-         choices.push_back({ "Sidechain: Input 1 (Mono)", "Sidechain: In 1", "Sidechain", 0, 1, kSide });
-         choices.push_back({ "Sidechain: Input 2 (Mono)", "Sidechain: In 2", "Sidechain", 0, 2, kSide });
-      }
-      else
-      {
-         // System Default options
-         choices.push_back({ "Default: Stereo (1+2)", "Default: Stereo", "System Default", 0, 0 });
-         choices.push_back({ "Default: Input 1 (Mono)", "Default: In 1", "System Default", 0, 1 });
-         choices.push_back({ "Default: Input 2 (Mono)", "Default: In 2", "System Default", 0, 2 });
-      }
-
-      for (const Platform::AudioDeviceInfo& d : devices)
-      {
-         if (!d.isInput)
-            continue;
-
-         const int chCount = std::max(1, d.inputChannels > 0 ? d.inputChannels : 2);
-         const std::string devPrefix = d.name + ": ";
-
-         if (chCount >= 2)
-         {
-            choices.push_back({ devPrefix + "Stereo (1+2)", devPrefix + "Stereo", d.name, d.deviceId, 0 });
-            choices.push_back({ devPrefix + "Input 1 (Mono)", devPrefix + "In 1", d.name, d.deviceId, 1 });
-            choices.push_back({ devPrefix + "Input 2 (Mono)", devPrefix + "In 2", d.name, d.deviceId, 2 });
-            for (int ch = 3; ch <= chCount; ch++)
-            {
-               char lbl[64], sname[64];
-               snprintf(lbl, sizeof(lbl), "%sInput %d (Mono)", devPrefix.c_str(), ch);
-               snprintf(sname, sizeof(sname), "%sIn %d", devPrefix.c_str(), ch);
-               choices.push_back({ lbl, sname, d.name, d.deviceId, ch });
-            }
-         }
-         else
-         {
-            choices.push_back({ devPrefix + "Input 1 (Mono)", devPrefix + "In 1", d.name, d.deviceId, 1 });
-         }
-      }
-
       int currentIdx = 0;
-      const int wantSource = host ? (n->source == AudioInputNode::kSourceHostSidechain ? AudioInputNode::kSourceHostSidechain
-                                                                                         : AudioInputNode::kSourceHostMain)
-                                  : AudioInputNode::kSourceDefault;
-      for (int i = 0; i < (int)choices.size(); i++)
-      {
-         if (host)
-         {
-            if (choices[i].source == wantSource && choices[i].channelMode == n->channelMode)
-            {
-               currentIdx = i;
-               break;
-            }
-            continue;
-         }
-         if (choices[i].channelMode == n->channelMode &&
-             ((n->deviceId == 0 && choices[i].deviceId == 0) ||
-              (n->deviceId != 0 && (choices[i].deviceId == (uint32_t)n->deviceId || choices[i].category == n->deviceName))))
-         {
-            currentIdx = i;
-            break;
-         }
-      }
+      const std::vector<AudioInChoice> choices = AudioInChoices(n, currentIdx);
+      const bool host = n->ReadsHost();
 
       std::vector<std::string> options;
       std::vector<std::string> categories;
@@ -145,19 +189,7 @@ namespace app
             gDropdown.categories = categories;
             gDropdown.onSelect = [n, choices](int idx) {
                if (idx >= 0 && idx < (int)choices.size())
-               {
-                  PushUndoCheckpoint();
-                  n->channelMode = choices[idx].channelMode;
-                  if (choices[idx].source != AudioInputNode::kSourceDefault)
-                  {
-                     n->source = choices[idx].source; // host bus: the device choice stays as it was
-                     return;
-                  }
-                  n->source = AudioInputNode::kSourceDefault;
-                  n->deviceId = (int)choices[idx].deviceId;
-                  n->deviceName = choices[idx].category;
-                  Platform::AudioInputCaptureSetDevice(choices[idx].deviceId);
-               }
+                  PickAudioIn(n, choices[idx]);
             };
             gDropdown.current = currentIdx;
             gDropdown.justOpened = true;

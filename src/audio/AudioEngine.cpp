@@ -729,19 +729,19 @@ void AudioEngine::ApplyNoteWiringIfNew(ProcessList* list)
       queue->SetFeedsSound(feedsSound);
    }
 
-   // The parts the live screen draws: whatever makes sound from nothing but notes or itself. Plain nodes first,
-   // so note makers (which have no sound) do not use up the lanes.
+   // The parts the live screen draws: whatever the person pinned, then whatever makes sound from nothing but
+   // notes or itself, plain nodes first so note makers (which have no sound) do not use up the lanes.
    int part = 0;
-   for (int pass = 0; pass < 2; pass++)
+   for (int pass = 0; pass < 3; pass++)
       for (AudioTopologyEntry& entry : topo.order)
       {
-         if (entry.node == nullptr || (entry.node->NoteOutbox() != nullptr) != (pass == 1))
+         if (entry.node == nullptr || (entry.pinned ? pass != 0 : pass != (entry.node->NoteOutbox() != nullptr ? 2 : 1)))
             continue;
          entry.partSlot = -1;
          bool fed = entry.noteOnly;
          for (int i = 0; i < entry.numInputs; i++)
             fed = fed || entry.inputBufferIndices[i] >= 0;
-         if (fed || part >= PartTap::kParts)
+         if ((fed && !entry.pinned) || part >= PartTap::kParts)
             continue;
          entry.partSlot = part++;
          PartTap::Part& p = PartTap::gParts[entry.partSlot];
@@ -1681,6 +1681,12 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
       const AudioBuffer& o = *outputPtrs[0];
       PartTap::Write(entry.partSlot, o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
                      NoteTap::gBlockBeat.load(std::memory_order_relaxed), NoteTap::gBeatsPerSample.load(std::memory_order_relaxed));
+   }
+   if (entry.node == mSoloNode.load(std::memory_order_relaxed) && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
+   {
+      const AudioBuffer& o = *outputPtrs[0];
+      mSoloTap.Write(o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
+                     NoteTap::gBlockBeat.load(std::memory_order_relaxed));
    }
    if (mOfflineTaps != nullptr)
       for (OfflineTap& tap : *mOfflineTaps)

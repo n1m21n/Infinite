@@ -11,6 +11,7 @@
 #include "core/AudioSummary.h"
 #include "core/Transport.h"
 
+#include <set>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -61,6 +62,8 @@ namespace app::live
       int sNextId = 1;
       bool sPaused = false, sTaken = false, sScreen = false;
       double sUsedAt = -1e9, sSawAt = -1e9;
+      std::set<uint64_t> sHeld;
+      bool sActing = false;                  // the person is making the change, so their holds do not apply
       Sensed sSensed;
 
       // The bar being gathered, and the ones rated.
@@ -143,7 +146,7 @@ namespace app::live
          }
          while (sRaw.size() > NoteTap::kSlots)
             sRaw.pop_front();
-         while (!sShown.empty() && (sShown.size() > NoteTap::kSlots || sShown.front().beat < Transport::Instance().Beats() - BarBeats() * 4.0))
+         while (!sShown.empty() && (sShown.size() > NoteTap::kSlots || sShown.front().beat < Transport::Instance().Beats() - BarBeats() * 6.0))
             sShown.pop_front();
       }
 
@@ -444,7 +447,7 @@ namespace app::live
                const std::string now = value.is_string() ? value.get<std::string>() : value.dump();
                // A value reads as "old -> new"; code is shown as its lines.
                q.edit.before = code ? old : std::string();
-               q.edit.after = code ? now : Short(old) + "  ->  " + Short(now);
+               q.edit.after = code ? now : Short(old) + " to " + Short(now);
             }
          }
       }
@@ -688,6 +691,8 @@ namespace app::live
                }
                q.edit.wants.push_back(w.get<std::string>());
             }
+         if (Refused("propose", { { "calls", q.calls } }, error))
+            return false;
          Describe(q);
          const Transport& t = Transport::Instance();
          const std::string at = p.value("at", std::string("bar"));
@@ -725,6 +730,15 @@ namespace app::live
          return true;
       }
 
+      json HeldNames()
+      {
+         json names = json::array();
+         for (uint64_t uid : sHeld)
+            if (FindNodeByUid(uid) != nullptr)
+               names.push_back(NodeName(uid));
+         return names;
+      }
+
       bool Status(const json&, json& out, std::string&)
       {
          sUsedAt = Now();
@@ -735,7 +749,7 @@ namespace app::live
             done.push_back(Row(sDone[i]));
          const Transport& t = Transport::Instance();
          out = { { "playing", t.IsPlaying() }, { "bpm", t.Tempo() }, { "beat", t.Beats() }, { "beats_per_bar", BarBeats() },
-                 { "paused", sPaused }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
+                 { "paused", sPaused }, { "held", HeldNames() }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
                  { "audio_dropouts", AudioEngine::Instance().XrunDeadlineCount() + AudioEngine::Instance().XrunOsCount() } };
          return true;
       }
@@ -935,7 +949,7 @@ namespace app::live
       std::vector<const INode*> shown;
       const auto add = [&](const std::string& name, const GraphNode* node)
       {
-         PictureLayer layer{ name, false };
+         PictureLayer layer{ name, node != nullptr ? node->uid : 0, node != nullptr && Held(node->uid), false };
          for (const INode* t : touched)
             if (node != nullptr && Reaches(t, node->node.get()))
                layer.changing = true, shown.push_back(t);
@@ -983,7 +997,7 @@ namespace app::live
       const Transport& t = Transport::Instance();
       out.beatsPerBar = BarBeats();
       out.now = t.Beats();
-      out.from = out.now - out.beatsPerBar * (double)tok::live_bars_back;
+      out.from = out.now - out.beatsPerBar * (double)Prefs().barsBack;
       out.to = out.now + out.beatsPerBar;
       const double step = 1.0 / PartTap::kSlotsPerBeat;
       out.columns = (int)std::lround((out.to - out.from) / step);
@@ -1026,7 +1040,12 @@ namespace app::live
          }
          if (owner == nullptr)
             continue;
+         if (Hidden(owner->uid))
+            continue;
          Lane lane;
+         lane.uid = owner->uid;
+         lane.held = Held(owner->uid);
+         lane.muted = owner->node->bypassed;
          lane.name = PartName(*owner);
          for (const INode* node : touched)
             lane.changing = lane.changing || Reaches(node, owner->node.get()) || Reaches(owner->node.get(), node);
@@ -1056,7 +1075,7 @@ namespace app::live
             else if (!e.on && open.count(e.voice))
                lane.notes[open[e.voice]].length = e.beat - lane.notes[open[e.voice]].beat, open.erase(e.voice);
          }
-         if (sounds || !lane.notes.empty())
+         if (sounds || !lane.notes.empty() || Pinned(owner->uid))
             found.push_back({ owner->index, std::move(lane) });
       }
       // In the order the nodes were made, so a layer keeps its place while the patch changes.
@@ -1066,6 +1085,98 @@ namespace app::live
       return out;
    }
    void ShowScreen(bool on) { sScreen = on; }
+
+   bool Held(uint64_t uid) { return sHeld.count(uid) > 0; }
+   void SetHeld(uint64_t uid, bool on)
+   {
+      if (!on)
+      {
+         sHeld.erase(uid);
+         return;
+      }
+      GraphNode* gn = FindNodeByUid(uid);
+      if (gn == nullptr || !sHeld.insert(uid).second)
+         return;
+      // A change of the agent's still being watched on this node is left as it is: taking it back would
+      // overwrite what the person is about to do.
+      for (Queued& q : sDone)
+         if (q.edit.result.empty())
+         {
+            const std::vector<const INode*> touched = Touched(&q);
+            if (std::find(touched.begin(), touched.end(), gn->node.get()) != touched.end())
+               q.edit.result = "landed";
+         }
+   }
+
+   namespace
+   {
+      // The held node a request would change, or "".
+      std::string HeldIn(const std::string& method, const json& params)
+      {
+         if (method == "batch" || method == "propose")
+         {
+            const auto calls = params.find("calls");
+            if (calls != params.end() && calls->is_array())
+               for (const json& call : *calls)
+                  if (call.is_object())
+                     if (std::string name = HeldIn(call.value("method", std::string()), call.value("params", json::object())); !name.empty())
+                        return name;
+            return {};
+         }
+         static const char* kEdits[] = { "set_param", "set", "set_bypass", "bypass", "delete_node", "remove", "connect", "disconnect",
+                                         "set_expr", "expr", "bind_mod", "mod", "unbind_mod", "unmod" };
+         const api::Command* command = api::Find(method);
+         bool edits = command != nullptr && command->edits;
+         for (const char* k : kEdits)
+            edits = edits || method == k;
+         // These rewrite the whole patch, held nodes included.
+         for (const char* k : { "undo", "redo", "load_patch", "new_patch" })
+            if (method == k)
+               return NodeName(*sHeld.begin());
+         if (!edits || !params.is_object())
+            return {};
+         for (const char* key : { "index", "node", "dst", "id" })
+         {
+            if (!params.contains(key) || (method == "add" && std::string(key) == "id"))
+               continue;
+            std::string error;
+            const int index = api::ResolveNode(params[key], error);
+            if (const GraphNode* gn = index < 0 ? nullptr : FindNodeByIndex(index); gn != nullptr && Held(gn->uid))
+               return PartName(*gn);
+         }
+         return {};
+      }
+   }
+
+   bool Refused(const std::string& method, const json& params, std::string& error)
+   {
+      if (sActing || sHeld.empty())
+         return false;
+      for (auto it = sHeld.begin(); it != sHeld.end();)
+         it = FindNodeByUid(*it) == nullptr ? sHeld.erase(it) : std::next(it);
+      if (sHeld.empty())
+         return false;
+      const std::string name = HeldIn(method, params);
+      if (name.empty())
+         return false;
+      error = "the person is editing " + name + " by hand; leave it and change something else (live.status lists what they hold)";
+      return true;
+   }
+
+   std::string NodeName(uint64_t uid)
+   {
+      const GraphNode* gn = FindNodeByUid(uid);
+      return gn != nullptr ? PartName(*gn) : std::string();
+   }
+
+   Acting::Acting() { sActing = true; }
+   Acting::~Acting() { sActing = false; }
+
+   bool PersonBack(std::string& said)
+   {
+      Acting acting;
+      return Back(said);
+   }
 
    Heard Listen(double seconds, int slices)
    {
