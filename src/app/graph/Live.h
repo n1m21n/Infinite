@@ -71,6 +71,7 @@ namespace app::live
       std::string name;             // the node's id if it has one, else its title
       std::string from;             // what sends it notes
       uint64_t uid = 0;             // its node
+      int shade = 0;                // which layer colour is its own
       bool held = false;            // the person's: the agent's edits to it are refused
       bool muted = false;           // muted, or left out by another layer's solo
       bool changing = false;        // the waiting or latest edit reaches it

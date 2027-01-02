@@ -64,42 +64,26 @@ is no stream delay. Watching from another device is a later step and is not buil
 +---------------------------------------------------------------+
 ```
 
+The bottom bar is icons with a tooltip each: record (R), pause changes, take over, go back, add sound, show layers
+(only when there is a picture), settings, exit.
+
 - **Pause changes**: queued edits wait; the sound plays on.
 - **Take over**: the agent's edits are refused until the person hands back. The canvas is theirs.
 - **Go back**: `live.back`.
-- Text sits on a solid scrim from the design tokens, never straight on the picture. Components only, from
-  `src/app/ui/design/`; no blinking; eases under 200 ms and off with reduce-motion (design-system skill).
+- No dots and no highlight washes. Components and tokens only, from `src/app/ui/design/`.
 
-## Order of work
+## Person and agent at the same time
 
-1. This document.
-2. Ears and eyes: `live.hear`, `live.see`.
-3. `live.edit`, the queue, watching and `live.back`.
-4. The screen.
+Each layer has **M** (mute), **S** (solo), **R** (record that sound) and a lock. Clicking a layer's name opens it
+along the bottom: its knobs, its code (or, for an Audio In, its inputs), hide, and open in patch. Changing a knob or
+the code locks the layer to the person: the agent's edits to it, and undo, load and new, are refused, while its edits
+to every other layer still land on the beat. The lock opens it again. A line of code that does not compile shows the
+error beside **Apply code** and the sound keeps playing.
 
-## Measured (Linux container, software graphics, silent audio device at 48 kHz)
+**Add sound** lists the patch's nodes that make audio, and **Mic / line in**, which makes an Audio In.
 
-| What | Result |
-|---|---|
-| Audio dropouts | 0 over 30 edits (15 of code), one a beat at 120 BPM, with listening calls between them |
-| When an edit is applied, against the beat | 1 to 36 ms late, median 15 ms (one frame; the screen ran at 38 to 120 fps here) |
-| `live.hear`, 4 s | about 100 ms; 150 ms with the spectrogram |
-| `live.see` | about 200 ms |
-| A heavy command just before a beat (a window screenshot) | pushed one edit 164 ms late |
-
-These are the app's own clock and counters. Nobody listened: no speaker, no real sound card, no latency
-measured from outside.
-
-## Not tested
-
-macOS and Windows (built and run on Linux only). A real sound device, so the lead time against real output
-latency, and the highlight's 45/125 ms window, are unproven. Heavy 3D scenes, where a slow frame delays an edit.
-Edits that add or remove nodes, beyond the silence and refusal checks. Whether people understand the screen.
-
-## Screens
-
-Headless captures: [change waiting](shots/1-change-waiting.jpg), [change landed](shots/2-change-landed.jpg),
-[taken back](shots/3-taken-back.jpg), [paused](shots/4-paused.jpg).
+**Settings**: layer size, bars of history, what a take records, notes, sound waves, names on the picture, change
+card, code in the card, the agent's view, video frame rate, and hidden layers. Kept between launches.
 
 ## Not in this round
 
@@ -128,7 +112,7 @@ else its title, numbered when two share it. Under it, what sends it notes.
   the live one, which was not built.
 
 Every layer that sounds is listed, up to 32. When they do not fit, the mouse wheel scrolls, a line says how many
-are above and below, and a newly queued change is scrolled into view once. The card on the right shows the coming
+more there are, and a newly queued change is scrolled into view once. The card on the right shows the coming
 change and what it aims for. The score is not drawn on either screen: it is the agent's (`live.score`).
 
 Each waveform is scaled to its own loudest moment, so layers do not compare in loudness. Layers show an instrument
@@ -137,8 +121,8 @@ silent audio backend and software rendering; not tested with samplers, drum kits
 than 8 parts, macOS or Windows. The 8-part patch dropped audio a few times there with the screen closed as well as
 open.
 
-![Eight layers, a change on its way](shots/6-layers-change-coming.jpg)
-![Scrolled to the layer about to change](shots/7-layers-scrolled.jpg)
+![Many layers](shots/6-layers.jpg)
+![Scrolled](shots/7-layers-scrolled.jpg)
 
 ## Layer names on the picture
 
@@ -148,7 +132,7 @@ further down the chain (an effect, say) gets its own line.
 
 ## Recording
 
-**Record** on the screen's button row, then **Stop recording**. Beside it, what to record: sound and picture
+**R** on the bottom bar starts and stops a take. Settings says what it records: sound and picture
 (`.mp4`), sound only (`.wav`) or picture only (`.mp4`). With no picture it is sound only. The file goes to the
 Desktop as `Infinite live <date> at <time>`, never over another one, and the screen says where.
 
@@ -164,28 +148,33 @@ tried: macOS, Windows, a real sound device, takes longer than half a minute, a f
 ![3D layers](shots/8-3d-layer-names.jpg)
 ![2D layers](shots/9-2d-layer-names.jpg)
 ![Recording](shots/10-recording.jpg)
+![A layer opened](shots/11-layers-and-knobs.jpg)
+![A microphone layer](shots/12-microphone-layer.jpg)
 
 ## Checklist: the screen, second round (owner, 2027-01-02)
 
 Ticked only once it has been run and seen working.
 
 Look
-- [ ] No coloured dot before a layer's title, and none elsewhere on the screen
-- [ ] A changed value or line reads without a highlight wash or a bar at the side; the same for where a change lands
-- [ ] Layers scroll when there are many
-- [ ] Design checks pass (tokens, kit parts, keys, wording)
+- [x] No coloured dot before a layer's title, and none elsewhere on the screen
+- [x] A changed value or line reads without a highlight wash or a bar at the side; the same for where a change lands
+- [x] Layers scroll when there are many
+- [x] Design checks pass (tokens, kit parts, keys, wording)
 
 Settings
-- [ ] A Settings panel on the screen: layer size, notes, sound, bars of history, names, cards, code lines, video frame rate
-- [ ] Settings are kept between launches
+- [x] A Settings panel on the screen: layer size, notes, sound, bars of history, names, cards, code lines, video frame rate
+- [x] Settings are kept between launches
 
 Any sound as a layer
-- [ ] "Add sound" lists every node that makes audio, the person's patch included
-- [ ] A microphone or line input can be added, its device chosen, and seen live
-- [ ] One layer's sound can be recorded to the Desktop (a voice, say)
-- [ ] A picture patch can switch between the picture and the layers
+- [x] "Add sound" lists every node that makes audio, the person's patch included
+- [x] A microphone or line input can be added, its device chosen, and seen live
+- [x] One layer's sound can be recorded to the Desktop (a voice, say)
+- [x] A picture patch can switch between the picture and the layers
 
 Person and agent together
-- [ ] Clicking a layer opens it: its controls and code, edited live while the agent works elsewhere
-- [ ] What the person holds, the agent cannot change; the rest it still can
-- [ ] Mute, hide, and "open in patch" from the layer
+- [x] Clicking a layer opens it: its controls and code, edited live while the agent works elsewhere
+- [x] What the person holds, the agent cannot change; the rest it still can
+- [x] Mute, hide, and "open in patch" from the layer
+
+Run on Linux in a container with software graphics and a silent audio device. The microphone layer was seen with an
+empty input only: no real signal has gone through it. Not tried: macOS, Windows, real speakers or a real microphone.

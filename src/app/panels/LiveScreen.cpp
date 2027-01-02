@@ -121,7 +121,7 @@ namespace app::live
          float y = r.y + pad;
          LiveParts::Text(dl, ImVec2(r.x + pad, y), state, tok::alpha_head, UiType::Size::Body, UiType::Weight::Semibold, r.w - (pad + pad));
          y += row;
-         LiveParts::Text(dl, ImVec2(r.x + pad, y), e->label + (e->node.empty() ? "" : "  ·  " + e->node), 1.0f,
+         LiveParts::Text(dl, ImVec2(r.x + pad, y), e->label + (e->node.empty() ? "" : ", " + e->node), 1.0f,
               UiType::Size::Body, UiType::Weight::Medium, r.w - (pad + pad));
          y += row + (lines.empty() ? 0.0f : tok::space_2);
 
@@ -240,14 +240,14 @@ namespace app::live
       int sScrolledFor = -1;       // the edit the view has already jumped to
 
       // One layer: its name on the left, its notes on their own strip, its sound on the strip below.
-      void Layer(ImDrawList* dl, const UiLayout::Rect& r, const UiLayout::Rect& names, const Lanes& view, const Lane& lane, int index)
+      void Layer(ImDrawList* dl, const UiLayout::Rect& r, const UiLayout::Rect& names, const Lanes& view, const Lane& lane)
       {
          const double span = view.to - view.from;
          const auto at = [&](double beat) { return (float)((beat - view.from) / span); };
          const float nowAt = at(view.now);
          const bool lands = view.change >= 0.0 && view.change < view.to;
          const int cut = lands && lane.changing ? (int)(at(view.change) * (float)view.columns) : -1;
-         const ImU32 hue = LiveParts::Hue(index);
+         const ImU32 hue = LiveParts::Hue(lane.shade);
          const float row = LiveParts::LineHeight(UiType::Size::Body);
 
          if (LiveParts::Hit(dl, ("##lane" + std::to_string(lane.uid)).c_str(), { names.x - tok::space_1, names.y, names.w, row + tok::space_1 }))
@@ -339,7 +339,7 @@ namespace app::live
             if (top > grid.Bottom() || top + laneH < grid.y)
                continue;
             const UiLayout::Rect r{ grid.x, top + tok::space_2, grid.w, laneH - tok::space_3 };
-            Layer(dl, r, { area.x + pad, r.y, namesW - tok::space_3, r.h }, view, view.lanes[i], i);
+            Layer(dl, r, { area.x + pad, r.y, namesW - tok::space_3, r.h }, view, view.lanes[i]);
             LiveParts::Rule(dl, { area.x + pad, top, area.w - pad - pad, laneH });
          }
          LiveParts::Unclip(dl);
@@ -420,16 +420,16 @@ namespace app::live
       };
       const bool taking = Recording() && RecordingLayer() == 0;
       std::vector<Button> buttons = {
-         { 5, "live.record", taking ? glyph::StopFill : glyph::RecordFill, taking ? I18n::T("Stop recording") : I18n::T("Record"), taking, 0 },
-         { 0, "live.pause", Paused() ? glyph::PlayFill : glyph::PauseFill, Paused() ? I18n::T("Resume the agent's changes") : I18n::T("Hold the agent's changes"), Paused(), 1 },
-         { 1, "live.take", glyph::Hand, TakenOver() ? I18n::T("Hand back to the agent") : I18n::T("Take over"), TakenOver(), 1 },
-         { 2, "live.back", glyph::UndoBrush, I18n::T("Take back the last change"), false, 1 },
-         { 8, "live.add", glyph::Plus, I18n::T("Add sound"), SideShown() == Side::Add, 2 },
+         { 5, "live.record", nullptr, taking ? I18n::T("Stop recording") : I18n::T("Record"), taking, 0 },
+         { 0, "live.pause", Paused() ? IconsInfinite::PlayFill : IconsInfinite::PauseFill, Paused() ? I18n::T("Resume the agent's changes") : I18n::T("Hold the agent's changes"), Paused(), 1 },
+         { 1, "live.take", IconsInfinite::Hand, TakenOver() ? I18n::T("Hand back to the agent") : I18n::T("Take over"), TakenOver(), 1 },
+         { 2, "live.back", IconsInfinite::UndoBrush, I18n::T("Take back the last change"), false, 1 },
+         { 8, "live.add", IconsInfinite::Plus, I18n::T("Add sound"), SideShown() == Side::Add, 2 },
       };
       if (picture)
-         buttons.push_back({ 7, "live.view", prefs.layers ? glyph::Eye : glyph::Layers, prefs.layers ? I18n::T("Show picture") : I18n::T("Show layers"), false, 2 });
-      buttons.push_back({ 9, "live.settings", glyph::Settings, I18n::T("Settings"), SideShown() == Side::Settings, 2 });
-      buttons.push_back({ 4, "live.exit", glyph::Close, I18n::T("Leave the live screen"), false, 3 });
+         buttons.push_back({ 7, "live.view", prefs.layers ? IconsInfinite::Eye : IconsInfinite::Layers, prefs.layers ? I18n::T("Show picture") : I18n::T("Show layers"), false, 2 });
+      buttons.push_back({ 9, "live.settings", IconsInfinite::Settings, I18n::T("Settings"), SideShown() == Side::Settings, 2 });
+      buttons.push_back({ 4, "live.exit", IconsInfinite::Close, I18n::T("Leave the live screen"), false, 3 });
       const float buttonH = tok::control_h;
       const float groups = (float)buttons.back().group;
       const float total = (float)buttons.size() * (buttonH + tok::space_1) + groups * tok::space_3 + tok::space_2 + tok::space_1;
@@ -444,8 +444,10 @@ namespace app::live
             x += tok::space_3, group = b.group;
          addX = b.what == 8 ? x : addX;
          settingsX = b.what == 9 ? x : settingsX;
-         if (LiveParts::Icon(b.key, { x, bar.y + tok::space_2, buttonH, buttonH }, b.glyph, b.tip, b.on,
-                             b.what == 5 ? tok::Role(tok::col::state_err) : 0))
+         // Record is the desk's R, as on a layer.
+         const UiLayout::Rect key{ x, bar.y + tok::space_2, buttonH, buttonH };
+         if (b.what == 5 ? LiveParts::Letter(b.key, key, "R", b.tip, b.on, tok::Role(tok::col::state_err))
+                         : LiveParts::Icon(b.key, key, b.glyph, b.tip, b.on))
             clicked = b.what;
          x += buttonH + tok::space_1;
       }
@@ -472,7 +474,7 @@ namespace app::live
 
       float columnFloor = floorY;
       // With no picture the layers already show the sound, so only the change card stands beside them.
-      if (picture && !layers && prefs.senses && !dock)
+      if (picture && !layers && prefs.senses && !dock && (AgentSensed().heardAt >= 0.0 || AgentSensed().sawAt >= 0.0))
       {
          Senses(dl, { right, columnFloor - senses, side, senses });
          columnFloor -= senses + tok::space_3;

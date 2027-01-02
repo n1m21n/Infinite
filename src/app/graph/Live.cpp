@@ -781,6 +781,12 @@ namespace app::live
       }
    }
 
+   namespace
+   {
+      void ApplySilence();
+      bool Silenced(const GraphNode& gn);
+   }
+
    void Tick()
    {
       ApplySilence();
@@ -896,42 +902,6 @@ namespace app::live
          return false;
       }
 
-      // Muted, or not part of any soloed layer's signal.
-      bool Silenced(const GraphNode& gn)
-      {
-         if (sMuted.count(gn.uid) > 0)
-            return true;
-         if (sSoloed.empty())
-            return false;
-         for (uint64_t uid : sSoloed)
-            if (const GraphNode* solo = FindNodeByUid(uid))
-               if (Reaches(gn.node.get(), solo->node.get()) || Reaches(solo->node.get(), gn.node.get()))
-                  return false;
-         return true;
-      }
-
-      // Tells the audio thread which nodes to keep quiet. Only instruments are cut by a solo: what feeds and what
-      // follows a soloed one keeps playing.
-      void ApplySilence()
-      {
-         if (!sScreen)
-            sMuted.clear(), sSoloed.clear();
-         static bool sWasQuiet = false;
-         const AudioNode* quiet[AudioEngine::kSilenced] = {};
-         int count = 0;
-         if (!sMuted.empty() || !sSoloed.empty())
-            for (const GraphNode& gn : gNodes)
-            {
-               auto* source = dynamic_cast<IAudioSource*>(gn.node.get());
-               const bool lane = Pinned(gn.uid) || (source != nullptr && Feeders(const_cast<GraphNode&>(gn)).empty());
-               if (source != nullptr && source->GetAudioNode() != nullptr && count < AudioEngine::kSilenced &&
-                   (sMuted.count(gn.uid) > 0 || (lane && Silenced(gn))))
-                  quiet[count++] = source->GetAudioNode();
-            }
-         if (count > 0 || sWasQuiet)
-            AudioEngine::Instance().SetSilenced(quiet, count);
-         sWasQuiet = count > 0;
-      }
    }
 
    namespace
@@ -978,6 +948,43 @@ namespace app::live
             if (std::find(from.begin(), from.end(), (const void*)other.node.get()) != from.end())
                out.push_back(&other);
          return out;
+      }
+
+      // Muted, or not part of any soloed layer's signal.
+      bool Silenced(const GraphNode& gn)
+      {
+         if (sMuted.count(gn.uid) > 0)
+            return true;
+         if (sSoloed.empty())
+            return false;
+         for (uint64_t uid : sSoloed)
+            if (const GraphNode* solo = FindNodeByUid(uid))
+               if (Reaches(gn.node.get(), solo->node.get()) || Reaches(solo->node.get(), gn.node.get()))
+                  return false;
+         return true;
+      }
+
+      // Tells the audio thread which nodes to keep quiet. Only instruments are cut by a solo: what feeds and what
+      // follows a soloed one keeps playing.
+      void ApplySilence()
+      {
+         if (!sScreen)
+            sMuted.clear(), sSoloed.clear();
+         static bool sWasQuiet = false;
+         const AudioNode* quiet[AudioEngine::kSilenced] = {};
+         int count = 0;
+         if (!sMuted.empty() || !sSoloed.empty())
+            for (const GraphNode& gn : gNodes)
+            {
+               auto* source = dynamic_cast<IAudioSource*>(gn.node.get());
+               const bool lane = Pinned(gn.uid) || (source != nullptr && Feeders(const_cast<GraphNode&>(gn)).empty());
+               if (source != nullptr && source->GetAudioNode() != nullptr && count < AudioEngine::kSilenced &&
+                   (sMuted.count(gn.uid) > 0 || (lane && Silenced(gn))))
+                  quiet[count++] = source->GetAudioNode();
+            }
+         if (count > 0 || sWasQuiet)
+            AudioEngine::Instance().SetSilenced(quiet, count);
+         sWasQuiet = count > 0;
       }
    }
 
@@ -1096,8 +1103,6 @@ namespace app::live
          }
          if (owner == nullptr)
             continue;
-         if (Hidden(owner->uid))
-            continue;
          Lane lane;
          lane.uid = owner->uid;
          lane.held = Held(owner->uid);
@@ -1136,8 +1141,13 @@ namespace app::live
       }
       // In the order the nodes were made, so a layer keeps its place while the patch changes.
       std::sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+      int shade = 0;
       for (auto& [index, lane] : found)
-         out.lanes.push_back(std::move(lane));
+      {
+         lane.shade = shade++;   // counted before the hidden are left out, so hiding one recolours none
+         if (!Hidden(lane.uid))
+            out.lanes.push_back(std::move(lane));
+      }
       return out;
    }
    void ShowScreen(bool on) { sScreen = on; }
