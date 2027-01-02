@@ -343,8 +343,8 @@ void ReverbKernel::ProcessBlockSimd(const AudioBuffer& in, const AudioBuffer* /*
 
       if (analog)
       {
-         diffusedL = AnalogDsp::AsymTanh(diffusedL, 0.12f);
-         diffusedR = AnalogDsp::AsymTanh(diffusedR, 0.12f);
+         diffusedL = mInputSatL.Process(diffusedL, 0.12f);
+         diffusedR = mInputSatR.Process(diffusedR, 0.12f);
          mInputEnv += (std::fabs(inMono) - mInputEnv) * 0.001f;
          mInputEnv = DspMath::FlushDenormal(mInputEnv);
       }
@@ -741,8 +741,8 @@ void ReverbKernel::ProcessBlockScalar(const AudioBuffer& in, const AudioBuffer* 
 
       if (analog)
       {
-         diffusedL = AnalogDsp::AsymTanh(diffusedL, 0.12f);
-         diffusedR = AnalogDsp::AsymTanh(diffusedR, 0.12f);
+         diffusedL = mInputSatL.Process(diffusedL, 0.12f);
+         diffusedR = mInputSatR.Process(diffusedR, 0.12f);
          mInputEnv += (std::fabs(inMono) - mInputEnv) * 0.001f;
          mInputEnv = DspMath::FlushDenormal(mInputEnv);
       }

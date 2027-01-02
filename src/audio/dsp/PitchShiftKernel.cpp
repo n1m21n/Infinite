@@ -108,8 +108,8 @@ void PitchShiftKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*
          float outR = numChannels >= 2 ? mSpectralEngine.Process(1, inR, ratio) : outL;
          if (analog)
          {
-            outL = AnalogDsp::AsymTanh(mFilterL[1].Process(mFilterL[0].Process(outL).low).low, 0.12f);
-            outR = AnalogDsp::AsymTanh(mFilterR[1].Process(mFilterR[0].Process(outR).low).low, 0.12f);
+            outL = mSatL.Process(mFilterL[1].Process(mFilterL[0].Process(outL).low).low, 0.12f);
+            outR = mSatR.Process(mFilterR[1].Process(mFilterR[0].Process(outR).low).low, 0.12f);
          }
          out.channels[0][i] = outL;
          if (numChannels >= 2)
@@ -242,9 +242,9 @@ void PitchShiftKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*
          outR = mFilterR[0].Process(outR).low;
          outR = mFilterR[1].Process(outR).low;
 
-         // Harmonic grain saturation
-         outL = AnalogDsp::AsymTanh(outL, 0.12f);
-         outR = AnalogDsp::AsymTanh(outR, 0.12f);
+         // Harmonic grain saturation (ADAA1)
+         outL = mSatL.Process(outL, 0.12f);
+         outR = mSatR.Process(outR, 0.12f);
       }
 
       out.channels[0][i] = outL;
