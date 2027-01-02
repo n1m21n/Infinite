@@ -4,9 +4,10 @@
 #include "app/graph/Live.h"
 
 #include "app/AppShared.h"
+#include "app/ui/design/GlyphDraw.h"
+#include "app/ui/design/TokenColors.h"
 #include "app/ui/design/UiType.h"
 #include "app/ui/design/components/LiveParts.h"
-#include "app/ui/design/components/TextButton.h"
 #include "app/ui/design/components/Thumb.h"
 #include "core/Transport.h"
 
@@ -22,7 +23,6 @@ namespace app::live
       constexpr double kHoldBars = 2;  // a landed change stays marked this long (README)
       constexpr size_t kMost = 1000;   // lines compared
 
-      bool sCode = true;
       int sMarked = -1;
       double sMarkedAt = 0.0;
 
@@ -96,7 +96,7 @@ namespace app::live
             if (now - sMarkedAt > kHoldBars * barSeconds * (settled ? 2.0 : 1.0))
                return false;
          }
-         const std::vector<Line> lines = sCode && !e->after.empty() ? Diff(e->before, e->after) : std::vector<Line>();
+         const std::vector<Line> lines = Prefs().code && !e->after.empty() ? Diff(e->before, e->after) : std::vector<Line>();
 
          std::string state;
          if (next != nullptr)
@@ -129,7 +129,7 @@ namespace app::live
          const float in = next != nullptr ? 0.0f : std::min(1.0f, (float)((now - sMarkedAt) / tok::motion_hover_out));
          for (const Line& line : lines)
          {
-            LiveParts::Code(dl, r, y, line.text, line.changed, next != nullptr, in);
+            LiveParts::Code(dl, r, y, line.text, line.changed, !e->before.empty(), next != nullptr ? 1.0f : in);
             y += mono;
          }
          if (says > 0)
@@ -178,8 +178,6 @@ namespace app::live
 
    namespace
    {
-      int sTakeWhat = 2;           // Take: 0 sound, 1 picture, 2 both
-
       // The names of what is in the picture, small, with the one being changed marked.
       void PictureNames(ImDrawList* dl, ImVec2 at, float maxH)
       {
@@ -198,12 +196,14 @@ namespace app::live
          for (int i = 0; i < shown; i++, y += row)
          {
             const PictureLayer& layer = view.layers[i];
-            LiveParts::Chip(dl, ImVec2(r.x + pad, y), LiveParts::Hue(i), row - tok::space_1);
-            const float x = r.x + pad + tok::space_4;
+            if (layer.uid != 0 && LiveParts::Hit(dl, ("##picture" + std::to_string(i)).c_str(), { r.x + tok::space_1, y, r.w - tok::space_2, row }))
+               OpenLayer(layer.uid);
+            const float x = r.x + pad;
+            const char* mark = layer.held ? I18n::T("yours") : layer.changing ? I18n::T("changing") : nullptr;
             LiveParts::Text(dl, ImVec2(x, y), layer.name, 1.0f, UiType::Size::Body,
-                            layer.changing ? UiType::Weight::Semibold : UiType::Weight::Regular, r.Right() - x - pad - (layer.changing ? tok::live_flag_w : 0.0f));
-            if (layer.changing)
-               LiveParts::Flag(dl, ImVec2(r.Right() - pad - tok::live_flag_w, y), I18n::T("changing"));
+                            mark != nullptr ? UiType::Weight::Semibold : UiType::Weight::Regular, r.Right() - x - pad - (mark != nullptr ? tok::live_flag_w : 0.0f));
+            if (mark != nullptr)
+               LiveParts::Flag(dl, ImVec2(r.Right() - pad - tok::live_flag_w, y), mark);
          }
          if ((int)view.layers.size() > shown)
          {
@@ -229,13 +229,11 @@ namespace app::live
          if (text.empty())
             return;
          const float pad = tok::space_3;
-         const float dot = Recording() ? tok::space_4 : 0.0f;
          const float h = LiveParts::LineHeight(UiType::Size::Body) + pad + pad;
-         const UiLayout::Rect r{ at.x, at.y - h, LiveParts::TextWidth(text, UiType::Size::Body, UiType::Weight::Regular) + pad + pad + dot, h };
+         const UiLayout::Rect r{ at.x, at.y - h, LiveParts::TextWidth(text, UiType::Size::Body, UiType::Weight::Regular) + pad + pad, h };
          LiveParts::Card(dl, r);
-         if (Recording())
-            LiveParts::RecordDot(dl, ImVec2(r.x + pad + tok::space_1, r.CenterY()));
-         LiveParts::Text(dl, ImVec2(r.x + pad + dot, r.y + pad), text, 1.0f);
+         LiveParts::Text(dl, ImVec2(r.x + pad, r.y + pad), text, 1.0f, UiType::Size::Body,
+                         Recording() ? UiType::Weight::Semibold : UiType::Weight::Regular);
       }
 
       float sScroll = 0.0f;        // of the layers, when they do not all fit
@@ -252,26 +250,20 @@ namespace app::live
          const ImU32 hue = LiveParts::Hue(index);
          const float row = LiveParts::LineHeight(UiType::Size::Body);
 
-         LiveParts::Chip(dl, ImVec2(names.x, names.y), hue, row);
-         const float textX = names.x + tok::space_4;
-         LiveParts::Text(dl, ImVec2(textX, names.y), lane.name, 1.0f, UiType::Size::Body, UiType::Weight::Semibold, names.Right() - textX);
-         float y = names.y + row;
-         if (!lane.from.empty())
-         {
-            LiveParts::Text(dl, ImVec2(textX, y), std::string(I18n::T("from ")) + lane.from, tok::alpha_head, UiType::Size::Body,
-                            UiType::Weight::Regular, names.Right() - textX);
-            y += row;
-         }
-         if (lane.changing)
-            LiveParts::Flag(dl, ImVec2(textX, y), view.change >= 0.0 ? I18n::T("about to change") : I18n::T("changed"));
+         if (LiveParts::Hit(dl, ("##lane" + std::to_string(lane.uid)).c_str(), { names.x - tok::space_1, names.y, names.w, row + tok::space_1 }))
+            OpenLayer(lane.uid);
+         LiveParts::Text(dl, ImVec2(names.x, names.y), lane.name, 1.0f, UiType::Size::Body, UiType::Weight::Semibold, names.w);
+         float y = names.y + row + tok::space_2;
+         DrawLayerButtons(names.x, y, lane.uid, true);
+         y += tok::control_h + tok::space_2;
+         if (lane.changing && y + row <= names.Bottom())
+            LiveParts::Flag(dl, ImVec2(names.x, y), view.change >= 0.0 ? I18n::T("about to change") : I18n::T("changed"));
 
          // A layer nothing sends notes to (a sampler, a drone) is all sound.
-         const bool hasNotes = !lane.notes.empty();
-         const float noteH = hasNotes ? r.h * tok::live_notes_ratio : 0.0f;
+         const bool hasNotes = !lane.notes.empty() && Prefs().notes;
+         const float noteH = hasNotes ? (Prefs().sound ? r.h * tok::live_notes_ratio : r.h) : 0.0f;
          const UiLayout::Rect notes{ r.x, r.y, r.w, noteH };
          const UiLayout::Rect sound{ r.x, r.y + noteH + (hasNotes ? tok::space_1 : 0.0f), r.w, r.h - noteH - (hasNotes ? tok::space_1 : 0.0f) };
-         if (cut >= 0)
-            LiveParts::Landing(dl, r, std::clamp(at(view.change), 0.0f, 1.0f));
          if (hasNotes)
          {
             LiveParts::Strip(dl, notes);
@@ -287,12 +279,9 @@ namespace app::live
                if (again > view.now && again < view.to && (cut < 0 || again < view.change))
                   LiveParts::Note(dl, notes, at(again), at(again + n.length), high(n.pitch), hue, true);
             }
-            // The pitches the strip spans, so a person can read it.
-            const std::string range = LiveParts::PitchName(lo) + (hi > lo ? " - " + LiveParts::PitchName(hi) : "");
-            const float w = LiveParts::TextWidth(range, UiType::Size::Body, UiType::Weight::Regular);
-            LiveParts::Text(dl, ImVec2(names.Right() - w, names.Bottom() - row), range, tok::alpha_head);
          }
-         LiveParts::Wave(dl, sound, lane.peaks, lane.again, view.columns, cut, hue);
+         if (Prefs().sound)
+            LiveParts::Wave(dl, sound, lane.peaks, lane.again, view.columns, cut, lane.muted ? LiveParts::Faded(hue) : hue);
       }
 
       // With no picture, the music is the show: a layer an instrument, past to the left of the playhead,
@@ -308,16 +297,17 @@ namespace app::live
             LiveParts::Text(dl, ImVec2(area.x + pad, area.y + pad), I18n::T("Nothing is making sound yet"), tok::alpha_head);
             return;
          }
-         const float namesW = area.w * tok::live_names_ratio;
+         const float namesW = tok::live_head_w;
          const UiLayout::Rect grid{ area.x + pad + namesW, area.y + pad + row + tok::space_2, area.w - pad - pad - namesW,
-                                    area.h - pad - pad - (row + tok::space_2) - (row + tok::space_2) };
+                                    area.h - pad - pad - (row + tok::space_2) };
          const double span = view.to - view.from;
          const auto at = [&](double beat) { return (float)((beat - view.from) / span); };
          const float nowAt = at(view.now);
 
-         // Layers share the height; past their smallest readable size the list scrolls.
          const int count = (int)view.lanes.size();
-         const float laneH = std::clamp(grid.h / (float)count, (float)tok::live_layer_min_h, (float)tok::live_layer_max_h);
+         const float sizes[] = { tok::live_layer_small_h, tok::live_layer_min_h, tok::live_layer_max_h };
+         // Layers share the height up to the chosen size and never shrink below the small one.
+         const float laneH = std::clamp(grid.h / (float)count, sizes[Prefs().size], sizes[Prefs().size] * tok::live_layer_stretch);
          const float most = std::max(0.0f, laneH * (float)count - grid.h);
          sScroll -= LiveParts::Wheel(area) * laneH * tok::live_wheel_step;
          if (const Edit* next = Waiting(); next != nullptr && next->id != sScrolledFor)
@@ -339,14 +329,6 @@ namespace app::live
                LiveParts::Text(dl, ImVec2(grid.x + at(beat) * grid.w + tok::space_1, area.y + pad),
                                std::to_string((int)(beat / view.beatsPerBar) + 1), tok::alpha_head);
          }
-         int changing = 0;
-         for (const Lane& lane : view.lanes)
-            changing += lane.changing ? 1 : 0;
-         std::string total = std::to_string(count) + " " + I18n::T("layers");
-         if (changing > 0)
-            total += ", " + std::to_string(changing) + " " + I18n::T("changing");
-         LiveParts::Text(dl, ImVec2(area.x + pad, area.y + pad), total, 1.0f, UiType::Size::Body, UiType::Weight::Semibold, namesW - pad);
-
          int above = 0, below = 0;
          LiveParts::Clip(dl, { area.x, grid.y, area.w, grid.h });
          for (int i = 0; i < count; i++)
@@ -363,19 +345,12 @@ namespace app::live
          LiveParts::Unclip(dl);
 
          LiveParts::Upright(dl, grid, nowAt, 1.0f, true);
-         const float foot = grid.Bottom() + tok::space_2;
+         // Only what the picture of the music cannot say: that layers are out of view, and what lands next.
          if (above + below > 0)
-         {
-            const std::string more = std::to_string(above) + " " + I18n::T("above") + ", " + std::to_string(below) + " " +
-                                     I18n::T("below: scroll");
-            LiveParts::Text(dl, ImVec2(area.x + pad, foot), more, 1.0f, UiType::Size::Body, UiType::Weight::Regular, namesW);
-         }
-         LiveParts::Text(dl, ImVec2(grid.x, foot), I18n::T("played"), tok::alpha_head);
-         std::string ahead = I18n::T("outline: last bar again, if nothing changes");
+            LiveParts::Text(dl, ImVec2(area.x + pad, area.y + pad), "+" + std::to_string(above + below) + " " + I18n::T("more"), tok::alpha_head);
          if (view.change >= 0.0 && view.change < view.to)
-            ahead = std::string(I18n::T("changes here: ")) + view.changeSays;
-         LiveParts::Text(dl, ImVec2(grid.x + nowAt * grid.w + tok::space_2, foot), ahead, tok::alpha_head,
-                         UiType::Size::Body, UiType::Weight::Regular, grid.w * (1.0f - nowAt) - tok::space_2);
+            LiveParts::Text(dl, ImVec2(grid.x + at(view.change) * grid.w + tok::space_2, grid.Bottom() - row), view.changeSays, 1.0f,
+                            UiType::Size::Body, UiType::Weight::Semibold, grid.w * (1.0f - at(view.change)) - tok::space_2);
       }
    }
 
@@ -410,6 +385,8 @@ namespace app::live
       }
 
       const float pad = tok::space_4;
+      if (Prefs().layers && tex != 0)
+         LiveParts::Card(dl, all);   // the layers stand on their own ground, not over the picture
       const bool picture = tex != 0 && out->GetOutputWidth() > 0 && out->GetOutputHeight() > 0;
 
       // Top left: where the music is.
@@ -429,62 +406,87 @@ namespace app::live
          LiveParts::Beats(dl, ImVec2(r.x + pad, r.Bottom() - pad), (int)perBar, beat);
       }
 
-      // Bottom: the buttons, then the change above the senses on the right.
-      const char* labels[] = { Paused() ? I18n::T("Resume changes") : I18n::T("Pause changes"),
-                               TakenOver() ? I18n::T("Hand back") : I18n::T("Take over"), I18n::T("Go back"),
-                               sCode ? I18n::T("Hide code") : I18n::T("Show code"), I18n::T("Exit"),
-                               Recording() ? I18n::T("Stop recording") : I18n::T("Record"),
-                               sTakeWhat == 0 ? I18n::T("Sound only") : sTakeWhat == 1 ? I18n::T("Picture only") : I18n::T("Sound and picture") };
-      const char* keys[] = { "live.pause", "live.take", "live.back", "live.code", "live.exit", "live.record", "live.record.what" };
-      // With no picture there is only sound to record, and while recording the choice is made.
-      const int count = picture && !Recording() ? 7 : 6;
-      float width[7], total = tok::space_2;
-      for (int i = 0; i < count; i++)
-         total += (width[i] = TextButton::WidthFor(labels[i])) + tok::space_2;
+      // The transport: icons in groups (record | the agent | the screen | leave), their names on hover.
+      Settings& prefs = Prefs();
+      const bool layers = !picture || prefs.layers;
+      struct Button
+      {
+         int what;
+         const char* key;
+         const char* glyph;
+         const char* tip;
+         bool on;
+         int group;
+      };
+      const bool taking = Recording() && RecordingLayer() == 0;
+      std::vector<Button> buttons = {
+         { 5, "live.record", taking ? glyph::StopFill : glyph::RecordFill, taking ? I18n::T("Stop recording") : I18n::T("Record"), taking, 0 },
+         { 0, "live.pause", Paused() ? glyph::PlayFill : glyph::PauseFill, Paused() ? I18n::T("Resume the agent's changes") : I18n::T("Hold the agent's changes"), Paused(), 1 },
+         { 1, "live.take", glyph::Hand, TakenOver() ? I18n::T("Hand back to the agent") : I18n::T("Take over"), TakenOver(), 1 },
+         { 2, "live.back", glyph::UndoBrush, I18n::T("Take back the last change"), false, 1 },
+         { 8, "live.add", glyph::Plus, I18n::T("Add sound"), SideShown() == Side::Add, 2 },
+      };
+      if (picture)
+         buttons.push_back({ 7, "live.view", prefs.layers ? glyph::Eye : glyph::Layers, prefs.layers ? I18n::T("Show picture") : I18n::T("Show layers"), false, 2 });
+      buttons.push_back({ 9, "live.settings", glyph::Settings, I18n::T("Settings"), SideShown() == Side::Settings, 2 });
+      buttons.push_back({ 4, "live.exit", glyph::Close, I18n::T("Leave the live screen"), false, 3 });
       const float buttonH = tok::control_h;
+      const float groups = (float)buttons.back().group;
+      const float total = (float)buttons.size() * (buttonH + tok::space_1) + groups * tok::space_3 + tok::space_2 + tok::space_1;
       const UiLayout::Rect bar{ all.x + pad, all.Bottom() - pad - buttonH - (tok::space_2 + tok::space_2), total, buttonH + (tok::space_2 + tok::space_2) };
       LiveParts::Card(dl, bar);
       float x = bar.x + tok::space_2;
-      int clicked = -1;
-      // Exit stays at the far end, whatever else is in the row.
-      const int order[] = { 0, 1, 2, 3, 5, 6, 4 };
-      for (int i : order)
+      float addX = x, settingsX = x;   // where their popups stand
+      int clicked = -1, group = 0;
+      for (const Button& b : buttons)
       {
-         if (i >= count)
-            continue;
-         if (TextButton::Draw(keys[i], { x, bar.y + tok::space_2, width[i], buttonH }, labels[i]))
-            clicked = i;
-         x += width[i] + tok::space_2;
+         if (b.group != group)
+            x += tok::space_3, group = b.group;
+         addX = b.what == 8 ? x : addX;
+         settingsX = b.what == 9 ? x : settingsX;
+         if (LiveParts::Icon(b.key, { x, bar.y + tok::space_2, buttonH, buttonH }, b.glyph, b.tip, b.on,
+                             b.what == 5 ? tok::Role(tok::col::state_err) : 0))
+            clicked = b.what;
+         x += buttonH + tok::space_1;
       }
 
       const float side = std::min(tok::app_state_perf_panel_width, all.w * tok::live_side_ratio);
-      const float senses = side * 0.4f;
-      const UiLayout::Rect heard{ all.Right() - pad - side, bar.y - tok::space_3 - senses, side, senses };
-      // With no picture the layers already show the sound, so only the change card stands beside them.
-      if (picture)
-         Senses(dl, heard);
-      const float floorY = picture ? heard.y - tok::space_3 : bar.y - tok::space_3;
-      // Beside the layers an empty column reads as something missing, so it says there is nothing waiting.
-      if (!Change(dl, { heard.x, all.y + pad, side, floorY - all.y - pad }) && !picture)
-      {
-         const float h = LiveParts::LineHeight(UiType::Size::Body) + tok::space_3 + tok::space_3;
-         const UiLayout::Rect quiet{ heard.x, floorY - h, side, h };
-         LiveParts::Card(dl, quiet);
-         LiveParts::Text(dl, ImVec2(quiet.x + tok::space_4, quiet.y + tok::space_3), I18n::T("No change waiting"), tok::alpha_head);
-      }
+      const float senses = side * tok::live_senses_ratio;
+      const float right = all.Right() - pad - side;
+      // An opened layer is a strip along the bottom; everything above it makes room.
+      const bool dock = SideShown() == Side::Layer;
+      float floorY = bar.y - tok::space_3;
+      const float dockY = floorY - tok::live_dock_h;
+      if (dock)
+         floorY = dockY - tok::space_3;
+      // The take's status stands on the bar, or on the strip when there is one.
+      const float statusY = dock ? floorY : bar.y - tok::space_2;
 
-      TakeStatus(dl, ImVec2(bar.x, bar.y - tok::space_2));
-      if (picture)
+      const float top = all.y + pad + tok::live_lanes_top;
+      // The layers are the main thing and take the whole width.
+      const float wide = all.w - pad - pad;
+      if (layers)
+         Sound(dl, { all.x + pad, top, wide, floorY - top });
+      else if (prefs.names)
+         PictureNames(dl, ImVec2(all.x + pad, top), floorY - tok::live_lanes_top - top);
+
+      float columnFloor = floorY;
+      // With no picture the layers already show the sound, so only the change card stands beside them.
+      if (picture && !layers && prefs.senses && !dock)
       {
-         const float top = all.y + pad + tok::live_lanes_top;
-         PictureNames(dl, ImVec2(all.x + pad, top), bar.y - tok::space_3 - tok::live_lanes_top - top);
+         Senses(dl, { right, columnFloor - senses, side, senses });
+         columnFloor -= senses + tok::space_3;
       }
-      if (!picture)
-      {
-         // Between the beat card and the buttons, beside the cards on the right.
-         const float top = all.y + pad + tok::live_lanes_top;
-         Sound(dl, { all.x + pad, top, heard.x - tok::space_3 - all.x - pad, bar.y - tok::space_3 - top });
-      }
+      // A change waiting or just landed shows as a card in the corner, over the part still to come.
+      if (prefs.change)
+         Change(dl, { right, all.y + pad, side, columnFloor - all.y - pad });
+
+      TakeStatus(dl, ImVec2(bar.x, statusY));
+      if (dock)
+         DrawDock(all.x + pad, dockY, all.w - pad - pad, tok::live_dock_h);
+      else if (SideShown() != Side::None)
+         DrawPopup(std::min(SideShown() == Side::Add ? addX : settingsX, all.Right() - pad - tok::live_popup_w), bar.y - tok::space_2,
+                   bar.y - all.y - pad - tok::space_3);
 
       std::string said;
       if (clicked == 0)
@@ -492,19 +494,26 @@ namespace app::live
       else if (clicked == 1)
          SetTakenOver(!TakenOver());
       else if (clicked == 2)
-         Back(said);
-      else if (clicked == 3 || LiveParts::ToggledCode())
-         sCode = !sCode;
-      if (clicked == 5)
+         PersonBack(said);
+      else if (clicked == 5)
       {
          if (Recording())
             StopTake();
          else
-            StartTake(picture ? (Take)sTakeWhat : Take::Sound);
+            StartTake(picture ? (Take)prefs.take : Take::Sound);
       }
-      else if (clicked == 6)
-         sTakeWhat = (sTakeWhat + 1) % 3;
-      if (clicked == 4 || LiveParts::Dismissed())
+      else if (clicked == 7)
+         prefs.layers = !prefs.layers;
+      else if (clicked == 8)
+         ShowSide(SideShown() == Side::Add ? Side::None : Side::Add);
+      else if (clicked == 9)
+         ShowSide(SideShown() == Side::Settings ? Side::None : Side::Settings);
+      if (LiveParts::ToggledCode())
+         prefs.code = !prefs.code;
+      const bool dismissed = LiveParts::Dismissed();
+      if (dismissed && SideShown() != Side::None)
+         ShowSide(Side::None);
+      else if (clicked == 4 || dismissed)
       {
          StopTake();   // a take never runs on where nothing shows it
          ShowScreen(false);

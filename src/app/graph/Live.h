@@ -72,7 +72,7 @@ namespace app::live
       std::string from;             // what sends it notes
       uint64_t uid = 0;             // its node
       bool held = false;            // the person's: the agent's edits to it are refused
-      bool muted = false;
+      bool muted = false;           // muted, or left out by another layer's solo
       bool changing = false;        // the waiting or latest edit reaches it
       std::vector<float> peaks;     // 0..1, a column each from `from` to now
       std::vector<float> again;     // from now on: the bar before, which is what plays if nothing changes
@@ -141,6 +141,13 @@ namespace app::live
    int HiddenCount();
    void ShowAllLayers();
 
+   // Mute and solo of the layers, as on a mixing desk: what is heard, not what the patch holds.
+   bool Muted(uint64_t uid);
+   void SetMuted(uint64_t uid, bool on);
+   bool Soloed(uint64_t uid);
+   void SetSoloed(uint64_t uid, bool on);
+   uint64_t RecordingLayer();        // the one layer being recorded, 0: none
+
    // The person holds a node: the agent's changes to it are refused, everything else stays the agent's.
    bool Held(uint64_t uid);
    void SetHeld(uint64_t uid, bool on);
@@ -161,15 +168,15 @@ namespace app::live
    };
    struct LayerInfo
    {
-      bool exists = false, sound = false, canMute = false, muted = false, input = false;
+      bool exists = false, sound = false, input = false;
       std::string name, code;       // code: "" when the node has none
+      std::string fault;            // why its code does not run, "" when it does
       std::vector<Control> controls;
       std::vector<std::string> inputs;   // an Audio In's choices
       int chosen = 0;
    };
    LayerInfo Inspect(uint64_t uid);
-   bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error);
-   bool PersonMute(uint64_t uid, bool on, std::string& error);
+   bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error, bool undoStep = true);
    void PersonChooseInput(uint64_t uid, int choice);
    void OpenInPatch(uint64_t uid);
    struct Source
@@ -181,5 +188,17 @@ namespace app::live
    uint64_t AddInput(std::string& error);   // a microphone or line input, pinned; its uid
    std::string NodeName(uint64_t uid);
 
+   // The screen's panels (LivePanels.cpp): an opened layer is a strip along the bottom, Settings and Add sound
+   // are small popups over the bar.
+   enum class Side { None, Settings, Add, Layer };
+   Side SideShown();
+   void ShowSide(Side side);
+   void OpenLayer(uint64_t uid);
+   uint64_t OpenedLayer();
+   void DrawDock(float x, float y, float w, float h);         // the opened layer
+   void DrawPopup(float x, float bottom, float maxHeight);    // Settings or Add sound, standing on `bottom`
+
+   // A layer's buttons, in one row from (x, y): mute, solo, record, yours. Returns the width they take.
+   float DrawLayerButtons(float x, float y, uint64_t uid, bool sound);
    void DrawScreen();                        // LiveScreen.cpp
 }

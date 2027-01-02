@@ -5,6 +5,11 @@
 #include "app/AppShared.h"
 #include "app/graph/ApiRegistry.h"
 #include "nodes/AudioNodes.h"
+#include "nodes/FieldPixelNode.h"
+#include "nodes/FieldPrimitiveNode.h"
+#include "nodes/FieldSampleNode.h"
+#include "nodes/FieldSynthNode.h"
+#include "nodes/Sketch3DNode.h"
 
 #include <algorithm>
 #include <set>
@@ -37,6 +42,22 @@ namespace app::live
          Acting acting;
          error.clear();
          return HandleRpcCommandUnguarded(method, params, out, error);
+      }
+
+      // A Field node's own parameters, which have no drawn range until the node has been on screen.
+      const Field::ParamTable* DeclaredParams(INode* node)
+      {
+         if (auto* n = dynamic_cast<FieldSynthNode*>(node))
+            return &n->GetParamTable();
+         if (auto* n = dynamic_cast<FieldSampleNode*>(node))
+            return &n->GetParamTable();
+         if (auto* n = dynamic_cast<FieldPixelNode*>(node))
+            return &n->GetParamTable();
+         if (auto* n = dynamic_cast<FieldPrimitiveNode*>(node))
+            return &n->GetParamTable();
+         if (auto* n = dynamic_cast<Sketch3DNode*>(node))
+            return &n->GetParamTable();
+         return nullptr;
       }
 
       // Saved text keeps line breaks and backslashes escaped.
@@ -108,13 +129,25 @@ namespace app::live
       info.exists = true;
       info.name = NodeName(uid);
       info.sound = Sounding(*gn) != nullptr;
-      info.canMute = CanBypass(*gn);
-      info.muted = gn->node->bypassed;
       if (auto* in = dynamic_cast<AudioInputNode*>(gn->node.get()))
       {
          info.input = true;
          info.inputs = AudioInOptions(in, info.chosen);
       }
+      info.fault = gn->node->CodeError();
+      const Field::ParamTable* declared = DeclaredParams(gn->node.get());
+      if (declared != nullptr)
+         for (const Field::ParamEntry& entry : declared->Params())
+         {
+            Control c;
+            c.key = "p." + entry.name;
+            c.label = entry.name;
+            c.kind = "float";
+            c.value = entry.value;
+            c.min = entry.minValue;
+            c.max = entry.maxValue;
+            info.controls.push_back(std::move(c));
+         }
       json out;
       std::string error;
       if (!Do("get_params", { { "index", gn->index }, { "full", true } }, out, error) || !out.contains("params"))
@@ -127,11 +160,14 @@ namespace app::live
             info.code = Unescape(value);
             continue;
          }
-         if (!entry.contains("kind"))
+         if (!entry.contains("kind") || (declared != nullptr && key.rfind("p.", 0) == 0))
             continue;
          Control c;
          c.key = key;
          c.label = entry.value("label", key);
+         // A mixer's strips are labelled with a bare number on the node, where the column says what it is.
+         if (c.label.find_first_not_of("0123456789") == std::string::npos)
+            c.label = "level " + c.label;
          c.kind = entry.value("kind", std::string("float"));
          c.options = entry.value("options", std::vector<std::string>());
          c.value = (float)std::strtod(value.c_str(), nullptr);
@@ -143,24 +179,18 @@ namespace app::live
       return info;
    }
 
-   bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error)
+   bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error, bool undoStep)
    {
       GraphNode* gn = FindNodeByUid(uid);
       if (gn == nullptr)
          return false;
       SetHeld(uid, true);   // what they touch is theirs until they let go
       json out;
-      return Do("set_param", { { "index", gn->index }, { "name", name }, { "value", value } }, out, error);
-   }
-
-   bool PersonMute(uint64_t uid, bool on, std::string& error)
-   {
-      GraphNode* gn = FindNodeByUid(uid);
-      if (gn == nullptr)
-         return false;
-      SetHeld(uid, true);
-      json out;
-      return Do("set_bypass", { { "index", gn->index }, { "bypassed", on } }, out, error);
+      const bool suppressed = gSuppressUndoCheckpoints;
+      gSuppressUndoCheckpoints = suppressed || !undoStep;   // a drag is one undo step, not one a frame
+      const bool ok = Do("set_param", { { "index", gn->index }, { "name", name }, { "value", value } }, out, error);
+      gSuppressUndoCheckpoints = suppressed;
+      return ok;
    }
 
    void PersonChooseInput(uint64_t uid, int choice)
