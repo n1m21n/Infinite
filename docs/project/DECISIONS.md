@@ -4,6 +4,7 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2027-01-02 Owner (in another chat, relayed with their words): build a live score for agents, one per bar, from the notes, the real sound and the picture, decide algorithmically what is good from it and which parameters it uses; same for visuals. Design and limits: `docs/plans/live-coding/SCORE.md`.
 - 2027-01-02 Owner: build a live coding environment for agents and people together (sound, 2D, 3D, effects and materials in code): live edits while the patch plays, agents hear and see the real result, edits land on the beat with safe recovery, and a designed screen for people. No paid services, no merge, release or deploy. Design: `docs/plans/live-coding/README.md`.
 - 2027-01-01 Owner: the hosted MCP must never cost money: a hard stop at the free limits. Sound downloads may be shrunk to stretch the free data (agent picked MP3 192 kbps).
 - 2027-01-01 Owner: build a hosted web-address version of the official MCP, so Claude can use the engine without the app installed. Build and test only: no merge, release, deploy, npm publish, cloud account or spending without a further yes. Code and drafts: `tools/hosted-mcp/`.
