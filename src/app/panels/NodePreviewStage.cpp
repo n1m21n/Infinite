@@ -534,7 +534,7 @@ namespace app
          // Heard by nobody, but a node wired to an output is certain to be processed.
          if (dynamic_cast<IAudioSource*>(node) != nullptr)
             stage.Wire(index, stage.Spawn("Audio Out", "Utility"), 0);
-         else
+         else if (stem != "Audio_Out")   // a second one would number this one
             stage.Play();
       }
       if (stem == "Video")   // no sample film: show the sample picture where its frames go
