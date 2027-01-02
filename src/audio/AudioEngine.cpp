@@ -1825,6 +1825,8 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
             }
          }
       AccumulateCheckWindow(peak, sumSq, (uint64_t)numFrames * (uint64_t)std::max(checkChannels, 1), nonFinite, over);
+      if (checkChannels > 0)
+         mLiveTap.Write(buffers[0], buffers[checkChannels - 1], numFrames, Transport::Instance().Beats());
       if (peak < mBlockPeakFloor.load(std::memory_order_relaxed))
          mBlockPeakFloor.store(peak, std::memory_order_relaxed);
       if (peak > mBlockPeakCeil.load(std::memory_order_relaxed))

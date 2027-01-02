@@ -92,7 +92,7 @@ namespace
    // Commands that replace the whole patch or walk the undo list: never part of a longer change.
    bool Whole(const std::string& name)
    {
-      static const char* kNames[] = { "load_patch", "load_patch_text", "new_patch", "undo", "redo", "batch", "propose" };
+      static const char* kNames[] = { "load_patch", "load_patch_text", "new_patch", "undo", "redo", "batch", "propose", "live.edit", "live.back", "live.screen" };
       return std::any_of(std::begin(kNames), std::end(kNames), [&](const char* n) { return name == n; });
    }
 
@@ -151,7 +151,16 @@ namespace
          return out.Error(name + " changes something: use infinite_change");
       json r;
       std::string error;
-      call(name, a.value("params", json::object()), r, error) ? out.Json(r) : out.Error(name + ": " + error);
+      if (!call(name, a.value("params", json::object()), r, error))
+         return out.Error(name + ": " + error);
+      // A picture in the answer (live.hear, live.see, picture.get) goes back as a picture, not as text.
+      for (const char* key : { "png", "history_png" })
+         if (r.is_object() && r.contains(key) && r[key].is_string())
+         {
+            out.content.push_back({ { "type", "image" }, { "data", r[key] }, { "mimeType", "image/png" } });
+            r.erase(key);
+         }
+      out.Json(r);
    }
 
    void Change(const json& a, const Caller& call, Answer& out)
@@ -170,7 +179,7 @@ namespace
          calls.push_back({ { "method", name }, { "params", g.value("params", json::object()) } });
       }
       if (whole && calls.size() > 1)
-         return out.Error("opening a patch, undo and redo each go on their own, as the only call");
+         return out.Error("opening a patch, undo, redo and the live edits each go on their own, as the only call");
       json r;
       std::string error;
       if (a.value("dry_run", false))
