@@ -1,0 +1,16 @@
+{
+  "commit_sha": "3ce663ed6ec5912af16645e8ee519711e8e15f95",
+  "timestamp_utc": "2027-01-02T13:18:00Z",
+  "os": "macOS Darwin 27.2.0 arm64",
+  "cpu": "Apple M2 (8 GB unified RAM)",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "build_flags": "-std=c++20 -O3",
+  "command": "bash docs/research/adaptive-adaa/scripts/run_all.sh",
+  "seed": 20270102,
+  "outputs": [
+    "data/phase0-pareto.csv",
+    "data/phase1-serial-gl.csv",
+    "data/phase2-heldout.csv",
+    "data/phase2-musical.csv"
+  ]
+}
