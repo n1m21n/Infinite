@@ -139,3 +139,28 @@ open.
 
 ![Eight layers, a change on its way](shots/6-layers-change-coming.jpg)
 ![Scrolled to the layer about to change](shots/7-layers-scrolled.jpg)
+
+## Layer names on the picture
+
+With a picture, a small list at the top left names what it is made of, top layer first: a 2D View's layers, a 3D
+View's objects, else the sources feeding the Output. The one the agent is changing is tagged "changing". A change
+further down the chain (an effect, say) gets its own line.
+
+## Recording
+
+**Record** on the screen's button row, then **Stop recording**. Beside it, what to record: sound and picture
+(`.mp4`), sound only (`.wav`) or picture only (`.mp4`). With no picture it is sound only. The file goes to the
+Desktop as `Infinite live <date> at <time>`, never over another one, and the screen says where.
+
+It records the master sound and the Output's own picture at its size, 30 frames a second, so none of the screen's
+text or buttons are in it. Transparent parts of a picture come out black. Leaving the screen or quitting finishes
+the take. It uses the movie recorder behind the Output node's Record and the audio file writer. Only the person's
+button starts it; there is no agent command.
+
+Measured in the same container: with eight synth parts and a picture, 4 audio dropouts in 90 s of recording and 4
+in 90 s without; the frame rate fell from about 35 to about 24, as software encoding shares the processor. Not
+tried: macOS, Windows, a real sound device, takes longer than half a minute, a full disk.
+
+![3D layers](shots/8-3d-layer-names.jpg)
+![2D layers](shots/9-2d-layer-names.jpg)
+![Recording](shots/10-recording.jpg)

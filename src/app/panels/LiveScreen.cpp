@@ -200,7 +200,7 @@ namespace app::live
             const PictureLayer& layer = view.layers[i];
             LiveParts::Chip(dl, ImVec2(r.x + pad, y), LiveParts::Hue(i), row - tok::space_1);
             const float x = r.x + pad + tok::space_4;
-            LiveParts::Text(dl, ImVec2(x, y), layer.name, layer.changing ? 1.0f : tok::alpha_head, UiType::Size::Body,
+            LiveParts::Text(dl, ImVec2(x, y), layer.name, 1.0f, UiType::Size::Body,
                             layer.changing ? UiType::Weight::Semibold : UiType::Weight::Regular, r.Right() - x - pad - (layer.changing ? tok::live_flag_w : 0.0f));
             if (layer.changing)
                LiveParts::Flag(dl, ImVec2(r.Right() - pad - tok::live_flag_w, y), I18n::T("changing"));
