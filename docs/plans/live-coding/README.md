@@ -1,0 +1,82 @@
+# Live coding: agents and people on one running patch
+
+An agent changes the patch while it plays, hears and sees the real output, and lands each change on the beat. A
+person watches one screen that shows what is coming, what just happened, and can stop it.
+
+## What the research says, and what follows from it
+
+| Finding | Source | Rule for the screen and the engine |
+|---|---|---|
+| Sound ahead of picture is noticed from about 45 ms, behind it from about 125 ms. | ITU-R BT.1359-1 | The highlight of a change appears within 45 ms early to 125 ms late of the moment it is heard. Measure it. |
+| Projected code promises insight, but whether an audience follows it in detail is open; code can also put people off. | McLean and Burland's audience questionnaire; Zmölnig 2016 | The picture is the stage. Code is a guest on it: one node, a few lines, removable with one key. |
+| Comfortable subtitle reading is about 160-180 words a minute, slower for unfamiliar text. | BBC subtitle guidance, via secondary summaries | A changed line stays marked for at least two bars (4 s at 120 BPM). One change is shown at a time. Code reads slower than speech, so never scroll it. |
+| No more than three flashes in any second; flashes are paired light-dark swings of 10 % or more. | WCAG 2.2, 2.3.1 | Nothing on the screen blinks or pulses. A mark appears once and fades once. The user's visuals are theirs and are not filtered. |
+| People miss changes they were not looking for (change blindness). | Perception literature, not re-read here | Say what will change **before** it lands, then mark the same place when it does. |
+
+The last row is the core idea. A change that arrives unannounced is hard to connect to what you hear. A change shown
+waiting, with the beats counting down to it, is understood when it lands.
+
+No study was found that tests highlighting of live code for audiences. The two-bar hold and the countdown are design
+judgement, to be tried with people.
+
+## Ears and eyes (agents)
+
+- **Hear** (`live.hear`): the last 1 to 10 seconds of the real output, copied from a small rolling buffer the audio
+  thread writes after the master. Loudness, peak, silence, clipping, broken values, the same numbers as
+  `--audio-summary`, plus a spectrogram picture and a WAV. Nothing is re-rendered and the transport is not touched.
+- **See** (`live.see`): the picture the output made last, as PNG, with its numbers, and the previous few taken half
+  a second apart so movement shows.
+- `measure.audio` and `picture.sound` stay what they are (an offline listen to one node). They are not "live".
+
+## Edits on the beat (`live.edit`)
+
+- A change is the same list of calls `propose` takes, plus `at`: `now`, `beat` or `bar`.
+- It waits in a queue, visible to the person, and is applied on the first frame at or after the boundary, early by
+  the audio buffer so that it is heard on it. Applying happens on the main thread, so it is frame-accurate (about
+  17 ms at 60 fps), not sample-accurate. The measured lateness is returned with each edit.
+- One edit is one undo step.
+
+## Safe recovery
+
+- Code that does not compile never reaches the sound: the last good program keeps playing and the edit is undone.
+- For one bar after an edit lands the output is watched. Broken values, or silence where there was sound, take the
+  edit back by itself and say so. Clipping and a black picture are reported, not reverted (both can be wanted).
+- `live.back` takes back the last live edit. A changed value or line of code is put back as a value, so the sound
+  does not restart; a change of nodes or cables uses undo.
+
+## The screen
+
+The app's own window, full: the picture behind, sound from the app as always. No video stream is encoded, so there
+is no stream delay. Watching from another device is a later step and is not built.
+
+```
++---------------------------------------------------------------+
+| LIVE  bar 12 . 3    next change in 2 beats  [||||    ]        |
+|                                                               |
+|   (the patch's picture, full window)                          |
+|                                     +----------------------+  |
+|                                     | Field Synth 'pad'    |  |
+|                                     |   cut = 400 + lfo    |  |
+|                                     | > amp = env * 0.6    |  |  <- changed line, marked
+|                                     +----------------------+  |
+|  heard  -14 LUFS  [spectrogram]   saw [thumbnail]             |
+|  [Pause changes]  [Take over]  [Go back]  [Hide code]  [Exit] |
++---------------------------------------------------------------+
+```
+
+- **Pause changes**: queued edits wait; the sound plays on.
+- **Take over**: the agent's edits are refused until the person hands back. The canvas is theirs.
+- **Go back**: `live.back`.
+- Text sits on a solid scrim from the design tokens, never straight on the picture. Components only, from
+  `src/app/ui/design/`; no blinking; eases under 200 ms and off with reduce-motion (design-system skill).
+
+## Order of work
+
+1. This document.
+2. Ears and eyes: `live.hear`, `live.see`.
+3. `live.edit`, the queue, watching and `live.back`.
+4. The screen.
+
+## Not in this round
+
+Sample-accurate edits, a network stream, plugins in the offline measures, several people editing at once.
