@@ -164,3 +164,28 @@ tried: macOS, Windows, a real sound device, takes longer than half a minute, a f
 ![3D layers](shots/8-3d-layer-names.jpg)
 ![2D layers](shots/9-2d-layer-names.jpg)
 ![Recording](shots/10-recording.jpg)
+
+## Checklist: the screen, second round (owner, 2027-01-02)
+
+Ticked only once it has been run and seen working.
+
+Look
+- [ ] No coloured dot before a layer's title, and none elsewhere on the screen
+- [ ] A changed value or line reads without a highlight wash or a bar at the side; the same for where a change lands
+- [ ] Layers scroll when there are many
+- [ ] Design checks pass (tokens, kit parts, keys, wording)
+
+Settings
+- [ ] A Settings panel on the screen: layer size, notes, sound, bars of history, names, cards, code lines, video frame rate
+- [ ] Settings are kept between launches
+
+Any sound as a layer
+- [ ] "Add sound" lists every node that makes audio, the person's patch included
+- [ ] A microphone or line input can be added, its device chosen, and seen live
+- [ ] One layer's sound can be recorded to the Desktop (a voice, say)
+- [ ] A picture patch can switch between the picture and the layers
+
+Person and agent together
+- [ ] Clicking a layer opens it: its controls and code, edited live while the agent works elsewhere
+- [ ] What the person holds, the agent cannot change; the rest it still can
+- [ ] Mute, hide, and "open in patch" from the layer

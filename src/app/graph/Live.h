@@ -3,6 +3,9 @@
 // Design: docs/plans/live-coding/README.md. Main thread only.
 #include "app/graph/LiveScore.h"
 
+#include "json.hpp"
+
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -67,6 +70,9 @@ namespace app::live
    {
       std::string name;             // the node's id if it has one, else its title
       std::string from;             // what sends it notes
+      uint64_t uid = 0;             // its node
+      bool held = false;            // the person's: the agent's edits to it are refused
+      bool muted = false;
       bool changing = false;        // the waiting or latest edit reaches it
       std::vector<float> peaks;     // 0..1, a column each from `from` to now
       std::vector<float> again;     // from now on: the bar before, which is what plays if nothing changes
@@ -87,6 +93,8 @@ namespace app::live
    struct PictureLayer
    {
       std::string name;
+      uint64_t uid = 0;             // its node; 0: a layer with none (paint, text)
+      bool held = false;
       bool changing = false;
    };
    struct PictureLayers
@@ -99,7 +107,7 @@ namespace app::live
    // Recording what is playing to the Desktop: the master sound, the Output's picture, or both. The person's
    // button only; the screen's own text and buttons are never in the file. LiveRecord.cpp.
    enum class Take { Sound, Picture, Both };
-   bool StartTake(Take what);
+   bool StartTake(Take what, uint64_t layer = 0);   // layer: record only that node's sound
    void StopTake();
    void TickRecording();
    void FinishTakes();   // quitting: close an open take so the file plays
@@ -107,6 +115,71 @@ namespace app::live
    double RecordedSeconds();
    const std::string& TakeNote();   // "Saved to the Desktop: ...", or why not; "" until there is one
    double TakeNoteAt();             // app time it was said
+
+   // ---- the person's side of the screen (LivePerson.cpp) ----
+
+   // The screen's basic settings, kept with the app's.
+   struct Settings
+   {
+      int size = 1;                 // of a layer: 0 small, 1 medium, 2 large
+      bool notes = true, sound = true;
+      int barsBack = 2;             // of history
+      bool names = true;            // the list of names on the picture
+      bool change = true, senses = true, code = true;
+      int fps = 30;                 // of a recorded movie
+      bool layers = false;          // with a picture: show the layers instead
+      int take = 2;                 // what Record takes: 0 sound, 1 picture, 2 both
+   };
+   Settings& Prefs();
+   std::string SavePrefs();
+   void LoadPrefs(const std::string& text);
+
+   bool Pinned(uint64_t uid);        // on the screen as a layer because the person put it there
+   void SetPinned(uint64_t uid, bool on);
+   bool Hidden(uint64_t uid);
+   void SetHidden(uint64_t uid, bool on);
+   int HiddenCount();
+   void ShowAllLayers();
+
+   // The person holds a node: the agent's changes to it are refused, everything else stays the agent's.
+   bool Held(uint64_t uid);
+   void SetHeld(uint64_t uid, bool on);
+   bool Refused(const std::string& method, const nlohmann::json& params, std::string& error);
+   bool PersonBack(std::string& said);   // Go back, by the person: their holds do not stop it
+   struct Acting                     // while one is alive, the change being made is the person's
+   {
+      Acting();
+      ~Acting();
+   };
+
+   struct Control
+   {
+      std::string key, label, kind;  // "float", "int", "bool", "enum"
+      std::vector<std::string> options;
+      float value = 0.0f, min = 0.0f, max = 1.0f;
+      bool driven = false;          // modulated or an expression: shown, not dragged
+   };
+   struct LayerInfo
+   {
+      bool exists = false, sound = false, canMute = false, muted = false, input = false;
+      std::string name, code;       // code: "" when the node has none
+      std::vector<Control> controls;
+      std::vector<std::string> inputs;   // an Audio In's choices
+      int chosen = 0;
+   };
+   LayerInfo Inspect(uint64_t uid);
+   bool PersonSet(uint64_t uid, const std::string& name, const std::string& value, std::string& error);
+   bool PersonMute(uint64_t uid, bool on, std::string& error);
+   void PersonChooseInput(uint64_t uid, int choice);
+   void OpenInPatch(uint64_t uid);
+   struct Source
+   {
+      uint64_t uid = 0;
+      std::string name, type;
+   };
+   std::vector<Source> SoundSources();   // every node that makes audio
+   uint64_t AddInput(std::string& error);   // a microphone or line input, pinned; its uid
+   std::string NodeName(uint64_t uid);
 
    void DrawScreen();                        // LiveScreen.cpp
 }

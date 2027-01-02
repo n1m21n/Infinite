@@ -1,4 +1,5 @@
 // RPC command handler (moved verbatim from main.cpp).
+#include "app/graph/Live.h"
 #include "core/CookProbe.h"
 #include "core/GlContext.h"
 #include "app/ui/design/Tokens.gen.h"
@@ -1966,6 +1967,9 @@ namespace app
             AgentDepth() { gAgentEditDepth++; }
             ~AgentDepth() { gAgentEditDepth--; }
          } agentDepth;
+         // What the person is editing by hand on the live screen stays theirs.
+         if (gAgentEditDepth == 1 && app::live::Refused(method, params, outError))
+            return false;
          bool ok = false;
          if (api::Dispatch(method, params, outResult, outError, ok))
             return ok;

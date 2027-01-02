@@ -4009,6 +4009,8 @@ GraphNode* SpawnFieldPresetNode(const FieldSearchEntry& entry, float x, float y)
 void DrawFieldSearchPanel();
 
 void DrawAudioInBody(GraphNode& gn, AudioInputNode* n);
+std::vector<std::string> AudioInOptions(AudioInputNode* n, int& current);   // its device and channel choices
+void AudioInChoose(AudioInputNode* n, int choice);
 
 void DrawMixerBody(GraphNode& gn, MixerNode* n);
 
