@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "NoteEvent.h"
+#include "NoteTap.h"
 
 // The notes one consumer slot has open (note-on read, note-off not yet read),
 // owned by that consumer's AudioNode and updated by NoteEventQueue::Pop on
@@ -230,9 +231,14 @@ public:
       return mCursorHeads[cursor].load(std::memory_order_relaxed);
    }
 
+   // Whether a consumer of this queue makes sound rather than passing notes on; set with the wiring.
+   void SetFeedsSound(bool on) { mFeedsSound.store(on, std::memory_order_relaxed); }
+
    // Audio thread only (the producer side).
    void Push(const NoteEvent& e)
    {
+      if (!e.bendUpdate && mFeedsSound.load(std::memory_order_relaxed))
+         NoteTap::Record(this, e.note, e.velocity, e.isNoteOn, e.frameOffset, e.voiceId);
       size_t tail = mTail.load(std::memory_order_relaxed);
       const size_t next = (tail + 1) % kCapacity;
       const size_t worstHead = WorstBacklogHead(tail);
@@ -426,4 +432,5 @@ private:
    std::atomic<uint32_t> mRestartEpoch { 0 };
    std::atomic<size_t> mRestartTail { 0 };
    std::atomic<uint64_t> mOverflowCount { 0 };
+   std::atomic<bool> mFeedsSound { false };
 };

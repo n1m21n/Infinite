@@ -371,6 +371,8 @@ namespace tok
    constexpr float perf_pad_inset_x = 16.0f;
    constexpr float perf_pad_inset_y = 30.0f;
    constexpr float live_thumb_w = 320.0f;
+   constexpr float live_small_w = 64.0f;
+   constexpr float live_small_h = 36.0f;
    constexpr float live_code_lines = 9.0f;
    constexpr float live_edits_kept = 32.0f;
    constexpr float live_side_ratio = 0.4f;

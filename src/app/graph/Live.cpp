@@ -4,13 +4,16 @@
 #include "app/graph/ApiRegistry.h"
 #include "audio/AudioEngine.h"
 #include "audio/AudioFileWriter.h"
+#include "audio/NoteTap.h"
 #include "core/AudioSummary.h"
 #include "core/Transport.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <deque>
 #include <filesystem>
+#include <map>
 
 namespace app::live
 {
@@ -39,6 +42,7 @@ namespace app::live
          double watchUntil = -1.0;           // beat; -1: not being watched
          double watchSeconds = -1.0;         // or a time, when the transport stands
          size_t undoDepth = 0;
+         int tries = 0;
       };
 
       struct Picture
@@ -55,6 +59,23 @@ namespace app::live
       bool sPaused = false, sTaken = false, sScreen = false;
       double sUsedAt = -1e9, sSawAt = -1e9;
       Sensed sSensed;
+
+      // The bar being gathered, and the ones rated.
+      struct Raw
+      {
+         const void* queue;
+         double beat;
+         int pitch, voice;
+         float velocity;
+         bool on;
+      };
+      std::deque<Raw> sRaw;
+      std::deque<score::Bar> sBars;
+      std::vector<score::Frame> sFrames;
+      uint64_t sNotesRead = 0;
+      double sBarStart = -1.0;               // beat the bar being gathered began; -1: none
+      double sSampledAt = -1e9;
+      double sRatingMs = 0.0;                // how long the last bar took to rate, on the main thread
 
       double Now() { return ImGui::GetTime(); }
 
@@ -98,6 +119,197 @@ namespace app::live
          sSensed.width = tw;
          sSensed.height = th;
          sSensed.sawAt = Now();
+      }
+
+      double BarBeats() { return std::max(1.0, Transport::Instance().BeatsPerBar()); }
+      double BeatSeconds() { return 60.0 / std::max(1.0, (double)Transport::Instance().Tempo()); }
+
+      void ReadNotes()
+      {
+         const uint64_t count = NoteTap::gCount.load(std::memory_order_acquire);
+         if (count - sNotesRead > NoteTap::kSlots)
+            sNotesRead = count - NoteTap::kSlots;
+         for (; sNotesRead < count; sNotesRead++)
+         {
+            NoteTap::Slot& s = NoteTap::gSlots[sNotesRead % NoteTap::kSlots];
+            if (s.seq.load(std::memory_order_acquire) != sNotesRead + 1)
+               break;   // still being written: next frame
+            sRaw.push_back({ s.queue.load(), s.beat.load(), s.note.load(), s.voice.load(), s.velocity.load(), s.on.load() });
+         }
+         while (sRaw.size() > NoteTap::kSlots)
+            sRaw.pop_front();
+      }
+
+      // The output picture made small on the GPU and read back, cheap enough to do thirty times a second.
+      bool ReadSmall(score::Frame& f)
+      {
+         GraphNode* gn = FindNodeByIndex(OutputNodeIndex());
+         if (gn == nullptr)
+            return false;
+         const unsigned int tex = gn->node->GetOutputTexture();
+         const int w = gn->node->GetOutputWidth(), h = gn->node->GetOutputHeight();
+         if (tex == 0 || w <= 0 || h <= 0)
+            return false;
+         static GLuint fbos[2] = { 0, 0 }, small = 0;
+         GLint read = 0, draw = 0, bound = 0;
+         glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+         glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+         glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+         if (small == 0)
+         {
+            glGenFramebuffers(2, fbos);
+            glGenTextures(1, &small);
+            glBindTexture(GL_TEXTURE_2D, small);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (int)tok::live_small_w, (int)tok::live_small_h, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+         }
+         const bool scissor = glIsEnabled(GL_SCISSOR_TEST);
+         glDisable(GL_SCISSOR_TEST);
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbos[0]);
+         glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
+         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbos[1]);
+         glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, small, 0);
+         glBlitFramebuffer(0, 0, w, h, 0, 0, (int)tok::live_small_w, (int)tok::live_small_h, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, fbos[1]);
+         f.rgba.resize((size_t)(int)tok::live_small_w * (int)tok::live_small_h * sizeof(uint32_t));
+         glReadPixels(0, 0, (int)tok::live_small_w, (int)tok::live_small_h, GL_RGBA, GL_UNSIGNED_BYTE, f.rgba.data());
+         glBindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)read);
+         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint)draw);
+         glBindTexture(GL_TEXTURE_2D, (GLuint)bound);
+         if (scissor)
+            glEnable(GL_SCISSOR_TEST);
+         return true;
+      }
+
+      // Which node plays into each note queue, by title.
+      std::map<const void*, std::string> Voices()
+      {
+         std::map<const void*, std::string> out;
+         for (const GraphNode& gn : gNodes)
+         {
+            AudioNode* a = nullptr;
+            if (auto* s = dynamic_cast<INoteSource*>(gn.node.get()))
+               a = s->GetAudioNode();
+            else if (auto* s2 = dynamic_cast<IAudioSource*>(gn.node.get()))
+               a = s2->GetAudioNode();
+            if (a == nullptr)
+               a = gn.node->AudioNodeForNotePorts();
+            if (a == nullptr)
+               continue;
+            for (int slot = 0; slot < AudioNode::kMaxNoteOutSlots; slot++)
+               if (const NoteEventQueue* q = a->NoteOutbox(slot))
+                  out[q] = NodeTitle(gn);
+         }
+         return out;
+      }
+
+      // Rates the bar that has just finished playing, and settles what waiting edits wanted of it.
+      void RateBar(double start, double beatsPerBar)
+      {
+         score::Input in;
+         in.beatsPerBar = beatsPerBar;
+         in.width = (int)tok::live_small_w, in.height = (int)tok::live_small_h;
+         in.previous = sBars.empty() ? nullptr : &sBars.back();
+         in.sampleRate = AudioEngine::Instance().SampleRate();
+         const double beat = BeatSeconds();
+         if (in.sampleRate > 0.0)
+         {
+            std::vector<float> l, r;
+            const double since = AudioEngine::Instance().Live().EndBeat() - start;
+            AudioEngine::Instance().Live().Read((size_t)(std::max(0.0, since) * beat * in.sampleRate), l, r);
+            const size_t n = std::min(l.size(), (size_t)(beatsPerBar * beat * in.sampleRate));
+            in.left.assign(l.begin(), l.begin() + n);
+            in.right.assign(r.begin(), r.begin() + n);
+         }
+         const std::map<const void*, std::string> voices = Voices();
+         std::map<int, size_t> open;
+         for (const Raw& e : sRaw)
+         {
+            const double at = e.beat - start;
+            if (e.on && at >= -0.02 && at < beatsPerBar - 0.02)
+            {
+               const auto v = voices.find(e.queue);
+               open[e.voice] = in.notes.size();
+               in.notes.push_back({ v == voices.end() ? "notes" : v->second, std::max(0.0, at), 0.0, e.pitch, e.velocity });
+            }
+            else if (!e.on && open.count(e.voice))
+               in.notes[open[e.voice]].length = at - in.notes[open[e.voice]].beat, open.erase(e.voice);
+         }
+         while (!sRaw.empty() && sRaw.front().beat < start + beatsPerBar - 0.02)
+            sRaw.pop_front();
+         for (score::Frame& f : sFrames)
+            if (f.beat >= start && f.beat < start + beatsPerBar)
+               f.beat -= start, in.frames.push_back(std::move(f));
+         sFrames.clear();
+         score::Bar bar = score::Rate(in);
+         bar.number = (int)std::lround(start / beatsPerBar) + 1;
+         bar.startBeat = start;
+         sBars.push_back(std::move(bar));
+         while (sBars.size() > (size_t)tok::live_edits_kept)
+            sBars.pop_front();
+
+         const score::Bar& after = sBars.back();
+         for (Queued& q : sDone)
+         {
+            if (q.edit.wants.empty() || !q.edit.verdicts.empty() || q.edit.appliedBeat < 0.0 || q.edit.result.rfind("refused", 0) == 0 ||
+                after.startBeat < q.edit.appliedBeat - 0.25 || q.edit.result.rfind("taken back", 0) == 0)
+               continue;
+            const score::Bar* before = nullptr;
+            for (const score::Bar& b : sBars)
+               if (b.startBeat + beatsPerBar <= q.edit.appliedBeat + 0.25)
+                  before = &b;
+            for (const std::string& want : q.edit.wants)
+            {
+               bool met = false;
+               q.edit.verdicts.push_back(before == nullptr ? want + ": no bar was measured before it"
+                                                           : score::Judge(want, *before, after, met));
+               q.edit.wantsMet += met ? 1 : 0;
+            }
+         }
+      }
+
+      // Notes and pictures as they come, and a rating each time a bar ends.
+      void Gather()
+      {
+         ReadNotes();
+         const Transport& t = Transport::Instance();
+         const bool active = sScreen || Now() - sUsedAt < kActiveFor;
+         if (!active || !t.IsPlaying())
+         {
+            sBarStart = -1.0;
+            sFrames.clear();
+            sRaw.clear();
+            return;
+         }
+         const double beats = t.Beats(), perBar = BarBeats(), start = std::floor(beats / perBar) * perBar;
+         if (sBarStart < 0.0 || beats < sBarStart - perBar)
+         {
+            // A bar is only rated if it was gathered from its start: begin with the next one.
+            sBarStart = start + perBar;
+            sBars.clear();
+            sFrames.clear();
+         }
+         else if (beats >= sBarStart + perBar + 0.15)
+         {
+            std::vector<score::Frame> next;
+            for (score::Frame& f : sFrames)
+               if (f.beat >= sBarStart + perBar)
+                  next.push_back(f);
+            const auto began = std::chrono::steady_clock::now();
+            RateBar(sBarStart, perBar);
+            sRatingMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - began).count();
+            sFrames = std::move(next);
+            sBarStart += perBar;
+            if (beats >= sBarStart + perBar)
+               sBarStart = -1.0;   // the transport jumped
+         }
+         if (Now() - sSampledAt >= 1.0 / 30.0 && beats >= sBarStart)
+         {
+            sSampledAt = Now();
+            score::Frame f;
+            f.beat = beats;
+            if (ReadSmall(f))
+               sFrames.push_back(std::move(f));
+         }
       }
 
       bool Black(const Picture& p)
@@ -147,8 +359,6 @@ namespace app::live
 
       double Db(double v) { return std::round(200.0 * std::log10(std::max(v, 1e-9))) / 10.0; }
 
-      double BarBeats() { return std::max(1.0, Transport::Instance().BeatsPerBar()); }
-      double BeatSeconds() { return 60.0 / std::max(1.0, (double)Transport::Instance().Tempo()); }
 
       // Applied this early, the change is heard on the beat: one block being made and the device's own delay.
       double LeadBeats()
@@ -239,6 +449,13 @@ namespace app::live
             std::string why = error;
             if (ran && out.contains("errors") && !out["errors"].empty())
                why = out["errors"][0].value("message", out["errors"][0].value("code", std::string()));
+            // A node's controls appear once it has been drawn: try again next frame, a few times.
+            if (why.find("retry on the next frame") != std::string::npos && ++q.tries < (int)tok::live_edits_kept)
+            {
+               q.edit.appliedBeat = -1.0;
+               sQueue.push_front(std::move(q));
+               return;
+            }
             q.edit.result = "refused: " + why;
             Finish(std::move(q));
             return;
@@ -311,6 +528,10 @@ namespace app::live
          else
             r["beats_left"] = BeatsLeft(q.edit);
          r["result"] = !q.edit.result.empty() ? q.edit.result : q.edit.appliedBeat >= 0.0 ? "landed, being watched" : "waiting";
+         if (!q.edit.wants.empty())
+            r["wants"] = q.edit.wants;
+         if (!q.edit.verdicts.empty())
+            r["verdicts"] = q.edit.verdicts, r["wants_met"] = q.edit.wantsMet;
          return r;
       }
 
@@ -427,6 +648,16 @@ namespace app::live
          q.edit.id = sNextId++;
          q.edit.label = p.value("label", std::string("live edit"));
          q.allowSilence = p.value("allow_silence", false);
+         if (p.contains("want"))
+            for (const json& w : p["want"].is_array() ? p["want"] : json::array({ p["want"] }))
+            {
+               if (!w.is_string() || !score::Known(w.get<std::string>()))
+               {
+                  error = "want: one or more of " + score::Wants();
+                  return false;
+               }
+               q.edit.wants.push_back(w.get<std::string>());
+            }
          Describe(q);
          const Transport& t = Transport::Instance();
          const std::string at = p.value("at", std::string("bar"));
@@ -435,6 +666,32 @@ namespace app::live
          q.edit.target = at == "now" || !t.IsPlaying() ? beats : std::ceil((beats + LeadBeats() + 0.05) / step) * step;
          out = { { "id", q.edit.id }, { "lands_at_beat", q.edit.target }, { "in_beats", std::max(0.0, q.edit.target - beats) } };
          sQueue.push_back(std::move(q));
+         return true;
+      }
+
+      bool Score(const json& p, json& out, std::string& error)
+      {
+         sUsedAt = Now();
+         if (!Transport::Instance().IsPlaying())
+         {
+            error = "the transport is stopped, so there are no bars";
+            return false;
+         }
+         json bars = json::array();
+         std::string text;
+         const int want = p.value("bars", 1);
+         for (size_t i = sBars.size() > (size_t)want ? sBars.size() - want : 0; i < sBars.size(); i++)
+         {
+            const score::Bar& b = sBars[i];
+            json parts = json::object(), measures = json::object();
+            for (const score::Part& part : b.parts)
+               parts[part.name] = { { "points", part.points }, { "word", part.word }, { "value", part.value }, { "unit", part.unit } };
+            for (const auto& [name, value] : b.measures)
+               measures[name] = value;
+            bars.push_back({ { "bar", b.number }, { "score", b.points < 0 ? json() : json(b.points) }, { "parts", parts }, { "measures", measures } });
+            text += (text.empty() ? "" : "\n") + score::Text(b);
+         }
+         out = { { "text", bars.empty() ? "no whole bar has played since listening began: ask again in a bar or two" : text }, { "bars", bars } };
          return true;
       }
 
@@ -448,7 +705,7 @@ namespace app::live
             done.push_back(Row(sDone[i]));
          const Transport& t = Transport::Instance();
          out = { { "playing", t.IsPlaying() }, { "bpm", t.Tempo() }, { "beat", t.Beats() }, { "beats_per_bar", BarBeats() },
-                 { "paused", sPaused }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
+                 { "paused", sPaused }, { "rating_ms", (int)std::lround(sRatingMs) }, { "taken_over", sTaken }, { "waiting", waiting }, { "done", done },
                  { "audio_dropouts", AudioEngine::Instance().XrunDeadlineCount() + AudioEngine::Instance().XrunOsCount() } };
          return true;
       }
@@ -490,6 +747,7 @@ namespace app::live
          Apply(std::move(q));
       }
       Watch();
+      Gather();
       if ((sScreen || Now() - sUsedAt < kActiveFor) && Now() - sSawAt >= kSeeEvery)
       {
          sSawAt = Now();
@@ -554,6 +812,7 @@ namespace app::live
 
    bool ScreenShown() { return sScreen; }
    const Sensed& AgentSensed() { return sSensed; }
+   const score::Bar* LastBar() { return sBars.empty() ? nullptr : &sBars.back(); }
    void ShowScreen(bool on) { sScreen = on; }
 
    Heard Listen(double seconds, int slices)
@@ -592,11 +851,13 @@ namespace app::api
       add("live.see", "Look at the picture playing now, and the last few half a second apart",
           "size:int[16,4096]=768 history:bool=true", "png, history_png, history_beats, beat", R"j({"size":512})j", Cost::Cook, live::See);
       add("live.edit", "Change the running patch on the beat; the edit is watched and taken back if the sound breaks or goes silent",
-          "calls:list! {as propose takes them} at:now|beat|bar=bar label:text=live_edit allow_silence:bool=false",
+          "calls:list! {as propose takes them} at:now|beat|bar=bar label:text=live_edit allow_silence:bool=false want:any {words such as brighter, busier or more colourful; live.status says how each went}",
           "id, lands_at_beat, in_beats", R"j({"label":"darker","calls":[{"method":"set_param","params":{"node":"tone","name":"volume","value":0.5}}]})j",
           Cost::Instant, live::Change);
       add("live.status", "The beat now, edits waiting and what became of the last ones, dropouts", "",
           "playing, bpm, beat, waiting, done, paused, taken_over, audio_dropouts", "{}", Cost::Instant, live::Status);
+      add("live.score", "The live score of the last bars: notes and chords as played, and parts rated 0-100 from the real sound and picture",
+          "bars:int[1,8]=1", "text, bars", R"j({"bars":2})j", Cost::Instant, live::Score);
       add("live.back", "Take back the last live edit", "", "took_back", "{}", Cost::Instant, live::TakeBack);
       add("live.screen", "Show or hide the screen a person watches", "show:bool=true", "shown", R"j({"show":true})j", Cost::Instant, live::Screen);
    }
