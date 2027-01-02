@@ -10,7 +10,7 @@ class AudioNode;
 
 namespace PartTap
 {
-   constexpr int kParts = 16;
+   constexpr int kParts = 32;
    constexpr int kSlotsPerBeat = 32;
    constexpr int kSlots = kSlotsPerBeat * 64;   // beats kept
    constexpr int kQueues = 4;

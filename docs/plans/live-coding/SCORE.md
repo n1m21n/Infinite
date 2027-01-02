@@ -1,7 +1,7 @@
 # The live score
 
 Every bar, an agent (and the person watching) gets what was played, what was heard and what was seen, each part
-rated 0 to 100, and their mean. `live.score` returns it; the live screen shows it.
+rated 0 to 100, and their mean. `live.score` returns it. It is the agent's to work towards and is not drawn on the live screen (owner, 2027-01-02).
 
 **It does not judge taste.** It says whether things are inside ordinary working ranges and whether an edit did what
 it set out to do. A dull loop can score high. A deliberately harsh, silent-heavy or black piece scores low and may
@@ -81,8 +81,6 @@ Linux, software rendering, silent audio backend. Rating a bar takes about 20 ms 
 
 Not tested: macOS and Windows, a real sound device, movement in a 3D scene (a still one was rated), whether a
 person reads the card at a glance.
-
-![The score and the verdicts](shots/5-score-and-verdicts.jpg)
 
 ## Reading behind it
 
