@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 213 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -1570,6 +1570,55 @@ Read a node's controls
 |---|---|---|
 | `node` | node | needed |
 | `full` | bool | default false; label, range, options too |
+
+### group.fold
+
+Fold a group into one box, or open it again (changes the patch)
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `on` | bool | default true; false opens it |
+
+Answers: collapsed, members
+
+```json
+{"node": 1, "on": true}
+```
+
+### group.library
+
+The saved groups: list them, add one to the patch, rename or delete one
+
+| argument | type | |
+|---|---|---|
+| `do` | list / add / rename / delete | default list |
+| `name` | text |  |
+| `to` | text | the new name |
+| `x` | number |  |
+| `y` | number | where an added group goes |
+
+Answers: groups or name
+
+```json
+{"do": "list"}
+```
+
+### group.save
+
+Keep a group and its media on this computer, to add to any patch
+
+| argument | type | |
+|---|---|---|
+| `node` | node | needed |
+| `name` | text | needed |
+| `replace` | bool | default false |
+
+Answers: message
+
+```json
+{"name": "Soft keys", "node": 1}
+```
 
 ### list_node_types
 

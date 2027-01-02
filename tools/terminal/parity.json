@@ -494,9 +494,9 @@
   "frame/StagePopupsA.cpp:View": "submenu heading; its items (Show params, Show viewport, Open in ...) are mapped one by one",
   "panels/PerfPanel.cpp:MIDI": "submenu heading; MIDI learn waits for a person, Clear MIDI Binding is `perf unmidi`",
   "panels/TerminalPanel.cpp:Fullscreen": "window placement of a panel, a choice about the person's screen",
-  "frame/StagePopupsA.cpp:Save Group...": "opens the saved-groups dialog on this person's library; no terminal verb yet",
-  "frame/StagePopupsA.cpp:Saved Groups...": "opens the saved-groups dialog on this person's library; no terminal verb yet",
-  "frame/StageMenuBar.cpp:Saved Groups...": "opens the saved-groups dialog on this person's library; no terminal verb yet",
-  "frame/StagePopupsB.cpp:Manage...": "opens the saved-groups dialog on this person's library; no terminal verb yet"
+  "frame/StagePopupsA.cpp:Save Group...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StagePopupsA.cpp:Saved Groups...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StageMenuBar.cpp:Saved Groups...": "opens the saved-groups dialog; by command: infinite call group.save or group.library",
+  "frame/StagePopupsB.cpp:Manage...": "opens the saved-groups dialog; by command: infinite call group.save or group.library"
  }
 }

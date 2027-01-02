@@ -1203,6 +1203,58 @@
 "type": "node"
 }
 },
+"group.fold": {
+"node": {
+"required": true,
+"type": "node"
+},
+"on": {
+"required": false,
+"type": "bool"
+}
+},
+"group.library": {
+"do": {
+"choices": [
+"list",
+"add",
+"rename",
+"delete"
+],
+"required": false,
+"type": "choice"
+},
+"name": {
+"required": false,
+"type": "text"
+},
+"to": {
+"required": false,
+"type": "text"
+},
+"x": {
+"required": false,
+"type": "number"
+},
+"y": {
+"required": false,
+"type": "number"
+}
+},
+"group.save": {
+"name": {
+"required": true,
+"type": "text"
+},
+"node": {
+"required": true,
+"type": "node"
+},
+"replace": {
+"required": false,
+"type": "bool"
+}
+},
 "history": {
 "do": {
 "choices": [

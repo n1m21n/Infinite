@@ -28,7 +28,7 @@ namespace
 
    bool ReadAll(const fs::path& path, std::string& out)
    {
-      std::ifstream f(path, std::ios::binary);
+      std::ifstream f(AppPaths::FsPath(path.u8string()), std::ios::binary);
       if (!f)
          return false;
       std::ostringstream ss;
@@ -43,7 +43,7 @@ namespace
       fs::path tmp = path;
       tmp += ".tmp";
       {
-         std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
+         std::ofstream f(AppPaths::FsPath(tmp.u8string()), std::ios::binary | std::ios::trunc);
          f << text;
          if (!f.good())
             return false;
