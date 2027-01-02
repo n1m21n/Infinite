@@ -1,7 +1,7 @@
 ---
 title: "Pareto-Optimal Antialiasing for Modular Multi-Stage Saturators on Modest Hardware"
 slug: "adaptive-adaa"
-status: "validated"
+status: "published"
 owner: "namansoni"
 date: "2027-01-02"
 prior_art: "docs/prior-art/2027-01-02-adaptive-adaa.md"

@@ -1,7 +1,7 @@
 ---
 title: "Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments"
 slug: "interactive-modal-acoustics"
-status: "validated"
+status: "published"
 owner: "namansoni"
 date: "2027-01-02"
 prior_art: "docs/prior-art/2027-01-02-interactive-modal-acoustics.md"
