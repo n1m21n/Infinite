@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <numeric>
 #include "audio/dsp/PortableFft.h"
+#include "audio/dsp/SimdF4.h"
 
 namespace GrainMolderDsp
 {
@@ -86,44 +88,67 @@ namespace GrainMolderDsp
          }
          else if (p.key == 1) // Brightness (Spectral Centroid)
          {
-            std::fill(fftTimeBuf.begin(), fftTimeBuf.end(), 0.0f);
+            const float* src = mono + startIdx;
+            float* tBuf = fftTimeBuf.data();
+            const float* win = window.data();
             for (int i = 0; i < available; i++)
-               fftTimeBuf[i] = mono[startIdx + i] * window[i];
+               tBuf[i] = src[i] * win[i];
+            if (available < fftSize)
+               std::memset(tBuf + available, 0, (size_t)(fftSize - available) * sizeof(float));
 
-            fft.Forward(fftTimeBuf.data(), fftLog2, fftReal.data(), fftImag.data());
+            fft.Forward(tBuf, fftLog2, fftReal.data(), fftImag.data());
 
-            // Halve forward spectrum for standard DFT scaling
-            for (int k = 0; k < fftSize / 2; k++)
-            {
-               fftReal[k] *= 0.5f;
-               fftImag[k] *= 0.5f;
-            }
+            // Note: PortableFft's x2 scaling cancels in num/den, and (sr/fftSize)
+            // factors out of the bin-weighted sum.
+            const int half = fftSize / 2;
+            const float* rePtr = fftReal.data();
+            const float* imPtr = fftImag.data();
 
             double num = 0.0;
             double den = 0.0;
 
-            // DC
-            const double mag0 = (double)std::fabs(fftReal[0]);
-            den += mag0;
+            // DC (scaled x2 -> *0.5 matches threshold on den > 1e-9)
+            den += (double)std::fabs(rePtr[0]) * 0.5;
 
             // Nyquist
-            const double magNyq = (double)std::fabs(fftImag[0]);
-            const double freqNyq = (double)(fftSize / 2) * (sr / (double)fftSize);
-            num += freqNyq * magNyq;
+            const double magNyq = (double)std::fabs(imPtr[0]) * 0.5;
+            num += (double)half * magNyq;
             den += magNyq;
 
-            // Complex bins
-            for (int k = 1; k < fftSize / 2; k++)
+            // Complex bins: 4-wide SIMD magnitude
+            using VoiceSimd::F4;
+            int k = 1;
+            alignas(16) float mags[4];
+            for (; k + 3 < half; k += 4)
             {
-               const double r = fftReal[k];
-               const double im = fftImag[k];
+               const F4 r = F4::Load(rePtr + k);
+               const F4 im = F4::Load(imPtr + k);
+               const F4 m2 = r * r + im * im;
+#if defined(INFINITE_F4_NEON)
+               F4(vsqrtq_f32(m2.v)).Store(mags);
+#elif defined(INFINITE_F4_SSE)
+               F4(_mm_sqrt_ps(m2.v)).Store(mags);
+#else
+               for (int j = 0; j < 4; j++) mags[j] = sqrtf(m2.v[j]);
+#endif
+               const double m0 = (double)mags[0] * 0.5;
+               const double m1 = (double)mags[1] * 0.5;
+               const double m2d = (double)mags[2] * 0.5;
+               const double m3 = (double)mags[3] * 0.5;
+               num += (double)k * m0 + (double)(k + 1) * m1 + (double)(k + 2) * m2d + (double)(k + 3) * m3;
+               den += m0 + m1 + m2d + m3;
+            }
+            for (; k < half; k++)
+            {
+               const double r = (double)rePtr[k] * 0.5;
+               const double im = (double)imPtr[k] * 0.5;
                const double mag = sqrt(r * r + im * im);
-               const double freq = (double)k * (sr / (double)fftSize);
-               num += freq * mag;
+               num += (double)k * mag;
                den += mag;
             }
 
-            metrics[g] = (den > 1e-9) ? (float)(num / den) : 0.0f;
+            const double binHz = sr / (double)fftSize;
+            metrics[g] = (den > 1e-9) ? (float)((num * binHz) / den) : 0.0f;
          }
          else // Random (seeded xorshift)
          {
@@ -167,49 +192,114 @@ namespace GrainMolderDsp
          return sortKey[a] < sortKey[b];
       });
 
-      // Resynthesis via Overlap-Add
+      // Resynthesis via Overlap-Add (precompute w^2 and hoist stereo branch).
+      std::vector<float> windowSq(grainLen);
+      for (int n = 0; n < grainLen; n++)
+         windowSq[n] = window[n] * window[n];
+      const float* w2Ptr = windowSq.data();
+
       std::vector<float> olaNorm(len, 0.0f);
+      float* outLPtr = outL.data();
+      float* outRPtr = outR ? outR->data() : nullptr;
+      float* normPtr = olaNorm.data();
 
-      for (int j = 0; j < K; j++)
+      if (outRPtr && rightIn)
       {
-         if (abort && abort->load(std::memory_order_relaxed))
-            return;
-
-         const int srcG = perm[j];
-         const int srcPos = srcG * hop;
-         const int dstPos = j * hop;
-
-         const int nSamples = std::min({ grainLen, len - srcPos, len - dstPos });
-         for (int n = 0; n < nSamples; n++)
+         for (int j = 0; j < K; j++)
          {
-            const float w = window[n];
-            const float w2 = w * w;
-            outL[dstPos + n] += mono[srcPos + n] * w2;
-            if (outR && rightIn)
-               (*outR)[dstPos + n] += rightIn[srcPos + n] * w2;
-            else if (outR)
-               (*outR)[dstPos + n] += mono[srcPos + n] * w2;
-
-            olaNorm[dstPos + n] += w2;
+            if (abort && abort->load(std::memory_order_relaxed))
+               return;
+            const int srcPos = perm[j] * hop;
+            const int dstPos = j * hop;
+            const int nSamples = std::min({ grainLen, len - srcPos, len - dstPos });
+            const float* sL = mono + srcPos;
+            const float* sR = rightIn + srcPos;
+            float* dL = outLPtr + dstPos;
+            float* dR = outRPtr + dstPos;
+            float* dN = normPtr + dstPos;
+            for (int n = 0; n < nSamples; n++)
+            {
+               const float w2 = w2Ptr[n];
+               dL[n] += sL[n] * w2;
+               dR[n] += sR[n] * w2;
+               dN[n] += w2;
+            }
+         }
+      }
+      else if (outRPtr)
+      {
+         for (int j = 0; j < K; j++)
+         {
+            if (abort && abort->load(std::memory_order_relaxed))
+               return;
+            const int srcPos = perm[j] * hop;
+            const int dstPos = j * hop;
+            const int nSamples = std::min({ grainLen, len - srcPos, len - dstPos });
+            const float* sL = mono + srcPos;
+            float* dL = outLPtr + dstPos;
+            float* dR = outRPtr + dstPos;
+            float* dN = normPtr + dstPos;
+            for (int n = 0; n < nSamples; n++)
+            {
+               const float w2 = w2Ptr[n];
+               const float v = sL[n] * w2;
+               dL[n] += v;
+               dR[n] += v;
+               dN[n] += w2;
+            }
+         }
+      }
+      else
+      {
+         for (int j = 0; j < K; j++)
+         {
+            if (abort && abort->load(std::memory_order_relaxed))
+               return;
+            const int srcPos = perm[j] * hop;
+            const int dstPos = j * hop;
+            const int nSamples = std::min({ grainLen, len - srcPos, len - dstPos });
+            const float* sL = mono + srcPos;
+            float* dL = outLPtr + dstPos;
+            float* dN = normPtr + dstPos;
+            for (int n = 0; n < nSamples; n++)
+            {
+               const float w2 = w2Ptr[n];
+               dL[n] += sL[n] * w2;
+               dN[n] += w2;
+            }
          }
       }
 
-      // Normalise by OLA window sum
-      for (int i = 0; i < len; i++)
+      // Normalise by OLA window sum. Only one grain covers each end of the buffer, so dividing
+      // by its own window gives the source back however small that window is. Only the very
+      // first sample, where it is zero, is left alone.
+      if (outRPtr)
       {
-         const float norm = olaNorm[i];
-         if (norm > 1e-6f)
+         for (int i = 0; i < len; i++)
          {
-            outL[i] /= norm;
-            if (outR)
-               (*outR)[i] /= norm;
+            const float norm = normPtr[i];
+            if (norm > 1e-20f)
+            {
+               const float inv = 1.0f / norm;
+               outLPtr[i] *= inv;
+               outRPtr[i] *= inv;
+            }
+         }
+      }
+      else
+      {
+         for (int i = 0; i < len; i++)
+         {
+            const float norm = normPtr[i];
+            if (norm > 1e-20f)
+               outLPtr[i] /= norm;
          }
       }
 
       // Any remaining tail past K*hop is filled from original tail if unfilled
       for (int i = (K - 1) * hop + grainLen; i < len; i++)
       {
-         if (olaNorm[i] <= 1e-6f)
+         if (olaNorm[i] <= 1e-20f)
          {
             outL[i] = mono[i];
             if (outR && rightIn)

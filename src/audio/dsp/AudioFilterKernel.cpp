@@ -14,7 +14,9 @@ void AudioFilterKernel::PushParams(const AudioEffectNode& node, double sampleRat
    const float q = node.Param("q");
    const float gainDb = node.Param("gain");
 
-   mType.store(type, std::memory_order_relaxed);
+   mOldSound.store(node.OldSound() ? 1 : 0, std::memory_order_relaxed);
+   // Before the coefficients: see ProcessBlockWithMod.
+   mType.store(type, std::memory_order_release);
 
    float coeffs[kStages][kCoeffsPerStage] = {};
    if (AudioFilterDsp::IsSvf(type))

@@ -124,6 +124,8 @@ namespace PluginEngine
    // Main thread: Infinite -> host. The shell turns these into begin/perform/end edits.
    void SendSlotEdit(SlotEditKind kind, int slot, float value);
    void SendSlotNames(const std::string (&names)[kSlotCount]);
+   // Main thread: a MIDI CC or MIDI Trigger node is wired to a control, so a bounce waits on MIDI.
+   void SetMidiDrivesControls(bool on);
    // Main thread: false on a frame that must not publish a new ramp stamp (offline lock running,
    // this frame not served), so the served frame's stamp is the one the audio thread uses.
    bool SlotFramePublishes();

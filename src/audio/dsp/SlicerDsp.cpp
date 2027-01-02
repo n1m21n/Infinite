@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #include "PortableFft.h"
+#include "SimdF4.h"
 
 namespace
 {
@@ -83,45 +85,82 @@ namespace SlicerDsp
       std::vector<float> prevMag(numBins, 0.0f);
       std::vector<float> odf(numFrames, 0.0f);
 
+      float* framePtr = frame.data();
+      const float* winPtr = window.data();
+      float* rePtr = re.data();
+      float* imPtr = im.data();
+      using VoiceSimd::F4;
+      const F4 vMagScale(magScale);
+
       for (int n = 0; n < numFrames; n++)
       {
          if (abort != nullptr && abort->load(std::memory_order_relaxed))
             return;
 
          const int base = n * hop - halfN;
-         for (int i = 0; i < fftSize; i++)
-         {
-            const int src = base + i;
-            frame[i] = (src >= 0 && src < len) ? mono[src] * window[i] : 0.0f;
-         }
+         const int lo = std::max(0, -base);
+         const int hi = std::min(fftSize, len - base);
+         if (lo > 0)
+            std::memset(framePtr, 0, (size_t)lo * sizeof(float));
+         const float* src = mono + base;
+         for (int i = lo; i < hi; i++)
+            framePtr[i] = src[i] * winPtr[i];
+         if (hi < fftSize)
+            std::memset(framePtr + hi, 0, (size_t)(fftSize - hi) * sizeof(float));
 
-         fft.Forward(frame.data(), log2N, re.data(), im.data());
+         fft.Forward(framePtr, log2N, rePtr, imPtr);
 
          // PortableFft mirrors vDSP_fft_zrip: bins come back x2-scaled and
          // bin 0 packs DC in the real array and Nyquist in the imaginary one.
-         mag[0] = std::fabs(re[0]) * magScale;
-         for (int k = 1; k < numBins; k++)
-            mag[k] = std::sqrt(re[k] * re[k] + im[k] * im[k]) * magScale;
+         float* magPtr = mag.data();
+         magPtr[0] = std::fabs(rePtr[0]) * magScale;
+         int k = 1;
+         for (; k + 3 < numBins; k += 4)
+         {
+            const F4 vr = F4::Load(rePtr + k);
+            const F4 vi = F4::Load(imPtr + k);
+            const F4 m2 = vr * vr + vi * vi;
+#if defined(INFINITE_F4_NEON)
+            (F4(vsqrtq_f32(m2.v)) * vMagScale).Store(magPtr + k);
+#elif defined(INFINITE_F4_SSE)
+            (F4(_mm_sqrt_ps(m2.v)) * vMagScale).Store(magPtr + k);
+#else
+            alignas(16) float tmp[4];
+            m2.Store(tmp);
+            for (int j = 0; j < 4; j++) tmp[j] = std::sqrt(tmp[j]) * magScale;
+            F4::Load(tmp).Store(magPtr + k);
+#endif
+         }
+         for (; k < numBins; k++)
+            magPtr[k] = std::sqrt(rePtr[k] * rePtr[k] + imPtr[k] * imPtr[k]) * magScale;
 
          if (n > 0)
          {
+            const float* prevPtr = prevMag.data();
             float flux = 0.0f;
-            for (int k = 0; k < numBins; k++)
+            // Bin 0
             {
-               // SuperFlux: the reference frame is the 3-bin maximum filter
-               // of the previous frame's magnitudes, so a partial drifting
-               // by up to one bin (vibrato, a glide) does not register as a
-               // rise.
-               float ref = prevMag[k];
-               if (k > 0)
-                  ref = std::max(ref, prevMag[k - 1]);
-               if (k + 1 < numBins)
-                  ref = std::max(ref, prevMag[k + 1]);
-
-               const float d = std::log(1.0f + kCompression * mag[k]) -
-                               std::log(1.0f + kCompression * ref);
-               if (d > 0.0f)
-                  flux += d;
+               const float ref = numBins > 1 ? std::max(prevPtr[0], prevPtr[1]) : prevPtr[0];
+               if (magPtr[0] > ref)
+                  flux += std::log((1.0f + kCompression * magPtr[0]) / (1.0f + kCompression * ref));
+            }
+            // Interior bins 1 .. numBins - 2: since log(1 + c*x) is strictly
+            // increasing, skip log completely whenever mag <= ref (~70% of bins)
+            // and compute log(a) - log(b) as a single log(a / b).
+            for (int j = 1; j < numBins - 1; j++)
+            {
+               const float m = magPtr[j];
+               const float ref = std::max(prevPtr[j], std::max(prevPtr[j - 1], prevPtr[j + 1]));
+               if (m > ref)
+                  flux += std::log((1.0f + kCompression * m) / (1.0f + kCompression * ref));
+            }
+            // Last bin
+            if (numBins > 1)
+            {
+               const int last = numBins - 1;
+               const float ref = std::max(prevPtr[last], prevPtr[last - 1]);
+               if (magPtr[last] > ref)
+                  flux += std::log((1.0f + kCompression * magPtr[last]) / (1.0f + kCompression * ref));
             }
             odf[n] = flux;
          }
@@ -155,18 +194,26 @@ namespace SlicerDsp
       const float delta = kDeltaMax * std::pow(kDeltaMin / kDeltaMax, sens / 100.0f);
 
       // Short-term energy envelope, used both by the silence gate and by the
-      // backtracking step. One value per `energyHop` samples.
+      // backtracking step. One value per `energyHop` samples (128-sample window
+      // = sum of two adjacent 64-sample blocks, halving the work).
       const int energyHop = 64;
       const int energyWin = 128;
       const int numEnergy = std::max(1, (len - energyWin) / energyHop + 1);
       std::vector<float> energy((size_t)numEnergy, 0.0f);
-      for (int e = 0; e < numEnergy; e++)
       {
-         const int b = e * energyHop;
-         double acc = 0.0;
-         for (int i = 0; i < energyWin; i++)
-            acc += (double)mono[b + i] * mono[b + i];
-         energy[e] = (float)std::sqrt(acc / (double)energyWin);
+         double prevHalf = 0.0;
+         for (int i = 0; i < energyHop; i++)
+            prevHalf += (double)mono[i] * mono[i];
+         const double invWin = 1.0 / (double)energyWin;
+         for (int e = 0; e < numEnergy; e++)
+         {
+            const float* nextBlk = mono + (e + 1) * energyHop;
+            double curHalf = 0.0;
+            for (int i = 0; i < energyHop; i++)
+               curHalf += (double)nextBlk[i] * nextBlk[i];
+            energy[e] = (float)std::sqrt((prevHalf + curHalf) * invWin);
+            prevHalf = curHalf;
+         }
       }
       const float silenceGateLin = std::pow(10.0f, p.silenceGateDb / 20.0f);
 

@@ -3,8 +3,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <vector>
 #include <string>
+
+#if defined(__aarch64__) || defined(_M_ARM64)
+#include <arm_neon.h>
+#define METALLIC_SIMD_NEON 1
+#elif defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#include <emmintrin.h>
+#define METALLIC_SIMD_SSE2 1
+#endif
 
 #include "audio/DspMath.h"
 #include "audio/SynthModes.h"
@@ -658,7 +667,22 @@ namespace MetallicDsp
    // -------------------------------------------------------------------
    struct MetallicVoice
    {
-      ResonantMode modes[kNumModes];
+      // SoA 12-mode bank for 2-wide double SIMD (6 pairs per sample, exact double
+      // precision on pole recurrence s1/s2/a1/a2 for pitch stability up to 192 kHz).
+      alignas(16) double modeS1[kNumModes] = {};
+      alignas(16) double modeS2[kNumModes] = {};
+      alignas(16) double modeA1[kNumModes] = {};
+      alignas(16) double modeA2[kNumModes] = {};
+      alignas(16) double modeTargetA1[kNumModes] = {};
+      alignas(16) double modeTargetA2[kNumModes] = {};
+      alignas(16) double modeGain[kNumModes] = {};
+      alignas(16) double modeTargetGain[kNumModes] = {};
+      alignas(16) double modePanL[kNumModes] = {};
+      alignas(16) double modePanR[kNumModes] = {};
+      alignas(16) double modeTargetPanL[kNumModes] = {};
+      alignas(16) double modeTargetPanR[kNumModes] = {};
+      bool modesSlewing = false;
+
       MalletExciter exciter;
 
       float delayBuffer[kMaxDelaySamples] = {};
@@ -685,6 +709,7 @@ namespace MetallicDsp
       // audibility. Frees the voice on real silence rather than waiting on
       // the slow safety-net envelope - see ampDecay's comment in Trigger().
       int silentSamples = 0;
+      int silenceWindowSamples = 2205;
 
       // Per-voice portamento. Shared glide state would drag every held note
       // toward one pitch; seeding it at Trigger() means a new note starts *at*
@@ -715,11 +740,11 @@ namespace MetallicDsp
 
       void Reset()
       {
-         for (int i = 0; i < kNumModes; i++)
-            modes[i].Reset();
+         std::memset(modeS1, 0, sizeof(modeS1));
+         std::memset(modeS2, 0, sizeof(modeS2));
+         modesSlewing = false;
          exciter.Reset();
-         for (int i = 0; i < kMaxDelaySamples; i++)
-            delayBuffer[i] = 0.0f;
+         std::memset(delayBuffer, 0, sizeof(delayBuffer));
          writePos = 0;
          for (int i = 0; i < 4; i++)
             dispersionChain[i].Reset();
@@ -802,14 +827,110 @@ namespace MetallicDsp
       // the just-snapped modes, and rescales every mode by velocity / peak.
       // Because the measured peak already includes ring time, a longer decay
       // is still not a quieter strike - the property 6b3ae42 protects.
+      // Branch-free 2-wide double SIMD modal step on (s1, s2) using current live coefficients.
+      inline void ProcessModesSteady(double* __restrict s1, double* __restrict s2,
+                                     double strike, float& outL, float& outR) const
+      {
+#if defined(METALLIC_SIMD_NEON)
+         float64x2_t accL = vdupq_n_f64(0.0);
+         float64x2_t accR = vdupq_n_f64(0.0);
+         if (strike != 0.0)
+         {
+            const float64x2_t vStrike = vdupq_n_f64(strike);
+            for (int m = 0; m < kNumModes; m += 2)
+            {
+               const float64x2_t vS1 = vld1q_f64(s1 + m);
+               const float64x2_t vS2 = vld1q_f64(s2 + m);
+               const float64x2_t vA1 = vld1q_f64(modeA1 + m);
+               const float64x2_t vA2 = vld1q_f64(modeA2 + m);
+               const float64x2_t vG = vld1q_f64(modeGain + m);
+               float64x2_t y = vmulq_f64(vG, vStrike);
+               y = vfmaq_f64(y, vA1, vS1);
+               y = vfmaq_f64(y, vA2, vS2);
+               vst1q_f64(s2 + m, vS1);
+               vst1q_f64(s1 + m, y);
+               accL = vfmaq_f64(accL, y, vld1q_f64(modePanL + m));
+               accR = vfmaq_f64(accR, y, vld1q_f64(modePanR + m));
+            }
+         }
+         else
+         {
+            for (int m = 0; m < kNumModes; m += 2)
+            {
+               const float64x2_t vS1 = vld1q_f64(s1 + m);
+               const float64x2_t vS2 = vld1q_f64(s2 + m);
+               const float64x2_t vA1 = vld1q_f64(modeA1 + m);
+               const float64x2_t vA2 = vld1q_f64(modeA2 + m);
+               float64x2_t y = vmulq_f64(vA1, vS1);
+               y = vfmaq_f64(y, vA2, vS2);
+               vst1q_f64(s2 + m, vS1);
+               vst1q_f64(s1 + m, y);
+               accL = vfmaq_f64(accL, y, vld1q_f64(modePanL + m));
+               accR = vfmaq_f64(accR, y, vld1q_f64(modePanR + m));
+            }
+         }
+         outL = (float)vaddvq_f64(accL);
+         outR = (float)vaddvq_f64(accR);
+#elif defined(METALLIC_SIMD_SSE2)
+         __m128d accL = _mm_setzero_pd();
+         __m128d accR = _mm_setzero_pd();
+         if (strike != 0.0)
+         {
+            const __m128d vStrike = _mm_set1_pd(strike);
+            for (int m = 0; m < kNumModes; m += 2)
+            {
+               const __m128d vS1 = _mm_load_pd(s1 + m);
+               const __m128d vS2 = _mm_load_pd(s2 + m);
+               const __m128d y = _mm_add_pd(_mm_mul_pd(_mm_load_pd(modeGain + m), vStrike),
+                                            _mm_add_pd(_mm_mul_pd(_mm_load_pd(modeA1 + m), vS1),
+                                                       _mm_mul_pd(_mm_load_pd(modeA2 + m), vS2)));
+               _mm_store_pd(s2 + m, vS1);
+               _mm_store_pd(s1 + m, y);
+               accL = _mm_add_pd(accL, _mm_mul_pd(y, _mm_load_pd(modePanL + m)));
+               accR = _mm_add_pd(accR, _mm_mul_pd(y, _mm_load_pd(modePanR + m)));
+            }
+         }
+         else
+         {
+            for (int m = 0; m < kNumModes; m += 2)
+            {
+               const __m128d vS1 = _mm_load_pd(s1 + m);
+               const __m128d vS2 = _mm_load_pd(s2 + m);
+               const __m128d y = _mm_add_pd(_mm_mul_pd(_mm_load_pd(modeA1 + m), vS1),
+                                            _mm_mul_pd(_mm_load_pd(modeA2 + m), vS2));
+               _mm_store_pd(s2 + m, vS1);
+               _mm_store_pd(s1 + m, y);
+               accL = _mm_add_pd(accL, _mm_mul_pd(y, _mm_load_pd(modePanL + m)));
+               accR = _mm_add_pd(accR, _mm_mul_pd(y, _mm_load_pd(modePanR + m)));
+            }
+         }
+         alignas(16) double sumL[2], sumR[2];
+         _mm_store_pd(sumL, accL);
+         _mm_store_pd(sumR, accR);
+         outL = (float)(sumL[0] + sumL[1]);
+         outR = (float)(sumR[0] + sumR[1]);
+#else
+         double accL = 0.0, accR = 0.0;
+         for (int m = 0; m < kNumModes; m++)
+         {
+            const double y = modeGain[m] * strike + modeA1[m] * s1[m] + modeA2[m] * s2[m];
+            s2[m] = s1[m];
+            s1[m] = y;
+            accL += y * modePanL[m];
+            accR += y * modePanR[m];
+         }
+         outL = (float)accL;
+         outR = (float)accR;
+#endif
+      }
+
       void CalibrateBurstGain(float freqHz, double sampleRate)
       {
          if (sampleRate <= 0.0) return;
          const float target = (velocity > 0.0f ? velocity : 0.8f);
 
-         ResonantMode probe[kNumModes];
-         for (int m = 0; m < kNumModes; m++)
-            probe[m] = modes[m];
+         alignas(16) double ps1[kNumModes] = {};
+         alignas(16) double ps2[kNumModes] = {};
          MalletExciter ex = exciter;
 
          // Burst length is unbounded in principle, but the exciter deactivates
@@ -824,14 +945,20 @@ namespace MetallicDsp
             const float strike = ex.Process();
             if (!ex.active) after++;
             float l = 0.0f, r = 0.0f;
-            for (int m = 0; m < kNumModes; m++)
-               probe[m].Process(strike, coefSlew, l, r);
+            ProcessModesSteady(ps1, ps2, (double)strike, l, r);
             peak = std::max(peak, std::max(std::fabs(l), std::fabs(r)));
          }
          if (peak < 1e-6f) return;
 
          burstGain = target / peak;
-         UpdateAcoustics(freqHz, cachedDecay, cachedStiffness, cachedMaterial, cachedSpread, sampleRate, true);
+         // burstGain only scales modeGain/modeTargetGain; no need to re-run
+         // UpdateAcoustics() (12x exp/cos/sin/atan2/log2).
+         const double bg = (double)burstGain;
+         for (int m = 0; m < kNumModes; m++)
+         {
+            modeGain[m] *= bg;
+            modeTargetGain[m] *= bg;
+         }
       }
 
       // Advances the per-voice glide by one control block of `blockSamples` and
@@ -867,6 +994,7 @@ namespace MetallicDsp
 
          currentFreq = freqHz;
          voiceSampleRate = sampleRate;
+         silenceWindowSamples = (int)(0.05 * std::max(1.0, sampleRate));
          const MaterialProfile mat = GetMaterialProfile(materialPreset);
          waveguideMix = mat.waveguideMix;
          const float effectiveStiffness = std::clamp(stiffness * mat.defaultStiffness * 2.0f, 0.0f, 2.5f);
@@ -942,10 +1070,23 @@ namespace MetallicDsp
             const float amp = mat.modeAmplitudes[m] * bankNorm * burstGain * (velocity > 0.0f ? velocity : 0.8f);
             const float modePan = (m == 0) ? 0.0f : ((m % 2 == 1 ? 1.0f : -1.0f) * stereoSpread * (0.3f + 0.7f * ((float)m / (float)kNumModes)));
 
-            modes[m].Setup(modeFreq[m], modeDecay, amp, modePan, sampleRate);
+            ResonantMode tmpMode;
+            tmpMode.Setup(modeFreq[m], modeDecay, amp, modePan, sampleRate);
+            modeTargetA1[m] = tmpMode.targetA1;
+            modeTargetA2[m] = tmpMode.targetA2;
+            modeTargetGain[m] = (double)tmpMode.targetGain;
+            modeTargetPanL[m] = (double)tmpMode.targetPanL;
+            modeTargetPanR[m] = (double)tmpMode.targetPanR;
             if (immediate)
-               modes[m].SnapToTargets();
+            {
+               modeA1[m] = tmpMode.targetA1;
+               modeA2[m] = tmpMode.targetA2;
+               modeGain[m] = (double)tmpMode.targetGain;
+               modePanL[m] = (double)tmpMode.targetPanL;
+               modePanR[m] = (double)tmpMode.targetPanR;
+            }
          }
+         modesSlewing = !immediate;
 
          const double sr = std::max(1.0, sampleRate);
          const double fSafe = std::max(20.0, (double)freqHz);
@@ -1011,9 +1152,39 @@ namespace MetallicDsp
 
          float modalL = 0.0f;
          float modalR = 0.0f;
-         for (int m = 0; m < kNumModes; m++)
+         if (!modesSlewing)
          {
-            modes[m].Process(strike, coefSlew, modalL, modalR);
+            ProcessModesSteady(modeS1, modeS2, (double)strike, modalL, modalR);
+         }
+         else
+         {
+            const double slew = (double)coefSlew;
+            bool anyDiff = false;
+            for (int m = 0; m < kNumModes; m++)
+            {
+               const double dA1 = modeTargetA1[m] - modeA1[m];
+               const double dA2 = modeTargetA2[m] - modeA2[m];
+               const double dG = modeTargetGain[m] - modeGain[m];
+               const double dPL = modeTargetPanL[m] - modePanL[m];
+               const double dPR = modeTargetPanR[m] - modePanR[m];
+               modeA1[m] += dA1 * slew;
+               modeA2[m] += dA2 * slew;
+               modeGain[m] += dG * slew;
+               modePanL[m] += dPL * slew;
+               modePanR[m] += dPR * slew;
+               if (std::fabs(dA1) + std::fabs(dA2) + std::fabs(dG) + std::fabs(dPL) + std::fabs(dPR) > 1e-12)
+                  anyDiff = true;
+            }
+            if (!anyDiff)
+            {
+               std::memcpy(modeA1, modeTargetA1, sizeof(modeA1));
+               std::memcpy(modeA2, modeTargetA2, sizeof(modeA2));
+               std::memcpy(modeGain, modeTargetGain, sizeof(modeGain));
+               std::memcpy(modePanL, modeTargetPanL, sizeof(modePanL));
+               std::memcpy(modePanR, modeTargetPanR, sizeof(modePanR));
+               modesSlewing = false;
+            }
+            ProcessModesSteady(modeS1, modeS2, (double)strike, modalL, modalR);
          }
 
          float wgSample = 0.0f;
@@ -1045,7 +1216,7 @@ namespace MetallicDsp
             if (std::fabs(loopSignal) < 1e-20f)
                loopSignal = 0.0f;
             delayBuffer[writePos] = loopSignal;
-            writePos = (writePos + 1) % kMaxDelaySamples;
+            writePos = (writePos + 1) & kDelayMask;
 
             wgSample = delayed * waveguideMix;
          }
@@ -1080,8 +1251,7 @@ namespace MetallicDsp
             silentSamples++;
          else
             silentSamples = 0;
-         const int silenceWindow = (int)(0.05 * std::max(1.0, voiceSampleRate));
-         if ((voiceLevel < 0.0001f || silentSamples >= silenceWindow) && !exciter.active)
+         if ((voiceLevel < 0.0001f || silentSamples >= silenceWindowSamples) && !exciter.active)
          {
             active = false;
             midiNote = -1;

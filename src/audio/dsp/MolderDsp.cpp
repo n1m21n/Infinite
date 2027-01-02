@@ -1,4 +1,5 @@
 #include "MolderDsp.h"
+#include "SimdF4.h"
 
 #ifdef INFINITE_RUST_KERNELS
 #include "infinite_kernels.h"
@@ -24,6 +25,84 @@ namespace MolderDsp
    {
       constexpr float kTwoPi = 6.28318530717958647692f;
       constexpr float kPi = 3.14159265358979323846f;
+      constexpr float kHalfPi = 1.57079632679489661923f;
+
+      inline VoiceSimd::F4 SinHalfPiF4(VoiceSimd::F4 x)
+      {
+         using VoiceSimd::F4;
+         const F4 x2 = x * x;
+         F4 p(2.75573192e-6f);
+         p = p * x2 + F4(-1.98412698e-4f);
+         p = p * x2 + F4(8.33333333e-3f);
+         p = p * x2 + F4(-1.66666667e-1f);
+         return x + x * (x2 * p);
+      }
+
+      inline VoiceSimd::F4 CosPiF4(VoiceSimd::F4 x)
+      {
+         return SinHalfPiF4(VoiceSimd::F4(kHalfPi) - Abs(x));
+      }
+
+      inline void SinCosPiF4(VoiceSimd::F4 x, VoiceSimd::F4& outSin, VoiceSimd::F4& outCos)
+      {
+         using VoiceSimd::F4;
+         const F4 ax = Abs(x);
+         outCos = SinHalfPiF4(F4(kHalfPi) - ax);
+         const F4 signedPi = SelectLess(x, F4(0.0f), F4(-kPi), F4(kPi));
+         const F4 xs = SelectLess(F4(kHalfPi), ax, signedPi - x, x);
+         outSin = SinHalfPiF4(xs);
+      }
+
+      inline VoiceSimd::F4 SqrtF4(VoiceSimd::F4 x)
+      {
+#if defined(INFINITE_F4_NEON)
+         return VoiceSimd::F4(vsqrtq_f32(x.v));
+#elif defined(INFINITE_F4_SSE)
+         return VoiceSimd::F4(_mm_sqrt_ps(x.v));
+#else
+         VoiceSimd::F4 r;
+         for (int i = 0; i < 4; i++) r.v[i] = sqrtf(x.v[i]);
+         return r;
+#endif
+      }
+
+      inline VoiceSimd::F4 Atan2F4(VoiceSimd::F4 y, VoiceSimd::F4 x)
+      {
+         using VoiceSimd::F4;
+         constexpr float kQuarterPi = 0.78539816339744830962f;
+         constexpr float kTanPi8 = 0.41421356237309504880f;
+         const F4 ax = Abs(x), ay = Abs(y);
+         const F4 hi = Max(ax, ay), lo = Min(ax, ay);
+         const F4 z0 = lo / Max(hi, F4(1.0e-30f));
+         const F4 zFold = (z0 - F4(1.0f)) / (z0 + F4(1.0f));
+         const F4 z = SelectLess(F4(kTanPi8), z0, zFold, z0);
+         const F4 bias = SelectLess(F4(kTanPi8), z0, F4(kQuarterPi), F4(0.0f));
+         const F4 z2 = z * z;
+         F4 p(-0.0909090909f);
+         p = p * z2 + F4(0.1111111111f);
+         p = p * z2 + F4(-0.1428571429f);
+         p = p * z2 + F4(0.2000000000f);
+         p = p * z2 + F4(-0.3333333333f);
+         F4 r = bias + z + z * (z2 * p);
+         r = SelectLess(ax, ay, F4(kHalfPi) - r, r);
+         r = SelectLess(x, F4(0.0f), F4(kPi) - r, r);
+         r = SelectLess(y, F4(0.0f), F4(0.0f) - r, r);
+         return r;
+      }
+
+      inline float HorizontalSum(VoiceSimd::F4 v)
+      {
+#if defined(INFINITE_F4_NEON)
+         return vaddvq_f32(v.v);
+#elif defined(INFINITE_F4_SSE)
+         __m128 shuf = _mm_shuffle_ps(v.v, v.v, _MM_SHUFFLE(2, 3, 0, 1));
+         __m128 sums = _mm_add_ps(v.v, shuf);
+         shuf = _mm_movehl_ps(shuf, sums);
+         return _mm_cvtss_f32(_mm_add_ss(sums, shuf));
+#else
+         return (v.v[0] + v.v[1]) + (v.v[2] + v.v[3]);
+#endif
+      }
 
       inline bool Aborted(const std::atomic<bool>* abort)
       {
@@ -66,13 +145,30 @@ namespace MolderDsp
             return result;
 
          std::vector<float> diff(maxLag + 1, 0.0f);
+         using VoiceSimd::F4;
          for (int lag = 1; lag <= maxLag; ++lag)
          {
-            float sum = 0.0f;
             const int count = n - lag;
-            for (int i = 0; i < count; ++i)
+            const float* a = window;
+            const float* b = window + lag;
+            F4 acc0(0.0f), acc1(0.0f);
+            int i = 0;
+            for (; i + 7 < count; i += 8)
             {
-               const float d = window[i] - window[i + lag];
+               const F4 d0 = F4::Load(a + i) - F4::Load(b + i);
+               const F4 d1 = F4::Load(a + i + 4) - F4::Load(b + i + 4);
+#if defined(INFINITE_F4_NEON)
+               acc0 = F4(vfmaq_f32(acc0.v, d0.v, d0.v));
+               acc1 = F4(vfmaq_f32(acc1.v, d1.v, d1.v));
+#else
+               acc0 += d0 * d0;
+               acc1 += d1 * d1;
+#endif
+            }
+            float sum = HorizontalSum(acc0 + acc1);
+            for (; i < count; ++i)
+            {
+               const float d = a[i] - b[i];
                sum += d * d;
             }
             diff[lag] = sum;
@@ -227,6 +323,9 @@ namespace MolderDsp
 #endif
          }
 
+         std::vector<float> input;
+         std::vector<float> raw;
+
          // Extracts a centred, windowed frame from mono[0..len) starting at
          // (frameIdx*hop - fftSize/2), zero-padding past either end, then
          // forward-transforms it into mag/phase. Also fills `timeDomain`
@@ -235,15 +334,29 @@ namespace MolderDsp
          // fast path.
          void AnalyzeFrame(const float* mono, int len, int hop, int frameIdx, float* timeDomainOut)
          {
+            if ((int)input.size() != fftSize)
+               input.resize(fftSize);
             const int start = frameIdx * hop - fftSize / 2;
-            std::vector<float> input(fftSize, 0.0f);
-            for (int i = 0; i < fftSize; ++i)
+            const int lo = std::max(0, -start);
+            const int hi = std::min(fftSize, len - start);
+            if (lo > 0)
             {
-               const int idx = start + i;
-               const float s = (idx >= 0 && idx < len) ? mono[idx] : 0.0f;
+               std::memset(input.data(), 0, (size_t)lo * sizeof(float));
+               if (timeDomainOut != nullptr)
+                  std::memset(timeDomainOut, 0, (size_t)lo * sizeof(float));
+            }
+            for (int i = lo; i < hi; ++i)
+            {
+               const float s = mono[start + i];
                input[i] = s * window[i];
                if (timeDomainOut != nullptr)
                   timeDomainOut[i] = s;
+            }
+            if (hi < fftSize)
+            {
+               std::memset(input.data() + hi, 0, (size_t)(fftSize - hi) * sizeof(float));
+               if (timeDomainOut != nullptr)
+                  std::memset(timeDomainOut + hi, 0, (size_t)(fftSize - hi) * sizeof(float));
             }
 
 #if defined(__APPLE__)
@@ -261,7 +374,18 @@ namespace MolderDsp
             phase[0] = 0.0f;
             mag[nBins] = std::fabs(imag[0] * 0.5f);
             phase[nBins] = 0.0f;
-            for (int k = 1; k < nBins; ++k)
+
+            using VoiceSimd::F4;
+            const F4 vHalf(0.5f);
+            int k = 1;
+            for (; k + 3 < nBins; k += 4)
+            {
+               const F4 vre = F4::Load(real.data() + k) * vHalf;
+               const F4 vim = F4::Load(imag.data() + k) * vHalf;
+               SqrtF4(vre * vre + vim * vim).Store(mag.data() + k);
+               Atan2F4(vim, vre).Store(phase.data() + k);
+            }
+            for (; k < nBins; ++k)
             {
                const float re = real[k] * 0.5f;
                const float im = imag[k] * 0.5f;
@@ -277,7 +401,8 @@ namespace MolderDsp
          // the raw IFFT + window).
          void InverseToWindowed(float* out)
          {
-            std::vector<float> raw(fftSize);
+            if ((int)raw.size() != fftSize)
+               raw.resize(fftSize);
 #if defined(__APPLE__)
             DSPSplitComplex split;
             split.realp = real.data();
@@ -301,7 +426,18 @@ namespace MolderDsp
             const int nBins = fftSize / 2;
             real[0] = mag[0] * 2.0f;
             imag[0] = mag[nBins] * 2.0f;
-            for (int k = 1; k < nBins; ++k)
+            using VoiceSimd::F4;
+            const F4 vTwo(2.0f);
+            int k = 1;
+            for (; k + 3 < nBins; k += 4)
+            {
+               F4 vs, vc;
+               SinCosPiF4(F4::Load(phase.data() + k), vs, vc);
+               const F4 vm = F4::Load(mag.data() + k) * vTwo;
+               (vm * vc).Store(real.data() + k);
+               (vm * vs).Store(imag.data() + k);
+            }
+            for (; k < nBins; ++k)
             {
                real[k] = mag[k] * cosf(phase[k]) * 2.0f;
                imag[k] = mag[k] * sinf(phase[k]) * 2.0f;
@@ -1043,39 +1179,6 @@ namespace MolderDsp
             warpCurve[i] = std::clamp(sourceTime, 0.0f, (float)(len - 1));
          }
       }
-      auto WarpedSourceTime = [&](int outSample) -> float
-      {
-         const float u = (float)outSample / (float)std::max(1, len - 1);
-         const float pos = u * (float)(kCurvePoints - 1);
-         const int i0 = std::clamp((int)pos, 0, kCurvePoints - 2);
-         const float frac = pos - (float)i0;
-         return warpCurve[i0] + (warpCurve[i0 + 1] - warpCurve[i0]) * frac;
-      };
-
-      // ---- per-partial constants, hoisted out of the sample loop --------
-      struct PartialConst
-      {
-         bool active = false;
-         float stretchExp = 1.0f;    // (h+1)^this - genome.harmonicStretch, clamped
-         float inharmScale = 0.0f;   // extra multiple of the measured deviation to apply
-         float envAmpAtBase = 1.0f;
-         float envFreqAtBase = 1.0f; // this partial's own original envelope sample point
-      };
-      std::vector<PartialConst> pc(numPartials);
-      const float pitchRatio = powf(2.0f, genome.pitchShiftSemitones / 12.0f);
-      for (int h = 0; h < numPartials; ++h)
-      {
-         if (genome.partialAmp[h] < 1e-4f)
-            continue;
-         if (analysis.envelopeAmp[h] < 1e-5f)
-            continue;
-         PartialConst& c = pc[h];
-         c.active = true;
-         c.stretchExp = std::clamp(genome.harmonicStretch, 0.8f, 1.2f);
-         c.inharmScale = std::clamp(genome.inharmonicity, 0.0f, 3.0f);
-         c.envAmpAtBase = analysis.envelopeAmp[h];
-         c.envFreqAtBase = analysis.envelopeFreq[h] > 0.0f ? analysis.envelopeFreq[h] : analysis.globalF0 * (float)(h + 1);
-      }
 
       // Spectral envelope lookup table (sorted by frequency) for formant
       // preservation across pitch shift (4e).
@@ -1100,142 +1203,202 @@ namespace MolderDsp
          return lo.second + (hi.second - lo.second) * t;
       };
 
-      std::vector<float> phase(numPartials, 0.0f);
+      // ---- compact active partials with ALL loop-invariant terms hoisted ---
+      const float pitchRatio = powf(2.0f, genome.pitchShiftSemitones / 12.0f);
+      const float stretchExp = std::clamp(genome.harmonicStretch, 0.8f, 1.2f);
+      const float inharmMul = 1.0f + std::clamp(genome.inharmonicity, 0.0f, 3.0f);
+      const float twoPiOverSr = kTwoPi / (float)sr;
+
+      // Active partial tables (padded to multiple of 4 for 4-wide SIMD CosPiF4).
+      int activeMap[kMaxPartials];
+      alignas(16) float pGain[kMaxPartials] = {};
+      alignas(16) float pGainL[kMaxPartials] = {};
+      alignas(16) float pGainR[kMaxPartials] = {};
+      alignas(16) float pHarmBase[kMaxPartials] = {};
+      alignas(16) float pHarmShaped[kMaxPartials] = {};
+      alignas(16) float pPhaseIncMulL[kMaxPartials] = {};
+      alignas(16) float pPhaseIncMulR[kMaxPartials] = {};
+      alignas(16) float phaseL[kMaxPartials] = {};
+      alignas(16) float phaseR[kMaxPartials] = {};
+      int numActive = 0;
+
       for (int h = 0; h < numPartials; ++h)
-         phase[h] = analysis.seedPhase[h];
+      {
+         if (genome.partialAmp[h] < 1e-4f || analysis.envelopeAmp[h] < 1e-5f)
+            continue;
+         const float envAmpAtBase = analysis.envelopeAmp[h];
+         const float envFreqAtBase = analysis.envelopeFreq[h] > 0.0f ? analysis.envelopeFreq[h] : analysis.globalF0 * (float)(h + 1);
+         const float formant = EnvelopeAt(envFreqAtBase * pitchRatio) / std::max(1e-6f, envAmpAtBase);
+         const float octavesFromBase = log2f(std::max(1.0f, (float)(h + 1)));
+         const float tiltGain = powf(2.0f, genome.brightnessTilt * octavesFromBase * 0.15f);
+         const float gain = genome.partialAmp[h] * genome.tonalAmount * formant * tiltGain;
+         const float harmBase = (float)(h + 1);
+         const float detuneRatio = (h % 2 == 0) ? 1.00173461f : 0.99826716f;
+         const float panL = (h % 2 == 0) ? 1.0f : 0.75f;
+         const float panR = (h % 2 == 0) ? 0.75f : 1.0f;
 
-      // 4g stereo width: a second phase track for the right channel, only
-      // allocated when the caller wants stereo output, so the mono path
-      // above (outR == nullptr) is bit-identical to before this existed.
+         const int a = numActive++;
+         activeMap[a] = h;
+         pGain[a] = gain;
+         pGainL[a] = gain * panL;
+         pGainR[a] = gain * panR;
+         pHarmBase[a] = harmBase;
+         pHarmShaped[a] = powf(harmBase, stretchExp);
+         pPhaseIncMulL[a] = twoPiOverSr * detuneRatio;
+         pPhaseIncMulR[a] = twoPiOverSr / detuneRatio;
+         phaseL[a] = analysis.seedPhase[h];
+         phaseR[a] = analysis.seedPhase[h];
+      }
+
+      // Pre-pack active band EQ deltas so the inner sample loop skips unity bands.
+      int activeBands[kNumBands];
+      float activeBandDelta[kNumBands];
+      int numActiveBands = 0;
+      for (int b = 0; b < kNumBands; ++b)
+      {
+         const float delta = genome.bandAmp[b] - 1.0f;
+         if (std::fabs(delta) >= 1e-4f)
+         {
+            activeBands[numActiveBands] = b;
+            activeBandDelta[numActiveBands] = delta;
+            numActiveBands++;
+         }
+      }
+
       const bool stereo = (outR != nullptr);
-      std::vector<float> phaseR = stereo ? phase : std::vector<float>();
-
       const float nyquist = (float)(0.45 * sr);
       const bool reverseRes = genome.reverseResidual;
+      const float invHop = 1.0f / (float)hop;
+      const float warpScale = (float)(kCurvePoints - 1) / (float)std::max(1, len - 1);
+      const float* warpPtr = warpCurve.data();
+      const float* frameF0Ptr = analysis.frameF0.data();
+      const float* pAmpPtr = analysis.partialAmp.data();
+      const float* pFreqPtr = analysis.partialFreq.data();
+      const float* resSteadyPtr = analysis.residualSteady.data();
+      const float* resTransPtr = analysis.residualTransient.data();
+      float* outLPtr = out.data();
+      float* outRPtr = stereo ? outR->data() : nullptr;
+
       constexpr int kAbortCheckEvery = 8192;
+      using VoiceSimd::F4;
+
+      alignas(16) float tmpAmpL[kMaxPartials];
+      alignas(16) float tmpAmpR[kMaxPartials];
+      alignas(16) float tmpPhL[kMaxPartials];
+      alignas(16) float tmpPhR[kMaxPartials];
 
       for (int i = 0; i < len; ++i)
       {
-         if ((i % kAbortCheckEvery) == 0 && Aborted(abort))
+         if ((i & (kAbortCheckEvery - 1)) == 0 && Aborted(abort))
             return;
 
-         const float srcTime = WarpedSourceTime(i);
-         const float framePos = srcTime / (float)hop;
+         const float pos = (float)i * warpScale;
+         const int w0 = std::min((int)pos, kCurvePoints - 2);
+         const float srcTime = warpPtr[w0] + (warpPtr[w0 + 1] - warpPtr[w0]) * (pos - (float)w0);
+
+         const float framePos = srcTime * invHop;
          const int f0i = std::clamp((int)framePos, 0, numFrames - 1);
          const int f1i = std::min(f0i + 1, numFrames - 1);
          const float frac = framePos - (float)f0i;
 
-         const float f0Now = analysis.frameF0[f0i] + (analysis.frameF0[f1i] - analysis.frameF0[f0i]) * frac;
+         const float f0Now = frameF0Ptr[f0i] + (frameF0Ptr[f1i] - frameF0Ptr[f0i]) * frac;
+         const float* ampRow0 = pAmpPtr + (size_t)f0i * kMaxPartials;
+         const float* ampRow1 = pAmpPtr + (size_t)f1i * kMaxPartials;
+         const float* freqRow0 = pFreqPtr + (size_t)f0i * kMaxPartials;
+         const float* freqRow1 = pFreqPtr + (size_t)f1i * kMaxPartials;
 
          float tonalSample = 0.0f;
          float tonalSampleR = 0.0f;
-         for (int h = 0; h < numPartials; ++h)
+
+         if (!stereo)
          {
-            const PartialConst& c = pc[h];
-            if (!c.active)
-               continue;
-
-            const float ampA = analysis.partialAmp[(size_t)f0i * kMaxPartials + h];
-            const float ampB = analysis.partialAmp[(size_t)f1i * kMaxPartials + h];
-            float amp = ampA + (ampB - ampA) * frac;
-            if (amp < 1e-6f)
-               continue;
-
-            // Baseline frequency is the MEASURED per-frame instantaneous
-            // frequency (phase-vocoder, precise to a fraction of a bin) -
-            // not a re-derivation from f0Now*(h+1) - so tracking noise in
-            // f0Now never reaches playback pitch at genome default. Genome
-            // shaping is layered on as a correction relative to the nominal
-            // harmonic position, which cancels out exactly at
-            // harmonicStretch==1/inharmonicity==0 (Genome's defaults):
-            // nominal + (1+inharm)*(measured-nominal) == measured when
-            // inharm==0 and nominal uses the same exponent as harmonicBase.
-            const float measuredFreqA = analysis.partialFreq[(size_t)f0i * kMaxPartials + h];
-            const float measuredFreqB = analysis.partialFreq[(size_t)f1i * kMaxPartials + h];
-            const float measuredFreq = measuredFreqA + (measuredFreqB - measuredFreqA) * frac;
-
-            const float harmonicBase = (float)(h + 1);
-            const float nominal = f0Now * harmonicBase;
-            const float nominalShaped = f0Now * powf(harmonicBase, c.stretchExp);
-            const float deviation = measuredFreq - nominal;
-            const float freq = (nominalShaped + (1.0f + c.inharmScale) * deviation) * pitchRatio;
-            if (freq >= nyquist || freq <= 0.0f)
-               continue;
-
-            // Formant preservation (4e): reweight by the ORIGINAL envelope
-            // evaluated at this partial's shifted frequency, relative to
-            // its own original envelope value. Evaluated at the
-            // DETERMINISTIC pitch-shifted nominal (envFreqAtBase*pitchRatio),
-            // not the noisy per-sample `freq` - at pitchRatio==1 that lands
-            // exactly on this partial's own envelope table sample point, so
-            // formant==1 exactly regardless of f0-tracking jitter; a real
-            // pitch shift still gets the intended re-timbring.
-            const float formant = EnvelopeAt(c.envFreqAtBase * pitchRatio) / std::max(1e-6f, c.envAmpAtBase);
-
-            // Brightness tilt: +/-1 tilts high partials up/down in dB per octave.
-            const float octavesFromBase = log2f(std::max(1.0f, (float)(h + 1)));
-            const float tiltGain = powf(2.0f, genome.brightnessTilt * octavesFromBase * 0.15f);
-
-            amp *= genome.partialAmp[h] * genome.tonalAmount * formant * tiltGain;
-
-            if (!stereo)
+            int nLive = 0;
+            for (int a = 0; a < numActive; ++a)
             {
-               phase[h] += kTwoPi * freq / (float)sr;
-               if (phase[h] > kPi) phase[h] -= kTwoPi;
-               tonalSample += amp * cosf(phase[h]);
+               const int h = activeMap[a];
+               const float amp = ampRow0[h] + (ampRow1[h] - ampRow0[h]) * frac;
+               if (amp < 1e-6f)
+                  continue;
+               const float measuredFreq = freqRow0[h] + (freqRow1[h] - freqRow0[h]) * frac;
+               const float freq = (f0Now * pHarmShaped[a] + inharmMul * (measuredFreq - f0Now * pHarmBase[a])) * pitchRatio;
+               if (freq >= nyquist || freq <= 0.0f)
+                  continue;
+               float ph = phaseL[a] + freq * twoPiOverSr;
+               if (ph > kPi) ph -= kTwoPi;
+               phaseL[a] = ph;
+               tmpAmpL[nLive] = amp * pGain[a];
+               tmpPhL[nLive] = ph;
+               nLive++;
             }
-            else
+            F4 acc(0.0f);
+            int k = 0;
+            for (; k + 3 < nLive; k += 4)
+               acc += F4::Load(tmpAmpL + k) * CosPiF4(F4::Load(tmpPhL + k));
+            tonalSample = HorizontalSum(acc);
+            for (; k < nLive; ++k)
+               tonalSample += tmpAmpL[k] * cosf(tmpPhL[k]);
+         }
+         else
+         {
+            int nLive = 0;
+            for (int a = 0; a < numActive; ++a)
             {
-               // 4g stereo width: alternate partials get a fixed +-3 cent
-               // micro-detune (opposite sign per channel) and a small
-               // alternating pan, so the additive stack gains width instead
-               // of resolving to a dead-centre mono spike.
-               const float detuneRatio = (h % 2 == 0) ? 1.00173461f : 0.99826716f; // +-3 cents
-               const float panMain = 1.0f, panOther = 0.75f;
-               const float freqL = freq * detuneRatio;
-               const float freqR = freq / detuneRatio;
-
-               phase[h] += kTwoPi * freqL / (float)sr;
-               if (phase[h] > kPi) phase[h] -= kTwoPi;
-               phaseR[h] += kTwoPi * freqR / (float)sr;
-               if (phaseR[h] > kPi) phaseR[h] -= kTwoPi;
-
-               const float panL = (h % 2 == 0) ? panMain : panOther;
-               const float panR = (h % 2 == 0) ? panOther : panMain;
-               tonalSample += amp * panL * cosf(phase[h]);
-               tonalSampleR += amp * panR * cosf(phaseR[h]);
+               const int h = activeMap[a];
+               const float amp = ampRow0[h] + (ampRow1[h] - ampRow0[h]) * frac;
+               if (amp < 1e-6f)
+                  continue;
+               const float measuredFreq = freqRow0[h] + (freqRow1[h] - freqRow0[h]) * frac;
+               const float freq = (f0Now * pHarmShaped[a] + inharmMul * (measuredFreq - f0Now * pHarmBase[a])) * pitchRatio;
+               if (freq >= nyquist || freq <= 0.0f)
+                  continue;
+               float phL = phaseL[a] + freq * pPhaseIncMulL[a];
+               if (phL > kPi) phL -= kTwoPi;
+               phaseL[a] = phL;
+               float phR = phaseR[a] + freq * pPhaseIncMulR[a];
+               if (phR > kPi) phR -= kTwoPi;
+               phaseR[a] = phR;
+               tmpAmpL[nLive] = amp * pGainL[a];
+               tmpAmpR[nLive] = amp * pGainR[a];
+               tmpPhL[nLive] = phL;
+               tmpPhR[nLive] = phR;
+               nLive++;
+            }
+            F4 accL(0.0f), accR(0.0f);
+            int k = 0;
+            for (; k + 3 < nLive; k += 4)
+            {
+               accL += F4::Load(tmpAmpL + k) * CosPiF4(F4::Load(tmpPhL + k));
+               accR += F4::Load(tmpAmpR + k) * CosPiF4(F4::Load(tmpPhR + k));
+            }
+            tonalSample = HorizontalSum(accL);
+            tonalSampleR = HorizontalSum(accR);
+            for (; k < nLive; ++k)
+            {
+               tonalSample += tmpAmpL[k] * cosf(tmpPhL[k]);
+               tonalSampleR += tmpAmpR[k] * cosf(tmpPhR[k]);
             }
          }
 
-         float srcFrac = srcTime - floorf(srcTime);
-         int srcIdx = (int)srcTime;
-         if (reverseRes)
-            srcIdx = (len - 1) - srcIdx;
+         const int srcFloor = (int)srcTime;
+         const float srcFrac = srcTime - (float)srcFloor;
+         const int srcIdx = reverseRes ? (len - 1) - srcFloor : srcFloor;
          const int i0 = std::clamp(srcIdx, 0, len - 1);
          const int i1 = std::clamp(srcIdx + 1, 0, len - 1);
 
-         auto Lerp = [&](const std::vector<float>& v) { return v[i0] + (v[i1] - v[i0]) * srcFrac; };
-
-         const float steady = Lerp(analysis.residualSteady) * genome.noiseAmount;
-         const float transient = Lerp(analysis.residualTransient) * genome.transientAmount;
+         const float steady = (resSteadyPtr[i0] + (resSteadyPtr[i1] - resSteadyPtr[i0]) * srcFrac) * genome.noiseAmount;
+         const float transient = (resTransPtr[i0] + (resTransPtr[i1] - resTransPtr[i0]) * srcFrac) * genome.transientAmount;
          float residualSample = steady + transient;
 
-         // Band EQ, additive: baseline (all bandAmp==1) passes through bit-exact.
-         const float baseCombined = Lerp(analysis.residualSteady) + Lerp(analysis.residualTransient);
-         for (int b = 0; b < kNumBands; ++b)
+         for (int bi = 0; bi < numActiveBands; ++bi)
          {
-            if (std::fabs(genome.bandAmp[b] - 1.0f) < 1e-4f)
-               continue;
-            float bandVal = 0.0f;
-            for (int k = 0; k < 1; ++k) {} // no-op, keeps structure explicit
-            bandVal = analysis.residualBand[b][i0] + (analysis.residualBand[b][i1] - analysis.residualBand[b][i0]) * srcFrac;
-            residualSample += bandVal * (genome.bandAmp[b] - 1.0f);
+            const float* bp = analysis.residualBand[activeBands[bi]].data();
+            const float bandVal = bp[i0] + (bp[i1] - bp[i0]) * srcFrac;
+            residualSample += bandVal * activeBandDelta[bi];
          }
-         (void)baseCombined;
 
-         out[i] = tonalSample + residualSample;
+         outLPtr[i] = tonalSample + residualSample;
          if (stereo)
-            (*outR)[i] = tonalSampleR + residualSample;
+            outRPtr[i] = tonalSampleR + residualSample;
       }
    }
 }

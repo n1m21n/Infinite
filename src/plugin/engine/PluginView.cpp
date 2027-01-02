@@ -190,6 +190,8 @@ namespace PluginView
       }
    }
 
+   bool WantsWindow() { return Platform::PluginModeActive() && (gView.open != 0 || gWantPopped); }
+
    bool Open() { return Platform::PluginModeActive() && gView.open != 0 && !gPopped; }
 
    void RequestPopped(bool popped)

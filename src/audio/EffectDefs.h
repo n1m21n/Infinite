@@ -141,6 +141,10 @@ struct EffectDef
    // filtering, comb-style modulation - where equal power would make mix 0.5
    // up to +3 dB louder than either end of the knob.
    bool linearMix = false;
+   // The kernel's sound changed when a fault was fixed. A node saved before
+   // then carries AudioEffectNode::oldSound and its kernel keeps the old sum,
+   // so the patch sounds as it did.
+   bool hasOldSound = false;
 };
 
 const std::vector<EffectDef>& GetEffectDefs();

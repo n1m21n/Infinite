@@ -45,6 +45,7 @@ namespace
       {
          EffectDef def;
          def.name = "Audio Filter";
+         def.hasOldSound = true;
          def.linearMix = true; // wet is the dry signal processed - see EffectDef::linearMix
          def.category = "AudioEffects";
          def.bodyWidth = 440.0f;
@@ -307,6 +308,7 @@ namespace
       {
          EffectDef def;
          def.name = "Delay";
+         def.hasOldSound = true;
          def.category = "AudioEffects";
          def.bodyWidth = 440.0f;
          def.visualizerId = EffectVisualizerId::kDelayTaps;
@@ -603,6 +605,7 @@ namespace
       {
          EffectDef def;
          def.name = "Phaser";
+         def.hasOldSound = true;
          def.linearMix = true; // wet is the dry signal processed - see EffectDef::linearMix
          def.category = "AudioEffects";
          def.bodyWidth = 440.0f;
@@ -629,6 +632,7 @@ namespace
       {
          EffectDef def;
          def.name = "Bitcrush";
+         def.hasOldSound = true;
          def.linearMix = true; // wet is the dry signal processed - see EffectDef::linearMix
          def.category = "AudioEffects";
          def.bodyWidth = 440.0f;

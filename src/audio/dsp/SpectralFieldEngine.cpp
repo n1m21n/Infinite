@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "SimdF4.h"
 #include "audio/DspMath.h"
 #include "core/field/SampleRuntime.h"
 
@@ -11,16 +12,90 @@ namespace
 {
    constexpr double kTwoPiD = 6.28318530717958647692;
    constexpr float kTwoPi = 6.28318530717958647692f;
+   constexpr float kInvTwoPi = 0.15915494309189533577f;
    constexpr float kPi = 3.14159265358979323846f;
+   constexpr float kHalfPi = 1.57079632679489661923f;
    constexpr int kStride = Field::kSpectralMaxStateCells;
    constexpr float kMagCeiling = 1000.0f; // +60 dB over a full-scale sine
 
    inline float WrapPi(float x)
    {
-      x = fmodf(x + kPi, kTwoPi);
-      if (x < 0.0f)
-         x += kTwoPi;
-      return x - kPi;
+      x -= kTwoPi * std::nearbyintf(x * kInvTwoPi);
+      if (x > kPi) x -= kTwoPi;
+      else if (x <= -kPi) x += kTwoPi;
+      return x;
+   }
+
+   inline VoiceSimd::F4 SqrtF4(VoiceSimd::F4 x)
+   {
+#if defined(INFINITE_F4_NEON)
+      return VoiceSimd::F4(vsqrtq_f32(x.v));
+#elif defined(INFINITE_F4_SSE)
+      return VoiceSimd::F4(_mm_sqrt_ps(x.v));
+#else
+      VoiceSimd::F4 r;
+      for (int i = 0; i < 4; i++) r.v[i] = sqrtf(x.v[i]);
+      return r;
+#endif
+   }
+
+   inline VoiceSimd::F4 Atan2F4(VoiceSimd::F4 y, VoiceSimd::F4 x)
+   {
+      using VoiceSimd::F4;
+      constexpr float kQuarterPi = 0.78539816339744830962f;
+      constexpr float kTanPi8 = 0.41421356237309504880f;
+      const F4 ax = Abs(x), ay = Abs(y);
+      const F4 hi = Max(ax, ay), lo = Min(ax, ay);
+      const F4 z0 = lo / Max(hi, F4(1.0e-30f));
+      const F4 zFold = (z0 - F4(1.0f)) / (z0 + F4(1.0f));
+      const F4 z = SelectLess(F4(kTanPi8), z0, zFold, z0);
+      const F4 bias = SelectLess(F4(kTanPi8), z0, F4(kQuarterPi), F4(0.0f));
+      const F4 z2 = z * z;
+      F4 p(-0.0909090909f);
+      p = p * z2 + F4(0.1111111111f);
+      p = p * z2 + F4(-0.1428571429f);
+      p = p * z2 + F4(0.2000000000f);
+      p = p * z2 + F4(-0.3333333333f);
+      F4 r = bias + z + z * (z2 * p);
+      r = SelectLess(ax, ay, F4(kHalfPi) - r, r);
+      r = SelectLess(x, F4(0.0f), F4(kPi) - r, r);
+      r = SelectLess(y, F4(0.0f), F4(0.0f) - r, r);
+      return r;
+   }
+
+   inline VoiceSimd::F4 RoundF4(VoiceSimd::F4 x)
+   {
+#if defined(INFINITE_F4_NEON)
+      return VoiceSimd::F4(vrndnq_f32(x.v));
+#else
+      alignas(16) float t[4];
+      x.Store(t);
+      for (int i = 0; i < 4; i++) t[i] = std::nearbyintf(t[i]);
+      return VoiceSimd::F4::Load(t);
+#endif
+   }
+
+   inline VoiceSimd::F4 SinHalfPiF4(VoiceSimd::F4 x)
+   {
+      using VoiceSimd::F4;
+      const F4 x2 = x * x;
+      F4 p(2.75573192e-6f);
+      p = p * x2 + F4(-1.98412698e-4f);
+      p = p * x2 + F4(8.33333333e-3f);
+      p = p * x2 + F4(-1.66666667e-1f);
+      return x + x * (x2 * p);
+   }
+
+   inline void SinCosF4(VoiceSimd::F4 x, VoiceSimd::F4& outSin, VoiceSimd::F4& outCos)
+   {
+      using VoiceSimd::F4;
+      // Range-reduce arbitrary finite angle to [-pi, pi].
+      const F4 xr = x - F4(kTwoPi) * RoundF4(x * F4(kInvTwoPi));
+      const F4 ax = Abs(xr);
+      outCos = SinHalfPiF4(F4(kHalfPi) - ax);
+      const F4 signedPi = SelectLess(xr, F4(0.0f), F4(-kPi), F4(kPi));
+      const F4 xs = SelectLess(F4(kHalfPi), ax, signedPi - xr, xr);
+      outSin = SinHalfPiF4(xs);
    }
 
    inline bool Finite(float v) { return v == v && v < 3.0e38f && v > -3.0e38f; }
@@ -135,34 +210,74 @@ float SpectralFieldEngine::Process(int ch, float x, float b, const Field::Sample
 void SpectralFieldEngine::Analyse(const float* fifo, float* mag, float* phase, float* freq, float* prevPhase, bool first)
 {
    const int n2 = mSize / 2;
-   for (int n = 0; n < mSize; n++)
-      mTime[(size_t)((n + n2) & (mSize - 1))] = fifo[n] * mWindow[(size_t)n];
-   mFft.Forward(mTime.data(), mLog2, mRe.data(), mIm.data());
+   const float* win = mWindow.data();
+   float* timeBuf = mTime.data();
+   for (int n = 0; n < n2; n++)
+      timeBuf[n + n2] = fifo[n] * win[n];
+   for (int n = 0; n < n2; n++)
+      timeBuf[n] = fifo[n + n2] * win[n + n2];
+   mFft.Forward(timeBuf, mLog2, mRe.data(), mIm.data());
 
    // PortableFft's bins are x2 the DFT; a Hann-windowed sine of amplitude A
    // peaks at A * Size / 4 in the DFT. One factor maps both to mag = A.
    const float magScale = 0.5f * 4.0f / (float)mSize;
    const float hopAdv = kTwoPi * (float)mHop / (float)mSize;
+   const float invHopAdv = 1.0f / hopAdv;
    const float binhz = (float)(mSampleRate / (double)mSize);
 
-   for (int k = 0; k < mBins; k++)
+   const float* reIn = mRe.data();
+   const float* imIn = mIm.data();
+
+   // DC (k = 0) and Nyquist (k = n2, packed in imIn[0])
    {
-      float re, im;
-      if (k == 0) { re = mRe[0]; im = 0.0f; }
-      else if (k == n2) { re = mIm[0]; im = 0.0f; } // zrip packing: Nyquist in imag[0]
-      else { re = mRe[(size_t)k]; im = mIm[(size_t)k]; }
-      const float m = sqrtf(re * re + im * im) * magScale;
-      const float ph = atan2f(im, re);
-      float f = (float)k * binhz;
-      if (!first)
+      const float ph0 = atan2f(0.0f, reIn[0]);
+      mag[0] = std::fabs(reIn[0]) * magScale;
+      phase[0] = ph0;
+      freq[0] = first ? 0.0f : (WrapPi(ph0 - prevPhase[0]) * invHopAdv) * binhz;
+      prevPhase[0] = ph0;
+
+      const float phN = atan2f(0.0f, imIn[0]);
+      mag[n2] = std::fabs(imIn[0]) * magScale;
+      phase[n2] = phN;
+      freq[n2] = first ? (float)n2 * binhz : ((float)n2 + WrapPi(phN - prevPhase[n2] - (float)n2 * hopAdv) * invHopAdv) * binhz;
+      prevPhase[n2] = phN;
+   }
+
+   // Complex bins 1 .. n2 - 1: 4-wide SIMD polar conversion.
+   using VoiceSimd::F4;
+   const F4 vMagScale(magScale);
+   int k = 1;
+   for (; k + 3 < n2; k += 4)
+   {
+      const F4 vre = F4::Load(reIn + k);
+      const F4 vim = F4::Load(imIn + k);
+      (SqrtF4(vre * vre + vim * vim) * vMagScale).Store(mag + k);
+      Atan2F4(vim, vre).Store(phase + k);
+   }
+   for (; k < n2; k++)
+   {
+      const float re = reIn[k], im = imIn[k];
+      mag[k] = sqrtf(re * re + im * im) * magScale;
+      phase[k] = atan2f(im, re);
+   }
+
+   if (first)
+   {
+      for (int j = 1; j < n2; j++)
       {
-         const float dev = WrapPi(ph - prevPhase[k] - (float)k * hopAdv);
-         f = ((float)k + dev / hopAdv) * binhz;
+         prevPhase[j] = phase[j];
+         freq[j] = (float)j * binhz;
       }
-      prevPhase[k] = ph;
-      mag[k] = m;
-      phase[k] = ph;
-      freq[k] = f;
+   }
+   else
+   {
+      for (int j = 1; j < n2; j++)
+      {
+         const float ph = phase[j];
+         const float dev = WrapPi(ph - prevPhase[j] - (float)j * hopAdv);
+         prevPhase[j] = ph;
+         freq[j] = ((float)j + dev * invHopAdv) * binhz;
+      }
    }
 }
 
@@ -340,21 +455,48 @@ void SpectralFieldEngine::Frame(Channel& c, int ch, const Field::SampleProgram* 
    // Rebuild the packed spectrum at DFT scale, inverse, window, overlap-add.
    const int n2 = mSize / 2;
    const float synthScale = (float)mSize / 4.0f;
-   for (int k = 1; k < n2; k++)
+   const float* outMag = c.outMag.data();
+   const float* outPhase = c.outPhase.data();
+   float* reOut = mRe.data();
+   float* imOut = mIm.data();
+
+   using VoiceSimd::F4;
+   const F4 vSynthScale(synthScale);
+   int ks = 1;
+   for (; ks + 3 < n2; ks += 4)
    {
-      const float m = c.outMag[k] * synthScale;
-      mRe[(size_t)k] = m * cosf(c.outPhase[k]);
-      mIm[(size_t)k] = m * sinf(c.outPhase[k]);
+      F4 vs, vc;
+      SinCosF4(F4::Load(outPhase + ks), vs, vc);
+      const F4 vm = F4::Load(outMag + ks) * vSynthScale;
+      (vm * vc).Store(reOut + ks);
+      (vm * vs).Store(imOut + ks);
    }
-   mRe[0] = c.outMag[0] * synthScale * cosf(c.outPhase[0]);
-   mIm[0] = c.outMag[n2] * synthScale * cosf(c.outPhase[n2]);
-   mFft.Inverse(mRe.data(), mIm.data(), mLog2, mTime.data());
+   for (; ks < n2; ks++)
+   {
+      const float m = outMag[ks] * synthScale;
+      reOut[ks] = m * cosf(outPhase[ks]);
+      imOut[ks] = m * sinf(outPhase[ks]);
+   }
+   reOut[0] = outMag[0] * synthScale * cosf(outPhase[0]);
+   imOut[0] = outMag[n2] * synthScale * cosf(outPhase[n2]);
+   float* timeBuf = mTime.data();
+   mFft.Inverse(reOut, imOut, mLog2, timeBuf);
 
    constexpr int olaMask = kOlaSize - 1;
    const float normScale = 1.0f / ((float)mSize * 1.5f);
-   for (int n = 0; n < mSize; n++)
-      c.ola[(size_t)((c.olaRead + n) & olaMask)] +=
-         mTime[(size_t)((n + n2) & (mSize - 1))] * mWindow[(size_t)n] * normScale;
+   const float* win = mWindow.data();
+   float* ola = c.ola.data();
+   auto addSpan = [&](int dstStart, const float* src, const float* w, int count) {
+      const int firstSpan = std::min(count, kOlaSize - dstStart);
+      float* d0 = ola + dstStart;
+      for (int i = 0; i < firstSpan; i++)
+         d0[i] += src[i] * w[i] * normScale;
+      const int rem = count - firstSpan;
+      for (int i = 0; i < rem; i++)
+         ola[i] += src[firstSpan + i] * w[firstSpan + i] * normScale;
+   };
+   addSpan(c.olaRead, timeBuf + n2, win, n2);
+   addSpan((c.olaRead + n2) & olaMask, timeBuf, win + n2, n2);
 
    if (ch == 0)
       UpdateBands(c);

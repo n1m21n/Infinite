@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "PortableFft.h"
+
 namespace EquationDsp
 {
    constexpr int kFrameSize = 1024;
@@ -129,10 +131,127 @@ namespace EquationDsp
       FunctionCall
    };
 
-   enum class VarId
+   enum class VarId : uint8_t
    {
       X, A, B, C, D, T, Pi, E, Phi
    };
+
+   enum class FuncId : uint8_t
+   {
+      Unknown = 0,
+      Sin, Cos, Tan, Asin, Acos, Atan, Atan2, Sinh, Cosh, Tanh,
+      Abs, Sign, Sqrt, Cbrt, Exp, Log, Log2, Log10, Pow,
+      Floor, Ceil, Round, Trunc, Min, Max, Clamp, Lerp, Step,
+      Smoothstep, Sinc, Mod, Tri, Saw, Sqr, If
+   };
+
+   inline FuncId ResolveFuncId(const std::string& name)
+   {
+      if (name == "sin") return FuncId::Sin;
+      if (name == "cos") return FuncId::Cos;
+      if (name == "tan") return FuncId::Tan;
+      if (name == "asin") return FuncId::Asin;
+      if (name == "acos") return FuncId::Acos;
+      if (name == "atan") return FuncId::Atan;
+      if (name == "atan2") return FuncId::Atan2;
+      if (name == "sinh") return FuncId::Sinh;
+      if (name == "cosh") return FuncId::Cosh;
+      if (name == "tanh") return FuncId::Tanh;
+      if (name == "abs") return FuncId::Abs;
+      if (name == "sign" || name == "sgn") return FuncId::Sign;
+      if (name == "sqrt") return FuncId::Sqrt;
+      if (name == "cbrt") return FuncId::Cbrt;
+      if (name == "exp") return FuncId::Exp;
+      if (name == "log" || name == "ln") return FuncId::Log;
+      if (name == "log2") return FuncId::Log2;
+      if (name == "log10") return FuncId::Log10;
+      if (name == "pow") return FuncId::Pow;
+      if (name == "floor") return FuncId::Floor;
+      if (name == "ceil") return FuncId::Ceil;
+      if (name == "round") return FuncId::Round;
+      if (name == "trunc") return FuncId::Trunc;
+      if (name == "min") return FuncId::Min;
+      if (name == "max") return FuncId::Max;
+      if (name == "clamp") return FuncId::Clamp;
+      if (name == "lerp") return FuncId::Lerp;
+      if (name == "step") return FuncId::Step;
+      if (name == "smoothstep") return FuncId::Smoothstep;
+      if (name == "sinc") return FuncId::Sinc;
+      if (name == "mod") return FuncId::Mod;
+      if (name == "tri") return FuncId::Tri;
+      if (name == "saw") return FuncId::Saw;
+      if (name == "sqr") return FuncId::Sqr;
+      if (name == "if") return FuncId::If;
+      return FuncId::Unknown;
+   }
+
+   inline double EvalFunc(FuncId fid, double v0, double v1, double v2)
+   {
+      switch (fid)
+      {
+         case FuncId::Sin:   return sin(v0);
+         case FuncId::Cos:   return cos(v0);
+         case FuncId::Tan:   return tan(v0);
+         case FuncId::Asin:  return asin(std::clamp(v0, -1.0, 1.0));
+         case FuncId::Acos:  return acos(std::clamp(v0, -1.0, 1.0));
+         case FuncId::Atan:  return atan(v0);
+         case FuncId::Atan2: return atan2(v0, v1);
+         case FuncId::Sinh:  return sinh(std::clamp(v0, -20.0, 20.0));
+         case FuncId::Cosh:  return cosh(std::clamp(v0, -20.0, 20.0));
+         case FuncId::Tanh:  return tanh(v0);
+         case FuncId::Abs:   return std::abs(v0);
+         case FuncId::Sign:  return v0 > 0.0 ? 1.0 : (v0 < 0.0 ? -1.0 : 0.0);
+         case FuncId::Sqrt:  return sqrt(std::max(0.0, v0));
+         case FuncId::Cbrt:  return cbrt(v0);
+         case FuncId::Exp:   return exp(std::clamp(v0, -40.0, 40.0));
+         case FuncId::Log:   return log(std::max(1e-12, v0));
+         case FuncId::Log2:  return log2(std::max(1e-12, v0));
+         case FuncId::Log10: return log10(std::max(1e-12, v0));
+         case FuncId::Pow:   return pow(v0, v1);
+         case FuncId::Floor: return floor(v0);
+         case FuncId::Ceil:  return ceil(v0);
+         case FuncId::Round: return round(v0);
+         case FuncId::Trunc: return trunc(v0);
+         case FuncId::Min:   return std::min(v0, v1);
+         case FuncId::Max:   return std::max(v0, v1);
+         case FuncId::Clamp: return std::clamp(v0, v1, v2);
+         case FuncId::Lerp:  return v0 + (v1 - v0) * v2;
+         case FuncId::Step:  return v0 <= v1 ? 1.0 : 0.0;
+         case FuncId::Smoothstep:
+         {
+            const double denom = v1 - v0;
+            const double val = std::abs(denom) > 1e-12 ? std::clamp((v2 - v0) / denom, 0.0, 1.0) : 0.0;
+            return val * val * (3.0 - 2.0 * val);
+         }
+         case FuncId::Sinc:
+         {
+            const double px = 3.14159265358979323846 * v0;
+            return std::abs(px) < 1e-7 ? 1.0 : sin(px) / px;
+         }
+         case FuncId::Mod:
+            return std::abs(v1) > 1e-12 ? fmod(v0, v1) : 0.0;
+         case FuncId::Tri:
+         {
+            const double wrap = v0 - floor(v0);
+            return wrap < 0.5 ? 4.0 * wrap - 1.0 : 3.0 - 4.0 * wrap;
+         }
+         case FuncId::Saw:
+         {
+            const double wrap = v0 - floor(v0);
+            return 2.0 * wrap - 1.0;
+         }
+         case FuncId::Sqr:
+         {
+            const double wrap = v0 - floor(v0);
+            return wrap < 0.5 ? 1.0 : -1.0;
+         }
+         case FuncId::If:
+            return (std::abs(v0) > 1e-9) ? v1 : v2;
+         case FuncId::Unknown:
+            return v0;
+      }
+      return v0;
+   }
 
    struct AstNode
    {
@@ -140,6 +259,7 @@ namespace EquationDsp
       double constVal = 0.0;
       VarId varId = VarId::X;
       TokenType op = TokenType::Plus;
+      FuncId funcId = FuncId::Unknown;
       std::string funcName;
       std::vector<AstNodePtr> children;
 
@@ -206,90 +326,18 @@ namespace EquationDsp
                const double v0 = children[0]->Evaluate(x, a, b, c, d, t);
                const double v1 = n > 1 ? children[1]->Evaluate(x, a, b, c, d, t) : 0.0;
                const double v2 = n > 2 ? children[2]->Evaluate(x, a, b, c, d, t) : 0.0;
-
-               if (funcName == "sin") return sin(v0);
-               if (funcName == "cos") return cos(v0);
-               if (funcName == "tan") return tan(v0);
-               if (funcName == "asin") return asin(std::clamp(v0, -1.0, 1.0));
-               if (funcName == "acos") return acos(std::clamp(v0, -1.0, 1.0));
-               if (funcName == "atan") return atan(v0);
-               if (funcName == "atan2") return atan2(v0, v1);
-               if (funcName == "sinh") return sinh(std::clamp(v0, -20.0, 20.0));
-               if (funcName == "cosh") return cosh(std::clamp(v0, -20.0, 20.0));
-               if (funcName == "tanh") return tanh(v0);
-               if (funcName == "abs") return std::abs(v0);
-               if (funcName == "sign" || funcName == "sgn") return v0 > 0.0 ? 1.0 : (v0 < 0.0 ? -1.0 : 0.0);
-               if (funcName == "sqrt") return sqrt(std::max(0.0, v0));
-               if (funcName == "cbrt") return cbrt(v0);
-               if (funcName == "exp") return exp(std::clamp(v0, -40.0, 40.0));
-               if (funcName == "log" || funcName == "ln") return log(std::max(1e-12, v0));
-               if (funcName == "log2") return log2(std::max(1e-12, v0));
-               if (funcName == "log10") return log10(std::max(1e-12, v0));
-               if (funcName == "pow") return pow(v0, v1);
-               if (funcName == "floor") return floor(v0);
-               if (funcName == "ceil") return ceil(v0);
-               if (funcName == "round") return round(v0);
-               if (funcName == "trunc") return trunc(v0);
-               if (funcName == "min") return std::min(v0, v1);
-               if (funcName == "max") return std::max(v0, v1);
-               if (funcName == "clamp") return std::clamp(v0, v1, v2);
-               if (funcName == "lerp") return v0 + (v1 - v0) * v2;
-               if (funcName == "step") return v0 <= v1 ? 1.0 : 0.0;
-               if (funcName == "smoothstep")
-               {
-                  const double edge0 = v0, edge1 = v1, inX = v2;
-                  const double denom = edge1 - edge0;
-                  const double val = std::abs(denom) > 1e-12 ? std::clamp((inX - edge0) / denom, 0.0, 1.0) : 0.0;
-                  return val * val * (3.0 - 2.0 * val);
-               }
-               if (funcName == "sinc")
-               {
-                  const double px = 3.14159265358979323846 * v0;
-                  return std::abs(px) < 1e-7 ? 1.0 : sin(px) / px;
-               }
-               if (funcName == "mod")
-               {
-                  return std::abs(v1) > 1e-12 ? fmod(v0, v1) : 0.0;
-               }
-               if (funcName == "tri")
-               {
-                  const double wrap = v0 - floor(v0);
-                  return wrap < 0.5 ? 4.0 * wrap - 1.0 : 3.0 - 4.0 * wrap;
-               }
-               if (funcName == "saw")
-               {
-                  const double wrap = v0 - floor(v0);
-                  return 2.0 * wrap - 1.0;
-               }
-               if (funcName == "sqr")
-               {
-                  const double wrap = v0 - floor(v0);
-                  return wrap < 0.5 ? 1.0 : -1.0;
-               }
-               if (funcName == "if")
-               {
-                  return (std::abs(v0) > 1e-9) ? v1 : v2;
-               }
-               return v0;
+               const FuncId fid = (funcId != FuncId::Unknown) ? funcId : ResolveFuncId(funcName);
+               return EvalFunc(fid, v0, v1, v2);
             }
          }
          return 0.0;
       }
    };
 
-   // Every name AstNode::Evaluate's FunctionCall case handles. Keep the two lists together:
-   // the parser rejects any other name, so a typo is an error instead of silently returning
-   // its first argument.
+   // Every name AstNode::Evaluate's FunctionCall case handles.
    inline bool IsKnownFunction(const std::string& name)
    {
-      static const char* const kNames[] = {
-         "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh",
-         "abs", "sign", "sgn", "sqrt", "cbrt", "exp", "log", "ln", "log2", "log10", "pow",
-         "floor", "ceil", "round", "trunc", "min", "max", "clamp", "lerp", "step",
-         "smoothstep", "sinc", "mod", "tri", "saw", "sqr", "if"};
-      for (const char* n : kNames)
-         if (name == n) return true;
-      return false;
+      return ResolveFuncId(name) != FuncId::Unknown;
    }
 
    class Parser
@@ -614,6 +662,7 @@ namespace EquationDsp
                NextToken();
                auto node = std::make_shared<AstNode>();
                node->type = AstType::FunctionCall;
+               node->funcId = ResolveFuncId(id);
                node->funcName = id;
                if (mCurToken.type != TokenType::RParen)
                {
@@ -674,13 +723,193 @@ namespace EquationDsp
    };
 
    // -------------------------------------------------------------------------
-   // Fast Cooley-Tukey Radix-2 FFT Engine for N = 1024
+   // Flat RPN bytecode compiler with x-invariant constant folding
+   // -------------------------------------------------------------------------
+   struct CompiledAst
+   {
+      enum class Op : uint8_t
+      {
+         PushConst,
+         PushX,
+         Neg,
+         Not,
+         Add,
+         Sub,
+         Mul,
+         Div,
+         Mod,
+         Pow,
+         Lt,
+         Le,
+         Gt,
+         Ge,
+         Eq,
+         Ne,
+         And,
+         Or,
+         Func1,
+         Func2,
+         Func3
+      };
+
+      struct Inst
+      {
+         Op op = Op::PushConst;
+         FuncId fid = FuncId::Unknown;
+         double imm = 0.0;
+      };
+
+      std::vector<Inst> code;
+
+      static bool DependsOnX(const AstNode& n)
+      {
+         if (n.type == AstType::Variable)
+            return n.varId == VarId::X;
+         for (const auto& ch : n.children)
+            if (ch && DependsOnX(*ch))
+               return true;
+         return false;
+      }
+
+      void Emit(const AstNode& n, double a, double b, double c, double d, double t)
+      {
+         if (!DependsOnX(n))
+         {
+            code.push_back({ Op::PushConst, FuncId::Unknown, n.Evaluate(0.0, a, b, c, d, t) });
+            return;
+         }
+         switch (n.type)
+         {
+            case AstType::Constant:
+               code.push_back({ Op::PushConst, FuncId::Unknown, n.constVal });
+               return;
+            case AstType::Variable:
+               code.push_back({ Op::PushX, FuncId::Unknown, 0.0 });
+               return;
+            case AstType::UnaryOp:
+               if (n.children.empty() || !n.children[0])
+               {
+                  code.push_back({ Op::PushConst, FuncId::Unknown, 0.0 });
+                  return;
+               }
+               Emit(*n.children[0], a, b, c, d, t);
+               if (n.op == TokenType::Minus) code.push_back({ Op::Neg, FuncId::Unknown, 0.0 });
+               else if (n.op == TokenType::Not) code.push_back({ Op::Not, FuncId::Unknown, 0.0 });
+               return;
+            case AstType::BinaryOp:
+               if (n.children.size() < 2 || !n.children[0] || !n.children[1])
+               {
+                  code.push_back({ Op::PushConst, FuncId::Unknown, 0.0 });
+                  return;
+               }
+               Emit(*n.children[0], a, b, c, d, t);
+               Emit(*n.children[1], a, b, c, d, t);
+               switch (n.op)
+               {
+                  case TokenType::Plus:  code.push_back({ Op::Add, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Minus: code.push_back({ Op::Sub, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Mul:   code.push_back({ Op::Mul, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Div:   code.push_back({ Op::Div, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Mod:   code.push_back({ Op::Mod, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Pow:   code.push_back({ Op::Pow, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Lt:    code.push_back({ Op::Lt,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Le:    code.push_back({ Op::Le,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Gt:    code.push_back({ Op::Gt,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Ge:    code.push_back({ Op::Ge,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Eq:    code.push_back({ Op::Eq,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Ne:    code.push_back({ Op::Ne,  FuncId::Unknown, 0.0 }); break;
+                  case TokenType::And:   code.push_back({ Op::And, FuncId::Unknown, 0.0 }); break;
+                  case TokenType::Or:    code.push_back({ Op::Or,  FuncId::Unknown, 0.0 }); break;
+                  default:               code.push_back({ Op::PushConst, FuncId::Unknown, 0.0 }); break;
+               }
+               return;
+            case AstType::FunctionCall:
+            {
+               const size_t nc = n.children.size();
+               if (nc == 0)
+               {
+                  code.push_back({ Op::PushConst, FuncId::Unknown, 0.0 });
+                  return;
+               }
+               const size_t arity = std::min<size_t>(nc, 3);
+               for (size_t i = 0; i < arity; i++)
+                  Emit(*n.children[i], a, b, c, d, t);
+               const FuncId fid = (n.funcId != FuncId::Unknown) ? n.funcId : ResolveFuncId(n.funcName);
+               const Op fop = (arity == 1) ? Op::Func1 : (arity == 2 ? Op::Func2 : Op::Func3);
+               code.push_back({ fop, fid, 0.0 });
+               return;
+            }
+         }
+      }
+
+      inline double Eval(double x, double* stack) const
+      {
+         int sp = 0;
+         const Inst* ip = code.data();
+         const size_t n = code.size();
+         for (size_t i = 0; i < n; i++)
+         {
+            const Inst& ins = ip[i];
+            switch (ins.op)
+            {
+               case Op::PushConst: stack[sp++] = ins.imm; break;
+               case Op::PushX:     stack[sp++] = x; break;
+               case Op::Neg:       stack[sp - 1] = -stack[sp - 1]; break;
+               case Op::Not:       stack[sp - 1] = (std::abs(stack[sp - 1]) < 1e-9) ? 1.0 : 0.0; break;
+               case Op::Add:       sp--; stack[sp - 1] += stack[sp]; break;
+               case Op::Sub:       sp--; stack[sp - 1] -= stack[sp]; break;
+               case Op::Mul:       sp--; stack[sp - 1] *= stack[sp]; break;
+               case Op::Div:
+               {
+                  sp--;
+                  const double r = stack[sp];
+                  const double l = stack[sp - 1];
+                  stack[sp - 1] = std::abs(r) > 1e-12 ? l / r : (l >= 0.0 ? 1000.0 : -1000.0);
+                  break;
+               }
+               case Op::Mod:
+               {
+                  sp--;
+                  const double r = stack[sp];
+                  stack[sp - 1] = std::abs(r) > 1e-12 ? fmod(stack[sp - 1], r) : 0.0;
+                  break;
+               }
+               case Op::Pow:       sp--; stack[sp - 1] = pow(stack[sp - 1], stack[sp]); break;
+               case Op::Lt:        sp--; stack[sp - 1] = stack[sp - 1] < stack[sp] ? 1.0 : 0.0; break;
+               case Op::Le:        sp--; stack[sp - 1] = stack[sp - 1] <= stack[sp] ? 1.0 : 0.0; break;
+               case Op::Gt:        sp--; stack[sp - 1] = stack[sp - 1] > stack[sp] ? 1.0 : 0.0; break;
+               case Op::Ge:        sp--; stack[sp - 1] = stack[sp - 1] >= stack[sp] ? 1.0 : 0.0; break;
+               case Op::Eq:        sp--; stack[sp - 1] = std::abs(stack[sp - 1] - stack[sp]) < 1e-6 ? 1.0 : 0.0; break;
+               case Op::Ne:        sp--; stack[sp - 1] = std::abs(stack[sp - 1] - stack[sp]) >= 1e-6 ? 1.0 : 0.0; break;
+               case Op::And:       sp--; stack[sp - 1] = (std::abs(stack[sp - 1]) > 1e-9 && std::abs(stack[sp]) > 1e-9) ? 1.0 : 0.0; break;
+               case Op::Or:        sp--; stack[sp - 1] = (std::abs(stack[sp - 1]) > 1e-9 || std::abs(stack[sp]) > 1e-9) ? 1.0 : 0.0; break;
+               case Op::Func1:
+                  stack[sp - 1] = EvalFunc(ins.fid, stack[sp - 1], 0.0, 0.0);
+                  break;
+               case Op::Func2:
+                  sp--;
+                  stack[sp - 1] = EvalFunc(ins.fid, stack[sp - 1], stack[sp], 0.0);
+                  break;
+               case Op::Func3:
+                  sp -= 2;
+                  stack[sp - 1] = EvalFunc(ins.fid, stack[sp - 1], stack[sp], stack[sp + 1]);
+                  break;
+            }
+         }
+         return sp > 0 ? stack[sp - 1] : 0.0;
+      }
+   };
+
+   // -------------------------------------------------------------------------
+   // Fast Cooley-Tukey Radix-2 FFT Engine for N = 1024 (kept for API compat)
    // -------------------------------------------------------------------------
    struct Radix2FFT
    {
       static constexpr int N = 1024;
       float cosTable[N / 2];
       float sinTable[N / 2];
+      float cos1[N];
+      float sin1[N];
       uint16_t bitRev[N];
 
       Radix2FFT()
@@ -693,6 +922,9 @@ namespace EquationDsp
          }
          for (int i = 0; i < N; i++)
          {
+            const double angle = 2.0 * 3.14159265358979323846 * (double)i / (double)N;
+            cos1[i] = (float)cos(angle);
+            sin1[i] = (float)sin(angle);
             int rev = 0;
             int temp = i;
             for (int j = 0; j < 10; j++)
@@ -721,7 +953,6 @@ namespace EquationDsp
                std::swap(im[i], im[j]);
             }
          }
-
          for (int len = 2; len <= N; len <<= 1)
          {
             const int half = len >> 1;
@@ -735,7 +966,6 @@ namespace EquationDsp
                   const float uIm = im[i + k];
                   const float vRe = re[i + k + half] * cosTable[twiddleIdx] - im[i + k + half] * sinTable[twiddleIdx];
                   const float vIm = re[i + k + half] * sinTable[twiddleIdx] + im[i + k + half] * cosTable[twiddleIdx];
-
                   re[i + k] = uRe + vRe;
                   im[i + k] = uIm + vIm;
                   re[i + k + half] = uRe - vRe;
@@ -749,9 +979,7 @@ namespace EquationDsp
       {
          for (int i = 0; i < N; i++)
             im[i] = -im[i];
-
          Forward(re, im);
-
          const float invN = 1.0f / (float)N;
          for (int i = 0; i < N; i++)
          {
@@ -768,46 +996,61 @@ namespace EquationDsp
                                 int domainMode, float a, float b, float c, float d, float t)
    {
       const int ceilings[kMipLevels] = { 512, 256, 128, 64, 32, 16, 8, 4, 2, 1 };
-      const auto& fft = Radix2FFT::Instance();
+      const auto& tables = Radix2FFT::Instance();
+      thread_local PortableFft::RealFft sRealFft;
+      if (sRealFft.MaxSize() < kFrameSize)
+         sRealFft.Prepare(10); // 1 << 10 == 1024
 
-      float re[kFrameSize];
-      float im[kFrameSize];
-      float specRe[kFrameSize];
-      float specIm[kFrameSize];
+      alignas(16) float re[kFrameSize];
+      alignas(16) float specRe[kMaxHarmonics];
+      alignas(16) float specIm[kMaxHarmonics];
+      alignas(16) float mipRe[kMaxHarmonics];
+      alignas(16) float mipIm[kMaxHarmonics];
 
-      // 1. Sample raw 1024 points over cycle
+      // 1. Compile AST to flat RPN bytecode with x-invariant constant folding
+      CompiledAst prog;
+      prog.code.reserve(64);
+      prog.Emit(ast, (double)a, (double)b, (double)c, (double)d, (double)t);
+      double evalStackFixed[512];
+      std::vector<double> evalStackDyn;
+      double* evalStack = evalStackFixed;
+      if (prog.code.size() > 512)
+      {
+         evalStackDyn.resize(prog.code.size() + 4);
+         evalStack = evalStackDyn.data();
+      }
+
+      // Sample raw 1024 points over cycle
       double mean = 0.0;
       const double piVal = 3.14159265358979323846;
+      const double invN = 1.0 / (double)kFrameSize;
+      double xScale = invN;
+      double xOffset = 0.0;
+      if (domainMode == kDomainNegPiToPi)
+      {
+         xScale = 2.0 * piVal * invN;
+         xOffset = -piVal;
+      }
+      else if (domainMode == kDomainNegOneToOne)
+      {
+         xScale = 2.0 * invN;
+         xOffset = -1.0;
+      }
 
       for (int i = 0; i < kFrameSize; i++)
       {
-         const double normX = (double)i / (double)kFrameSize;
-         double evalX = normX;
-         switch (domainMode)
-         {
-            case kDomainZeroToOne:
-               evalX = normX;
-               break;
-            case kDomainNegPiToPi:
-               evalX = (normX - 0.5) * 2.0 * piVal;
-               break;
-            case kDomainNegOneToOne:
-               evalX = (normX - 0.5) * 2.0;
-               break;
-         }
-
-         double val = ast.Evaluate(evalX, (double)a, (double)b, (double)c, (double)d, (double)t);
+         const double evalX = (double)i * xScale + xOffset;
+         double val = prog.Eval(evalX, evalStack);
          if (std::isnan(val) || std::isinf(val))
             val = 0.0;
          val = std::clamp(val, -100.0, 100.0);
 
          re[i] = (float)val;
-         im[i] = 0.0f;
          mean += val;
       }
 
       // Remove DC bias
-      mean /= (double)kFrameSize;
+      mean *= invN;
       float maxAmp = 0.0f;
       for (int i = 0; i < kFrameSize; i++)
       {
@@ -825,44 +1068,43 @@ namespace EquationDsp
       else if (maxAmp < 1e-4f)
       {
          // Pure silence/zero: fill gentle fallback sine
-         for (int i = 0; i < kFrameSize; i++)
-            re[i] = sinf(6.283185307f * (float)i / (float)kFrameSize);
+         std::memcpy(re, tables.sin1, sizeof(re));
       }
 
-      // Save for UI preview
-      for (int i = 0; i < kFrameSize; i++)
-         bank.previewCurve[i] = re[i];
+      // Save for UI preview and Mip 0 (ceiling = 512 keeps all harmonics -> exact copy)
+      std::memcpy(bank.previewCurve.data(), re, sizeof(re));
+      std::memcpy(bank.data.data(), re, sizeof(re));
 
-      // 2. Forward FFT to frequency domain
-      fft.Forward(re, im);
-      std::memcpy(specRe, re, sizeof(re));
-      std::memcpy(specIm, im, sizeof(im));
+      // 2. Forward half-size SIMD real FFT (outputs x2-scaled split spectrum)
+      sRealFft.Forward(re, 10, specRe, specIm);
 
-      // 3. Synthesize each mip level with harmonic ceiling
-      for (int L = 0; L < kMipLevels; L++)
+      // 3. Synthesize Mips 1..8 via half-size SIMD real IFFTs (0.5 / N cancels x2 * N)
+      const float invScale = 0.5f / (float)kFrameSize;
+      for (int L = 1; L <= 8; L++)
       {
          const int ceiling = ceilings[L];
-         std::memcpy(re, specRe, sizeof(re));
-         std::memcpy(im, specIm, sizeof(im));
-
-         // Zero harmonics above ceiling
-         for (int h = ceiling + 1; h <= kMaxHarmonics; h++)
-         {
-            re[h] = 0.0f;
-            im[h] = 0.0f;
-            if (h > 0 && h < kFrameSize)
-            {
-               re[kFrameSize - h] = 0.0f;
-               im[kFrameSize - h] = 0.0f;
-            }
-         }
-
-         // Inverse FFT back to time domain
-         fft.Inverse(re, im);
+         std::memset(mipRe, 0, sizeof(mipRe));
+         std::memset(mipIm, 0, sizeof(mipIm));
+         mipRe[0] = specRe[0];
+         // Nyquist (mipIm[0]) is zeroed because ceiling < 512
+         std::memcpy(mipRe + 1, specRe + 1, (size_t)ceiling * sizeof(float));
+         std::memcpy(mipIm + 1, specIm + 1, (size_t)ceiling * sizeof(float));
 
          float* dst = bank.data.data() + L * kFrameSize;
+         sRealFft.Inverse(mipRe, mipIm, 10, dst);
          for (int i = 0; i < kFrameSize; i++)
-            dst[i] = re[i];
+            dst[i] *= invScale;
+      }
+
+      // 4. Mip 9 (ceiling = 1): direct 1st-harmonic synthesis (zero FFT needed)
+      //    specRe[0] = 2*DC, specRe[1] = 2*Re(X[1]), specIm[1] = 2*Im(X[1]).
+      {
+         const float dc = specRe[0] * invScale;
+         const float c1 = specRe[1] * (1.0f / (float)kFrameSize);
+         const float s1 = -specIm[1] * (1.0f / (float)kFrameSize);
+         float* dst = bank.data.data() + 9 * kFrameSize;
+         for (int i = 0; i < kFrameSize; i++)
+            dst[i] = dc + c1 * tables.cos1[i] + s1 * tables.sin1[i];
       }
    }
 }

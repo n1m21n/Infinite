@@ -156,6 +156,8 @@ namespace app
          // A key missing from a node the GUI saved before rev 2 means "saved before this key existed":
          // BeforeLoadParams sets the old behaviour, which the saved keys then overwrite. A hand-written
          // node, or one from a rev 2 file, keeps its defaults (Patch::SavedBefore, patch-format.md).
+         if (Patch::SavedBefore(data, rec, 4))
+            spawned->node->BeforeLoadRev4();
          if (Patch::SavedBefore(data, rec, 3))
             spawned->node->BeforeLoadRev3();
          if (Patch::SavedBefore(data, rec, 2))

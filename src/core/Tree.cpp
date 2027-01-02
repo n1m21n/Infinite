@@ -108,7 +108,8 @@ namespace
       for (int tries = 0; (int)spots.size() < wanted && tries < wanted * 40; tries++)
       {
          const float t = dice.Roll(), a = dice.Roll() * 2.0f * kPi, r = std::sqrt(dice.Roll());
-         const V3 dir = Unit({ std::cos(a), (t - 0.5f) * 1.6f, std::sin(a) });
+         const float ca = std::cos(a), sa = std::sin(a);
+         const V3 dir = Unit({ ca, (t - 0.5f) * 1.6f, sa });
          float bulge = 0.0f;
          for (const V3& l : lump)
             bulge = std::max(bulge, Dot(dir, l));
@@ -116,38 +117,72 @@ namespace
          // Free space is worth more near the light: the shell fills first.
          if (r > edge || dice.Roll() > 0.25f + 0.75f * r / std::max(edge, 1e-3f))
             continue;
-         spots.push_back({ std::cos(a) * r * wide, base + t * (h - base), std::sin(a) * r * wide });
+         spots.push_back({ ca * r * wide, base + t * (h - base), sa * r * wide });
       }
 
       const float cell = reach;
+      const float invCell = 1.0f / cell;
+      const float kill2 = kill * kill;
       const int nx = (int)(2.0f * wide / cell) + 3, ny = (int)(h / cell) + 3;
-      auto Cell = [&](float v, float from, int n) { return std::clamp((int)std::floor((v - from) / cell) + 1, 0, n - 1); };
-      std::vector<std::vector<int>> grid((size_t)nx * nx * ny);
-      for (int i = 0; i < (int)spots.size(); i++)
-         grid[((size_t)Cell(spots[i].y, 0.0f, ny) * nx + Cell(spots[i].z, -wide, nx)) * nx + Cell(spots[i].x, -wide, nx)].push_back(i);
-      std::vector<int> nearest(spots.size(), -1);
-      std::vector<float> best(spots.size(), reach * reach);
-      std::vector<char> gone(spots.size(), 0);
+      const size_t nCells = (size_t)nx * (size_t)nx * (size_t)ny;
+      const int nSpots = (int)spots.size();
+      auto Cell = [&](float v, float from, int n) { return std::clamp((int)std::floor((v - from) * invCell) + 1, 0, n - 1); };
+
+      // Flat CSR spatial grid (zero per-cell heap allocations).
+      std::vector<int> cellStart(nCells + 1, 0);
+      std::vector<int> spotCell(nSpots);
+      for (int i = 0; i < nSpots; i++)
+      {
+         const size_t c = ((size_t)Cell(spots[i].y, 0.0f, ny) * nx + Cell(spots[i].z, -wide, nx)) * nx + Cell(spots[i].x, -wide, nx);
+         spotCell[i] = (int)c;
+         cellStart[c + 1]++;
+      }
+      for (size_t c = 0; c < nCells; c++)
+         cellStart[c + 1] += cellStart[c];
+      std::vector<int> cellSpots(nSpots);
+      std::vector<int> cursor(cellStart.begin(), cellStart.end() - 1);
+      for (int i = 0; i < nSpots; i++)
+         cellSpots[cursor[spotCell[i]]++] = i;
+
+      std::vector<int> nearest(nSpots, -1);
+      std::vector<float> best(nSpots, reach * reach);
+      std::vector<char> gone(nSpots, 0);
+      const V3* spotPtr = spots.data();
+      const int* cellStartPtr = cellStart.data();
+      const int* cellSpotsPtr = cellSpots.data();
+      int* nearestPtr = nearest.data();
+      float* bestPtr = best.data();
+      char* gonePtr = gone.data();
+
       auto Sense = [&](int j) {
          const V3 p = At(joints[j]);
          const int cx = Cell(p.x, -wide, nx), cy = Cell(p.y, 0.0f, ny), cz = Cell(p.z, -wide, nx);
-         for (int y = std::max(cy - 1, 0); y <= std::min(cy + 1, ny - 1); y++)
-            for (int z = std::max(cz - 1, 0); z <= std::min(cz + 1, nx - 1); z++)
-               for (int x = std::max(cx - 1, 0); x <= std::min(cx + 1, nx - 1); x++)
-                  for (int i : grid[((size_t)y * nx + z) * nx + x])
-                  {
-                     if (gone[i])
-                        continue;
-                     const V3 d = spots[i] - p;
-                     const float d2 = Dot(d, d);
-                     if (d2 < best[i])
-                        best[i] = d2, nearest[i] = j;
-                     if (d2 < kill * kill)
-                        gone[i] = 1;
-                  }
+         const int y0 = std::max(cy - 1, 0), y1 = std::min(cy + 1, ny - 1);
+         const int z0 = std::max(cz - 1, 0), z1 = std::min(cz + 1, nx - 1);
+         const int x0 = std::max(cx - 1, 0), x1 = std::min(cx + 1, nx - 1);
+         for (int y = y0; y <= y1; y++)
+            for (int z = z0; z <= z1; z++)
+            {
+               const size_t row = ((size_t)y * nx + z) * nx;
+               const int bIdx = cellStartPtr[row + x0];
+               const int eIdx = cellStartPtr[row + x1 + 1];
+               for (int idx = bIdx; idx < eIdx; idx++)
+               {
+                  const int i = cellSpotsPtr[idx];
+                  if (gonePtr[i])
+                     continue;
+                  const V3 d = spotPtr[i] - p;
+                  const float d2 = Dot(d, d);
+                  if (d2 < bestPtr[i])
+                     bestPtr[i] = d2, nearestPtr[i] = j;
+                  if (d2 < kill2)
+                     gonePtr[i] = 1;
+               }
+            }
       };
 
       // The trunk, up to where the limbs take over.
+      joints.reserve((size_t)nSpots);
       V3 p = { 0, 0, 0 }, dir = { 0, 1, 0 };
       int last = Add(joints, p, -1);
       while (p.y < base + (h - base) * k.leader)
@@ -163,18 +198,30 @@ namespace
       std::vector<V3> pull(joints.size());
       std::vector<int> pulls(joints.size()), kids(joints.size(), 1);
       std::vector<int> busy;
+      busy.reserve(256);
+      // Compact ascending list of live spots so attraction order is bit-exact.
+      std::vector<int> live(nSpots);
+      for (int i = 0; i < nSpots; i++)
+         live[i] = i;
+
       for (int round = 0; round < 260; round++)
       {
          busy.clear();
-         for (int i = 0; i < (int)spots.size(); i++)
+         size_t kept = 0;
+         for (size_t li = 0; li < live.size(); li++)
          {
-            if (gone[i] || nearest[i] < 0)
+            const int i = live[li];
+            if (gonePtr[i])
                continue;
-            const int j = nearest[i];
+            live[kept++] = i;
+            const int j = nearestPtr[i];
+            if (j < 0)
+               continue;
             if (pulls[j]++ == 0)
                busy.push_back(j), pull[j] = { 0, 0, 0 };
-            pull[j] = pull[j] + Unit(spots[i] - At(joints[j]));
+            pull[j] = pull[j] + Unit(spotPtr[i] - At(joints[j]));
          }
+         live.resize(kept);
          if (busy.empty())
             break;
          const int before = (int)joints.size();
@@ -188,9 +235,9 @@ namespace
             // Two spots pulling opposite ways would hold a tip still for ever.
             if (kids[j] >= 3)
             {
-               for (size_t i = 0; i < spots.size(); i++)
-                  if (nearest[i] == j)
-                     gone[i] = 1;
+               for (int i : live)
+                  if (nearestPtr[i] == j)
+                     gonePtr[i] = 1;
                continue;
             }
             kids[j]++;
@@ -334,7 +381,15 @@ namespace
              size_t stride = 1)
    {
       const float foot = joints[0].r;
+      const size_t estV = joints.size() * (size_t)std::max(4, most + 1) / std::max<size_t>(1, stride);
+      m.vertices.reserve(m.vertices.size() + estV);
+      m.vertexColor.reserve(m.vertexColor.size() + estV * 3);
+      m.indices.reserve(m.indices.size() + estV * 6);
+
       std::vector<int> run;
+      std::vector<float> ringCos, ringSin, rootWave;
+      int cachedSides = -1;
+
       for (int start = 0; start < (int)joints.size(); start++)
       {
          const int up = joints[start].parent;
@@ -363,7 +418,22 @@ namespace
                   run[kept++] = run[i];
             run.resize(kept);
          }
+         if (sides != cachedSides)
+         {
+            cachedSides = sides;
+            ringCos.resize((size_t)sides + 1);
+            ringSin.resize((size_t)sides + 1);
+            rootWave.resize((size_t)sides + 1);
+            for (int k = 0; k <= sides; k++)
+            {
+               const float a = 2.0f * kPi * k / sides;
+               ringCos[k] = std::cos(a);
+               ringSin[k] = std::sin(a);
+               rootWave[k] = 0.55f + 0.30f * std::sin(a * 5.0f + s.seed);
+            }
+         }
          const unsigned int first = (unsigned int)m.vertices.size();
+         const float circ = 2.0f * kPi * std::max(own, 1e-4f);
          for (size_t i = 0; i < run.size(); i++)
          {
             const V3 p = At(joints[run[i]]);
@@ -373,7 +443,7 @@ namespace
             else
             {
                const V3 step = p - was;
-               along += std::sqrt(Dot(step, step)) / (2.0f * kPi * std::max(own, 1e-4f)) * round;
+               along += std::sqrt(Dot(step, step)) / circ * round;
                side = Unit(side - dir * Dot(side, dir));
             }
             was = p;
@@ -384,9 +454,8 @@ namespace
                r *= 0.35f;
             for (int k = 0; k <= sides; k++)
             {
-               const float a = 2.0f * kPi * k / sides;
-               const V3 n = side * std::cos(a) + over * std::sin(a);
-               const float root = 1.0f + flare * (0.55f + 0.30f * std::sin(a * 5.0f + s.seed));
+               const V3 n = side * ringCos[k] + over * ringSin[k];
+               const float root = 1.0f + flare * rootWave[k];
                Put(m, p + n * (r * root), n, round * k / sides, along, shade);
             }
          }
@@ -395,8 +464,8 @@ namespace
             for (unsigned int k = 0; k < (unsigned int)sides; k++)
             {
                const unsigned int a = first + i * ring + k, b = a + 1, c = a + ring, d = c + 1;
-               for (unsigned int v : { a, b, c, b, d, c })
-                  m.indices.push_back(v);
+               const unsigned int idx[6] = { a, b, c, b, d, c };
+               m.indices.insert(m.indices.end(), idx, idx + 6);
             }
       }
    }
@@ -416,16 +485,22 @@ namespace
          return 0;
       const float scale = s.height / 8.0f, size = k.leaf * s.leafSize * std::pow(scale, 0.35f);
       const float each = k.count * s.leaves / bears.size();
+      const size_t estLeaves = (size_t)std::ceil(k.count * s.leaves) + 64;
+      const size_t vPerLeaf = (s.species == Tree::kPine) ? 3 : 6;
+      const size_t iPerLeaf = (s.species == Tree::kPine) ? 3 : 12;
+      m.vertices.reserve(m.vertices.size() + estLeaves * vPerLeaf);
+      m.vertexColor.reserve(m.vertexColor.size() + estLeaves * vPerLeaf * 3);
+      m.indices.reserve(m.indices.size() + estLeaves * iPerLeaf);
       float owed = 0.0f, turn = 0.0f;
       int count = 0;
       for (int j : bears)
       {
-         const V3 b = At(joints[j]), a = At(joints[joints[j].parent]), dir = Unit(b - a), side = Beside(dir);
+         const V3 b = At(joints[j]), a = At(joints[joints[j].parent]), ba = b - a, dir = Unit(ba), side = Beside(dir);
          for (owed += each; owed >= 1.0f; owed -= 1.0f, count++)
          {
             turn += kGolden + 0.5f * dice.Swing();
             const V3 out = Turned(side, dir, turn);
-            const V3 at = a + (b - a) * dice.Roll();
+            const V3 at = a + ba * dice.Roll();
             const float shade = 0.72f + 0.5f * dice.Roll();
             const unsigned int v = (unsigned int)m.vertices.size();
             if (s.species == Tree::kPine)
@@ -465,6 +540,15 @@ namespace
    void Thin(const Mesh& from, bool needles, size_t keep, Mesh& m)
    {
       const size_t per = needles ? 3 : 6, n = from.vertices.size() / per;
+      const size_t outCount = (n + keep - 1) / keep;
+      const size_t outVerts = outCount * (needles ? 3 : 4);
+      const size_t outInds = outCount * (needles ? 3 : 6);
+      m.vertices.reserve(m.vertices.size() + outVerts);
+      m.vertexColor.reserve(m.vertexColor.size() + outVerts * 3);
+      m.indices.reserve(m.indices.size() + outInds);
+      const float sqrtKeep = std::sqrt((float)keep);
+      const float maxGrow = sqrtKeep * kFoldGrow * 1.15f;
+      const float fallbackGrow = sqrtKeep * (needles ? 1.0f : kFoldGrow);
       auto triArea = [](V3 a, V3 b, V3 c) {
          const V3 cr = Cross(b - a, c - a);
          return 0.5f * std::sqrt(Dot(cr, cr));
@@ -500,8 +584,7 @@ namespace
             c[1] = (at(1) + at(2)) * 0.5f, c[2] = at(3), c[3] = (at(4) + at(5)) * 0.5f;
          const int corners = needles ? 3 : 4;
          const float keptArea = needles ? triArea(c[0], c[1], c[2]) : (triArea(c[0], c[2], c[1]) + triArea(c[0], c[3], c[2]));
-         const float grow = keptArea > 1e-9f ? std::clamp(std::sqrt(areaSum / keptArea), 1.0f, std::sqrt((float)keep) * kFoldGrow * 1.15f)
-                                             : std::sqrt((float)keep) * (needles ? 1.0f : kFoldGrow);
+         const float grow = keptArea > 1e-9f ? std::clamp(std::sqrt(areaSum / keptArea), 1.0f, maxGrow) : fallbackGrow;
          V3 mid = {};
          for (int k = 0; k < corners; k++)
             mid = mid + c[k] * (1.0f / corners);

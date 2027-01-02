@@ -15,15 +15,23 @@ void PhaserKernel::PushParams(const AudioEffectNode& node, double sampleRate)
    mRateDiv.store(std::clamp((int)(node.Param("rateDiv") + 0.5f), 0, MusicTime::kNumRateDivisions - 1),
                   std::memory_order_relaxed);
    mAnalog.store(node.Param("analog") != 0.0f ? 1 : 0, std::memory_order_relaxed);
+   mOldSound.store(node.OldSound() ? 1 : 0, std::memory_order_relaxed);
 }
 
 void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 2));
-   const int stages = mStageCount.load(std::memory_order_relaxed);
+   const int modeTarget = (mStageCount.load(std::memory_order_relaxed) << 1) |
+                          (mAnalog.load(std::memory_order_relaxed) != 0 ? 1 : 0);
+   const bool oldSound = mOldSound.load(std::memory_order_relaxed) != 0;
    const bool sync = mSync.load(std::memory_order_relaxed) != 0;
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
-   const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
+
+   // The resonance lifts everything the cascade turns a whole number of
+   // times, up to +7 dB, so full wet was about 4 dB louder than dry. The same
+   // trim the Flanger uses for its feedback.
+   const float trimDigital = oldSound ? 1.0f : std::sqrt(1.0f - kFeedbackDigital * kFeedbackDigital);
+   const float trimAnalog = oldSound ? 1.0f : std::sqrt(1.0f - kFeedbackAnalog * kFeedbackAnalog);
 
    const double invSr = 1.0 / mSampleRate;
    const float srF = (float)mSampleRate;
@@ -38,6 +46,20 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
 
    for (int i = 0; i < out.numFrames; i++)
    {
+      // A stage that was not running still holds whatever it last heard.
+      if (mSwitch.Tick(modeTarget))
+      {
+         for (int s = 0; s < kMaxStages; s++)
+         {
+            mStagesL[s].Reset();
+            mStagesR[s].Reset();
+         }
+         mFbL = mFbR = 0.0f;
+      }
+      const int stages = mSwitch.Active() >> 1;
+      const bool analog = (mSwitch.Active() & 1) != 0;
+      const float fade = mSwitch.Gain();
+
       const float cutoffHz = mMailbox.SmoothedValue(kCutoffHz);
       float rateHz;
       if (sync)
@@ -77,9 +99,9 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
          mFbL = xL;
          mFbR = xR;
 
-         out.channels[0][i] = xL;
+         out.channels[0][i] = xL * trimAnalog * fade;
          if (numChannels >= 2)
-            out.channels[1][i] = xR;
+            out.channels[1][i] = xR * trimAnalog * fade;
       }
       else
       {
@@ -117,9 +139,9 @@ void PhaserKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*side
          mFbL = xL;
          mFbR = xR;
 
-         out.channels[0][i] = xL;
+         out.channels[0][i] = xL * trimDigital * fade;
          if (numChannels >= 2)
-            out.channels[1][i] = xR;
+            out.channels[1][i] = xR * trimDigital * fade;
       }
 
       for (int ch = 2; ch < out.numChannels; ch++)

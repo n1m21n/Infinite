@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/PluginGraphics.h"
 #include <algorithm>
 #include "app/ui/design/components/Thumb.h"
 #include <string>
@@ -766,7 +767,8 @@ int DrawTestsB(FrameCtx& fc)
          Splash::Draw();
 
       // Closed plugin editor: nothing is visible and no PBO capture runs, so skip GL rendering and swap.
-      const bool pluginHiddenClosed = Platform::PluginModeActive() && !PluginView::Open() && !PluginView::Popped();
+      const bool pluginHiddenClosed = Platform::PluginModeActive() &&
+                                      (GraphicsDormant() || (!PluginView::Open() && !PluginView::Popped()));
 
       int fbW, fbH;
       glfwGetFramebufferSize(window, &fbW, &fbH);
