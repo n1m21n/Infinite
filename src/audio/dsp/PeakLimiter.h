@@ -4,6 +4,8 @@
 #include <cmath>
 #include <vector>
 
+#include "SimdF4.h"
+
 // Linked look-ahead peak limiter with a 4x true-peak detector, for up to
 // kMaxChannels channels sharing one gain (so the stereo image never shifts).
 //
@@ -57,8 +59,9 @@ public:
       while (size < std::max(mLatency + 1, std::max(kTpTaps, mWindow + 1)))
          size <<= 1;
       mMask = (unsigned)size - 1;
+      mSize = (unsigned)size;
       for (int ch = 0; ch < kMaxChannels; ch++)
-         mHistory[ch].assign((size_t)size, 0.0f);
+         mHistory[ch].assign((size_t)(size + kTpTaps), 0.0f);
       mDeqIdx.assign((size_t)size, 0u);
       mDeqVal.assign((size_t)size, 1.0f);
       mEnvelope.assign((size_t)size, 1.0f);
@@ -98,24 +101,33 @@ public:
       numChannels = std::clamp(numChannels, 0, kMaxChannels);
       const unsigned m = mMask;
       const unsigned pos = mPos;
+      const unsigned wIdx = pos & m;
+      const unsigned start = (pos - (unsigned)(kTpTaps - 1)) & m;
 
       float level = 0.0f;
       for (int ch = 0; ch < numChannels; ch++)
       {
          const float inSample = std::isfinite(io[ch]) ? io[ch] : 0.0f;
-         float* hist = mHistory[ch].data();
-         hist[pos & m] = inSample;
+         float* __restrict hist = mHistory[ch].data();
+         hist[wIdx] = inSample;
+         if (wIdx < (unsigned)kTpTaps)
+            hist[wIdx + mSize] = inSample;
 
-         // Interval (k, k + 1), k = pos - kTpLag, from samples k-7 .. k+8.
-         float interval = 0.0f;
-         for (int p = 0; p < kTpPhases; p++)
+         // Interval (k, k + 1), k = pos - kTpLag, from contiguous mirrored slice h[0..15].
+         const float* __restrict h = hist + start;
+         VoiceSimd::F4 a0(0.0f), a1(0.0f), a2(0.0f);
+         for (int i = 0; i < kTpTaps; i += 4)
          {
-            float acc = 0.0f;
-            for (int i = 0; i < kTpTaps; i++)
-               acc += hist[(pos - (unsigned)(kTpTaps - 1) + (unsigned)i) & m] * mCoef[p][i];
-            interval = std::max(interval, std::fabs(acc));
+            const VoiceSimd::F4 x = VoiceSimd::F4::Load(h + i);
+            a0 += x * VoiceSimd::F4::Load(mCoef[0] + i);
+            a1 += x * VoiceSimd::F4::Load(mCoef[1] + i);
+            a2 += x * VoiceSimd::F4::Load(mCoef[2] + i);
          }
-         const float atSample = std::fabs(hist[(pos - (unsigned)kTpLag) & m]);
+         const float p0 = std::fabs(HorizontalSumF4(a0));
+         const float p1 = std::fabs(HorizontalSumF4(a1));
+         const float p2 = std::fabs(HorizontalSumF4(a2));
+         const float interval = std::max(p0, std::max(p1, p2));
+         const float atSample = std::fabs(h[(kTpTaps - 1) - kTpLag]);
          level = std::max(level, std::max(atSample, std::max(interval, mPrevInterval[ch])));
          mPrevInterval[ch] = interval;
       }
@@ -162,6 +174,22 @@ public:
    }
 
 private:
+   static inline float HorizontalSumF4(VoiceSimd::F4 a)
+   {
+#if defined(INFINITE_F4_NEON)
+      return vaddvq_f32(a.v);
+#elif defined(INFINITE_F4_SSE)
+      __m128 shuf = _mm_shuffle_ps(a.v, a.v, _MM_SHUFFLE(2, 3, 0, 1));
+      __m128 sums = _mm_add_ps(a.v, shuf);
+      shuf = _mm_movehl_ps(shuf, sums);
+      return _mm_cvtss_f32(_mm_add_ss(sums, shuf));
+#else
+      float tmp[4];
+      a.Store(tmp);
+      return (tmp[0] + tmp[1]) + (tmp[2] + tmp[3]);
+#endif
+   }
+
    static double BesselI0(double x)
    {
       double sum = 1.0, term = 1.0;
@@ -205,6 +233,7 @@ private:
    double mInvWindow = 0.5;
    int mLatency = 1 + kTpLag;
    unsigned mMask = 0;
+   unsigned mSize = 0;
    unsigned mPos = 0;
 
    std::vector<float> mHistory[kMaxChannels]; // input history; also the audio delay line
