@@ -72,7 +72,7 @@ private:
    // Magnitude / phase / instantaneous frequency / cumulative energy of
    // sp.re/sp.im, tracking phase in `side`.
    void AnalyseBins(Side& side, Spectrum& sp);
-   void ProcessFrame(ChannelState& st);
+   void ProcessFrame(ChannelState& st, bool writeOutput = true);
    // One channel's output from the mid's decided frame (see mMid).
    void ApplyToChannel(const Spectrum& chA, const Spectrum& chB);
 

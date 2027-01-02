@@ -4,6 +4,8 @@
 #include <cstring>
 #include <vector>
 
+#include "SimdF4.h"
+
 // Portable stand-in for the subset of vDSP's real FFT API the two nodes that
 // use it depend on (AudioFilePlayerAudioNode in AnalyzeNodes.cpp and
 // AudioPaulStretchNode in PaulStretchNode.cpp). Iterative radix-2 complex
@@ -62,8 +64,7 @@ namespace PortableFft
          }
 
          // Twiddle factors exp(-i * 2*pi*k / maxN) for k in [0, maxN/2).
-         // Stride 1 serves the real split/join pass; stride 2 serves the
-         // half-size complex FFT.
+         // Stride 1 serves the real split/join pass.
          mCos.resize(maxM);
          mSin.resize(maxM);
          for (int i = 0; i < maxM; i++)
@@ -71,6 +72,36 @@ namespace PortableFft
             const double a = -2.0 * 3.14159265358979323846 * (double)i / (double)maxN;
             mCos[i] = (float)std::cos(a);
             mSin[i] = (float)std::sin(a);
+         }
+
+         // Contiguous per-stage twiddles for RunCore stages size = 8, 16, ..., maxM.
+         // Stage `size` (half = size/2) occupies [half - 4, size - 4) so any
+         // log2N <= maxLog2Size reads contiguous 4-wide SIMD twiddles with zero
+         // strided gathers.
+         if (maxM >= 8)
+         {
+            mStageCos.resize((size_t)(maxM - 4));
+            mStageSinFwd.resize((size_t)(maxM - 4));
+            mStageSinInv.resize((size_t)(maxM - 4));
+            for (int size = 8; size <= maxM; size <<= 1)
+            {
+               const int half = size >> 1;
+               const int off = half - 4;
+               const int step = (maxM << 1) / size;
+               for (int j = 0; j < half; j++)
+               {
+                  const int tw = j * step;
+                  mStageCos[(size_t)(off + j)] = mCos[(size_t)tw];
+                  mStageSinFwd[(size_t)(off + j)] = mSin[(size_t)tw];
+                  mStageSinInv[(size_t)(off + j)] = -mSin[(size_t)tw];
+               }
+            }
+         }
+         else
+         {
+            mStageCos.clear();
+            mStageSinFwd.clear();
+            mStageSinInv.clear();
          }
 
          mRe.resize(maxM);
@@ -168,41 +199,42 @@ namespace PortableFft
 
    private:
       // In-place radix-2 DIT complex FFT of length `m` on mRe/mIm.
-      // Stages 2 and 4 are unrolled with zero twiddle multiplies; Inverse is
-      // a compile-time constant so there is no branch in the inner loop.
+      // Stages 2 and 4 are fused into a single radix-4 pass with zero twiddle
+      // multiplies; stages >= 8 run 4-wide NEON/SSE2 SIMD butterflies over
+      // contiguous per-stage twiddle tables.
       template <bool Inverse>
-      void RunCore(int m, int revShift)
+      void RunCore(int m, int /*revShift*/)
       {
          float* re = mRe.data();
          float* im = mIm.data();
-         const float* cosTab = mCos.data();
-         const float* sinTab = mSin.data();
 
-         // Stage 1: size = 2 (twiddle = 1 + 0i)
          if (m < 2)
             return;
-         for (int start = 0; start < m; start += 2)
+
+         if (m == 2)
          {
-            const float ar = re[start], ai = im[start];
-            const float br = re[start + 1], bi = im[start + 1];
-            re[start] = ar + br;
-            im[start] = ai + bi;
-            re[start + 1] = ar - br;
-            im[start + 1] = ai - bi;
+            const float ar = re[0], ai = im[0];
+            const float br = re[1], bi = im[1];
+            re[0] = ar + br; im[0] = ai + bi;
+            re[1] = ar - br; im[1] = ai - bi;
+            return;
          }
 
-         // Stage 2: size = 4 (twiddles = 1 and -/+i)
-         if (m < 4)
-            return;
+         // Fused Stage 1 (size=2) + Stage 2 (size=4) radix-4 pass.
          for (int start = 0; start < m; start += 4)
          {
-            const float a0r = re[start], a0i = im[start];
-            const float a1r = re[start + 1], a1i = im[start + 1];
-            const float b0r = re[start + 2], b0i = im[start + 2];
-            const float b1r = re[start + 3], b1i = im[start + 3];
+            const float x0r = re[start],     x0i = im[start];
+            const float x1r = re[start + 1], x1i = im[start + 1];
+            const float x2r = re[start + 2], x2i = im[start + 2];
+            const float x3r = re[start + 3], x3i = im[start + 3];
 
-            re[start] = a0r + b0r;
-            im[start] = a0i + b0i;
+            const float a0r = x0r + x1r, a0i = x0i + x1i;
+            const float a1r = x0r - x1r, a1i = x0i - x1i;
+            const float b0r = x2r + x3r, b0i = x2i + x3i;
+            const float b1r = x2r - x3r, b1i = x2i - x3i;
+
+            re[start]     = a0r + b0r;
+            im[start]     = a0i + b0i;
             re[start + 2] = a0r - b0r;
             im[start + 2] = a0i - b0i;
 
@@ -215,26 +247,58 @@ namespace PortableFft
             im[start + 3] = a1i - ti;
          }
 
-         const int coreStep = 2 << revShift;
-         for (int size = 8; size <= m; size <<= 1)
+         if (m < 8)
+            return;
+
+         using VoiceSimd::F4;
+         const float* stageCos = mStageCos.data();
+         const float* stageSin = Inverse ? mStageSinInv.data() : mStageSinFwd.data();
+
+         // Stage 3 (size = 8, half = 4): keep the 4 twiddles in registers.
+         {
+            const F4 wr = F4::Load(stageCos);
+            const F4 wi = F4::Load(stageSin);
+            for (int start = 0; start < m; start += 8)
+            {
+               const F4 ar = F4::Load(re + start);
+               const F4 ai = F4::Load(im + start);
+               const F4 br = F4::Load(re + start + 4);
+               const F4 bi = F4::Load(im + start + 4);
+               const F4 tr = br * wr - bi * wi;
+               const F4 ti = br * wi + bi * wr;
+               (ar + tr).Store(re + start);
+               (ai + ti).Store(im + start);
+               (ar - tr).Store(re + start + 4);
+               (ai - ti).Store(im + start + 4);
+            }
+         }
+
+         // Stages size = 16 .. m: 4-wide SIMD butterflies over contiguous twiddles.
+         for (int size = 16; size <= m; size <<= 1)
          {
             const int half = size >> 1;
-            const int step = coreStep * (m / size);
+            const float* wCos = stageCos + (half - 4);
+            const float* wSin = stageSin + (half - 4);
             for (int start = 0; start < m; start += size)
             {
-               int tw = 0;
-               for (int j = 0; j < half; j++, tw += step)
+               float* reA = re + start;
+               float* imA = im + start;
+               float* reB = reA + half;
+               float* imB = imA + half;
+               for (int j = 0; j < half; j += 4)
                {
-                  const float wr = cosTab[tw];
-                  const float wi = Inverse ? -sinTab[tw] : sinTab[tw];
-                  const int a = start + j;
-                  const int b = a + half;
-                  const float tr = re[b] * wr - im[b] * wi;
-                  const float ti = re[b] * wi + im[b] * wr;
-                  re[b] = re[a] - tr;
-                  im[b] = im[a] - ti;
-                  re[a] += tr;
-                  im[a] += ti;
+                  const F4 wr = F4::Load(wCos + j);
+                  const F4 wi = F4::Load(wSin + j);
+                  const F4 ar = F4::Load(reA + j);
+                  const F4 ai = F4::Load(imA + j);
+                  const F4 br = F4::Load(reB + j);
+                  const F4 bi = F4::Load(imB + j);
+                  const F4 tr = br * wr - bi * wi;
+                  const F4 ti = br * wi + bi * wr;
+                  (ar + tr).Store(reA + j);
+                  (ai + ti).Store(imA + j);
+                  (ar - tr).Store(reB + j);
+                  (ai - ti).Store(imB + j);
                }
             }
          }
@@ -243,6 +307,7 @@ namespace PortableFft
       int mMaxLog2 = 0;
       std::vector<int> mRev;
       std::vector<float> mCos, mSin;
+      std::vector<float> mStageCos, mStageSinFwd, mStageSinInv;
       std::vector<float> mRe, mIm;
       std::vector<float> mStageRe, mStageIm;
    };

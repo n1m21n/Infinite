@@ -54,10 +54,10 @@ private:
       // turns by (c, s) = r (cos w, sin w) per sample. Unlike a direct-form
       // two-pole, its stored energy does not depend on w, so moving tune
       // while a mode rings only bends its pitch instead of rescaling it.
-      float bIn[kMaxModes] = {};
-      float c[kMaxModes] = {};
-      float s[kMaxModes] = {};
-      float gOut[kMaxModes] = {};
+      alignas(16) float bIn[kMaxModes] = {};
+      alignas(16) float c[kMaxModes] = {};
+      alignas(16) float s[kMaxModes] = {};
+      alignas(16) float gOut[kMaxModes] = {};
    };
 
    // What the worker solves: triangles, a point cloud (no indices) or a curve.
@@ -93,6 +93,6 @@ private:
 
    // --- audio thread ---
    Coeffs mCur, mTarget;
-   float mRe[kMaxChannels][kMaxModes] = {};
-   float mIm[kMaxChannels][kMaxModes] = {};
+   alignas(16) float mRe[kMaxChannels][kMaxModes] = {};
+   alignas(16) float mIm[kMaxChannels][kMaxModes] = {};
 };
