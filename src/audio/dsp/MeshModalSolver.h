@@ -41,6 +41,7 @@ namespace MeshModalSolver
       std::vector<uint32_t> indices; // as passed in: "same triangles" means these are equal
       std::vector<int> remap;        // raw vertex -> solver vertex
       std::vector<int> triangles;    // in solver vertices
+      std::vector<double> offset;    // per solver vertex: its place minus the average of its raw vertices
       int solverVertices = 0;
       int columns = 0;
       std::vector<double> vectors;   // solverVertices x columns, column after column, M-orthonormal
