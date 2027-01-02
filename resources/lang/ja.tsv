@@ -4897,3 +4897,76 @@ Download by hand	手動でダウンロード
 Update automatically	自動で更新
 Downloads a new version in the background. You only have to restart.	新しいバージョンをバックグラウンドでダウンロードします。再起動するだけです。
 Asks GitHub Releases when Infinite starts and every few hours while it is open. Nothing else is sent.	起動時と起動中は数時間ごとに GitHub Releases を確認します。ほかには何も送信しません。
+ s ago	秒前
+Add sound	サウンドを追加
+Agent has not listened	エージェントはまだ聴いていません
+Agent has not looked	エージェントはまだ見ていません
+Agent heard, 	エージェントが聴いた、
+Agent saw, 	エージェントが見た、
+Agent's view	エージェントの視点
+Aim: 	目標：
+Apply code	コードを適用
+Audio is off, so there is no sound to record	オーディオがオフのため、録音する音がありません
+Change card	変更カード
+Checked again: the problem is fixed.	再確認：問題は解決しました。
+Checked the result and asked for one fix:	結果を確認し、修正を1件依頼しました：
+Checking the result…	結果を確認中…
+Code in card	カードにコードを表示
+Could not start recording	録音を開始できませんでした
+Could not write to 	書き込めませんでした：
+From the patch	パッチから
+Hand back to the agent	エージェントに戻す
+Held	保持中
+Hide layer	レイヤーを隠す
+History bars	履歴の小節数
+Hold the agent's changes	エージェントの変更を保留
+Just changed	たった今変更
+Keep the agent off this layer	このレイヤーをエージェントから保護
+Large	大
+Layer size	レイヤーの大きさ
+Leave the live screen	ライブ画面を終了
+Live screen	ライブ画面
+Medium	中
+Mic / line in	マイク / ライン入力
+Names on picture	映像に名前を表示
+Next, in beats: 	次まで（拍）：
+Nothing in the patch makes sound yet	パッチにはまだ音を出すものがありません
+Nothing is making sound yet	まだ何も鳴っていません
+Open in the patch	パッチで開く
+Peak dB: 	ピーク dB：
+Record takes	録画の内容
+Record this layer	このレイヤーを録音
+Resume the agent's changes	エージェントの変更を再開
+Saved: 	保存しました：
+Saving...	保存中...
+Show hidden layers: 	隠れたレイヤーを表示：
+Show layer	レイヤーを表示
+Show layers	レイヤーを表示
+Show picture	映像を表示
+Silent	無音
+Small	小
+Sound waves	波形
+Still wrong:	まだ問題があります：
+Take back the last change	直前の変更を取り消す
+Take off the screen	画面から外す
+Take over	引き継ぐ
+The result could not be checked.	結果を確認できませんでした。
+There is no picture to record	録画する映像がありません
+Video fps	動画のフレームレート
+You have it	あなたが操作中
+Yours: the agent leaves it alone	あなたのもの：エージェントは触りません
+about to change	まもなく変更
+changed	変更済み
+changing	変更中
+changing: 	変更中：
+layer	レイヤー
+stopped	停止中
+yours	あなたの
+Before all of these	これらすべての前
+No changes yet	まだ変更はありません
+Ask your agent for a beat: its layers show up here, and you mix them.	エージェントにビートを頼みましょう。レイヤーがここに現れ、あなたがミックスします。
+Mix it on the Live screen	ライブ画面でミックス
+Open chat	チャットを開く
+Record a loop that plays in time	テンポに合わせて再生するループを録音
+Tempo: drag sideways	テンポ：左右にドラッグ
+Yours: press to give it back	あなたの操作中：押して返す

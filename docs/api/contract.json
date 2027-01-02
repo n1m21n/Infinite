@@ -1393,6 +1393,85 @@
 },
 "list_node_types": {},
 "list_nodes": {},
+"live.back": {
+"to": {
+"required": false,
+"type": "int"
+}
+},
+"live.edit": {
+"allow_silence": {
+"required": false,
+"type": "bool"
+},
+"at": {
+"choices": [
+"now",
+"beat",
+"bar"
+],
+"required": false,
+"type": "choice"
+},
+"calls": {
+"required": true,
+"type": "list"
+},
+"label": {
+"required": false,
+"type": "text"
+},
+"want": {
+"required": false,
+"type": "any"
+}
+},
+"live.hear": {
+"layer": {
+"required": false,
+"type": "text"
+},
+"picture": {
+"required": false,
+"type": "bool"
+},
+"seconds": {
+"required": false,
+"type": "number"
+},
+"wav": {
+"required": false,
+"type": "bool"
+}
+},
+"live.score": {
+"bars": {
+"required": false,
+"type": "int"
+}
+},
+"live.screen": {
+"show": {
+"required": false,
+"type": "bool"
+}
+},
+"live.see": {
+"history": {
+"required": false,
+"type": "bool"
+},
+"size": {
+"required": false,
+"type": "int"
+}
+},
+"live.status": {
+"since": {
+"required": false,
+"type": "int"
+}
+},
 "load_patch": {
 "path": {
 "required": true,

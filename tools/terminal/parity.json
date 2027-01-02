@@ -30,6 +30,7 @@
   "frame/StageMenuBar.cpp:Help / module reference": "panel help",
   "frame/StageMenuBar.cpp:Hide all params": "view params off",
   "frame/StageMenuBar.cpp:History": "panel history",
+  "frame/StageMenuBar.cpp:Live screen": "call live.screen",
   "frame/StageMenuBar.cpp:Modulation matrix": "panel modmatrix",
   "frame/StageMenuBar.cpp:New": "new",
   "frame/StageMenuBar.cpp:New 3D Scene": "new 3d",

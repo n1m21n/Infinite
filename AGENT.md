@@ -4,6 +4,8 @@
 
 ---
 
+**Read [`SAFETY.md`](SAFETY.md) before any work: never hurt a user's workflow or saved work to reach a goal.**
+
 ## 1. Project Overview & Attribution Invariant
 
 Infinite is a free, open-source modular DAW for visuals, music and code on one infinite canvas. It is built in modern C++20 and OpenGL 3.2 core, running cross-platform on macOS, Windows and Linux.

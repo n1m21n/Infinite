@@ -63,6 +63,7 @@ One owner per topic: if two files seem to disagree, the skill named in this tabl
 | `write-fix-brief` | Process | Turn a bug report / findings / idea into a verified implementation prompt |
 | `invariant-interaction-audit` | Process | Before shipping any guarantee: can a sibling control or call site undo it |
 | `infinite-code-review` | Process | Review code against Infinite's four standards |
+| `production-safety` | Process | Audit audio/3D/visual changes for real artist workflows, lifecycle safety, and zero-shortcut verification (`SAFETY.md`) |
 | `prior-art-scout` | Process | Search peer repos and public fixes for platform/audio/packaging problems |
 | `infinite-lifecycle` | Process | The map: product/build/rule loops, 12 stages + gates, lanes with done checks, who decides, rule precedence |
 | `research-standard` | Process | Research studies: pre-registered hypotheses, proofs, reproducible artifacts, publishing |
@@ -101,3 +102,4 @@ Starting one needs the owner's yes. Without it, do the step yourself by followin
 3. **Three platforms**: every `Platform::` function has macOS, Windows and Linux sides (`windows-parity`, `linux-parity`).
 4. **Brand book**: anything on a brand surface (website, films, thumbnails, social, docs) follows `docs/brand/BRAND.md`; values come from `docs/brand/brand.json`, visual version `docs/brand/brand-book.html` (rebuild with `python3 tools/brand/build_brand_book.py`); every brand file is made by a tool in `tools/brand/` (table at the top of BRAND.md), and `tools/brand/brand_lint.py` checks a surface before it ships. The app's own UI follows `infinite-design-system`. If they disagree on a brand surface, the brand book wins.
 5. **Execution Rule**: Before making changes or running procedures related to any category above, always view and execute against the corresponding skill file.
+6. **User Workflow Safety (`SAFETY.md`)**: applies to every task in every department. Never remove, limit, degrade or interrupt what a user can do, or break saved work, to reach a goal; if that is the only way, ask the owner. Before committing, run the matching rows of `SAFETY.md` section 8 (`production-safety` skill).

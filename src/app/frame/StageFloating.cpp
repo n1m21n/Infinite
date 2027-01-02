@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/Live.h"
 #include "app/ui/design/TokenColors.h"
 #include "app/ui/design/components/Thumb.h"
 #include "app/ui/design/Keymap.h"
@@ -49,6 +50,7 @@ int DrawFloating(FrameCtx& fc)
          DrawPerfPanelFloating();
       if (gMixerPanelOpen && gMixerPanelDock == kDockFloating)
          DrawMixerPanelFloating();
+      live::DrawScreen();
 
 #ifndef NDEBUG
       // Stock ImGui windows, deliberately left un-themed (PushElevatedPanelStyle
