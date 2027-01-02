@@ -477,6 +477,8 @@ namespace app
             FormParts::Section(T("Node icons"));
             if (FormParts::Switch(L("Show node icons"), &gNodeDockEnabled))
                SaveWorkspaceSettings();
+            if (gNodeDockEnabled && FormParts::Switch(L("Show node previews"), &gNodeDockPreviews))
+               SaveWorkspaceSettings();
             if (gNodeDockEnabled)
                for (int g = 0; g < NodeDockGroupCount(); g++)
                {

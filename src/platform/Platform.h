@@ -1782,6 +1782,9 @@ namespace Platform
    // executable by way of a file:// or shell URL.
    void OpenExternalUrl(const std::string& url);
 
+   // Runs a shell command to completion with no console window (the node preview job).
+   void RunHiddenCommand(const std::string& command);
+
    // Shows `path` selected in the OS file manager (Finder / Explorer). Used by
    // the render queue's "Reveal" - the one thing a finished export wants that
    // the app itself can't show. Fire-and-forget and deliberately narrow: it

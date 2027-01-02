@@ -1353,6 +1353,7 @@ extern ImVec2 gGraphScreenSize;
 extern bool gMinimapEnabled;
 extern bool gNodeDockEnabled;
 extern int gNodeDockGroups;      // one bit per dock button
+extern bool gNodeDockPreviews;   // the buttons open a strip of node pictures instead of a list
 
 
 
@@ -6440,6 +6441,17 @@ void DrawMinimap();
 // NodeDock.cpp: the category buttons at the bottom left of the canvas.
 void DrawNodeDock();
 float NodeDockLift();            // height the dock takes from the canvas bottom, 0 when not shown
+// NodePreviews.cpp: the node browser's pictures. A hidden copy of the app (INFINITE_NODE_PREVIEWS=<dir>) draws
+// each node and saves it; the browser shows them from this computer, nothing ships with the download.
+bool NodePreviewJobActive();
+void NodePreviewJobStep(GLFWwindow* window, int fbW, int fbH);   // once a frame, after drawing, before the swap
+void NodePreviewsEnsure();                                       // start the hidden copy if pictures are missing
+void NodePreviewsShutdown();
+struct NodePreview { ImTextureID texture = 0; int w = 0, h = 0; };
+NodePreview NodePreviewFor(const std::string& nodeName);          // empty until drawn
+// While the preview job draws a node with no picture of its own, what its preview square shows instead.
+extern const INode* gPreviewStandIn;
+extern unsigned int gPreviewStandInTexture;
 int NodeDockGroupCount();
 const char* NodeDockGroupName(int group);
 

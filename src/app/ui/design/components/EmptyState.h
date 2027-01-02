@@ -59,9 +59,14 @@ namespace EmptyState
       DrawTo(ImGui::GetWindowDrawList(), min, max, message, hint);
    }
 
+   // Set while node pictures are drawn (NodePreviews.cpp): an at-rest caption would read as a fault there.
+   inline bool gMuted = false;
+
    // The node-body variant: one centred Caption-size line (previews and scopes are small, so no Body weight).
    inline void DrawCaption(const ImVec2& min, const ImVec2& max, const char* message)
    {
+      if (gMuted)
+         return;
       UiType::Scope cap(UiType::Size::Caption);
       const ImVec2 ts = ImGui::CalcTextSize(message);
       const float cx = (min.x + max.x) * 0.5f;

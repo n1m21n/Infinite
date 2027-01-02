@@ -545,6 +545,8 @@ set(COMMON_SOURCES
     src/app/panels/LibraryPanels.cpp
     src/app/panels/Minimap.cpp
     src/app/panels/NodeDock.cpp
+    src/app/panels/NodePreviews.cpp
+    src/app/panels/NodePreviewStage.cpp
     src/app/panels/FindOverlay.cpp
     src/app/panels/CookOverlay.cpp
     src/app/panels/NoticeStack.cpp
@@ -1859,6 +1861,9 @@ if(WIN32)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/assets/plugin"
                 "$<TARGET_FILE_DIR:Infinite>/Resources/plugin"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/previews"
+                "$<TARGET_FILE_DIR:Infinite>/Resources/previews"
         COMMENT "Copying bundled fonts and drum kit next to Infinite.exe")
     target_link_options(Infinite PRIVATE /ENTRY:mainCRTStartup)
 elseif(APPLE)
@@ -1937,6 +1942,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMMAND ${CMAKE_COMMAND} -E copy_directory
                 "${CMAKE_CURRENT_SOURCE_DIR}/assets/plugin"
                 "$<TARGET_FILE_DIR:Infinite>/Resources/plugin"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_CURRENT_SOURCE_DIR}/assets/previews"
+                "$<TARGET_FILE_DIR:Infinite>/Resources/previews"
         COMMENT "Copying bundled fonts, icon, drum kit, ONNX Runtime libraries and model next to Infinite")
     # THIRD_PARTY_NOTICES condition 3 / GPL source-offer condition 2: the
     # FFmpeg and x264 licence texts ship inside the bundle wherever the
@@ -2257,6 +2265,10 @@ if(APPLE)
     file(GLOB INFINITE_PLUGIN_PATCHES "${CMAKE_CURRENT_SOURCE_DIR}/assets/plugin/*.inf")
     target_sources(Infinite PRIVATE ${INFINITE_PLUGIN_PATCHES})
     set_source_files_properties(${INFINITE_PLUGIN_PATCHES} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/plugin")
+    # The pictures the node browser's previews are drawn on.
+    file(GLOB INFINITE_PREVIEW_ART "${CMAKE_CURRENT_SOURCE_DIR}/assets/previews/*")
+    target_sources(Infinite PRIVATE ${INFINITE_PREVIEW_ART})
+    set_source_files_properties(${INFINITE_PREVIEW_ART} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/previews")
     target_sources(Infinite PRIVATE ${INFINITE_DRUMKIT_FILES})
     set_source_files_properties(${INFINITE_DRUMKIT_FILES} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources/drumkits/infinite-basic")
 endif()

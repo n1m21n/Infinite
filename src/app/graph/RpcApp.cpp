@@ -200,6 +200,7 @@ namespace app
             Number("zoomSensitivity", &gZoomSensitivity, 0.05f, 1.5f, SaveWorkspaceSettings),
             Toggle("pointerEmulation", &gPointerEmulation, SaveWorkspaceSettings),
             Toggle("nodeDock", &gNodeDockEnabled, SaveWorkspaceSettings),
+            Toggle("nodeDockPreviews", &gNodeDockPreviews, SaveWorkspaceSettings),
             Number("nodeDockGroups", &gNodeDockGroups, 0, 31, SaveWorkspaceSettings),
             Toggle("minimap", &gMinimapEnabled, SaveWorkspaceSettings),
             Number("minimapCorner", &gMinimapCorner, 0, 3, SaveWorkspaceSettings),

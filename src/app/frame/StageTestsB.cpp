@@ -886,6 +886,9 @@ int DrawTestsB(FrameCtx& fc)
          }
       }
 
+      if (NodePreviewJobActive())
+         NodePreviewJobStep(fc.window, fbW, fbH);
+
       if (Bench::Tail().active)
       {
          PollTailFences();

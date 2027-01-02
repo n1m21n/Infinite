@@ -675,6 +675,9 @@ namespace app
    {
       INode* shown = DisplayNode(node);
       unsigned int tex = shown != nullptr ? shown->GetOutputTexture() : 0;
+      const bool stoodIn = node == gPreviewStandIn && gPreviewStandInTexture != 0;   // a square picture
+      if (stoodIn)
+         tex = gPreviewStandInTexture;
       auto* render = dynamic_cast<Render3DNode*>(node);
       const bool wantsBigCanvas =
          render != nullptr || dynamic_cast<ViewportNode*>(node) != nullptr;
@@ -695,10 +698,10 @@ namespace app
       {
          EmptyState::DrawCaption(origin, ImVec2(origin.x + size, origin.y + size), T("Block off"));
       }
-      else if (tex != 0 && shown->GetOutputWidth() > 0)
+      else if (tex != 0 && (stoodIn || shown->GetOutputWidth() > 0))
       {
-         float w = (float)shown->GetOutputWidth();
-         float h = (float)shown->GetOutputHeight();
+         float w = stoodIn ? 1.0f : (float)shown->GetOutputWidth();
+         float h = stoodIn ? 1.0f : (float)shown->GetOutputHeight();
          float scale = size / std::max(w, h);
          float dw = w * scale;
          float dh = h * scale;
@@ -896,7 +899,8 @@ namespace app
       }
       else
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
 
       dl->PopClipRect();

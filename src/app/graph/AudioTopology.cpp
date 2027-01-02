@@ -1254,6 +1254,9 @@ namespace app
    // exactly one SetTopology call, same as every other caller.
    bool StartAudioEngine(std::string& outError)
    {
+      // The node-picture job feeds audio offline and must never open a speaker or a microphone.
+      if (NodePreviewJobActive())
+         return false;
       // Park the audio thread on an empty topology BEFORE the device opens.
       // Start() makes the callback live immediately, and the rebuild below
       // calls PrepareToPlay (plain-field writes: sample rate, smoothers,

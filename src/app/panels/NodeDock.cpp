@@ -1,5 +1,6 @@
-// The node dock: five category buttons at the bottom left of the canvas. A click opens that category's nodes in a
-// list (with a filter box); a click on a node adds it to the middle of the view. An extra way in beside search and
+// The node dock: category buttons at the bottom left of the canvas. With node previews on (the default) they open a
+// strip of node cards across the bottom: scroll it, search it, filter it with the buttons, click a card to add the
+// node or drag it where it should go. With previews off they open a plain list. An extra way in beside search and
 // the Library, not a replacement for either.
 #include "app/ui/design/components/DockParts.h"
 #include "app/ui/design/components/EmptyState.h"
@@ -42,12 +43,13 @@ namespace app
 
       constexpr float Both(float inset) { return inset + inset; }   // an inset on both sides
 
-      bool Shown(int group) { return (gNodeDockGroups & (1 << group)) != 0; }
+      int AllGroup() { return (int)DockGroups().size(); }   // the "All" button, only with previews on
+      bool Shown(int group) { return group == AllGroup() ? gNodeDockPreviews : (gNodeDockGroups & (1 << group)) != 0; }
 
       int ShownCount()
       {
          int n = 0;
-         for (int i = 0; i < (int)DockGroups().size(); i++)
+         for (int i = 0; i <= AllGroup(); i++)
             n += Shown(i) ? 1 : 0;
          return n;
       }
@@ -122,6 +124,185 @@ namespace app
          return out;
       }
 
+      // ---------------------------------------------------------------- the preview strip
+
+      std::string sDrag, sDragCategory;   // the card being dragged to the canvas
+      std::string sHover;
+      double sHoverSince = 0.0;
+      std::string sShownQuery;
+      int sShownCards = -2;               // the group the row was last scrolled for
+
+      // Experiments stay out of the strip.
+      bool InBrowser(const std::string& name)
+      {
+         return IsUserSpawnable(name) && name.rfind("Brain ", 0) != 0 && name.find("Watch") == std::string::npos;
+      }
+
+      std::vector<Item> BrowserItems(int open, const std::string& query)
+      {
+         std::vector<Item> out;
+         for (int g = 0; g < AllGroup(); g++)
+         {
+            if (open != AllGroup() ? g != open : !Shown(g))
+               continue;
+            for (const char* category : DockGroups()[(size_t)g].categories)
+            {
+               const size_t from = out.size();
+               for (const std::string& name : NodeFactory::Instance().GetNodesInCategory(category))
+                  if (InBrowser(name) && (query.empty() || NodeSearchMatches(NodeSearchHaystack(name, category), query)))
+                     out.push_back({ name, category });
+               std::sort(out.begin() + (std::ptrdiff_t)from, out.end(),
+                         [](const Item& a, const Item& b) { return ILess(DisplayName(a.name), DisplayName(b.name)); });
+            }
+         }
+         // Name matches first when searching, favourites first otherwise.
+         std::stable_partition(out.begin(), out.end(), [&query](const Item& i)
+         { return query.empty() ? gBrowserFavorites.IsFavoriteModule(i.name) : NameHas(i.name, query); });
+         return out;
+      }
+
+      float CardH()
+      {
+         return std::clamp(gGraphScreenSize.y * tok::node_dock_browser_h_ratio, tok::node_dock_card_h_min, tok::node_dock_card_h_max);
+      }
+      float BrowserH() { return LibraryParts::kFieldH + CardH() + tok::space_3_5 + Both(tok::space_2) + tok::space_2; }
+
+      void DrawBrowser(const ImVec2& dockTL, bool justOpened)
+      {
+         const float pad = tok::space_3_5;
+         const float w = gGraphScreenSize.x - Both(pad);
+         const float h = BrowserH();
+         const ImVec2 origin(dockTL.x, dockTL.y - tok::space_2 - h);
+         if (origin.y < gGraphScreenTL.y)
+            return;
+         std::string query = sFilter;
+         std::transform(query.begin(), query.end(), query.begin(), ::tolower);
+         NodePreviewsEnsure();
+
+         const bool focus = justOpened || sRefocus;
+         sRefocus = false;
+         if (focus)
+            DockParts::TakeFocus();
+         const float bleed = tok::space_1;
+         if (!PanelFrame::BeginOverlay("##node_browser", ImVec2(origin.x - bleed, origin.y - bleed), ImVec2(w + Both(bleed), h + bleed + tok::space_1)))
+            return;
+         DockParts::Surface(ImGui::GetWindowDrawList(), origin, ImVec2(origin.x + w, origin.y + h), tok::radius_dialog);
+         const ImVec2 m = ImGui::GetMousePos();
+         const bool inside = m.x >= origin.x && m.x <= origin.x + w && m.y >= origin.y && m.y <= origin.y + h;
+
+         const std::vector<Item> items = BrowserItems(sOpen, query);
+         ImGui::SetCursorScreenPos(ImVec2(origin.x + tok::space_2, origin.y + tok::space_2));
+         std::string picked, pickedCategory, hovered;
+         float hoverX = 0.0f;
+         {
+            PanelFrame::BeginRail("##node_browser_body", ImVec2(w - Both(tok::space_2), h - Both(tok::space_2)));
+            if (focus)
+               DockParts::TakeKeyboard();
+            const std::string hint = sOpen == AllGroup() ? std::string(T("Search all nodes"))
+                                                         : std::string(T("Search")) + " " + T(DockGroups()[(size_t)sOpen].name);
+            const float searchW = std::min(Both(tok::node_dock_list_col_w), Ui::AvailW());
+            Ui::CentreNext((Ui::AvailW() - searchW) * 0.5f);   // centred over the row
+            DockParts::BeginSlot("##node_browser_search", searchW, LibraryParts::kFieldH);
+            LibraryParts::SearchField("##node_browser_filter", hint.c_str(), sFilter, sizeof(sFilter));
+            if (sFilter[0] != '\0' && DockParts::Submitted() && !items.empty())
+            {
+               picked = items.front().name;
+               pickedCategory = items.front().category;
+            }
+            DockParts::EndSlot();
+
+            // The cards share the row's width exactly, so the first and last sit the same distance from the edges.
+            const float rowW = Ui::AvailW();
+            const int fit = std::max(1, (int)((rowW + tok::space_2) / (tok::node_dock_card_w + tok::space_2)));
+            const float cardW = (rowW + tok::space_2) / (float)fit - tok::space_2, step = cardW + tok::space_2;
+            const bool rewind = sShownCards != sOpen || sShownQuery != query;
+            sShownCards = sOpen;
+            sShownQuery = query;
+            const float cardH = CardH();
+            const int first = DockParts::BeginCardRow(cardH + tok::space_3_5, step, (int)items.size(), fit, rewind);
+            if (items.empty())
+               EmptyState::DrawInWindow(T("No matches"));
+            const int last = std::min((int)items.size(), first + fit + 1);
+            const ImVec2 rowAt = ImGui::GetCursorScreenPos();   // scrolls with the row
+            // Fewer cards than fit sit in the middle.
+            const float lead = (int)items.size() < fit ? (float)(fit - (int)items.size()) * step * 0.5f : 0.0f;
+            for (int i = first; i < last; i++)
+            {
+               const Item& item = items[(size_t)i];
+               ImGui::SetCursorScreenPos(ImVec2(rowAt.x + lead + (float)i * step, rowAt.y));
+               const float cardX = ImGui::GetCursorScreenPos().x;
+               const NodePreview pic = NodePreviewFor(item.name);
+               const std::string full = DisplayName(item.name);
+               const std::string label = TruncateWithEllipsis(full, cardW - Both(tok::space_1));
+               const DockParts::CardState card = DockParts::Card(item.name.c_str(), ImVec2(cardW, cardH), pic.texture, pic.w, pic.h, label.c_str(),
+                                                                 HelpT(NodeHelpTextFor(item.name, item.category)), DockGroups()[0].icon);
+               if (card.hovered)
+               {
+                  hovered = item.name;
+                  hoverX = cardX + cardW * 0.5f;
+               }
+               if (card.active && sDrag.empty() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+               {
+                  sDrag = item.name;
+                  sDragCategory = item.category;
+               }
+               if (card.clicked && sDrag.empty())
+               {
+                  picked = item.name;
+                  pickedCategory = item.category;
+               }
+            }
+            DockParts::EndCardRow();
+            PanelFrame::EndRail();
+         }
+         PanelFrame::EndOverlay();
+
+         // The hovered node, whole, above the strip; or the dragged one under the pointer.
+         if (hovered != sHover)
+         {
+            sHover = hovered;
+            sHoverSince = ImGui::GetTime();
+         }
+         const float pixelScale = std::max(1.0f, ImGui::GetIO().DisplayFramebufferScale.x);
+         if (!sDrag.empty())
+         {
+            const NodePreview pic = NodePreviewFor(sDrag);
+            if (pic.texture != 0)
+               DockParts::Enlarged(ImVec2(m.x, m.y + tok::node_dock_card_h_min * 0.5f),
+                                   ImVec2(tok::node_dock_card_w, tok::node_dock_card_h_min), pic.texture, pic.w, pic.h, pixelScale);
+            else
+               Tip::Show("%s", DisplayName(sDrag).c_str());
+            if (!ImGui::IsMouseDown(ImGuiMouseButton_Left))
+            {
+               if (!inside)
+               {
+                  const ImVec2 at = ed::ScreenToCanvas(m);
+                  if (SpawnNode(sDrag, sDragCategory, at.x, at.y) != nullptr)
+                     gPatchDirty = true;
+               }
+               sDrag.clear();
+            }
+         }
+         else if (!sHover.empty() && ImGui::GetTime() - sHoverSince > tok::node_dock_enlarge_after_s)
+         {
+            const NodePreview pic = NodePreviewFor(sHover);
+            const float room = origin.y - gGraphScreenTL.y - Both(tok::space_3_5);
+            if (pic.texture != 0 && room > tok::node_dock_card_h_min)
+               DockParts::Enlarged(ImVec2(std::clamp(hoverX, origin.x + tok::node_dock_enlarged_w * 0.5f, origin.x + w - tok::node_dock_enlarged_w * 0.5f),
+                                          origin.y - tok::space_3_5),
+                                   ImVec2(tok::node_dock_enlarged_w, room), pic.texture, pic.w, pic.h, pixelScale);
+         }
+
+         if (!picked.empty())
+         {
+            const ImVec2 pos = FindFreeSpawnPosition(gViewCenterCanvas);
+            if (SpawnNode(picked, pickedCategory, pos.x, pos.y) != nullptr)
+               gPatchDirty = true;
+         }
+         if (!justOpened && sDrag.empty() && DockParts::Dismissed(inside, dockTL, ImVec2(dockTL.x + CapsuleW(), dockTL.y + CapsuleH())))
+            sOpen = -1;
+      }
+
       void DrawList(const ImVec2& dockTL, bool justOpened)
       {
          const DockGroup& g = DockGroups()[(size_t)sOpen];
@@ -157,10 +338,10 @@ namespace app
          sRefocus = false;
          if (focus)
             DockParts::TakeFocus();
-         const float bleed = tok::node_dock_shadow_rings + tok::space_1;
+         const float bleed = tok::space_1;
          if (!PanelFrame::BeginOverlay("##node_dock_list", ImVec2(origin.x - bleed, origin.y - bleed), ImVec2(w + Both(bleed), h + bleed + tok::space_2)))
             return;
-         DockParts::Glass(ImGui::GetWindowDrawList(), origin, ImVec2(origin.x + w, origin.y + h), tok::radius_dialog, false);
+         DockParts::Surface(ImGui::GetWindowDrawList(), origin, ImVec2(origin.x + w, origin.y + h), tok::radius_dialog);
 
          ImGui::SetCursorScreenPos(ImVec2(origin.x + tok::space_2, origin.y + tok::space_2));
          ImGui::BeginGroup();
@@ -246,7 +427,9 @@ namespace app
 
    float NodeDockLift()
    {
-      return gNodeDockEnabled && Fits() ? CapsuleH() + tok::space_2 : 0.0f;
+      if (!gNodeDockEnabled || !Fits())
+         return 0.0f;
+      return CapsuleH() + tok::space_2 + (gNodeDockPreviews && sOpen >= 0 ? BrowserH() + tok::space_2 : 0.0f);
    }
 
    int NodeDockGroupCount() { return (int)DockGroups().size(); }
@@ -264,18 +447,20 @@ namespace app
       }
       const float pad = tok::space_3_5;
       const ImVec2 tl(gGraphScreenTL.x + pad, gGraphScreenTL.y + gGraphScreenSize.y - CapsuleH() - pad);
-      const float bleed = tok::node_dock_shadow_rings + tok::space_1;
+      const float bleed = tok::space_1;
       if (!PanelFrame::BeginOverlay("##node_dock", ImVec2(tl.x - bleed, tl.y - bleed), ImVec2(CapsuleW() + Both(bleed), CapsuleH() + Both(bleed))))
          return;
-      DockParts::Glass(ImGui::GetWindowDrawList(), tl, ImVec2(tl.x + CapsuleW(), tl.y + CapsuleH()), CapsuleH() * 0.5f);
+      DockParts::Surface(ImGui::GetWindowDrawList(), tl, ImVec2(tl.x + CapsuleW(), tl.y + CapsuleH()), CapsuleH() * 0.5f);
 
+      static const DockGroup kAll = { "All", IconsInfinite::GridDots, "Every node", {} };
       const std::vector<DockGroup>& groups = DockGroups();
       int slot = 0;
-      for (int i = 0; i < (int)groups.size(); i++)
+      for (int k = 0; k <= AllGroup(); k++)
       {
+         const int i = k == 0 ? AllGroup() : k - 1;   // "All" first
          if (!Shown(i))
             continue;
-         const DockGroup& g = groups[(size_t)i];
+         const DockGroup& g = i == AllGroup() ? kAll : groups[(size_t)i];
          ImGui::SetCursorScreenPos(ImVec2(tl.x + tok::space_1 + (float)slot++ * tok::node_dock_tile, tl.y + tok::space_1));
          const DockParts::TileState st = DockParts::Tile(g.name, g.icon, sOpen == i);
          if (st.clicked)
@@ -284,7 +469,7 @@ namespace app
             sHoverOpened = -1;
             sRefocus = sOpen >= 0;
          }
-         else if (st.hovered && sOpen >= 0 && sOpen != i)
+         else if (st.hovered && sOpen >= 0 && sOpen != i && !gNodeDockPreviews)
             sOpen = sHoverOpened = i;   // with a list open, moving along the buttons switches lists, as along a menu bar
          if (st.hovered && sOpen < 0)
          {
@@ -295,13 +480,18 @@ namespace app
       }
       PanelFrame::EndOverlay();
 
-      const bool justOpened = sOpen >= 0 && sOpen != sShown;
+      const bool justOpened = sOpen >= 0 && sOpen != sShown && (!gNodeDockPreviews || sShown < 0);
       if (justOpened)
          sFilter[0] = '\0';
+      if (sOpen < 0)
+         sDrag.clear();
       sShown = sOpen;
       if (sOpen >= 0)
       {
-         DrawList(tl, justOpened);
+         if (gNodeDockPreviews)
+            DrawBrowser(tl, justOpened);
+         else
+            DrawList(tl, justOpened);
          if (sOpen < 0)
             sShown = -1;
       }

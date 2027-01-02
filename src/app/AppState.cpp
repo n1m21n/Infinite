@@ -840,6 +840,7 @@ bool gHeadlessNeedProbe = false;
    bool gMinimapEnabled = false;
    bool gNodeDockEnabled = true;
    int gNodeDockGroups = 31;
+   bool gNodeDockPreviews = true;
 
    std::vector<ProjectorWindow> gProjectorWindows;
 

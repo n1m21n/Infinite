@@ -478,6 +478,8 @@ namespace app
             if (val == "0")
                MovementLog::SetEnabled(false); // the one switch stops every writer, the movement log included
          }
+         else if (key == "nodeDockPreviews")
+            gNodeDockPreviews = (val != "0");
          else if (key == "nodeDockGroups")
             gNodeDockGroups = atoi(val.c_str());
          else if (key == "nodeDock")
@@ -684,6 +686,7 @@ namespace app
       file << "minimapCorner=" << gMinimapCorner << "\n";
       file << "nodeDock=" << (gNodeDockEnabled ? 1 : 0) << "\n";
       file << "nodeDockGroups=" << gNodeDockGroups << "\n";
+      file << "nodeDockPreviews=" << (gNodeDockPreviews ? 1 : 0) << "\n";
       file << "minimapSize=" << gMinimapSize << "\n";
       file << "minimapOpacity=" << gMinimapOpacity << "\n";
       file << "v3d.miniAxes=" << gView3DPrefs.miniAxes << "\n";
@@ -777,6 +780,8 @@ namespace app
 
    void SaveWorkspaceSettings()
    {
+      if (NodePreviewJobActive())
+         return;   // the hidden preview copy never writes the person's settings
       const std::string path = WorkspaceSettingsPath();
       if (path.empty())
          return;

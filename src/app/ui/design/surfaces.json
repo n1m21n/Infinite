@@ -6,10 +6,18 @@
     "tile": 34.0,
     "list_col_w": 190.0,
     "list_max_h": 520.0,
-    "shadow_rings": 10.0
+    "card_w": 168.0,
+    "enlarged_w": 360.0
    },
    "ratio": {
-    "sheen_h_ratio": 0.5
+    "browser_h_ratio": 0.3,
+    "card_fade": 28.0,
+    "card_min_fill": 0.6
+   },
+   "limit": {
+    "enlarge_after_s": 0.35,
+    "card_h_min": 210.0,
+    "card_h_max": 270.0
    }
   },
   "action_button": {
@@ -2673,7 +2681,7 @@
   },
   "templates": {
    "own_size": {
-    "card_w": 150.0,
+    "card_w": 168.0,
     "window_x": 740.0,
     "window_y": 560.0
    },
@@ -3380,15 +3388,7 @@
  "surface_i": {
   "node_dock": {
    "off_scale": {
-    "fill_alpha": 252,
-    "highlight_white": 255,
-    "sheen_alpha_dark": 14,
-    "sheen_alpha_light": 90,
-    "rim_alpha_dark": 30,
-    "rim_alpha_light": 160,
-    "border_alpha": 120,
-    "shadow_alpha": 7,
-    "shadow_alpha_light": 2
+    "border_alpha": 120
    }
   },
   "colour_dropper": {

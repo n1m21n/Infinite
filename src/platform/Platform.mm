@@ -9454,6 +9454,8 @@ namespace Platform
       return true;
    }
 
+   void RunHiddenCommand(const std::string& command) { std::system(command.c_str()); }
+
    void OpenExternalUrl(const std::string& url)
    {
       if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0)

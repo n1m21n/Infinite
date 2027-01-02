@@ -260,6 +260,7 @@ int main(int argc, char** argv)
       printf("QUITSTALLTEST FAIL (Stop returned: the stall did not happen)\n");
    SetQuitStep("extensions and updater");
    Extensions::Shutdown();
+   NodePreviewsShutdown();
    SelfUpdate::Shutdown();
    UpdateCheck::Shutdown(); // joins the worker thread so the process doesn't exit mid-request
    SetQuitStep("movement log");

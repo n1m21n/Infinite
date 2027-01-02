@@ -910,6 +910,11 @@ namespace Platform
       return LinuxDialog::RunOne({ LinuxDialog::Kind::Folder, title ? title : "Select Folder", initialDir, "", {} });
    }
 
+   void RunHiddenCommand(const std::string& command)
+   {
+      [[maybe_unused]] const int rc = std::system(command.c_str());
+   }
+
    void OpenExternalUrl(const std::string& url)
    {
       if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0)

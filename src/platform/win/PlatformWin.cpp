@@ -1445,6 +1445,21 @@ namespace Platform
 
    // ---- networking (update checker) ----------------------------------------
 
+   void RunHiddenCommand(const std::string& command)
+   {
+      // std::system would open a console window from a GUI app.
+      std::wstring line = L"cmd.exe /S /C \"" + std::filesystem::u8path(command).wstring() + L"\"";
+      STARTUPINFOW si = {};
+      si.cb = sizeof(si);
+      PROCESS_INFORMATION pi = {};
+      if (!CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS, nullptr,
+                          nullptr, &si, &pi))
+         return;
+      WaitForSingleObject(pi.hProcess, INFINITE);
+      CloseHandle(pi.hThread);
+      CloseHandle(pi.hProcess);
+   }
+
    void OpenExternalUrl(const std::string& url)
    {
       if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0)

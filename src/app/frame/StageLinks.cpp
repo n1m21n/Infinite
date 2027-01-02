@@ -312,8 +312,12 @@ void DrawLinks(FrameCtx& fc)
       // it. The link is approximated as a straight line between the two nodes'
       // facing edges rather than the bezier actually drawn: close enough to feel
       // right, and it avoids reaching into the editor's internal curve geometry.
+      // Node pictures (NodePreviews.cpp) are cut out of the canvas: no cable may cross one.
+      const bool noCables = NodePreviewJobActive();
       for (const LinkInfo& link : gLinks)
       {
+         if (noCables)
+            break;
          const bool isMod = GraphNode::IsParamPin(link.dstPin);
          if (isMod)
          {

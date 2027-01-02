@@ -64,7 +64,8 @@ namespace app
       }
       else
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
 
       dl->PopClipRect();
@@ -124,7 +125,8 @@ namespace app
       }
       else
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
 
       dl->PopClipRect();
@@ -172,7 +174,8 @@ namespace app
       }
       else
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
 
       dl->PopClipRect();
@@ -232,7 +235,8 @@ namespace app
       }
       else
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
 
       dl->PopClipRect();
@@ -276,7 +280,8 @@ namespace app
 
       if (visible == 0)
       {
-         dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
+         if (!EmptyState::gMuted)
+            dl->AddText(ImVec2(origin.x + tok::space_2, origin.y + tok::space_1), ScopeTextCol(), "idle");
       }
       else
       {

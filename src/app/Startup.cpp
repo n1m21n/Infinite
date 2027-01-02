@@ -1428,7 +1428,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
       if (argc > 1 && argv[1] != nullptr && argv[1][0] != '-' &&
           HasExtension(argv[1], std::vector<std::string> { "inf", "infinite" }))
          openArg = argv[1];
-      if (!Platform::ForwardOpenToRunningInstance(openArg))
+      if (!NodePreviewJobActive() && !Platform::ForwardOpenToRunningInstance(openArg))
          return 0;
    }
 
@@ -1943,7 +1943,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
                                        : settingsDir + "/InfiniteEqDragTest.json";
       remove(graphPath.c_str());
    }
-   else if (getenv("INFINITE_EXITAFTER") != nullptr && getenv("IMAGERESYNTH_SCREENSHOT") == nullptr)
+   else if ((getenv("INFINITE_EXITAFTER") != nullptr && getenv("IMAGERESYNTH_SCREENSHOT") == nullptr) || NodePreviewJobActive())
    {
       // Any other headless fixture: start from the default view and never leave a pan/zoom behind for the next one
       // (FINDTEST and the drag tests move the camera; later fixtures read FrameParams, which needs their nodes on screen).
@@ -1975,7 +1975,7 @@ int InitApp(FrameCtx& fc, int argc, char** argv)
          if (f) fclose(f);
       }
    }
-   ImGui::GetIO().IniFilename = iniPath.c_str();
+   ImGui::GetIO().IniFilename = NodePreviewJobActive() ? nullptr : iniPath.c_str();   // never save over the person's layout
 #ifdef NDEBUG
    // Dear ImGui's duplicate-ID highlighter is a developer aid (red boxes + "Message from Dear ImGui" popup). It defaults to on
    // even in Release, so a shipped build must switch it off; debug builds keep it to catch the conflicts.
