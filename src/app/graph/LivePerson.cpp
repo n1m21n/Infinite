@@ -73,6 +73,37 @@ namespace app::live
       }
    }
 
+   namespace
+   {
+      // "cutoff 2800 to 5740", or just what was changed for code.
+      std::string Said(const std::string& name, const std::string& before, const std::string& after)
+      {
+         const std::string key = name.rfind("p.", 0) == 0 ? name.substr(2) : name;
+         if (name == "code")
+            return key;
+         return key + " " + ShortValue(before) + " to " + ShortValue(after);
+      }
+
+      // A value the person set: a drag is one change, from where it started to where it is.
+      void NotedValue(uint64_t uid, const std::string& name, const std::string& before, const std::string& after, bool first)
+      {
+         if (!first)
+            if (LogEntry* last = LastChange(); last != nullptr && last->person && !last->undone && last->was.size() == 1 &&
+                                            last->was[0].uid == uid && last->was[0].name == name)
+            {
+               last->what = Said(name, last->was[0].value, after);
+               return;
+            }
+         LogEntry c;
+         c.person = true;
+         c.uid = uid;
+         c.what = Said(name, before, after);
+         c.undoable = true;
+         c.was.push_back({ uid, name, before });
+         Note(std::move(c));
+      }
+   }
+
    Settings& Prefs() { return sPrefs; }
 
    std::string SavePrefs()
@@ -112,6 +143,8 @@ namespace app::live
    bool Hidden(uint64_t uid) { return sHidden.count(uid) > 0; }
    void SetHidden(uint64_t uid, bool on)
    {
+      if (on != Hidden(uid))
+         Noted(uid, on ? "hid it from the screen" : "put it back on the screen");
       if (on)
          sHidden.insert(uid);
       else
@@ -185,21 +218,38 @@ namespace app::live
       if (gn == nullptr)
          return false;
       SetHeld(uid, true);   // what they touch is theirs until they let go
+      std::vector<std::pair<std::string, std::string>> raw;
+      Patch::SaveParams(gn->node.get(), raw);
+      const auto old = std::find_if(raw.begin(), raw.end(), [&](const auto& kv) { return kv.first.substr(kv.first.find(' ') + 1) == name; });
+      const std::string before = old != raw.end() ? old->second : std::string();
       json out;
       const bool suppressed = gSuppressUndoCheckpoints;
       gSuppressUndoCheckpoints = suppressed || !undoStep;   // a drag is one undo step, not one a frame
       const bool ok = Do("set_param", { { "index", gn->index }, { "name", name }, { "value", value } }, out, error);
       gSuppressUndoCheckpoints = suppressed;
+      if (ok && old != raw.end())
+         NotedValue(uid, name, before, value, undoStep);
       return ok;
    }
 
-   void PersonChooseInput(uint64_t uid, int choice)
+   void PersonChooseInput(uint64_t uid, int choice, bool noted)
    {
       if (GraphNode* gn = FindNodeByUid(uid))
          if (auto* in = dynamic_cast<AudioInputNode*>(gn->node.get()))
          {
+            int was = 0;
+            const std::vector<std::string> options = AudioInOptions(in, was);
             SetHeld(uid, true);
             AudioInChoose(in, choice);
+            if (!noted || choice == was || choice < 0 || choice >= (int)options.size())
+               return;
+            LogEntry c;
+            c.person = true;
+            c.uid = uid;
+            c.what = "input " + options[choice];
+            c.undoable = true;
+            c.was.push_back({ uid, kInputChoice, std::to_string(was) });
+            Note(std::move(c));
          }
    }
 
@@ -234,6 +284,7 @@ namespace app::live
          return 0;
       SetPinned(gn->uid, true);
       SetHeld(gn->uid, true);
+      Noted(gn->uid, "added a microphone or line input");
       return gn->uid;
    }
 }

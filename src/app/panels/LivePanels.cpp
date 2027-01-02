@@ -47,7 +47,9 @@ namespace app::live
       bool Press(const char* key, float w, const std::string& label, bool enabled = true)
       {
          const UiLayout::Rect r = Row(w);
-         return TextButton::Draw(key, { r.x, r.y, r.w, tok::control_h }, label.c_str(), TextButton::Kind::Quiet, enabled);
+         // Only as wide as its words, so every row starts at the same edge.
+         return TextButton::Draw(key, { r.x, r.y, std::min(r.w, TextButton::WidthFor(label.c_str())), tok::control_h }, label.c_str(),
+                                 TextButton::Kind::Quiet, enabled);
       }
 
       // "Name ............ [switch]"
@@ -107,6 +109,40 @@ namespace app::live
             ShowAllLayers();
       }
 
+      // Newest first: who, which layer, what. Pressing one puts the patch back as it was right after it.
+      void HistoryRows(float w)
+      {
+         Header(w, I18n::T("History"));
+         std::vector<const LogEntry*> rows;
+         for (auto it = Changes().rbegin(); it != Changes().rend() && rows.size() < (size_t)tok::live_changes_shown; ++it)
+            if (it->undoable)
+               rows.push_back(&*it);
+         if (rows.empty())
+         {
+            Label(I18n::T("No changes yet"), w, UiType::Weight::Regular, tok::alpha_head);
+            return;
+         }
+         int to = -1;
+         for (const LogEntry* c : rows)
+         {
+            const UiLayout::Rect r = Row(w);
+            const float icon = tok::control_h;
+            LiveParts::Glyph({ r.x, r.y, icon, icon }, c->person ? IconsInfinite::Hand : IconsInfinite::Spark, c->undone ? tok::alpha_head : 1.0f);
+            const std::string label = (c->layer.empty() || c->layer.rfind(c->what, 0) == 0 ? "" : c->layer + "  ") + c->what;
+            if (TextButton::Draw(("live.history." + std::to_string(c->id)).c_str(),
+                                 { r.x + icon + tok::space_1, r.y, std::min(r.w - icon - tok::space_1, TextButton::WidthFor(label.c_str())), tok::control_h },
+                                 label.c_str(), TextButton::Kind::Quiet, !c->undone))
+               to = c->id;
+         }
+         if (Press("live.history.start", w, I18n::T("Before all of these")))
+            to = rows.back()->id - 1;
+         std::string said;
+         if (to >= 0 && !GoBack(to, true, said))
+            sError = said;
+         if (!sError.empty())
+            Label(sError, w);
+      }
+
       void AddRows(float w)
       {
          Header(w, I18n::T("Add sound"));
@@ -140,7 +176,7 @@ namespace app::live
          LiveParts::MoveTo(cell.x, cell.y);
          const bool whole = c.kind == "int";
          float v = c.value;
-         const bool changed = app::KnobFloat(c.label.c_str(), &v, c.min, c.max, whole ? UiFmt::Spec::F0 : UiFmt::Spec::F2, kKnobStd,
+         const bool changed = app::KnobFloat(c.label.c_str(), &v, c.min, c.max, whole || c.max >= tok::live_knob_whole_from ? UiFmt::Spec::F0 : UiFmt::Spec::F2, kKnobStd,
                                              ImGui::GetColorU32(app::AccentEmphasisSelected()), c.driven, cell.w);
          static std::string sDragged;
          if (ImGui::IsItemActivated())
@@ -349,15 +385,19 @@ namespace app::live
          CodePane(sLayer, info, { inner.Right() - codeW, top, codeW, inner.Bottom() - top });
    }
 
+   float PopupWidth(Side side) { return side == Side::History ? (float)tok::live_history_w : (float)tok::live_popup_w; }
+
    void DrawPopup(float x, float bottom, float maxHeight)
    {
       static float sNeeded = 0.0f;
       const float h = std::min(maxHeight, sNeeded > 0.0f ? sNeeded : maxHeight);
-      const float inner = LiveParts::PanelBegin({ x, bottom - h, (float)tok::live_popup_w, h });
+      const float inner = LiveParts::PanelBegin({ x, bottom - h, PopupWidth(sSide), h });
       if (sSide == Side::Settings)
          SettingsRows(inner);
       else if (sSide == Side::Add)
          AddRows(inner);
+      else if (sSide == Side::History)
+         HistoryRows(inner);
       sNeeded = LiveParts::PanelEnd();
    }
 }

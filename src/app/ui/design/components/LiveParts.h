@@ -183,6 +183,11 @@ namespace LiveParts
       EndChildSafe();
       return used;
    }
+   // An icon that only says something, centred in a rect.
+   inline void Glyph(const UiLayout::Rect& r, const char* g, float alpha = 1.0f)
+   {
+      glyph::Draw(ImGui::GetWindowDrawList(), ImVec2(r.CenterX(), r.CenterY()), tok::icon_md, Ink(alpha), g);
+   }
    // A square icon button, its name on hover. `on` fills it with `onCol`.
    inline bool Icon(const char* id, const UiLayout::Rect& r, const char* g, const char* tip, bool on = false, ImU32 onCol = 0)
    {
@@ -197,7 +202,7 @@ namespace LiveParts
       else
          dl->AddRectFilled(ImVec2(r.x, r.y), q, Surface::Ink(hover ? Surface::Tone::Hover : Surface::Tone::Rest), tok::radius_control);
       glyph::Draw(dl, ImVec2(r.CenterX(), r.CenterY()), tok::icon_md, Ink(on || hover ? 1.0f : tok::alpha_head), g);
-      if (hover)
+      if (hover && tip != nullptr)
          Tip::Show("%s", tip);
       ImGui::SetCursorScreenPos(back);
       return clicked;

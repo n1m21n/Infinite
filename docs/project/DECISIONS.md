@@ -4,6 +4,7 @@ The owner's standing decisions that still steer work. Newest first. Add one only
 to a later session; plan-level detail belongs in the plan doc, not here.
 
 ## Product and direction
+- 2027-01-02 Owner (relayed with their words): agents live code and Infinite is the interface, so no chat box on the Live screen. Last round: agents see what the person does, can hear each layer apart, and there is a change history to go back in.
 - 2027-01-02 Owner (relayed with their words): on the Live screen no dots and no left-over highlight; follow the design system; icons and DAW conventions (M, S, R) in place of text buttons; knobs, not long rows; any sound (a mic too) can be a layer and be recorded; the person edits layers while the agent works on others. When the work streams are done and checks pass, merge and push without asking. The hosted web server stays out (parked).
 - 2027-01-02 Owner (in another chat, relayed with their words): on the Live screen the picture stays one screen, with the names of its layers shown cleanly on it, and a record button saves the part they like (sound, picture or both) to the Desktop.
 - 2027-01-02 Owner (in another chat, relayed with their words): the Live screen is layer by layer (each layer's notes and waveform apart, named on the left), and the score is not displayed; it is for the agent to work towards.

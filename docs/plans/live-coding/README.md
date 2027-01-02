@@ -85,6 +85,27 @@ error beside **Apply code** and the sound keeps playing.
 **Settings**: layer size, bars of history, what a take records, notes, sound waves, names on the picture, change
 card, code in the card, the agent's view, video frame rate, and hidden layers. Kept between launches.
 
+## Change list, and hearing one layer
+
+One list holds the agent's edits and what the person did on the screen (values and code changed, input chosen, mute,
+solo, hide, lock, pause, take over).
+
+- **Agents** read it with `live.status`; pass `since` (the `seq` from last time) to get only what is new. `muted`,
+  `soloed` and `held` say how things stand now.
+- **The person** opens **History** on the bottom bar: who (hand: you, spark: agent), which layer, what. Pressing a row
+  puts the patch back as it was just after it; **Before all of these** goes further. Mutes and solos are not listed,
+  they change nothing in the patch.
+- **`live.back {"to": id}`** does the same for an agent, which may not take back the person's changes.
+- Values and code go back without restarting anything. Going back past an added or removed node uses undo, which
+  also takes back anything else done to the patch since.
+- **`live.hear {"layer": "bass"}`** gives one layer's own sound, before mute, solo and the effects after it. The sound
+  that plays is not touched. About 10 s are kept per layer, from the first `live` command.
+
+Only changes made on the Live screen or through `live.edit` are listed: edits on the canvas after leaving the screen
+are not. The list keeps the last 64 and is not saved with the patch.
+
+![History](shots/13-history.jpg)
+
 ## Not in this round
 
 Sample-accurate edits, a network stream, plugins in the offline measures, several people editing at once.
@@ -178,3 +199,14 @@ Person and agent together
 
 Run on Linux in a container with software graphics and a silent audio device. The microphone layer was seen with an
 empty input only: no real signal has gone through it. Not tried: macOS, Windows, real speakers or a real microphone.
+
+## Checklist: third round (owner, 2027-01-02)
+
+- [x] An agent sees what the person holds, mutes, solos and changes, and what is new since it last looked
+- [x] An agent can hear one layer alone, muted or not, while the set plays unchanged
+- [x] History on the screen, and going back to a chosen change (values, code, an added node)
+- [x] An agent reads the same history, goes back in it, and is refused across the person's changes
+- [x] Polish: popup rows start at one edge, no tooltip over an open popup, whole numbers on large knobs, layer names in history
+
+Run on Linux with a silent audio device. Not tried: macOS, Windows, real speakers or a microphone; going back past a
+removed node; an Audio In's input in the history (no second real device).

@@ -1104,7 +1104,11 @@ Answers: slot
 
 ### live.back
 
-Take back the last live edit
+Take back the last live edit, or everything after a change in live.status's list
+
+| argument | type | |
+|---|---|---|
+| `to` | int | a change id: the patch as it was just after it; 0: before the first |
 
 Answers: took_back
 
@@ -1139,6 +1143,7 @@ Listen to what is playing now: the real output of the last seconds, measured, wi
 | `seconds` | number 0.2 to 10 | default 4 |
 | `picture` | bool | default true |
 | `wav` | bool | default false; also write it to a WAV file |
+| `layer` | text | one layer's own sound, by its name; what the person hears does not change |
 
 Answers: peak_db, rms_db, lufs, silent, clipped_samples, broken_samples, ends_at_beat, png, wav
 
@@ -1191,9 +1196,13 @@ Answers: png, history_png, history_beats, beat
 
 ### live.status
 
-The beat now, edits waiting and what became of the last ones, dropouts
+The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos and changed, dropouts
 
-Answers: playing, bpm, beat, waiting, done, paused, taken_over, audio_dropouts
+| argument | type | |
+|---|---|---|
+| `since` | int | default 0; only changes newer than this id: pass back the seq from last time |
+
+Answers: playing, bpm, beat, waiting, done, paused, taken_over, held, muted, soloed, changes, seq, audio_dropouts
 
 ```json
 {}

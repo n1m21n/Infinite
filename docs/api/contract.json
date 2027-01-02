@@ -1393,7 +1393,12 @@
 },
 "list_node_types": {},
 "list_nodes": {},
-"live.back": {},
+"live.back": {
+"to": {
+"required": false,
+"type": "int"
+}
+},
 "live.edit": {
 "allow_silence": {
 "required": false,
@@ -1422,6 +1427,10 @@
 }
 },
 "live.hear": {
+"layer": {
+"required": false,
+"type": "text"
+},
 "picture": {
 "required": false,
 "type": "bool"
@@ -1457,7 +1466,12 @@
 "type": "int"
 }
 },
-"live.status": {},
+"live.status": {
+"since": {
+"required": false,
+"type": "int"
+}
+},
 "load_patch": {
 "path": {
 "required": true,
