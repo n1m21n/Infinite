@@ -77,6 +77,12 @@ class OneMeaning(unittest.TestCase):
                             places.setdefault("apart", []).append((i, A[i], B[i], x))
                     self.assertLess(len(places.get("apart", [])), 4, places.get("apart", [])[:5])
 
+    def test_a_filter_gets_its_input(self):
+        """The sound optimizer once threw allpass's input away. A new echo's first sample is -gain times the input."""
+        with Session() as app:
+            got = first(app.call("field.probe", kind="synth", code="out = allpass(0.5 + 0.0 * n, 4, 0.5)", at=[0.5 / 48000])["values"])[0]
+            self.assertAlmostEqual(got, -0.25, delta=1e-4)
+
     def test_a_line_worked_out_once_a_frame_is_the_same_line(self):
         """A pixel kernel's line that does not depend on the pixel runs on the processor. It once gave 0 there for most functions."""
         app = Session()
