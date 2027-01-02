@@ -910,6 +910,710 @@ namespace Field
             }
          }
       };
+      // Phase 2: Straight-line basic-block optimizer + global backward DCE for
+      // ElementCompiledCode (constant folding, lane-aware algebraic identities,
+      // copy propagation, basic-block CSE/GVN, backward liveness DCE with
+      // jump-target remapping). Preserves exact double semantics.
+      bool InstWritesDst(ElemOpcode op)
+      {
+         switch (op)
+         {
+            case ElemOpcode::OpStoreP:
+            case ElemOpcode::OpStorePComp:
+            case ElemOpcode::OpStoreN:
+            case ElemOpcode::OpStoreNComp:
+            case ElemOpcode::OpStoreUv:
+            case ElemOpcode::OpStoreUvComp:
+            case ElemOpcode::OpStoreCd:
+            case ElemOpcode::OpStoreCdComp:
+            case ElemOpcode::OpStoreAttrib:
+            case ElemOpcode::OpStoreAttribComp:
+            case ElemOpcode::OpStoreState:
+            case ElemOpcode::OpStoreStateComp:
+            case ElemOpcode::OpStoreFrameVar:
+            case ElemOpcode::OpJumpIfFalse:
+            case ElemOpcode::OpJump:
+            case ElemOpcode::OpReturn:
+               return false;
+            default:
+               return true;
+         }
+      }
+
+      bool InstHasSideEffect(ElemOpcode op)
+      {
+         return !InstWritesDst(op);
+      }
+
+      bool IsPureForCse(const ElemInstruction& inst)
+      {
+         switch (inst.op)
+         {
+            case ElemOpcode::OpLoadConst:
+            case ElemOpcode::OpLoadP:
+            case ElemOpcode::OpLoadN:
+            case ElemOpcode::OpLoadUv:
+            case ElemOpcode::OpLoadCd:
+            case ElemOpcode::OpLoadIndex:
+            case ElemOpcode::OpLoadCount:
+            case ElemOpcode::OpLoadVar:
+            case ElemOpcode::OpLoadAttrib:
+            case ElemOpcode::OpLoadState:
+            case ElemOpcode::OpLoadFrameVar:
+            case ElemOpcode::OpLoadNeighbour:
+            case ElemOpcode::OpAdd:
+            case ElemOpcode::OpSub:
+            case ElemOpcode::OpMul:
+            case ElemOpcode::OpDiv:
+            case ElemOpcode::OpMod:
+            case ElemOpcode::OpPow:
+            case ElemOpcode::OpLess:
+            case ElemOpcode::OpLessEqual:
+            case ElemOpcode::OpGreater:
+            case ElemOpcode::OpGreaterEqual:
+            case ElemOpcode::OpEqual:
+            case ElemOpcode::OpNotEqual:
+            case ElemOpcode::OpLogicalAnd:
+            case ElemOpcode::OpLogicalOr:
+            case ElemOpcode::OpNeg:
+            case ElemOpcode::OpNot:
+            case ElemOpcode::OpSwizzle:
+            case ElemOpcode::OpVecCtor:
+            case ElemOpcode::OpCallBuiltin:
+               return true;
+            default:
+               return false;
+         }
+      }
+
+      bool IsCommutativeBinary(ElemOpcode op)
+      {
+         return op == ElemOpcode::OpAdd || op == ElemOpcode::OpMul ||
+                op == ElemOpcode::OpEqual || op == ElemOpcode::OpNotEqual ||
+                op == ElemOpcode::OpLogicalAnd || op == ElemOpcode::OpLogicalOr;
+      }
+
+      bool AllLanesEqual(const ConstantVector& cv, double val)
+      {
+         for (int l = 0; l < cv.lanes; ++l)
+            if (cv.v[l] != val) return false;
+         return cv.lanes > 0;
+      }
+
+      void OptimizeElementCode(ElementCompiledCode& block)
+      {
+         if (block.code.size() <= 1) return;
+
+         const int numRegs = std::max(1, block.numRegisters);
+
+         // Identify basic-block leaders (targets of jumps + instruction after jumps)
+         std::vector<uint8_t> isLeader(block.code.size(), 0);
+         isLeader[0] = 1;
+         for (size_t i = 0; i < block.code.size(); ++i)
+         {
+            const auto& inst = block.code[i];
+            if (inst.op == ElemOpcode::OpJump || inst.op == ElemOpcode::OpJumpIfFalse)
+            {
+               if (inst.jumpTarget >= 0 && (size_t)inst.jumpTarget < block.code.size())
+                  isLeader[(size_t)inst.jumpTarget] = 1;
+               if (i + 1 < block.code.size())
+                  isLeader[i + 1] = 1;
+            }
+         }
+
+         auto addConst = [&](const ConstantVector& cv) -> int
+         {
+            for (size_t i = 0; i < block.constants.size(); ++i)
+            {
+               const auto& c = block.constants[i];
+               if (c.lanes != cv.lanes) continue;
+               bool eq = true;
+               for (int l = 0; l < cv.lanes; ++l)
+                  if (c.v[l] != cv.v[l] || std::signbit(c.v[l]) != std::signbit(cv.v[l])) { eq = false; break; }
+               if (eq) return (int)i;
+            }
+            block.constants.push_back(cv);
+            return (int)block.constants.size() - 1;
+         };
+
+         struct CseEntry
+         {
+            int dstReg = -1;
+            uint32_t memVersion = 0;
+            std::vector<int> depRegs;
+         };
+
+         // Pass 1: Per-basic-block copy propagation, constant folding, algebraic identities, CSE
+         std::vector<int> copyOf(numRegs, -1);
+         std::vector<int> regLanes(numRegs, 0);
+         std::vector<uint8_t> hasConst(numRegs, 0);
+         std::vector<ConstantVector> constVal(numRegs);
+         std::unordered_map<std::string, CseEntry> cseTable;
+         uint32_t verP = 0, verN = 0, verUv = 0, verCd = 0, verMem = 0;
+
+         auto resetBlockState = [&]()
+         {
+            std::fill(copyOf.begin(), copyOf.end(), -1);
+            std::fill(regLanes.begin(), regLanes.end(), 0);
+            std::fill(hasConst.begin(), hasConst.end(), 0);
+            cseTable.clear();
+         };
+
+         auto invalidateReg = [&](int r)
+         {
+            if (r < 0 || r >= numRegs) return;
+            copyOf[r] = -1;
+            hasConst[r] = 0;
+            for (int i = 0; i < numRegs; ++i)
+               if (copyOf[i] == r) copyOf[i] = -1;
+            for (auto it = cseTable.begin(); it != cseTable.end(); )
+            {
+               bool clobbered = (it->second.dstReg == r);
+               if (!clobbered)
+               {
+                  for (int d : it->second.depRegs)
+                     if (d == r) { clobbered = true; break; }
+               }
+               if (clobbered) it = cseTable.erase(it);
+               else ++it;
+            }
+         };
+
+         auto resolveCopy = [&](int r) -> int
+         {
+            int cur = r;
+            int guard = 0;
+            while (cur >= 0 && cur < numRegs && copyOf[cur] >= 0 && guard++ < 16)
+               cur = copyOf[cur];
+            return cur;
+         };
+
+         auto makeCseKey = [&](const ElemInstruction& inst, uint32_t& outMemVer, std::vector<int>& outDeps) -> std::string
+         {
+            outMemVer = 0;
+            outDeps.clear();
+            std::string key;
+            key.reserve(64);
+            auto pushInt = [&](int v) {
+               key.append(reinterpret_cast<const char*>(&v), sizeof(v));
+            };
+            pushInt((int)inst.op);
+            pushInt((int)inst.builtin);
+            pushInt(inst.lanes);
+
+            switch (inst.op)
+            {
+               case ElemOpcode::OpLoadConst:
+                  pushInt(inst.src1);
+                  break;
+               case ElemOpcode::OpLoadP: outMemVer = verP; break;
+               case ElemOpcode::OpLoadN: outMemVer = verN; break;
+               case ElemOpcode::OpLoadUv: outMemVer = verUv; break;
+               case ElemOpcode::OpLoadCd: outMemVer = verCd; break;
+               case ElemOpcode::OpLoadIndex:
+               case ElemOpcode::OpLoadCount:
+                  break;
+               case ElemOpcode::OpLoadVar:
+               case ElemOpcode::OpLoadAttrib:
+               case ElemOpcode::OpLoadState:
+               case ElemOpcode::OpLoadFrameVar:
+                  outMemVer = verMem;
+                  key.append(inst.stringData);
+                  break;
+               case ElemOpcode::OpLoadNeighbour:
+                  pushInt(inst.src1);
+                  outDeps.push_back(inst.src1);
+                  key.append(inst.stringData);
+                  break;
+               case ElemOpcode::OpNeg:
+               case ElemOpcode::OpNot:
+                  pushInt(inst.src1);
+                  outDeps.push_back(inst.src1);
+                  break;
+               case ElemOpcode::OpSwizzle:
+                  pushInt(inst.src1);
+                  outDeps.push_back(inst.src1);
+                  for (int l = 0; l < inst.lanes; ++l) pushInt(inst.swizzleIndices[l]);
+                  break;
+               case ElemOpcode::OpAdd:
+               case ElemOpcode::OpSub:
+               case ElemOpcode::OpMul:
+               case ElemOpcode::OpDiv:
+               case ElemOpcode::OpMod:
+               case ElemOpcode::OpPow:
+               case ElemOpcode::OpLess:
+               case ElemOpcode::OpLessEqual:
+               case ElemOpcode::OpGreater:
+               case ElemOpcode::OpGreaterEqual:
+               case ElemOpcode::OpEqual:
+               case ElemOpcode::OpNotEqual:
+               case ElemOpcode::OpLogicalAnd:
+               case ElemOpcode::OpLogicalOr:
+               {
+                  int s1 = inst.src1, s2 = inst.src2;
+                  int l1 = inst.src1Lanes, l2 = inst.src2Lanes;
+                  if (IsCommutativeBinary(inst.op) && s1 > s2)
+                  {
+                     std::swap(s1, s2);
+                     std::swap(l1, l2);
+                  }
+                  pushInt(s1); pushInt(s2); pushInt(l1); pushInt(l2);
+                  outDeps.push_back(s1);
+                  outDeps.push_back(s2);
+                  break;
+               }
+               case ElemOpcode::OpVecCtor:
+               case ElemOpcode::OpCallBuiltin:
+               {
+                  if (inst.op == ElemOpcode::OpCallBuiltin && inst.builtin == ElemBuiltin::None)
+                     key.append(inst.stringData);
+                  pushInt((int)inst.argRegs.size());
+                  for (size_t a = 0; a < inst.argRegs.size(); ++a)
+                  {
+                     pushInt(inst.argRegs[a]);
+                     pushInt(a < inst.argLanes.size() ? inst.argLanes[a] : 1);
+                     outDeps.push_back(inst.argRegs[a]);
+                  }
+                  break;
+               }
+               default:
+                  return {};
+            }
+            pushInt((int)outMemVer);
+            return key;
+         };
+
+         for (size_t pc = 0; pc < block.code.size(); ++pc)
+         {
+            if (isLeader[pc])
+               resetBlockState();
+
+            ElemInstruction& inst = block.code[pc];
+            if (inst.op == ElemOpcode::OpReturn || inst.op == ElemOpcode::OpJump)
+            {
+               resetBlockState();
+               continue;
+            }
+
+            // 1. Rewrite source operands through copyOf
+            switch (inst.op)
+            {
+               case ElemOpcode::OpLoadConst:
+               case ElemOpcode::OpLoadP:
+               case ElemOpcode::OpLoadN:
+               case ElemOpcode::OpLoadUv:
+               case ElemOpcode::OpLoadCd:
+               case ElemOpcode::OpLoadIndex:
+               case ElemOpcode::OpLoadCount:
+               case ElemOpcode::OpLoadVar:
+               case ElemOpcode::OpLoadAttrib:
+               case ElemOpcode::OpLoadState:
+               case ElemOpcode::OpLoadFrameVar:
+               case ElemOpcode::OpReduceElementAttrib:
+                  break;
+               case ElemOpcode::OpAdd:
+               case ElemOpcode::OpSub:
+               case ElemOpcode::OpMul:
+               case ElemOpcode::OpDiv:
+               case ElemOpcode::OpMod:
+               case ElemOpcode::OpPow:
+               case ElemOpcode::OpLess:
+               case ElemOpcode::OpLessEqual:
+               case ElemOpcode::OpGreater:
+               case ElemOpcode::OpGreaterEqual:
+               case ElemOpcode::OpEqual:
+               case ElemOpcode::OpNotEqual:
+               case ElemOpcode::OpLogicalAnd:
+               case ElemOpcode::OpLogicalOr:
+                  inst.src1 = resolveCopy(inst.src1);
+                  inst.src2 = resolveCopy(inst.src2);
+                  break;
+               case ElemOpcode::OpNeg:
+               case ElemOpcode::OpNot:
+               case ElemOpcode::OpSwizzle:
+               case ElemOpcode::OpLoadNeighbour:
+               case ElemOpcode::OpStoreP:
+               case ElemOpcode::OpStorePComp:
+               case ElemOpcode::OpStoreN:
+               case ElemOpcode::OpStoreNComp:
+               case ElemOpcode::OpStoreUv:
+               case ElemOpcode::OpStoreUvComp:
+               case ElemOpcode::OpStoreCd:
+               case ElemOpcode::OpStoreCdComp:
+               case ElemOpcode::OpStoreAttrib:
+               case ElemOpcode::OpStoreAttribComp:
+               case ElemOpcode::OpStoreState:
+               case ElemOpcode::OpStoreStateComp:
+               case ElemOpcode::OpStoreFrameVar:
+               case ElemOpcode::OpJumpIfFalse:
+                  inst.src1 = resolveCopy(inst.src1);
+                  break;
+               case ElemOpcode::OpVecCtor:
+               case ElemOpcode::OpCallBuiltin:
+                  for (int& r : inst.argRegs) r = resolveCopy(r);
+                  break;
+               default:
+                  break;
+            }
+
+            if (inst.op == ElemOpcode::OpJumpIfFalse)
+            {
+               resetBlockState();
+               continue;
+            }
+
+            // Track memory writes to invalidate memory-dependent CSE entries
+            if (inst.op == ElemOpcode::OpStoreP || inst.op == ElemOpcode::OpStorePComp) { verP++; continue; }
+            if (inst.op == ElemOpcode::OpStoreN || inst.op == ElemOpcode::OpStoreNComp) { verN++; continue; }
+            if (inst.op == ElemOpcode::OpStoreUv || inst.op == ElemOpcode::OpStoreUvComp) { verUv++; continue; }
+            if (inst.op == ElemOpcode::OpStoreCd || inst.op == ElemOpcode::OpStoreCdComp) { verCd++; continue; }
+            if (inst.op == ElemOpcode::OpStoreAttrib || inst.op == ElemOpcode::OpStoreAttribComp ||
+                inst.op == ElemOpcode::OpStoreState || inst.op == ElemOpcode::OpStoreStateComp ||
+                inst.op == ElemOpcode::OpStoreFrameVar)
+            {
+               verMem++;
+               continue;
+            }
+
+            if (!InstWritesDst(inst.op))
+               continue;
+
+            const int dst = inst.dst;
+
+            // 2. Constant folding & lane-aware algebraic identities
+            bool foldedToConst = false;
+            ConstantVector foldedCv;
+            bool foldedToMove = false;
+            int moveSrc = -1;
+
+            if (inst.op == ElemOpcode::OpLoadConst)
+            {
+               foldedCv = block.constants[inst.src1];
+               foldedToConst = true;
+            }
+            else if (inst.op == ElemOpcode::OpSwizzle && hasConst[inst.src1])
+            {
+               const ConstantVector& sc = constVal[inst.src1];
+               foldedCv.lanes = inst.lanes;
+               for (int l = 0; l < inst.lanes; ++l)
+                  foldedCv.v[l] = sc.v[inst.swizzleIndices[l]];
+               foldedToConst = true;
+            }
+            else if (inst.op == ElemOpcode::OpNeg && hasConst[inst.src1])
+            {
+               const ConstantVector& sc = constVal[inst.src1];
+               foldedCv.lanes = inst.lanes;
+               for (int l = 0; l < inst.lanes; ++l)
+                  foldedCv.v[l] = -sc.v[l];
+               foldedToConst = true;
+            }
+            else if (inst.op == ElemOpcode::OpNot && hasConst[inst.src1])
+            {
+               foldedCv.lanes = 1;
+               foldedCv.v[0] = (constVal[inst.src1].v[0] == 0.0) ? 1.0 : 0.0;
+               foldedToConst = true;
+            }
+            else if (inst.op == ElemOpcode::OpVecCtor)
+            {
+               bool allC = !inst.argRegs.empty();
+               for (int r : inst.argRegs)
+                  if (r < 0 || r >= numRegs || !hasConst[r]) { allC = false; break; }
+               if (allC)
+               {
+                  foldedCv.lanes = inst.lanes;
+                  if (inst.argRegs.size() == 1 && inst.argLanes[0] == 1)
+                  {
+                     double s = constVal[inst.argRegs[0]].v[0];
+                     for (int l = 0; l < inst.lanes; ++l) foldedCv.v[l] = s;
+                  }
+                  else
+                  {
+                     int outIdx = 0;
+                     for (size_t a = 0; a < inst.argRegs.size(); ++a)
+                     {
+                        const auto& arg = constVal[inst.argRegs[a]];
+                        for (int l = 0; l < inst.argLanes[a] && outIdx < inst.lanes; ++l)
+                           foldedCv.v[outIdx++] = arg.v[l];
+                     }
+                  }
+                  foldedToConst = true;
+               }
+            }
+            else if (inst.op == ElemOpcode::OpAdd || inst.op == ElemOpcode::OpSub ||
+                     inst.op == ElemOpcode::OpMul || inst.op == ElemOpcode::OpDiv ||
+                     inst.op == ElemOpcode::OpMod || inst.op == ElemOpcode::OpPow)
+            {
+               const bool c1 = (inst.src1 >= 0 && inst.src1 < numRegs && hasConst[inst.src1]);
+               const bool c2 = (inst.src2 >= 0 && inst.src2 < numRegs && hasConst[inst.src2]);
+               if (c1 && c2)
+               {
+                  const auto& r1 = constVal[inst.src1];
+                  const auto& r2 = constVal[inst.src2];
+                  foldedCv.lanes = inst.lanes;
+                  for (int l = 0; l < inst.lanes; ++l)
+                  {
+                     double v1 = (inst.src1Lanes == 1) ? r1.v[0] : r1.v[l];
+                     double v2 = (inst.src2Lanes == 1) ? r2.v[0] : r2.v[l];
+                     if (inst.op == ElemOpcode::OpAdd) foldedCv.v[l] = v1 + v2;
+                     else if (inst.op == ElemOpcode::OpSub) foldedCv.v[l] = v1 - v2;
+                     else if (inst.op == ElemOpcode::OpMul) foldedCv.v[l] = v1 * v2;
+                     else if (inst.op == ElemOpcode::OpDiv) foldedCv.v[l] = (v2 != 0.0) ? (v1 / v2) : 0.0;
+                     else if (inst.op == ElemOpcode::OpMod) foldedCv.v[l] = (v2 != 0.0) ? std::fmod(v1, v2) : 0.0;
+                     else if (inst.op == ElemOpcode::OpPow) foldedCv.v[l] = Rule::Pow(v1, v2);
+                  }
+                  foldedToConst = true;
+               }
+               else if (c2 && inst.src1Lanes == inst.lanes &&
+                        ((inst.op == ElemOpcode::OpAdd && AllLanesEqual(constVal[inst.src2], 0.0)) ||
+                         (inst.op == ElemOpcode::OpSub && AllLanesEqual(constVal[inst.src2], 0.0)) ||
+                         (inst.op == ElemOpcode::OpMul && AllLanesEqual(constVal[inst.src2], 1.0)) ||
+                         (inst.op == ElemOpcode::OpDiv && AllLanesEqual(constVal[inst.src2], 1.0))))
+               {
+                  foldedToMove = true;
+                  moveSrc = inst.src1;
+               }
+               else if (c1 && inst.src2Lanes == inst.lanes &&
+                        ((inst.op == ElemOpcode::OpAdd && AllLanesEqual(constVal[inst.src1], 0.0)) ||
+                         (inst.op == ElemOpcode::OpMul && AllLanesEqual(constVal[inst.src1], 1.0))))
+               {
+                  foldedToMove = true;
+                  moveSrc = inst.src2;
+               }
+            }
+
+            if (foldedToConst && inst.op != ElemOpcode::OpLoadConst)
+            {
+               int cIdx = addConst(foldedCv);
+               inst = ElemInstruction{};
+               inst.op = ElemOpcode::OpLoadConst;
+               inst.dst = dst;
+               inst.src1 = cIdx;
+               inst.lanes = foldedCv.lanes;
+            }
+            else if (foldedToMove && moveSrc >= 0)
+            {
+               int lanes = inst.lanes;
+               inst = ElemInstruction{};
+               inst.op = ElemOpcode::OpSwizzle;
+               inst.dst = dst;
+               inst.src1 = moveSrc;
+               inst.lanes = lanes;
+               inst.src1Lanes = lanes;
+            }
+
+            bool isIdentityMove = false;
+            if (inst.op == ElemOpcode::OpSwizzle && inst.src1 >= 0 && inst.src1 < numRegs &&
+                regLanes[inst.src1] == inst.lanes)
+            {
+               isIdentityMove = true;
+               for (int l = 0; l < inst.lanes; ++l)
+                  if (inst.swizzleIndices[l] != (uint8_t)l) { isIdentityMove = false; break; }
+            }
+
+            // 3. CSE lookup (only for non-identity-move pure ops)
+            if (!isIdentityMove && IsPureForCse(inst))
+            {
+               uint32_t mver = 0;
+               std::vector<int> deps;
+               std::string key = makeCseKey(inst, mver, deps);
+               if (!key.empty())
+               {
+                  auto it = cseTable.find(key);
+                  if (it != cseTable.end() && it->second.dstReg != dst &&
+                      regLanes[it->second.dstReg] == inst.lanes)
+                  {
+                     int prevReg = it->second.dstReg;
+                     int lanes = inst.lanes;
+                     inst = ElemInstruction{};
+                     inst.op = ElemOpcode::OpSwizzle;
+                     inst.dst = dst;
+                     inst.src1 = prevReg;
+                     inst.lanes = lanes;
+                     inst.src1Lanes = lanes;
+                     isIdentityMove = true;
+                  }
+                  else
+                  {
+                     invalidateReg(dst);
+                     regLanes[dst] = inst.lanes;
+                     if (foldedToConst)
+                     {
+                        hasConst[dst] = 1;
+                        constVal[dst] = foldedCv;
+                     }
+                     CseEntry entry;
+                     entry.dstReg = dst;
+                     entry.memVersion = mver;
+                     entry.depRegs = std::move(deps);
+                     cseTable[key] = std::move(entry);
+                     continue;
+                  }
+               }
+            }
+
+            int srcForMove = isIdentityMove ? inst.src1 : -1;
+            invalidateReg(dst);
+            regLanes[dst] = inst.lanes;
+            if (foldedToConst)
+            {
+               hasConst[dst] = 1;
+               constVal[dst] = foldedCv;
+            }
+            if (isIdentityMove && srcForMove >= 0 && srcForMove != dst)
+            {
+               copyOf[dst] = srcForMove;
+               if (hasConst[srcForMove])
+               {
+                  hasConst[dst] = 1;
+                  constVal[dst] = constVal[srcForMove];
+               }
+            }
+         }
+
+         // Pass 2: Global backward liveness fixpoint & Dead Code Elimination
+         const size_t nInst = block.code.size();
+         std::vector<std::vector<uint8_t>> liveIn(nInst, std::vector<uint8_t>(numRegs, 0));
+         std::vector<uint8_t> instLive(nInst, 0);
+
+         auto markUses = [&](const ElemInstruction& inst, std::vector<uint8_t>& live)
+         {
+            auto add = [&](int r) { if (r >= 0 && r < numRegs) live[r] = 1; };
+            switch (inst.op)
+            {
+               case ElemOpcode::OpLoadConst:
+               case ElemOpcode::OpLoadP:
+               case ElemOpcode::OpLoadN:
+               case ElemOpcode::OpLoadUv:
+               case ElemOpcode::OpLoadCd:
+               case ElemOpcode::OpLoadIndex:
+               case ElemOpcode::OpLoadCount:
+               case ElemOpcode::OpLoadVar:
+               case ElemOpcode::OpLoadAttrib:
+               case ElemOpcode::OpLoadState:
+               case ElemOpcode::OpLoadFrameVar:
+               case ElemOpcode::OpReduceElementAttrib:
+               case ElemOpcode::OpJump:
+               case ElemOpcode::OpReturn:
+                  break;
+               case ElemOpcode::OpAdd:
+               case ElemOpcode::OpSub:
+               case ElemOpcode::OpMul:
+               case ElemOpcode::OpDiv:
+               case ElemOpcode::OpMod:
+               case ElemOpcode::OpPow:
+               case ElemOpcode::OpLess:
+               case ElemOpcode::OpLessEqual:
+               case ElemOpcode::OpGreater:
+               case ElemOpcode::OpGreaterEqual:
+               case ElemOpcode::OpEqual:
+               case ElemOpcode::OpNotEqual:
+               case ElemOpcode::OpLogicalAnd:
+               case ElemOpcode::OpLogicalOr:
+                  add(inst.src1);
+                  add(inst.src2);
+                  break;
+               case ElemOpcode::OpNeg:
+               case ElemOpcode::OpNot:
+               case ElemOpcode::OpSwizzle:
+               case ElemOpcode::OpLoadNeighbour:
+               case ElemOpcode::OpStoreP:
+               case ElemOpcode::OpStorePComp:
+               case ElemOpcode::OpStoreN:
+               case ElemOpcode::OpStoreNComp:
+               case ElemOpcode::OpStoreUv:
+               case ElemOpcode::OpStoreUvComp:
+               case ElemOpcode::OpStoreCd:
+               case ElemOpcode::OpStoreCdComp:
+               case ElemOpcode::OpStoreAttrib:
+               case ElemOpcode::OpStoreAttribComp:
+               case ElemOpcode::OpStoreState:
+               case ElemOpcode::OpStoreStateComp:
+               case ElemOpcode::OpStoreFrameVar:
+               case ElemOpcode::OpJumpIfFalse:
+                  add(inst.src1);
+                  break;
+               case ElemOpcode::OpVecCtor:
+               case ElemOpcode::OpCallBuiltin:
+                  for (int r : inst.argRegs) add(r);
+                  break;
+            }
+         };
+
+         bool changed = true;
+         std::vector<uint8_t> liveOut(numRegs, 0);
+         int iterGuard = 0;
+         while (changed && iterGuard++ < 32)
+         {
+            changed = false;
+            for (size_t i = nInst; i-- > 0; )
+            {
+               const auto& inst = block.code[i];
+               std::fill(liveOut.begin(), liveOut.end(), 0);
+               if (inst.op == ElemOpcode::OpReturn)
+               {
+                  // No successors
+               }
+               else if (inst.op == ElemOpcode::OpJump)
+               {
+                  if (inst.jumpTarget >= 0 && (size_t)inst.jumpTarget < nInst)
+                     liveOut = liveIn[(size_t)inst.jumpTarget];
+               }
+               else if (inst.op == ElemOpcode::OpJumpIfFalse)
+               {
+                  if (i + 1 < nInst)
+                     liveOut = liveIn[i + 1];
+                  if (inst.jumpTarget >= 0 && (size_t)inst.jumpTarget < nInst)
+                  {
+                     const auto& tLive = liveIn[(size_t)inst.jumpTarget];
+                     for (int r = 0; r < numRegs; ++r) liveOut[r] |= tLive[r];
+                  }
+               }
+               else if (i + 1 < nInst)
+               {
+                  liveOut = liveIn[i + 1];
+               }
+
+               bool isLive = InstHasSideEffect(inst.op) ||
+                             (inst.dst >= 0 && inst.dst < numRegs && liveOut[inst.dst]);
+               instLive[i] = isLive ? 1 : 0;
+
+               if (isLive)
+               {
+                  if (InstWritesDst(inst.op) && inst.dst >= 0 && inst.dst < numRegs)
+                     liveOut[inst.dst] = 0;
+                  markUses(inst, liveOut);
+               }
+
+               if (liveOut != liveIn[i])
+               {
+                  liveIn[i] = liveOut;
+                  changed = true;
+               }
+            }
+         }
+
+         // Compact dead instructions & remap jump targets
+         std::vector<int> oldToNew(nInst + 1, -1);
+         std::vector<ElemInstruction> compacted;
+         compacted.reserve(nInst);
+         for (size_t i = 0; i < nInst; ++i)
+         {
+            oldToNew[i] = (int)compacted.size();
+            if (instLive[i])
+               compacted.push_back(std::move(block.code[i]));
+         }
+         oldToNew[nInst] = (int)compacted.size();
+
+         for (auto& inst : compacted)
+         {
+            if (inst.op == ElemOpcode::OpJump || inst.op == ElemOpcode::OpJumpIfFalse)
+            {
+               if (inst.jumpTarget >= 0 && (size_t)inst.jumpTarget <= nInst)
+                  inst.jumpTarget = oldToNew[(size_t)inst.jumpTarget];
+            }
+         }
+         block.code = std::move(compacted);
+      }
    }
 
    bool EmitElementBytecode(const ElementIRProgram& ir, ElementProgram& outProgram, FieldError& outError)
@@ -1016,6 +1720,10 @@ namespace Field
          ret.op = ElemOpcode::OpReturn;
          outProgram.postLoop.code.push_back(ret);
       }
+
+      OptimizeElementCode(outProgram.prologue);
+      OptimizeElementCode(outProgram.loop);
+      OptimizeElementCode(outProgram.postLoop);
 
       return true;
    }
