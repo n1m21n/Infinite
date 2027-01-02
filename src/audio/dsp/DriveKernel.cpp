@@ -57,19 +57,38 @@ void DriveKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
          mLastShape = DriveDsp::ShapeParams(driveDb, bias, color);
       }
       const DriveDsp::ShapeParams& shape = mLastShape;
-      for (int ch = 0; ch < numChannels; ch++)
+      const int factor = mOversampler.Factor();
+      int ch = 0;
+      for (; ch + 1 < numChannels; ch += 2)
+      {
+         const int pair = ch >> 1;
+         float os0[MinPhaseOversampler::kMaxFactor], os1[MinPhaseOversampler::kMaxFactor];
+         mOversampler.UpStereo(pair, in.channels[ch][i], in.channels[ch + 1][i], os0, os1);
+         for (int k = 0; k < factor; k++)
+         {
+            os0[k] = mAdaa[ch].Process(os0[k], shape);
+            os1[k] = mAdaa[ch + 1].Process(os1[k], shape);
+         }
+         float x0 = 0.0f, x1 = 0.0f;
+         mOversampler.DownStereo(pair, os0, os1, x0, x1);
+         x0 = mToneFilters[ch].Process(mDcBlockers[ch].Process(x0), tone, (float)mSampleRate);
+         x1 = mToneFilters[ch + 1].Process(mDcBlockers[ch + 1].Process(x1), tone, (float)mSampleRate);
+         out.channels[ch][i] = x0 * outputGain;
+         out.channels[ch + 1][i] = x1 * outputGain;
+      }
+      for (; ch < numChannels; ch++)
       {
          float os[MinPhaseOversampler::kMaxFactor];
          mOversampler.Up(ch, in.channels[ch][i], os);
-         for (int k = 0; k < mOversampler.Factor(); k++)
+         for (int k = 0; k < factor; k++)
             os[k] = mAdaa[ch].Process(os[k], shape);
          float x = mOversampler.Down(ch, os);
          x = mDcBlockers[ch].Process(x);
          x = mToneFilters[ch].Process(x, tone, (float)mSampleRate);
          out.channels[ch][i] = x * outputGain;
       }
-      for (int ch = numChannels; ch < out.numChannels; ch++)
-         out.channels[ch][i] = 0.0f;
+      for (int c = numChannels; c < out.numChannels; c++)
+         out.channels[c][i] = 0.0f;
    }
 }
 
@@ -78,14 +97,25 @@ void DriveKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
 bool DriveKernel::ProcessDry(const AudioBuffer& in, AudioBuffer& dry)
 {
    const int numChannels = std::min(in.numChannels, std::min(dry.numChannels, kMaxChannels));
-   for (int ch = 0; ch < numChannels; ch++)
+   int ch = 0;
+   for (; ch + 1 < numChannels; ch += 2)
+   {
+      const int pair = ch >> 1;
+      for (int i = 0; i < dry.numFrames; i++)
+      {
+         float os0[MinPhaseOversampler::kMaxFactor], os1[MinPhaseOversampler::kMaxFactor];
+         mDryOversampler.UpStereo(pair, in.channels[ch][i], in.channels[ch + 1][i], os0, os1);
+         mDryOversampler.DownStereo(pair, os0, os1, dry.channels[ch][i], dry.channels[ch + 1][i]);
+      }
+   }
+   for (; ch < numChannels; ch++)
       for (int i = 0; i < dry.numFrames; i++)
       {
          float os[MinPhaseOversampler::kMaxFactor];
          mDryOversampler.Up(ch, in.channels[ch][i], os);
          dry.channels[ch][i] = mDryOversampler.Down(ch, os);
       }
-   for (int ch = numChannels; ch < dry.numChannels; ch++)
-      std::fill(dry.channels[ch], dry.channels[ch] + dry.numFrames, 0.0f);
+   for (int c = numChannels; c < dry.numChannels; c++)
+      std::fill(dry.channels[c], dry.channels[c] + dry.numFrames, 0.0f);
    return true;
 }
