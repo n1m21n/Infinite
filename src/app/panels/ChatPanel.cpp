@@ -1909,7 +1909,7 @@ namespace app
          sCheck.child = nullptr;
          const bool sound = sCheck.steps.front();
          sCheck.steps.erase(sCheck.steps.begin());
-         std::ifstream file(sCheck.dir / (sound ? "sound.json" : "picture.json"));
+         std::ifstream file(AppPaths::FsPath((sCheck.dir / (sound ? "sound.json" : "picture.json")).u8string()));
          const nlohmann::json status = file ? nlohmann::json::parse(file, nullptr, false) : nlohmann::json();
          file.close();
          if (!status.is_object())
