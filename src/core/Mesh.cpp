@@ -587,34 +587,159 @@ namespace MeshOps
    // reasons about connectivity has to weld those back together first or it
    // will treat one surface as several and tear it open along the seams.
    //
+   // Flat open-addressing hash table for quantised 3D weld keys (zero heap node
+   // allocations, power-of-2 linear probing, ~0u empty sentinel).
+   struct FlatWeldTable
+   {
+      struct Slot
+      {
+         long long x, y, z;
+         unsigned int val = ~0u;
+      };
+      std::vector<Slot> slots;
+      size_t mask = 0;
+
+      explicit FlatWeldTable(size_t expected)
+      {
+         size_t cap = 16;
+         while (cap < expected * 2)
+            cap <<= 1;
+         slots.resize(cap);
+         mask = cap - 1;
+      }
+
+      static inline size_t Hash(long long x, long long y, long long z)
+      {
+         uint64_t h = (uint64_t)x * 0x9e3779b97f4a7c15ull;
+         h ^= (uint64_t)y * 0xbf58476d1ce4e5b9ull;
+         h ^= (uint64_t)z * 0x94d049bb133111ebull;
+         h ^= h >> 30;
+         h *= 0xbf58476d1ce4e5b9ull;
+         h ^= h >> 27;
+         return (size_t)h;
+      }
+
+      // Returns existing value if present, otherwise inserts `newVal` and returns it.
+      inline unsigned int FindOrInsert(long long x, long long y, long long z, unsigned int newVal)
+      {
+         size_t idx = Hash(x, y, z) & mask;
+         for (;;)
+         {
+            Slot& s = slots[idx];
+            if (s.val == ~0u)
+            {
+               s.x = x; s.y = y; s.z = z; s.val = newVal;
+               return newVal;
+            }
+            if (s.x == x && s.y == y && s.z == z)
+               return s.val;
+            idx = (idx + 1) & mask;
+         }
+      }
+   };
+
+   // Flat open-addressing hash table for packed uint64_t edge keys (~0ull = empty).
+   template <typename V>
+   struct FlatU64Map
+   {
+      struct Slot
+      {
+         uint64_t key = ~0ull;
+         V val {};
+      };
+      std::vector<Slot> slots;
+      size_t mask = 0;
+      size_t count = 0;
+
+      explicit FlatU64Map(size_t expected)
+      {
+         size_t cap = 16;
+         while (cap < expected * 2)
+            cap <<= 1;
+         slots.resize(cap);
+         mask = cap - 1;
+      }
+
+      static inline size_t Hash(uint64_t k)
+      {
+         k ^= k >> 30;
+         k *= 0xbf58476d1ce4e5b9ull;
+         k ^= k >> 27;
+         k *= 0x94d049bb133111ebull;
+         return (size_t)(k ^ (k >> 31));
+      }
+
+      inline V& GetOrInsert(uint64_t key)
+      {
+         if ((count + 1) * 2 >= slots.size())
+            Rehash(slots.size() * 2);
+         size_t idx = Hash(key) & mask;
+         for (;;)
+         {
+            Slot& s = slots[idx];
+            if (s.key == ~0ull)
+            {
+               s.key = key;
+               count++;
+               return s.val;
+            }
+            if (s.key == key)
+               return s.val;
+            idx = (idx + 1) & mask;
+         }
+      }
+
+      inline V* Find(uint64_t key)
+      {
+         size_t idx = Hash(key) & mask;
+         for (;;)
+         {
+            Slot& s = slots[idx];
+            if (s.key == ~0ull)
+               return nullptr;
+            if (s.key == key)
+               return &s.val;
+            idx = (idx + 1) & mask;
+         }
+      }
+
+      void Rehash(size_t newCap)
+      {
+         std::vector<Slot> next(newCap);
+         const size_t newMask = newCap - 1;
+         for (const Slot& s : slots)
+         {
+            if (s.key == ~0ull)
+               continue;
+            size_t idx = Hash(s.key) & newMask;
+            while (next[idx].key != ~0ull)
+               idx = (idx + 1) & newMask;
+            next[idx] = s;
+         }
+         slots.swap(next);
+         mask = newMask;
+      }
+   };
+
    // Returns, for each vertex, the index of the first vertex sharing its
    // position. Positions are quantised before hashing so that values that
    // differ only in the last float bit still land together.
    std::vector<unsigned int> BuildWeldMap(const Mesh& in)
    {
-      std::unordered_map<std::array<long long, 3>, unsigned int, WeldKeyHash> unique;
-      unique.reserve(in.vertices.size());
-      std::vector<unsigned int> weld(in.vertices.size());
+      const size_t nv = in.vertices.size();
+      std::vector<unsigned int> weld(nv);
+      if (nv == 0)
+         return weld;
+      FlatWeldTable unique(nv);
       const double kQuantum = 1e5; // ~0.00001 units
 
-      for (size_t i = 0; i < in.vertices.size(); i++)
+      for (size_t i = 0; i < nv; i++)
       {
          const Vertex& v = in.vertices[i];
-         const std::array<long long, 3> key = {
-            (long long)std::llround((double)v.px * kQuantum),
-            (long long)std::llround((double)v.py * kQuantum),
-            (long long)std::llround((double)v.pz * kQuantum)
-         };
-         auto it = unique.find(key);
-         if (it == unique.end())
-         {
-            unique[key] = (unsigned int)i;
-            weld[i] = (unsigned int)i;
-         }
-         else
-         {
-            weld[i] = it->second;
-         }
+         const long long kx = (long long)std::llround((double)v.px * kQuantum);
+         const long long ky = (long long)std::llround((double)v.py * kQuantum);
+         const long long kz = (long long)std::llround((double)v.pz * kQuantum);
+         weld[i] = unique.FindOrInsert(kx, ky, kz, (unsigned int)i);
       }
       return weld;
    }
@@ -625,33 +750,27 @@ namespace MeshOps
    // doing nothing.
    std::vector<unsigned int> BuildWeldMap(const Mesh& in, float threshold)
    {
-      std::vector<unsigned int> weld(in.vertices.size());
-      for (size_t i = 0; i < weld.size(); i++)
-         weld[i] = (unsigned int)i;
+      const size_t nv = in.vertices.size();
+      std::vector<unsigned int> weld(nv);
       if (threshold <= 0.0f)
+      {
+         for (size_t i = 0; i < nv; i++)
+            weld[i] = (unsigned int)i;
+         return weld;
+      }
+      if (nv == 0)
          return weld;
 
-      std::map<std::array<long long, 3>, unsigned int> unique;
+      FlatWeldTable unique(nv);
       const double quantum = 1.0 / (double)threshold;
 
-      for (size_t i = 0; i < in.vertices.size(); i++)
+      for (size_t i = 0; i < nv; i++)
       {
          const Vertex& v = in.vertices[i];
-         const std::array<long long, 3> key = {
-            (long long)std::llround((double)v.px * quantum),
-            (long long)std::llround((double)v.py * quantum),
-            (long long)std::llround((double)v.pz * quantum)
-         };
-         auto it = unique.find(key);
-         if (it == unique.end())
-         {
-            unique[key] = (unsigned int)i;
-            weld[i] = (unsigned int)i;
-         }
-         else
-         {
-            weld[i] = it->second;
-         }
+         const long long kx = (long long)std::llround((double)v.px * quantum);
+         const long long ky = (long long)std::llround((double)v.py * quantum);
+         const long long kz = (long long)std::llround((double)v.pz * quantum);
+         weld[i] = unique.FindOrInsert(kx, ky, kz, (unsigned int)i);
       }
       return weld;
    }
@@ -738,8 +857,13 @@ namespace MeshOps
    };
    Adjacency BuildAdjacency(const Mesh& in, const std::vector<unsigned int>& weld)
    {
-      std::vector<uint64_t> edges;
-      edges.reserve(in.indices.size() * 2);
+      const size_t nv = in.vertices.size();
+      Adjacency adj;
+      if (in.indices.size() < 3 || nv == 0)
+         return adj;
+
+      // Pass 1: count incident directed edges per welded vertex (O(E), no global sort).
+      std::vector<unsigned int> deg(nv, 0);
       unsigned int top = 0;
       for (size_t t = 0; t + 2 < in.indices.size(); t += 3)
       {
@@ -749,23 +873,78 @@ namespace MeshOps
             const unsigned int x = v[e], y = v[(e + 1) % 3];
             if (x == y)
                continue;
-            edges.push_back(((uint64_t)x << 32) | y);
-            edges.push_back(((uint64_t)y << 32) | x);
+            deg[x]++;
+            deg[y]++;
             top = std::max(top, std::max(x, y) + 1);
          }
       }
-      std::sort(edges.begin(), edges.end());
-      edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
-      Adjacency adj;
-      adj.off.assign((size_t)top + 1, 0);
-      adj.nb.resize(edges.size());
-      for (size_t i = 0; i < edges.size(); i++)
+      if (top == 0)
+         return adj;
+
+      std::vector<unsigned int> off((size_t)top + 1, 0);
+      for (unsigned int v = 0; v < top; v++)
+         off[v + 1] = off[v] + deg[v];
+
+      // Pass 2: scatter neighbour indices directly into per-vertex buckets.
+      std::vector<unsigned int> raw(off[top]);
+      std::vector<unsigned int> cur(off.begin(), off.begin() + top);
+      for (size_t t = 0; t + 2 < in.indices.size(); t += 3)
       {
-         adj.off[(size_t)(edges[i] >> 32) + 1]++;
-         adj.nb[i] = (unsigned int)(edges[i] & 0xffffffffu);
+         const unsigned int v[3] = { weld[in.indices[t]], weld[in.indices[t + 1]], weld[in.indices[t + 2]] };
+         for (int e = 0; e < 3; e++)
+         {
+            const unsigned int x = v[e], y = v[(e + 1) % 3];
+            if (x == y)
+               continue;
+            raw[cur[x]++] = y;
+            raw[cur[y]++] = x;
+         }
       }
-      for (size_t v = 0; v < top; v++)
-         adj.off[v + 1] += adj.off[v];
+
+      // Pass 3: sort & deduplicate each tiny per-vertex slice in-place and compact
+      // into CSR (ascending order matches std::sort + std::unique bit-identically).
+      adj.off.resize((size_t)top + 1);
+      adj.nb.resize(raw.size());
+      size_t outPos = 0;
+      for (unsigned int v = 0; v < top; v++)
+      {
+         adj.off[v] = (unsigned int)outPos;
+         const unsigned int b0 = off[v], b1 = off[v + 1];
+         if (b0 == b1)
+            continue;
+         unsigned int* p = raw.data() + b0;
+         const unsigned int n = b1 - b0;
+         if (n <= 32)
+         {
+            for (unsigned int i = 1; i < n; i++)
+            {
+               const unsigned int key = p[i];
+               unsigned int j = i;
+               while (j > 0 && p[j - 1] > key)
+               {
+                  p[j] = p[j - 1];
+                  j--;
+               }
+               p[j] = key;
+            }
+         }
+         else
+         {
+            std::sort(p, p + n);
+         }
+         unsigned int prev = p[0];
+         adj.nb[outPos++] = prev;
+         for (unsigned int i = 1; i < n; i++)
+         {
+            if (p[i] != prev)
+            {
+               prev = p[i];
+               adj.nb[outPos++] = prev;
+            }
+         }
+      }
+      adj.off[top] = (unsigned int)outPos;
+      adj.nb.resize(outPos);
       return adj;
    }
 
@@ -1067,27 +1246,8 @@ namespace MeshOps
          const std::vector<unsigned int> weld = BuildWeldMap(current);
          const size_t nv = current.vertices.size();
 
-         // Neighbours of each welded vertex, ascending (every edge of every
-         // triangle, as BuildAdjacency gives them).
-         std::vector<std::vector<unsigned int>> neighbours(nv);
-         for (size_t t = 0; t + 2 < current.indices.size(); t += 3)
-         {
-            const unsigned int v[3] = { weld[current.indices[t]], weld[current.indices[t + 1]],
-                                        weld[current.indices[t + 2]] };
-            for (int e = 0; e < 3; e++)
-            {
-               const unsigned int a = v[e], b = v[(e + 1) % 3];
-               if (a == b)
-                  continue;
-               neighbours[a].push_back(b);
-               neighbours[b].push_back(a);
-            }
-         }
-         for (std::vector<unsigned int>& n : neighbours)
-         {
-            std::sort(n.begin(), n.end());
-            n.erase(std::unique(n.begin(), n.end()), n.end());
-         }
+         // Neighbours of each welded vertex, ascending (flat CSR, zero per-vertex allocs).
+         const Adjacency adjacency = BuildAdjacency(current, weld);
 
          // For each welded edge: how many triangles use it, the opposite
          // vertex of the first two, and its split point once made. Loop's
@@ -1103,8 +1263,7 @@ namespace MeshOps
          {
             return a < b ? (uint64_t)a << 32 | b : (uint64_t)b << 32 | a;
          };
-         std::unordered_map<uint64_t, EdgeInfo> edges;
-         edges.reserve(current.indices.size());
+         FlatU64Map<EdgeInfo> edges(current.indices.size() / 2 + 16);
 
          // A triangle with two corners on one welded vertex (a UV sphere's pole
          // fan) has no area and is not surface. Counting it would give its one
@@ -1124,7 +1283,7 @@ namespace MeshOps
                                         weld[current.indices[t + 2]] };
             for (int e = 0; e < 3; e++)
             {
-               EdgeInfo& info = edges[edgeKey(w[e], w[(e + 1) % 3])];
+               EdgeInfo& info = edges.GetOrInsert(edgeKey(w[e], w[(e + 1) % 3]));
                if (info.count < 2)
                   info.opposite[info.count] = w[(e + 2) % 3];
                info.count++;
@@ -1140,12 +1299,13 @@ namespace MeshOps
          // --- repositioned original vertices ---
          std::vector<std::array<float, 3>> movedVertex(nv);
          std::vector<unsigned char> moves(nv, 0);
-         for (unsigned int v = 0; v < (unsigned int)nv; v++)
+         const unsigned int adjVerts = adjacency.off.empty() ? 0u : (unsigned int)(adjacency.off.size() - 1);
+         for (unsigned int v = 0; v < adjVerts && v < (unsigned int)nv; v++)
          {
-            const std::vector<unsigned int>& around = neighbours[v];
-            if (around.empty())
+            const unsigned int b0 = adjacency.off[v], b1 = adjacency.off[v + 1];
+            if (b0 == b1)
                continue;
-            const int n = (int)around.size();
+            const int n = (int)(b1 - b0);
 
             float original[3];
             position(v, original);
@@ -1153,20 +1313,26 @@ namespace MeshOps
             // A vertex is on a boundary when any of its edges is used by only
             // one triangle. Those follow the 1/8, 3/4, 1/8 curve rule so the
             // border stays put instead of shrinking inward.
-            std::vector<unsigned int> boundaryNeighbours;
-            for (unsigned int nb : around)
+            unsigned int bn[2] = { 0, 0 };
+            int bnCount = 0;
+            for (unsigned int k = b0; k < b1; k++)
             {
-               auto it = edges.find(edgeKey(v, nb));
-               if (it != edges.end() && it->second.count == 1)
-                  boundaryNeighbours.push_back(nb);
+               const unsigned int nb = adjacency.nb[k];
+               const EdgeInfo* info = edges.Find(edgeKey(v, nb));
+               if (info != nullptr && info->count == 1)
+               {
+                  if (bnCount < 2)
+                     bn[bnCount] = nb;
+                  bnCount++;
+               }
             }
 
             std::array<float, 3> moved = { original[0], original[1], original[2] };
-            if (boundaryNeighbours.size() == 2)
+            if (bnCount == 2)
             {
                float a[3], b[3];
-               position(boundaryNeighbours[0], a);
-               position(boundaryNeighbours[1], b);
+               position(bn[0], a);
+               position(bn[1], b);
                for (int k = 0; k < 3; k++)
                   moved[k] = 0.75f * original[k] + 0.125f * (a[k] + b[k]);
             }
@@ -1177,10 +1343,10 @@ namespace MeshOps
                const float t = 0.375f + 0.25f * std::cos(2.0f * kPi / (float)n);
                const float beta = (0.625f - t * t) / (float)n;
                float sum[3] = { 0, 0, 0 };
-               for (unsigned int nb : around)
+               for (unsigned int k = b0; k < b1; k++)
                {
                   float p[3];
-                  position(nb, p);
+                  position(adjacency.nb[k], p);
                   sum[0] += p[0]; sum[1] += p[1]; sum[2] += p[2];
                }
                for (int k = 0; k < 3; k++)
@@ -1194,6 +1360,7 @@ namespace MeshOps
          }
 
          Mesh next;
+         next.vertices.reserve(nv + edges.count);
          next.vertices = current.vertices;
          // Repositioned original vertices only move - they keep whatever
          // colour they entered the pass with, so the array carries straight
@@ -1212,7 +1379,7 @@ namespace MeshOps
          // Cached on the welded pair so the two triangles either side of an edge
          // agree on one vertex, rather than each making its own and cracking.
          auto splitEdge = [&](unsigned int ia, unsigned int ib) -> unsigned int {
-            EdgeInfo& info = edges[edgeKey(weld[ia], weld[ib])];
+            EdgeInfo& info = edges.GetOrInsert(edgeKey(weld[ia], weld[ib]));
             if (info.point != ~0u)
                return info.point;
 
@@ -1312,10 +1479,11 @@ namespace MeshOps
       }
 
       const int passes = std::max(0, std::min(iterations, 20));
+      std::vector<float> nx(out.vertices.size()), ny(out.vertices.size()), nz(out.vertices.size());
       for (int pass = 0; pass < passes * 2; pass++)
       {
          const float step = (pass % 2 == 0) ? lambda : mu;
-         std::vector<float> nx = px, ny = py, nz = pz;
+         nx = px; ny = py; nz = pz;
 
          for (unsigned int v = 0; v + 1 < (unsigned int)adjacency.off.size(); v++)
          {
@@ -2479,28 +2647,24 @@ namespace MeshOps
       // Vertices that sit at the same position (the split corners of a hard-edged shape) must move
       // together, or the inner shell tears open along every hard edge. Each welded group offsets along
       // the average of its normals.
-      struct Key
-      {
-         long long x, y, z;
-         bool operator<(const Key& o) const { return std::tie(x, y, z) < std::tie(o.x, o.y, o.z); }
-      };
       std::vector<int> group(vertCount);
-      std::map<Key, int> groupOf;
+      FlatWeldTable groupOf(vertCount);
       std::vector<std::array<float, 3>> groupNormal;
+      groupNormal.reserve(vertCount);
       for (size_t i = 0; i < vertCount; i++)
       {
          const Vertex& v = in.vertices[i];
-         const Key k { std::llround((double)v.px * 1e4), std::llround((double)v.py * 1e4), std::llround((double)v.pz * 1e4) };
-         auto it = groupOf.find(k);
-         if (it == groupOf.end())
-         {
-            it = groupOf.emplace(k, (int)groupNormal.size()).first;
+         const long long kx = std::llround((double)v.px * 1e4);
+         const long long ky = std::llround((double)v.py * 1e4);
+         const long long kz = std::llround((double)v.pz * 1e4);
+         const unsigned int nextId = (unsigned int)groupNormal.size();
+         const unsigned int g = groupOf.FindOrInsert(kx, ky, kz, nextId);
+         if (g == nextId)
             groupNormal.push_back({ 0.0f, 0.0f, 0.0f });
-         }
-         group[i] = it->second;
-         groupNormal[(size_t)it->second][0] += v.nx;
-         groupNormal[(size_t)it->second][1] += v.ny;
-         groupNormal[(size_t)it->second][2] += v.nz;
+         group[i] = (int)g;
+         groupNormal[(size_t)g][0] += v.nx;
+         groupNormal[(size_t)g][1] += v.ny;
+         groupNormal[(size_t)g][2] += v.nz;
       }
       for (auto& n : groupNormal)
       {
@@ -2509,8 +2673,7 @@ namespace MeshOps
       }
 
       // outer shell
-      for (const Vertex& v : in.vertices)
-         out.vertices.push_back(v);
+      out.vertices.insert(out.vertices.end(), in.vertices.begin(), in.vertices.end());
       // inner shell, pushed back along the welded normal
       for (size_t i = 0; i < vertCount; i++)
       {
@@ -2523,6 +2686,7 @@ namespace MeshOps
          out.vertices.push_back(inner);
       }
 
+      out.indices.reserve(in.indices.size() * (keepOriginal ? 2 : 1));
       if (keepOriginal)
          out.indices = in.indices;
 
@@ -2538,20 +2702,28 @@ namespace MeshOps
       // outer shell is kept, since the wall has nothing to join otherwise.
       if (keepOriginal)
       {
-         std::map<std::pair<int, int>, int> uses;
+         auto packEdge = [](int p, int q) -> uint64_t {
+            const uint32_t lo = (uint32_t)(p < q ? p : q);
+            const uint32_t hi = (uint32_t)(p < q ? q : p);
+            return ((uint64_t)lo << 32) | hi;
+         };
+         FlatU64Map<int> uses(in.indices.size() / 2 + 16);
          for (size_t t = 0; t + 2 < in.indices.size(); t += 3)
             for (int e = 0; e < 3; e++)
             {
                const int p = group[in.indices[t + e]], q = group[in.indices[t + (e + 1) % 3]];
                if (p != q)
-                  uses[{ std::min(p, q), std::max(p, q) }]++;
+                  uses.GetOrInsert(packEdge(p, q))++;
             }
          for (size_t t = 0; t + 2 < in.indices.size(); t += 3)
             for (int e = 0; e < 3; e++)
             {
                const unsigned int a = in.indices[t + e], b = in.indices[t + (e + 1) % 3];
                const int p = group[a], q = group[b];
-               if (p == q || uses[{ std::min(p, q), std::max(p, q) }] != 1)
+               if (p == q)
+                  continue;
+               const int* c = uses.Find(packEdge(p, q));
+               if (c == nullptr || *c != 1)
                   continue;
                const unsigned int ai = a + (unsigned int)vertCount, bi = b + (unsigned int)vertCount;
                out.indices.insert(out.indices.end(), { a, ai, bi, a, bi, b });
