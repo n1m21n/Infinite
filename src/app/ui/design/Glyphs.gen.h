@@ -4,7 +4,7 @@
 namespace IconsInfinite
 {
    inline constexpr unsigned kFirst = 0xE900;
-   inline constexpr unsigned kLast = 0xE9A9;
+   inline constexpr unsigned kLast = 0xE9AB;
    inline constexpr const char* Arrange = "\xee\xa4\x80"; // U+E900 arrange
    inline constexpr const char* Browser = "\xee\xa4\x81"; // U+E901 browser
    inline constexpr const char* BrowserFill = "\xee\xa4\x82"; // U+E902 browser-fill
@@ -174,4 +174,6 @@ namespace IconsInfinite
    inline constexpr const char* Expand = "\xee\xa6\xa7"; // U+E9A7 expand
    inline constexpr const char* Flow = "\xee\xa6\xa8"; // U+E9A8 flow
    inline constexpr const char* PatternStamp = "\xee\xa6\xa9"; // U+E9A9 pattern-stamp
+   inline constexpr const char* GroupImage = "\xee\xa6\xaa"; // U+E9AA group-image
+   inline constexpr const char* GroupUtility = "\xee\xa6\xab"; // U+E9AB group-utility
 }

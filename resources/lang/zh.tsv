@@ -4891,3 +4891,6 @@ Physically modelled drums and handpan: tom, timpani, tabla, handpan or bayan wit
 Physically modelled percussive membrane and tuned steel shell: tom (exact Bessel drumhead modes), timpani (air-loaded kettle drum), tabla (syahi-loaded harmonic drum), handpan (1:2:3 hammered tonefield with Gu cavity shimmer) and bayan (pitch-bending bass drum). position moves the strike from center to rim using true radial mode shapes, tension bends the pitch up on hard strikes before relaxing, tone sets mallet or hand hardness, decay sets ring time, damp darkens upper modes faster, and body blends the coupled kettle or shell cavity. 8 voices, note-driven.	物理建模的打击鼓皮与调音钢壳：tom（精确的贝塞尔鼓皮模态）、timpani（受空气负载的定音鼓）、tabla（带 syahi 鼓膏的谐音鼓）、handpan（1:2:3 锤制音区，带 Gu 腔的微光）和 bayan（可弯音的低音鼓）。position 按真实的径向模态形状把敲击点从中心移到边缘，tension 在重击时先把音高拉高再放松，tone 设定鼓槌或手的硬度，decay 设定鸣响时间，damp 让高次模态更快变暗，body 混入耦合的鼓腔或钢壳空腔。8 复音，由音符驱动。
 Where across the head you strike: center to rim. Changes which drum modes ring.	敲在鼓皮的哪个位置：从中心到边缘，会改变哪些鼓模态发声。
 Undo inside Infinite steps back through what you did here. Undo in the DAW brings the whole plugin back as it was, recordings included.	在 Infinite 里撤销，会逐步退回你在这里的操作。在 DAW 里撤销，会把整个插件恢复原样，包括录音。
+Favourites	收藏
+Node icons	节点图标
+Show node icons	显示节点图标
