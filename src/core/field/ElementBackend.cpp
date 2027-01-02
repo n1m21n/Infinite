@@ -6,6 +6,7 @@
 #include "ReduceOps.h"
 #include "core/bci/BciTypes.h"
 #include "../../audio/PhaseShape.h"
+#include "../../audio/dsp/SimdF4.h"
 
 #include <cmath>
 #include <algorithm>
@@ -3499,6 +3500,790 @@ namespace Field
             }
          }
       }
+      // Phase 4: 4-wide float32 SIMD element execution engine (NEON on arm64,
+      // SSE2 on x86-64, portable scalar fallback elsewhere). Runs on straight-line
+      // FastInst loops (no jumps / frame-cell stores) for elements [0, count & ~3);
+      // remaining tail elements run through ExecuteFastScalarRange.
+      using VoiceSimd::F4;
+
+      struct alignas(16) SimdReg
+      {
+         F4 c[4];
+      };
+
+      static inline F4 FloorF4(F4 x)
+      {
+#if defined(INFINITE_F4_NEON)
+         return F4(vrndmq_f32(x.v));
+#else
+         float tmp[4];
+         x.Store(tmp);
+         for (int i = 0; i < 4; ++i) tmp[i] = std::floor(tmp[i]);
+         return F4::Load(tmp);
+#endif
+      }
+
+      static inline F4 CeilF4(F4 x)
+      {
+#if defined(INFINITE_F4_NEON)
+         return F4(vrndpq_f32(x.v));
+#else
+         float tmp[4];
+         x.Store(tmp);
+         for (int i = 0; i < 4; ++i) tmp[i] = std::ceil(tmp[i]);
+         return F4::Load(tmp);
+#endif
+      }
+
+      static inline F4 SqrtF4(F4 x)
+      {
+#if defined(INFINITE_F4_NEON)
+         return F4(vsqrtq_f32(vmaxq_f32(x.v, vdupq_n_f32(0.0f))));
+#elif defined(INFINITE_F4_SSE)
+         return F4(_mm_sqrt_ps(_mm_max_ps(x.v, _mm_setzero_ps())));
+#else
+         float tmp[4];
+         x.Store(tmp);
+         for (int i = 0; i < 4; ++i) tmp[i] = tmp[i] > 0.0f ? std::sqrt(tmp[i]) : 0.0f;
+         return F4::Load(tmp);
+#endif
+      }
+
+      static inline F4 SelectNonZeroF4(F4 cond, F4 tVal, F4 fVal)
+      {
+#if defined(INFINITE_F4_NEON)
+         uint32x4_t m = vceqq_f32(cond.v, vdupq_n_f32(0.0f));
+         return F4(vbslq_f32(m, fVal.v, tVal.v));
+#elif defined(INFINITE_F4_SSE)
+         __m128 m = _mm_cmpneq_ps(cond.v, _mm_setzero_ps());
+         return F4(_mm_or_ps(_mm_and_ps(m, tVal.v), _mm_andnot_ps(m, fVal.v)));
+#else
+         float c[4], t[4], f[4], r[4];
+         cond.Store(c); tVal.Store(t); fVal.Store(f);
+         for (int i = 0; i < 4; ++i) r[i] = (c[i] != 0.0f) ? t[i] : f[i];
+         return F4::Load(r);
+#endif
+      }
+
+      static inline F4 SafeDivF4(F4 a, F4 b)
+      {
+         F4 safeB = SelectNonZeroF4(b, b, F4(1.0f));
+         return SelectNonZeroF4(b, a / safeB, F4(0.0f));
+      }
+
+      static inline F4 CmpLessF4(F4 a, F4 b)    { return SelectLess(a, b, F4(1.0f), F4(0.0f)); }
+      static inline F4 CmpGreaterF4(F4 a, F4 b) { return SelectLess(b, a, F4(1.0f), F4(0.0f)); }
+      static inline F4 CmpLeF4(F4 a, F4 b)      { return SelectLess(b, a, F4(0.0f), F4(1.0f)); }
+      static inline F4 CmpGeF4(F4 a, F4 b)      { return SelectLess(a, b, F4(0.0f), F4(1.0f)); }
+
+      static inline F4 CmpEqF4(F4 a, F4 b)
+      {
+#if defined(INFINITE_F4_NEON)
+         return F4(vbslq_f32(vceqq_f32(a.v, b.v), vdupq_n_f32(1.0f), vdupq_n_f32(0.0f)));
+#elif defined(INFINITE_F4_SSE)
+         __m128 m = _mm_cmpeq_ps(a.v, b.v);
+         return F4(_mm_and_ps(m, _mm_set1_ps(1.0f)));
+#else
+         float va[4], vb[4], r[4];
+         a.Store(va); b.Store(vb);
+         for (int i = 0; i < 4; ++i) r[i] = (va[i] == vb[i]) ? 1.0f : 0.0f;
+         return F4::Load(r);
+#endif
+      }
+
+      // Accurate 4-wide sin/cos via Cody-Waite range reduction (mod pi/2) + degree-7/6 minimax.
+      // Max abs error < 3e-7 for normal angles; zero branches.
+      template <bool IsCos>
+      static inline F4 SinCosF4(F4 x)
+      {
+#if defined(INFINITE_F4_NEON)
+         const float32x4_t invHalfPi = vdupq_n_f32(0.63661977236758134308f);
+         float32x4_t qf = vrndnq_f32(vmulq_f32(x.v, invHalfPi));
+         int32x4_t qi = vcvtq_s32_f32(qf);
+         if constexpr (IsCos) qi = vaddq_s32(qi, vdupq_n_s32(1));
+
+         // 3-part Cody-Waite pi/2 = DP1 + DP2 + DP3 where DP1 (12-bit) and DP2 (12-bit)
+         // multiply exactly with integer qf in float32 up to |q| < 4096 (0 rounding error).
+         const float32x4_t dp1 = vdupq_n_f32(1.5703125f);
+         const float32x4_t dp2 = vdupq_n_f32(4.837512969970703125e-4f);
+         const float32x4_t dp3 = vdupq_n_f32(7.549789948768648e-8f);
+         float32x4_t r = vfmsq_f32(x.v, qf, dp1);
+         r = vfmsq_f32(r, qf, dp2);
+         r = vfmsq_f32(r, qf, dp3);
+         float32x4_t r2 = vmulq_f32(r, r);
+
+         // sin(r) ~ r + r^3 * (s1 + r^2 * (s2 + r^2 * s3))
+         float32x4_t ps = vfmaq_f32(vdupq_n_f32(8.3321608736e-3f), r2, vdupq_n_f32(-1.9515295891e-4f));
+         ps = vfmaq_f32(vdupq_n_f32(-1.6666654611e-1f), r2, ps);
+         ps = vfmaq_f32(r, vmulq_f32(r, r2), ps);
+
+         // cos(r) ~ 1 - 0.5*r^2 + r^4 * (c1 + r^2 * (c2 + r^2 * c3))
+         float32x4_t pc = vfmaq_f32(vdupq_n_f32(-1.388731625493765e-3f), r2, vdupq_n_f32(2.443315711809948e-5f));
+         pc = vfmaq_f32(vdupq_n_f32(4.166664568298827e-2f), r2, pc);
+         pc = vmulq_f32(pc, vmulq_f32(r2, r2));
+         pc = vfmaq_f32(vdupq_n_f32(1.0f), r2, vdupq_n_f32(-0.5f)) + pc;
+
+         uint32x4_t useCos = vtstq_u32(vreinterpretq_u32_s32(qi), vdupq_n_u32(1));
+         float32x4_t res = vbslq_f32(useCos, pc, ps);
+         uint32x4_t negMask = vtstq_u32(vreinterpretq_u32_s32(qi), vdupq_n_u32(2));
+         res = vbslq_f32(negMask, vnegq_f32(res), res);
+         return F4(res);
+#else
+         float tmp[4];
+         x.Store(tmp);
+         for (int i = 0; i < 4; ++i)
+            tmp[i] = IsCos ? std::cos(tmp[i]) : std::sin(tmp[i]);
+         return F4::Load(tmp);
+#endif
+      }
+
+      static inline void ApplyCompoundF4(float* __restrict dst, ElemCompoundOp cop, F4 val)
+      {
+         switch (cop)
+         {
+            case ElemCompoundOp::Assign: val.Store(dst); break;
+            case ElemCompoundOp::Add:    (F4::Load(dst) + val).Store(dst); break;
+            case ElemCompoundOp::Sub:    (F4::Load(dst) - val).Store(dst); break;
+            case ElemCompoundOp::Mul:    (F4::Load(dst) * val).Store(dst); break;
+            case ElemCompoundOp::Div:
+            {
+               F4 cur = F4::Load(dst);
+               F4 safeV = SelectNonZeroF4(val, val, F4(1.0f));
+               SelectNonZeroF4(val, cur / safeV, cur).Store(dst);
+               break;
+            }
+         }
+      }
+
+      static inline bool CanRunFastSimd4(const std::vector<FastInst>& fastCode)
+      {
+         for (const FastInst& fi : fastCode)
+         {
+            if (fi.op == FastOp::Jump || fi.op == FastOp::JumpIfFalse ||
+                fi.op == FastOp::StoreRawFrame || fi.op == FastOp::StoreRawFrameComp)
+               return false;
+         }
+         return true;
+      }
+
+      void ExecuteFastSimd4Range(const std::vector<FastInst>& fastCode,
+                                 const std::vector<ConstantVector>& consts,
+                                 const std::vector<FastBind>& binds,
+                                 const std::vector<const std::string*>& noiseNames,
+                                 SimdReg* __restrict regs,
+                                 const ExecutionEnv& env,
+                                 const ElementExecContext& ctx,
+                                 size_t simdEnd,
+                                 size_t totalCount)
+      {
+         const FastInst* __restrict codePtr = fastCode.data();
+         const size_t codeSize = fastCode.size();
+         const ConstantVector* __restrict constPtr = consts.data();
+         const FastBind* __restrict bindPtr = binds.data();
+
+         float* __restrict px = ctx.px;
+         float* __restrict py = ctx.py;
+         float* __restrict pz = ctx.pz;
+         float* __restrict nx = ctx.nx;
+         float* __restrict ny = ctx.ny;
+         float* __restrict nz = ctx.nz;
+         float* __restrict u = ctx.u;
+         float* __restrict v = ctx.v;
+         float* __restrict cr = ctx.cr;
+         float* __restrict cg = ctx.cg;
+         float* __restrict cb = ctx.cb;
+
+         const F4 kZero(0.0f);
+         const F4 kOne(1.0f);
+         const F4 kTwo(2.0f);
+         const F4 kThree(3.0f);
+         const F4 kHalf(0.5f);
+         const float idxOffsets[4] = { 0.0f, 1.0f, 2.0f, 3.0f };
+         const F4 kIdxOff = F4::Load(idxOffsets);
+
+         for (size_t ei = 0; ei < simdEnd; ei += 4)
+         {
+            for (size_t pc = 0; pc < codeSize; ++pc)
+            {
+               const FastInst& fi = codePtr[pc];
+               switch (fi.op)
+               {
+                  case FastOp::Return:
+                     pc = codeSize;
+                     break;
+
+                  case FastOp::LoadConst:
+                  {
+                     const ConstantVector& cv = constPtr[fi.a0];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < cv.lanes; ++l) d.c[l] = F4((float)cv.v[l]);
+                     break;
+                  }
+
+                  case FastOp::LoadP:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     d.c[0] = F4::Load(px + ei);
+                     d.c[1] = F4::Load(py + ei);
+                     d.c[2] = F4::Load(pz + ei);
+                     break;
+                  }
+                  case FastOp::LoadN:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     d.c[0] = F4::Load(nx + ei);
+                     d.c[1] = F4::Load(ny + ei);
+                     d.c[2] = F4::Load(nz + ei);
+                     break;
+                  }
+                  case FastOp::LoadUv:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     d.c[0] = F4::Load(u + ei);
+                     d.c[1] = F4::Load(v + ei);
+                     break;
+                  }
+                  case FastOp::LoadCd:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     d.c[0] = F4::Load(cr + ei);
+                     d.c[1] = F4::Load(cg + ei);
+                     d.c[2] = F4::Load(cb + ei);
+                     break;
+                  }
+                  case FastOp::LoadIndex:
+                     regs[fi.dst].c[0] = F4((float)ei) + kIdxOff;
+                     break;
+                  case FastOp::LoadCount:
+                     regs[fi.dst].c[0] = F4((float)totalCount);
+                     break;
+
+                  case FastOp::LoadRawElem:
+                  {
+                     const FastBind& b = bindPtr[fi.a0];
+                     SimdReg& d = regs[fi.dst];
+                     if (b.allFullCount)
+                     {
+                        for (int l = 0; l < b.lanes; ++l)
+                           d.c[l] = F4::Load(b.rPtr[l] + ei);
+                     }
+                     else
+                     {
+                        for (int l = 0; l < b.lanes; ++l)
+                        {
+                           if (b.rPtr[l] && ei + 4 <= b.size[l])
+                              d.c[l] = F4::Load(b.rPtr[l] + ei);
+                           else
+                           {
+                              float tmp[4] = { 0, 0, 0, 0 };
+                              if (b.rPtr[l])
+                                 for (int k = 0; k < 4; ++k)
+                                    if (ei + k < b.size[l]) tmp[k] = b.rPtr[l][ei + k];
+                              d.c[l] = F4::Load(tmp);
+                           }
+                        }
+                     }
+                     break;
+                  }
+
+                  case FastOp::LoadNeighbourRaw:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     float idxF[4];
+                     regs[fi.a0].c[0].Store(idxF);
+                     size_t uk[4];
+                     for (int m = 0; m < 4; ++m)
+                     {
+                        long long k = (long long)std::llround((double)idxF[m]);
+                        if (k < 0) k = 0;
+                        if ((size_t)k >= totalCount) k = (long long)totalCount - 1;
+                        uk[m] = (size_t)k;
+                     }
+                     for (int l = 0; l < fi.lanes; ++l)
+                     {
+                        float tmp[4] = { 0, 0, 0, 0 };
+                        const float* p = b.rPtr[l];
+                        if (p)
+                        {
+                           const size_t sz = b.size[l];
+                           for (int m = 0; m < 4; ++m)
+                              if (uk[m] < sz) tmp[m] = p[uk[m]];
+                        }
+                        d.c[l] = F4::Load(tmp);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreP:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     ApplyCompoundF4(px + ei, cop, s.c[0]);
+                     ApplyCompoundF4(py + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[1]);
+                     ApplyCompoundF4(pz + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[2]);
+                     break;
+                  }
+                  case FastOp::StoreN:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     ApplyCompoundF4(nx + ei, cop, s.c[0]);
+                     ApplyCompoundF4(ny + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[1]);
+                     ApplyCompoundF4(nz + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[2]);
+                     break;
+                  }
+                  case FastOp::StoreUv:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     ApplyCompoundF4(u + ei, cop, s.c[0]);
+                     ApplyCompoundF4(v + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[1]);
+                     break;
+                  }
+                  case FastOp::StoreCd:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     ApplyCompoundF4(cr + ei, cop, s.c[0]);
+                     ApplyCompoundF4(cg + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[1]);
+                     ApplyCompoundF4(cb + ei, cop, (fi.l0 == 1) ? s.c[0] : s.c[2]);
+                     break;
+                  }
+
+                  case FastOp::StorePComp:
+                  case FastOp::StoreNComp:
+                  case FastOp::StoreUvComp:
+                  case FastOp::StoreCdComp:
+                  {
+                     float* comps[3] = { nullptr, nullptr, nullptr };
+                     if (fi.op == FastOp::StorePComp) { comps[0] = px + ei; comps[1] = py + ei; comps[2] = pz + ei; }
+                     else if (fi.op == FastOp::StoreNComp) { comps[0] = nx + ei; comps[1] = ny + ei; comps[2] = nz + ei; }
+                     else if (fi.op == FastOp::StoreUvComp) { comps[0] = u + ei; comps[1] = v + ei; }
+                     else { comps[0] = cr + ei; comps[1] = cg + ei; comps[2] = cb + ei; }
+
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int sc = fi.argCount;
+                     for (int k = 0; k < sc; ++k)
+                     {
+                        int idx = fi.swz[k];
+                        if (idx <= 2 && comps[idx])
+                           ApplyCompoundF4(comps[idx], cop, (sc == 1) ? s.c[0] : s.c[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreRawElem:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int n = b.lanes;
+                     const bool bcast = (n == 1 || fi.l0 == 1);
+                     if (b.allFullCount)
+                     {
+                        for (int k = 0; k < n; ++k)
+                           ApplyCompoundF4(b.wPtr[k] + ei, cop, bcast ? s.c[0] : s.c[k]);
+                     }
+                     else
+                     {
+                        for (int k = 0; k < n; ++k)
+                           if (b.wPtr[k] && ei + 4 <= b.size[k])
+                              ApplyCompoundF4(b.wPtr[k] + ei, cop, bcast ? s.c[0] : s.c[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::StoreRawElemComp:
+                  {
+                     const FastBind& b = bindPtr[fi.a1];
+                     const SimdReg& s = regs[fi.a0];
+                     const ElemCompoundOp cop = (ElemCompoundOp)fi.sub;
+                     const int sc = fi.argCount;
+                     for (int k = 0; k < sc; ++k)
+                     {
+                        const int slot = fi.swz[k];
+                        if (slot < 4 && b.wPtr[slot] && ei + 4 <= b.size[slot])
+                           ApplyCompoundF4(b.wPtr[slot] + ei, cop, (sc == 1) ? s.c[0] : s.c[k]);
+                     }
+                     break;
+                  }
+
+                  case FastOp::Add1: regs[fi.dst].c[0] = regs[fi.a0].c[0] + regs[fi.a1].c[0]; break;
+                  case FastOp::Sub1: regs[fi.dst].c[0] = regs[fi.a0].c[0] - regs[fi.a1].c[0]; break;
+                  case FastOp::Mul1: regs[fi.dst].c[0] = regs[fi.a0].c[0] * regs[fi.a1].c[0]; break;
+                  case FastOp::Div1: regs[fi.dst].c[0] = SafeDivF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+
+                  case FastOp::AddN:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.c[l] = ((fi.l0 == 1) ? r1.c[0] : r1.c[l]) + ((fi.l1 == 1) ? r2.c[0] : r2.c[l]);
+                     break;
+                  }
+                  case FastOp::SubN:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.c[l] = ((fi.l0 == 1) ? r1.c[0] : r1.c[l]) - ((fi.l1 == 1) ? r2.c[0] : r2.c[l]);
+                     break;
+                  }
+                  case FastOp::MulN:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.c[l] = ((fi.l0 == 1) ? r1.c[0] : r1.c[l]) * ((fi.l1 == 1) ? r2.c[0] : r2.c[l]);
+                     break;
+                  }
+                  case FastOp::DivN:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                        d.c[l] = SafeDivF4((fi.l0 == 1) ? r1.c[0] : r1.c[l], (fi.l1 == 1) ? r2.c[0] : r2.c[l]);
+                     break;
+                  }
+                  case FastOp::Mod:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                     {
+                        float va[4], vb[4], vr[4];
+                        ((fi.l0 == 1) ? r1.c[0] : r1.c[l]).Store(va);
+                        ((fi.l1 == 1) ? r2.c[0] : r2.c[l]).Store(vb);
+                        for (int m = 0; m < 4; ++m) vr[m] = (vb[m] != 0.0f) ? std::fmod(va[m], vb[m]) : 0.0f;
+                        d.c[l] = F4::Load(vr);
+                     }
+                     break;
+                  }
+                  case FastOp::Pow:
+                  {
+                     const SimdReg& r1 = regs[fi.a0];
+                     const SimdReg& r2 = regs[fi.a1];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l)
+                     {
+                        float va[4], vb[4], vr[4];
+                        ((fi.l0 == 1) ? r1.c[0] : r1.c[l]).Store(va);
+                        ((fi.l1 == 1) ? r2.c[0] : r2.c[l]).Store(vb);
+                        for (int m = 0; m < 4; ++m) vr[m] = (float)Rule::Pow((double)va[m], (double)vb[m]);
+                        d.c[l] = F4::Load(vr);
+                     }
+                     break;
+                  }
+
+                  case FastOp::Less:         regs[fi.dst].c[0] = CmpLessF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::LessEqual:    regs[fi.dst].c[0] = CmpLeF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::Greater:      regs[fi.dst].c[0] = CmpGreaterF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::GreaterEqual: regs[fi.dst].c[0] = CmpGeF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::Equal:        regs[fi.dst].c[0] = CmpEqF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::NotEqual:     regs[fi.dst].c[0] = kOne - CmpEqF4(regs[fi.a0].c[0], regs[fi.a1].c[0]); break;
+                  case FastOp::LogicalAnd:
+                  {
+                     F4 a = SelectNonZeroF4(regs[fi.a0].c[0], kOne, kZero);
+                     F4 b = SelectNonZeroF4(regs[fi.a1].c[0], kOne, kZero);
+                     regs[fi.dst].c[0] = a * b;
+                     break;
+                  }
+                  case FastOp::LogicalOr:
+                  {
+                     F4 a = SelectNonZeroF4(regs[fi.a0].c[0], kOne, kZero);
+                     F4 b = SelectNonZeroF4(regs[fi.a1].c[0], kOne, kZero);
+                     regs[fi.dst].c[0] = Max(a, b);
+                     break;
+                  }
+
+                  case FastOp::Neg:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     SimdReg& d = regs[fi.dst];
+                     for (int l = 0; l < fi.lanes; ++l) d.c[l] = kZero - s.c[l];
+                     break;
+                  }
+                  case FastOp::Not:
+                     regs[fi.dst].c[0] = SelectNonZeroF4(regs[fi.a0].c[0], kZero, kOne);
+                     break;
+
+                  case FastOp::Swizzle:
+                  {
+                     const SimdReg& s = regs[fi.a0];
+                     SimdReg& d = regs[fi.dst];
+                     if (fi.lanes == 1) { d.c[0] = s.c[fi.swz[0]]; }
+                     else
+                     {
+                        F4 tmp[4];
+                        for (int l = 0; l < fi.lanes; ++l) tmp[l] = s.c[fi.swz[l]];
+                        for (int l = 0; l < fi.lanes; ++l) d.c[l] = tmp[l];
+                     }
+                     break;
+                  }
+
+                  case FastOp::VecCtor:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     if (fi.argCount == 1 && fi.swz[0] == 1)
+                     {
+                        F4 s = regs[fi.a0].c[0];
+                        for (int l = 0; l < fi.lanes; ++l) d.c[l] = s;
+                     }
+                     else
+                     {
+                        const uint16_t argR[4] = { fi.a0, fi.a1, fi.a2, fi.a3 };
+                        F4 tmp[4];
+                        int outIdx = 0;
+                        for (int a = 0; a < fi.argCount; ++a)
+                        {
+                           const SimdReg& arg = regs[argR[a]];
+                           for (int l = 0; l < fi.swz[a] && outIdx < fi.lanes; ++l)
+                              tmp[outIdx++] = arg.c[l];
+                        }
+                        for (int l = 0; l < fi.lanes; ++l) d.c[l] = tmp[l];
+                     }
+                     break;
+                  }
+
+                  case FastOp::CallBuiltin:
+                  {
+                     SimdReg& d = regs[fi.dst];
+                     const int lanes = fi.lanes;
+                     const ElemBuiltin eb = (ElemBuiltin)fi.sub;
+                     const uint16_t argR[4] = { fi.a0, fi.a1, fi.a2, fi.a3 };
+                     auto laneF4 = [&](int a, int l) -> F4 {
+                        return (fi.swz[a] == 1) ? regs[argR[a]].c[0] : regs[argR[a]].c[l];
+                     };
+
+                     switch (eb)
+                     {
+                        case ElemBuiltin::Sin:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = SinCosF4<false>(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Cos:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = SinCosF4<true>(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Abs:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = Abs(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Min:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = Min(laneF4(0, l), laneF4(1, l));
+                           break;
+                        case ElemBuiltin::Max:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = Max(laneF4(0, l), laneF4(1, l));
+                           break;
+                        case ElemBuiltin::Clamp:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = Clamp(laneF4(0, l), laneF4(1, l), laneF4(2, l));
+                           break;
+                        case ElemBuiltin::Lerp:
+                           for (int l = 0; l < lanes; ++l)
+                           {
+                              F4 a = laneF4(0, l);
+                              d.c[l] = a + laneF4(2, l) * (laneF4(1, l) - a);
+                           }
+                           break;
+                        case ElemBuiltin::Step:
+                           for (int l = 0; l < lanes; ++l)
+                              d.c[l] = SelectLess(laneF4(1, l), laneF4(0, l), kZero, kOne);
+                           break;
+                        case ElemBuiltin::Smoothstep:
+                           for (int l = 0; l < lanes; ++l)
+                           {
+                              F4 e0 = laneF4(0, l);
+                              F4 e1 = laneF4(1, l);
+                              F4 x = laneF4(2, l);
+                              F4 diff = e1 - e0;
+                              F4 t = Clamp(SafeDivF4(x - e0, diff), kZero, kOne);
+                              F4 smooth = t * t * (kThree - kTwo * t);
+                              F4 deg = SelectLess(x, e0, kZero, kOne);
+                              d.c[l] = SelectNonZeroF4(diff, smooth, deg);
+                           }
+                           break;
+                        case ElemBuiltin::If:
+                        {
+                           F4 cond = regs[fi.a0].c[0];
+                           for (int l = 0; l < lanes; ++l)
+                              d.c[l] = SelectNonZeroF4(cond, laneF4(1, l), laneF4(2, l));
+                           break;
+                        }
+                        case ElemBuiltin::Floor:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = FloorF4(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Ceil:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = CeilF4(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Round:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = FloorF4(laneF4(0, l) + kHalf);
+                           break;
+                        case ElemBuiltin::Fract:
+                           for (int l = 0; l < lanes; ++l)
+                           {
+                              F4 x = laneF4(0, l);
+                              d.c[l] = x - FloorF4(x);
+                           }
+                           break;
+                        case ElemBuiltin::Sqrt:
+                           for (int l = 0; l < lanes; ++l) d.c[l] = SqrtF4(laneF4(0, l));
+                           break;
+                        case ElemBuiltin::Sign:
+                           for (int l = 0; l < lanes; ++l)
+                           {
+                              F4 x = laneF4(0, l);
+                              F4 pos = SelectLess(kZero, x, kOne, kZero);
+                              d.c[l] = SelectLess(x, kZero, F4(-1.0f), pos);
+                           }
+                           break;
+                        case ElemBuiltin::Length:
+                        {
+                           const SimdReg& a0 = regs[fi.a0];
+                           const int n = std::max(1, std::min(4, (int)fi.swz[0]));
+                           F4 sum = a0.c[0] * a0.c[0];
+                           for (int l = 1; l < n; ++l) sum += a0.c[l] * a0.c[l];
+                           d.c[0] = SqrtF4(sum);
+                           break;
+                        }
+                        case ElemBuiltin::Normalize:
+                        {
+                           const SimdReg& a0 = regs[fi.a0];
+                           const int n = std::max(1, std::min(4, (int)fi.swz[0]));
+                           F4 sum = a0.c[0] * a0.c[0];
+                           for (int l = 1; l < n; ++l) sum += a0.c[l] * a0.c[l];
+                           F4 len = SqrtF4(sum);
+                           F4 valid = SelectLess(F4(1e-20f), len, kOne, kZero);
+                           F4 safeLen = SelectNonZeroF4(valid, len, kOne);
+                           F4 invLen = SelectNonZeroF4(valid, kOne / safeLen, kZero);
+                           for (int l = 0; l < lanes; ++l)
+                              d.c[l] = (l < n) ? (a0.c[l] * invLen) : kZero;
+                           break;
+                        }
+                        case ElemBuiltin::Distance:
+                        {
+                           const SimdReg& a0 = regs[fi.a0];
+                           const SimdReg& a1 = regs[fi.a1];
+                           const int n = std::max(1, std::min(4, (int)std::max(fi.swz[0], fi.swz[1])));
+                           F4 diff0 = a0.c[0] - a1.c[0];
+                           F4 sum = diff0 * diff0;
+                           for (int l = 1; l < n; ++l) { F4 dl = a0.c[l] - a1.c[l]; sum += dl * dl; }
+                           d.c[0] = SqrtF4(sum);
+                           break;
+                        }
+                        case ElemBuiltin::Dot:
+                        {
+                           const SimdReg& a0 = regs[fi.a0];
+                           const SimdReg& a1 = regs[fi.a1];
+                           const int n = std::max(1, std::min(4, (int)std::max(fi.swz[0], fi.swz[1])));
+                           F4 sum = a0.c[0] * a1.c[0];
+                           for (int l = 1; l < n; ++l) sum += a0.c[l] * a1.c[l];
+                           d.c[0] = sum;
+                           break;
+                        }
+                        case ElemBuiltin::Cross:
+                        {
+                           const SimdReg& a0 = regs[fi.a0];
+                           const SimdReg& a1 = regs[fi.a1];
+                           F4 r0 = a0.c[1] * a1.c[2] - a0.c[2] * a1.c[1];
+                           F4 r1 = a0.c[2] * a1.c[0] - a0.c[0] * a1.c[2];
+                           F4 r2 = a0.c[0] * a1.c[1] - a0.c[1] * a1.c[0];
+                           d.c[0] = r0; d.c[1] = r1; d.c[2] = r2;
+                           break;
+                        }
+                        default:
+                        {
+                           // Scalar-per-element fallback for rare/transcendental/noise builtins
+                           // (exp, log, tan, tanh, pow, mod, fmod, atan2, rand, sh, noise*, phase*).
+                           for (int l = 0; l < lanes; ++l)
+                           {
+                              float a0v[4] = {0}, a1v[4] = {0}, a2v[4] = {0}, a3v[4] = {0}, rv[4] = {0};
+                              if (fi.argCount > 0) laneF4(0, l).Store(a0v);
+                              if (fi.argCount > 1) laneF4(1, l).Store(a1v);
+                              if (fi.argCount > 2) laneF4(2, l).Store(a2v);
+                              if (fi.argCount > 3) laneF4(3, l).Store(a3v);
+
+                              if (eb == ElemBuiltin::Exp)
+                                 for (int m = 0; m < 4; ++m) rv[m] = (float)Rule::Exp((double)a0v[m]);
+                              else if (eb == ElemBuiltin::Log)
+                                 for (int m = 0; m < 4; ++m) rv[m] = (float)Rule::Log((double)a0v[m]);
+                              else if (eb == ElemBuiltin::Tan)
+                                 for (int m = 0; m < 4; ++m) rv[m] = std::tan(a0v[m]);
+                              else if (eb == ElemBuiltin::Tanh)
+                                 for (int m = 0; m < 4; ++m) rv[m] = std::tanh(a0v[m]);
+                              else if (eb == ElemBuiltin::Pow)
+                                 for (int m = 0; m < 4; ++m) rv[m] = (float)Rule::Pow((double)a0v[m], (double)a1v[m]);
+                              else if (eb == ElemBuiltin::Mod || eb == ElemBuiltin::Fmod)
+                                 for (int m = 0; m < 4; ++m) rv[m] = (a1v[m] != 0.0f) ? std::fmod(a0v[m], a1v[m]) : 0.0f;
+                              else if (eb == ElemBuiltin::Atan2)
+                                 for (int m = 0; m < 4; ++m) rv[m] = (float)Rule::Atan2((double)a0v[m], (double)a1v[m]);
+                              else if (eb == ElemBuiltin::Rand || eb == ElemBuiltin::Sh)
+                              {
+                                 for (int m = 0; m < 4; ++m)
+                                 {
+                                    double rMin = 0.0, rMax = 1.0, rSpeed = 1.0, rSeed = 0.0;
+                                    if (fi.argCount == 1) rSpeed = a0v[m];
+                                    else if (fi.argCount >= 2)
+                                    {
+                                       rMin = a0v[m]; rMax = a1v[m];
+                                       if (fi.argCount >= 3) rSpeed = a2v[m];
+                                       if (fi.argCount >= 4) rSeed = a3v[m];
+                                    }
+                                    rv[m] = (float)((eb == ElemBuiltin::Sh) ? Sh(rMin, rMax, rSpeed, rSeed, env.t)
+                                                                            : Rand(rMin, rMax, rSpeed, rSeed, env.t));
+                                 }
+                              }
+                              else if (eb >= ElemBuiltin::PhaseBend && eb <= ElemBuiltin::PhaseFormant)
+                              {
+                                 PhaseShape::Kind pk = PhaseShape::Kind::Bend;
+                                 if (eb == ElemBuiltin::PhasePinch) pk = PhaseShape::Kind::Pinch;
+                                 else if (eb == ElemBuiltin::PhaseMirror) pk = PhaseShape::Kind::Mirror;
+                                 else if (eb == ElemBuiltin::PhaseSkew) pk = PhaseShape::Kind::Skew;
+                                 else if (eb == ElemBuiltin::PhaseFormant) pk = PhaseShape::Kind::Formant;
+                                 for (int m = 0; m < 4; ++m) rv[m] = (float)PhaseShape::Apply(pk, (double)a0v[m], (double)a1v[m]);
+                              }
+                              else if (eb >= ElemBuiltin::Noise3 && eb <= ElemBuiltin::White &&
+                                       fi.l0 < noiseNames.size() && noiseNames[fi.l0])
+                              {
+                                 // Noise builtins write all lanes at once; handle once on l == 0
+                                 if (l == 0)
+                                 {
+                                    float outLanes[3][4] = {};
+                                    float argBuf[4][4][4] = {};
+                                    for (int a = 0; a < fi.argCount; ++a)
+                                       for (int al = 0; al < std::max((int)fi.swz[a], 1) && al < 4; ++al)
+                                          regs[argR[a]].c[al].Store(argBuf[a][al]);
+                                    for (int m = 0; m < 4; ++m)
+                                    {
+                                       double flat[8] = {0}, res[3] = {0, 0, 0};
+                                       int n = 0;
+                                       for (int a = 0; a < fi.argCount; ++a)
+                                          for (int al = 0; al < std::max((int)fi.swz[a], 1) && n < 8; ++al)
+                                             flat[n++] = (double)argBuf[a][al][m];
+                                       EvalNoiseBuiltin(*noiseNames[fi.l0], flat, n, res);
+                                       for (int ol = 0; ol < lanes && ol < 3; ++ol) outLanes[ol][m] = (float)res[ol];
+                                    }
+                                    for (int ol = 0; ol < lanes && ol < 3; ++ol) d.c[ol] = F4::Load(outLanes[ol]);
+                                 }
+                                 break;
+                              }
+                              d.c[l] = F4::Load(rv);
+                           }
+                           break;
+                        }
+                     }
+                     break;
+                  }
+
+                  default:
+                     break;
+               }
+            }
+         }
+      }
    }
 
    bool ElementVM::RunPrologue(const ElementProgram& prog, size_t count, const ExecutionEnv& env, std::string& outError)
@@ -4121,8 +4906,29 @@ namespace Field
                }
 
                prog.elementEvalCount += count;
-               ExecuteFastScalarRange(fastCode, consts, fastBinds, noiseNames,
-                                      mLoopRegisters.data(), env, elemCtx, 0, count);
+               const size_t simdEnd = count & ~size_t(3);
+               if (simdEnd >= 4 && CanRunFastSimd4(fastCode))
+               {
+                  std::vector<SimdReg> simdRegs(nRegs);
+                  for (int r = 0; r < nRegs; ++r)
+                  {
+                     const VectorResult& vr = mLoopRegisters[r];
+                     for (int l = 0; l < 4; ++l)
+                        simdRegs[r].c[l] = F4((float)vr.v[l]);
+                  }
+                  ExecuteFastSimd4Range(fastCode, consts, fastBinds, noiseNames,
+                                        simdRegs.data(), env, elemCtx, simdEnd, count);
+                  if (simdEnd < count)
+                  {
+                     ExecuteFastScalarRange(fastCode, consts, fastBinds, noiseNames,
+                                            mLoopRegisters.data(), env, elemCtx, simdEnd, count);
+                  }
+               }
+               else
+               {
+                  ExecuteFastScalarRange(fastCode, consts, fastBinds, noiseNames,
+                                         mLoopRegisters.data(), env, elemCtx, 0, count);
+               }
             }
          }
 
