@@ -76,6 +76,7 @@ public:
 
       float lastCycleLen = 100.0f;
       float lastCyclePeak = 0.5f;
+      AnalogDsp::AsymTanhAdaa analogAdaa;
 
       void Reset() { *this = ChannelState(); }
    };

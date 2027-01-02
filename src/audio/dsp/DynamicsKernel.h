@@ -123,6 +123,8 @@ public:
       {
          mWarmLp[ch].Reset();
          mScHpf[ch].Reset();
+         mInSat[ch].Reset();
+         mOutSat[ch].Reset();
       }
    }
 
@@ -261,10 +263,10 @@ public:
             for (int ch = 0; ch < numChannels; ch++)
             {
                float s = in.channels[ch][i];
-               s = AnalogDsp::AsymTanh(s, 0.08f); // Input transformer warmth
+               s = mInSat[ch].Process(s, 0.08f); // Input transformer warmth (ADAA1)
                s = s * gr;
                s = mWarmLp[ch].Process(s, warmCoeff);
-               s = AnalogDsp::AsymTanh(s, 0.05f); // Output transformer warmth
+               s = mOutSat[ch].Process(s, 0.05f); // Output transformer warmth (ADAA1)
                out.channels[ch][i] = s + 1.0e-20f;
             }
          }
@@ -309,6 +311,8 @@ private:
    float mLastWarmCoeff = 1.0f;
 
    AnalogDsp::OnePoleLP mWarmLp[kMaxChannels];
+   AnalogDsp::AsymTanhAdaa mInSat[kMaxChannels];
+   AnalogDsp::AsymTanhAdaa mOutSat[kMaxChannels];
    DspMath::TptSvf mScHpf[kMaxChannels]; // detector-only high-pass (kScHpfHz)
 
    MeterRing mGrMeter;

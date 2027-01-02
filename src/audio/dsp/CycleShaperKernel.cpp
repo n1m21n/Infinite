@@ -203,6 +203,7 @@ void CycleShaperKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /
          {
             s.gate = 0.0f;
             s.locked = false;
+            s.analogAdaa.Reset();
          }
 
          float y = 0.0f;
@@ -239,7 +240,9 @@ void CycleShaperKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /
             }
             y = s.amp * shape;
             if (analog)
-               y = AnalogDsp::AsymTanh(y);
+               y = s.analogAdaa.Process(y);
+            else
+               s.analogAdaa.Reset();
          }
 
          outData[i] = DspMath::FlushDenormal(s.gate * y + (1.0f - s.gate) * x);
