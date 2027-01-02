@@ -90,6 +90,7 @@ struct AudioTopologyEntry
    int stageId = kAudioStageOther;
    // The input pin a bypassed module passes through (AudioNode::ApplyBypass), -1 for none.
    int bypassInput = -1;
+   int partSlot = -1; // its lane in PartTap, set on the audio thread with the note wiring
 
    // Plugin/effect delay compensation (PDC): per input pin, the pin's source
    // branch needs a CompensationDelay so every pin merging into this node

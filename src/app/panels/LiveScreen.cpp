@@ -202,6 +202,76 @@ namespace app::live
       }
    }
 
+   namespace
+   {
+      // With no picture, the sound is the show: a lane an instrument, past to the left of the playhead,
+      // what is coming to the right of it.
+      void Sound(ImDrawList* dl, const UiLayout::Rect& area)
+      {
+         const Lanes view = ReadLanes();
+         const float pad = tok::space_3;
+         const float row = LiveParts::LineHeight(UiType::Size::Body);
+         LiveParts::Card(dl, area);
+         if (view.lanes.empty())
+         {
+            LiveParts::Text(dl, ImVec2(area.x + pad, area.y + pad), I18n::T("Nothing is making sound yet"), tok::alpha_head);
+            return;
+         }
+         const int shown = std::min((int)view.lanes.size(), (int)tok::live_lanes_max);
+         const float names = area.w * tok::live_names_ratio;
+         const UiLayout::Rect grid{ area.x + pad + names, area.y + pad + row + tok::space_2, area.w - pad - pad - names,
+                                    area.h - pad - pad - (row + tok::space_2) - (row + tok::space_2) };
+         const double span = view.to - view.from;
+         const auto at = [&](double beat) { return (float)((beat - view.from) / span); };
+         const float nowAt = at(view.now);
+         const float laneH = grid.h / (float)shown;
+         for (double beat = std::ceil(view.from); beat < view.to; beat += 1.0)
+         {
+            const bool bar = std::fmod(beat, view.beatsPerBar) == 0.0;
+            LiveParts::Upright(dl, grid, at(beat), bar ? tok::alpha_fill_on : tok::alpha_fill_rest, false);
+            if (bar)
+               LiveParts::Text(dl, ImVec2(grid.x + at(beat) * grid.w + tok::space_1, area.y + pad),
+                               std::to_string((int)(beat / view.beatsPerBar) + 1), tok::alpha_head);
+         }
+         const bool lands = view.change >= 0.0 && view.change < view.to;
+         for (int i = 0; i < shown; i++)
+         {
+            const Lane& lane = view.lanes[i];
+            const UiLayout::Rect r{ grid.x, grid.y + laneH * (float)i + tok::space_1, grid.w, laneH - tok::space_2 };
+            const int cut = lands && lane.changing ? (int)(at(view.change) * (float)view.columns) : -1;
+            if (cut >= 0)
+               LiveParts::Landing(dl, r, std::clamp(at(view.change), 0.0f, 1.0f));
+            LiveParts::Lane(dl, r, lane.peaks, lane.again, view.columns, cut, lane.changing);
+            int lo = 127, hi = 0;
+            for (const Blip& n : lane.notes)
+               lo = std::min(lo, n.pitch), hi = std::max(hi, n.pitch);
+            const auto high = [&](int pitch) { return hi > lo ? (float)(pitch - lo) / (float)(hi - lo) : 0.5f; };
+            for (const Blip& n : lane.notes)
+            {
+               LiveParts::Note(dl, r, at(n.beat), std::min(nowAt, at(n.beat + n.length)), high(n.pitch), false);
+               // The same note a bar on, if it is still ahead and no change comes first.
+               const double again = n.beat + view.beatsPerBar;
+               if (again > view.now && again < view.to && (cut < 0 || again < view.change))
+                  LiveParts::Note(dl, r, at(again), at(again + n.length), high(n.pitch), true);
+            }
+            LiveParts::Text(dl, ImVec2(area.x + pad, r.y), lane.name, 1.0f, UiType::Size::Body, UiType::Weight::Semibold, names - pad);
+            if (lane.changing)
+               LiveParts::Text(dl, ImVec2(area.x + pad, r.y + row), view.change >= 0.0 ? I18n::T("about to change") : I18n::T("changed"),
+                               tok::alpha_head, UiType::Size::Body, UiType::Weight::Regular, names - pad);
+         }
+         LiveParts::Upright(dl, grid, nowAt, 1.0f, true);
+         const float foot = grid.Bottom() + tok::space_2;
+         LiveParts::Text(dl, ImVec2(grid.x, foot), I18n::T("played"), tok::alpha_head);
+         std::string ahead = I18n::T("outline: last bar again, if nothing changes");
+         if (lands)
+            ahead = std::string(I18n::T("changes here: ")) + view.changeSays;
+         if ((int)view.lanes.size() > shown)
+            ahead += "  +" + std::to_string((int)view.lanes.size() - shown) + " " + I18n::T("more parts");
+         LiveParts::Text(dl, ImVec2(grid.x + nowAt * grid.w + tok::space_2, foot), ahead, tok::alpha_head,
+                         UiType::Size::Body, UiType::Weight::Regular, grid.w * (1.0f - nowAt) - tok::space_2);
+      }
+   }
+
    void DrawScreen()
    {
       if (!ScreenShown())
@@ -233,6 +303,7 @@ namespace app::live
       }
 
       const float pad = tok::space_4;
+      const bool picture = tex != 0 && out->GetOutputWidth() > 0 && out->GetOutputHeight() > 0;
 
       // Top left: where the music is.
       {
@@ -277,6 +348,13 @@ namespace app::live
       Senses(dl, heard);
       Rating(dl, { heard.x, all.y + pad, side, heard.y });
       Change(dl, { heard.x, all.y + pad, side, heard.y - tok::space_3 - all.y - pad });
+
+      if (!picture)
+      {
+         // Between the beat card and the buttons, beside the cards on the right.
+         const float top = all.y + pad + tok::live_lanes_top;
+         Sound(dl, { all.x + pad, top, heard.x - tok::space_3 - all.x - pad, bar.y - tok::space_3 - top });
+      }
 
       std::string said;
       if (clicked == 0)
