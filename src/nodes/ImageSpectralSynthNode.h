@@ -124,6 +124,9 @@ public:
    float ampSustain = 0.85f;   // 0..1
    float ampRelease = 250.0f;  // ms
 
+   bool snap = false;          // amp envelope keeps its hard corners
+   void BeforeLoadRev5() override { snap = true; }
+
    // UI oscilloscope cache
    float scopeCache[kScopeCapacity] = {};
    int scopeCacheCount = 0;

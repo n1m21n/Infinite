@@ -415,6 +415,10 @@ public:
          mFreeEngine[e].Reset(sampleRate);
       for (Voice& v : mVoices)
          v.Reset(sampleRate);
+      mStealL.SetSampleRate(sampleRate);
+      mStealR.SetSampleRate(sampleRate);
+      mStealL.Reset();
+      mStealR.Reset();
       mLastNotePitch = 60.0f;
       mHasLastNote = false;
    }
@@ -634,7 +638,9 @@ public:
                // ignores how hard you played is broken, and one that responds
                // to it needs no permission. Squared, because perceived
                // loudness tracks roughly the square of MIDI velocity.
-               const float velGain = v.velocity * v.velocity;
+               const float velGain = v.velGain.Next(v.velocity * v.velocity);
+               const bool soft = mSnap.load(std::memory_order_relaxed) == 0;
+               const float beforeL = outL, beforeR = outR;
 
                // Both engines read the *previous* sample of the other, latched
                // before either renders - see SynthModes.h on why the cycle is
@@ -648,6 +654,7 @@ public:
                   // sounds, so switching an engine on mid-note doesn't
                   // resurrect a stale envelope stage from whenever it was last
                   // on.
+                  v.amp[e].SetSoft(soft);
                   const float ampEnv = v.amp[e].Process();
                   const float pitchEnv = v.pitch[e].Process();
                   const float filtEnv = v.filt[e].Process();
@@ -678,6 +685,9 @@ public:
                   outR += r * g;
                }
 
+               v.lastL = outL - beforeL;
+               v.lastR = outR - beforeR;
+
                if (!stillActive)
                {
                   v.active = false;
@@ -688,6 +698,8 @@ public:
                   active++;
                }
             }
+            outL += mStealL.Next();
+            outR += mStealR.Next();
             activeCount = active;
             // Polyphony shouldn't make the patch louder as notes pile up, but
             // it shouldn't duck an existing note either - sqrt is the usual
@@ -748,6 +760,7 @@ public:
       values[kFmDepth] = n.fmDepth;
 
       mFmMode.store(n.fmMode, std::memory_order_relaxed);
+      mSnap.store(n.snap ? 1 : 0, std::memory_order_relaxed);
 
       for (int e = 0; e < kEngines; e++)
       {
@@ -949,6 +962,8 @@ private:
       Envelope filt[WavetableSynthCore::kEngines];
       EngineState eng[WavetableSynthCore::kEngines];
       DspMath::OnePole glide;
+      float lastL = 0.0f, lastR = 0.0f; // the last output sample, for the steal fade
+      DspMath::VelGlide velGain;
       WavetableSynthCore::Memo baseHz; // NoteToHz of the glided pitch
       float glideSec = NAN;            // time constant `glide.coeff` was last set for
 
@@ -960,6 +975,8 @@ private:
          voiceId = 0;
          velocity = 0.0f;
          bend = 0.0f;
+         lastL = lastR = 0.0f;
+         velGain.SetSampleRate(sampleRate);
          glideSec = NAN; // the coefficient depends on the sample rate
          for (int e = 0; e < WavetableSynthCore::kEngines; e++)
          {
@@ -1294,6 +1311,12 @@ private:
       // fresh waveform in at the old note's amplitude.
       const bool stolen = v.active && v.note != note;
       const bool wasInactive = !v.active;
+      if (stolen)
+      {
+         mStealL.Take(v.lastL);
+         mStealR.Take(v.lastR);
+         v.lastL = v.lastR = 0.0f;
+      }
       v.active = true;
       v.held = true;
       v.note = note;
@@ -1325,6 +1348,8 @@ private:
                v.glide.SetImmediate(targetPitch);
          }
       }
+      if (fresh)
+         v.velGain.Snap(velocity * velocity);
       mLastNotePitch = (float)note;
       mHasLastNote = true;
       for (int e = 0; e < kEngines; e++)
@@ -1333,6 +1358,7 @@ private:
          v.pitch[e].SetSampleRate(mSampleRate);
          v.filt[e].SetSampleRate(mSampleRate);
          v.amp[e].SetADSR(eng[e].ampA, eng[e].ampD, eng[e].ampS, eng[e].ampR);
+         v.amp[e].SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
          v.pitch[e].SetADSR(eng[e].pitA, eng[e].pitD, eng[e].pitS, eng[e].pitR);
          v.filt[e].SetADSR(eng[e].fltA, eng[e].fltD, eng[e].fltS, eng[e].fltR);
          if (stolen)
@@ -1403,6 +1429,9 @@ private:
 
    Voice mVoices[WavetableSynthCore::kMaxVoices];
    uint64_t mNextAge = 1;
+   // The tail of a voice cut by a steal.
+   DspMath::StealFade mStealL, mStealR;
+   std::atomic<int> mSnap { 0 };
    float mLastNotePitch = 60.0f;
    bool mHasLastNote = false;
 

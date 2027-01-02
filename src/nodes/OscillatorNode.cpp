@@ -51,6 +51,7 @@ void OscillatorNode::CookIfNeeded(int frameId)
    params.pitchBend = pitchBend;
    params.fmDepth = fmDepth;
    params.fmMode = fmMode;
+   params.snap = snap;
 
    mAudioNode->PushParams(params);
 }
@@ -89,6 +90,7 @@ void OscillatorNode::VisitParams(ParamVisitor& v)
    v.Float("pitchBend", pitchBend);
    v.Float("fmDepth", fmDepth);
    v.Int("fmMode", fmMode);
+   v.Bool("snap", snap);
    v.Int("waveform", waveform);
    v.Float("fine", engine.fine);
    v.Int("octave", engine.octave);

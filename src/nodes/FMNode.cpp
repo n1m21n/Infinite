@@ -73,6 +73,8 @@ namespace
       float out[kNumOps] = {};
       float fbHistory[2] = {};
       Envelope env[kNumOps];
+      float last = 0.0f; // the last oversample out, for the steal fade
+      DspMath::VelGlide velGain;
    };
 }
 
@@ -90,16 +92,22 @@ public:
       mMailbox.PrepareToPlay(mSampleRate);
       mOversampler.Prepare(kOversample, 32);
       for (auto& v : mVoices)
+      {
          for (auto& e : v.env)
             e.SetSampleRate(mSampleRate);
+         v.velGain.SetSampleRate(mSampleRate);
+      }
+      mSteal.SetSampleRate(mSampleRate * kOversample);
       Reset();
    }
 
    void Reset() override
    {
+      mSteal.Reset();
       for (auto& v : mVoices)
       {
          v.active = false;
+         v.last = 0.0f;
          for (auto& e : v.env)
          {
             e.NoteOff();
@@ -137,6 +145,7 @@ public:
          mSustain[o].store(op.sustain, std::memory_order_relaxed);
          mRelease[o].store(op.release, std::memory_order_relaxed);
       }
+      mSnap.store(node.snap ? 1 : 0, std::memory_order_relaxed);
       mAlgorithm.store(std::clamp(node.algorithm, 0, FMDsp::kNumAlgorithms - 1), std::memory_order_relaxed);
    }
 
@@ -200,12 +209,14 @@ public:
             const double noteHz = 440.0 * std::pow(2.0, ((double)v.note - 69.0 + v.bend + clipPitch) / 12.0);
             double inc[kNumOps];
             float amp[kNumOps];
+            const bool soft = mSnap.load(std::memory_order_relaxed) == 0;
             for (int o = 0; o < kNumOps; o++)
             {
                inc[o] = (fixed[o] ? (double)freq[o] : noteHz * ratio[o]) / osRate;
+               v.env[o].SetSoft(soft);
                amp[o] = v.env[o].Process() * level[o];
             }
-            const float velGain = v.velocity;
+            const float velGain = v.velGain.Next(v.velocity);
             for (int s = 0; s < kOversample; s++)
             {
                float sum = 0.0f;
@@ -226,7 +237,8 @@ public:
                }
                v.fbHistory[1] = v.fbHistory[0];
                v.fbHistory[0] = v.out[kNumOps - 1];
-               os[s] += sum * velGain * carrierGain;
+               v.last = sum * velGain * carrierGain;
+               os[s] += v.last;
             }
 
             bool sounding = false;
@@ -236,6 +248,9 @@ public:
             if (!sounding)
                v.active = false;
          }
+
+         for (int s = 0; s < kOversample; s++)
+            os[s] += mSteal.Next();
 
          float y = mOversampler.Down(0, os) * volume;
          if (!std::isfinite(y))
@@ -300,6 +315,13 @@ private:
       }
       FMVoice& v = mVoices[slot];
       const bool fresh = !v.active || stolen;
+      if (stolen)
+      {
+         mSteal.Take(v.last);
+         v.last = 0.0f;
+      }
+      if (fresh)
+         v.velGain.Snap(std::clamp(e.velocity, 0.0f, 1.0f));
       v.active = true;
       v.note = e.note;
       v.voiceId = e.voiceId;
@@ -310,6 +332,7 @@ private:
       {
          v.env[o].SetADSR(mAttack[o].load(std::memory_order_relaxed), mDecay[o].load(std::memory_order_relaxed),
                           mSustain[o].load(std::memory_order_relaxed), mRelease[o].load(std::memory_order_relaxed));
+         v.env[o].SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
          if (fresh)
          {
             // Phases restart at zero so every note starts with the same timbre.
@@ -334,6 +357,8 @@ private:
    MeterRing mScopeRing;
 
    std::atomic<int> mAlgorithm{ 0 };
+   std::atomic<int> mSnap{ 0 };
+   DspMath::StealFade mSteal; // the tail of a voice cut by a steal
    std::atomic<int> mFixed[kNumOps] = {};
    std::atomic<float> mAttack[kNumOps] = {};
    std::atomic<float> mDecay[kNumOps] = {};
@@ -402,6 +427,7 @@ void FMNode::VisitParams(ParamVisitor& v)
    v.Int("algorithm", algorithm);
    v.Float("feedback", feedback);
    v.Float("volume", volume);
+   v.Bool("snap", snap);
    static const char* kRatio[] = { "ratio1", "ratio2", "ratio3", "ratio4" };
    static const char* kFixed[] = { "fixed1", "fixed2", "fixed3", "fixed4" };
    static const char* kFreq[] = { "freq1", "freq2", "freq3", "freq4" };

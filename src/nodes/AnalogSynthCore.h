@@ -305,7 +305,8 @@ public:
 
       float driftPitchOffset = 0.0f;
       float driftCutoffOffset = 0.0f;
-      float lastOut = 0.0f;
+      float lastL = 0.0f, lastR = 0.0f; // the last output sample, for the steal fade
+      DspMath::VelGlide velGain;
 
       // Audio-thread bit-identical memo caches (invalidated on PrepareToPlay)
       float cachedPitchArg = std::numeric_limits<float>::quiet_NaN();
@@ -349,7 +350,8 @@ public:
          ac4R.SetSampleRate(sampleRate * AnalogSynthCore::kFilterOversample);
          os.Reset();
          ampEnv.SetSampleRate(sampleRate);
-         lastOut = 0.0f;
+         velGain.SetSampleRate(sampleRate);
+         lastL = lastR = 0.0f;
          cachedPitchArg = std::numeric_limits<float>::quiet_NaN();
          cachedTotalCents = std::numeric_limits<float>::quiet_NaN();
          cachedCutOct = std::numeric_limits<float>::quiet_NaN();
@@ -377,6 +379,10 @@ public:
       mVoiceMod.Prepare(mSampleRate);
       mPolyNormSmooth.SetTimeConstant(AnalogSynthCore::kPolyNormSmoothSec, mSampleRate);
       mFreeGlide.SetTimeConstant(0.0f, mSampleRate);
+      mStealL.SetSampleRate(mSampleRate);
+      mStealR.SetSampleRate(mSampleRate);
+      mStealL.Reset();
+      mStealR.Reset();
 
       for (auto& v : mVoices)
       {
@@ -724,6 +730,7 @@ public:
       mFilterType.store(p.filterType, std::memory_order_relaxed);
       mSync.store(p.sync ? 1 : 0, std::memory_order_relaxed);
       mAnalog.store(p.analog ? 1 : 0, std::memory_order_relaxed);
+      mSnap.store(p.snap ? 1 : 0, std::memory_order_relaxed);
    }
 
    void ProcessBlock(const AudioBuffer* const* /*inputs*/, int /*numInputs*/, AudioBuffer& buffer) override
@@ -1000,6 +1007,7 @@ public:
                }
 
                v.ampEnv.SetADSR(vk.attackMs, vk.decayMs, vk.sustainLevel, vk.releaseMs);
+               v.ampEnv.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
                const float ampEnvVal = v.ampEnv.Process();
                if (!v.ampEnv.IsActive())
                {
@@ -1008,7 +1016,7 @@ public:
                   continue;
                }
 
-               const float velGain = v.velocity * v.velocity;
+               const float velGain = v.velGain.Next(v.velocity * v.velocity);
                v.glide.SetTimeConstant(glideTime, mSampleRate);
                const float currentPitch = v.glide.Process((float)v.note);
                const float pitchArg = currentPitch + (analog ? v.driftPitchOffset : 0.0f);
@@ -1101,7 +1109,8 @@ public:
                                   vk.driveGain, analog, wantStereo, fc, filteredL, filteredR);
                   const float voiceOutL = filteredL * envGain * vgL;
                   const float voiceOutR = filteredR * envGain * vgR;
-                  v.lastOut = (voiceOutL + voiceOutR) * 0.5f;
+                  v.lastL = voiceOutL;
+                  v.lastR = voiceOutR;
                   voiceSumL += voiceOutL;
                   voiceSumR += voiceOutR;
                   active++;
@@ -1176,7 +1185,8 @@ public:
 
                const float voiceOutL = filteredL * envGain * vgL;
                const float voiceOutR = filteredR * envGain * vgR;
-               v.lastOut = (voiceOutL + voiceOutR) * 0.5f;
+               v.lastL = voiceOutL;
+               v.lastR = voiceOutR;
                voiceSumL += voiceOutL;
                voiceSumR += voiceOutR;
                active++;
@@ -1184,6 +1194,8 @@ public:
 
             if (mUseLanes)
                RunVoiceLanes(wantStereo, voiceSumL, voiceSumR);
+            voiceSumL += mStealL.Next();
+            voiceSumR += mStealR.Next();
 
             activeCount = active;
             static constexpr float kInvSqrtVoices[AnalogSynthCore::kMaxVoices + 1] = {
@@ -1257,7 +1269,8 @@ public:
          ls.staged[vi] = false;
          const float voiceOutL = filtered[0][vi] * ls.envGain[vi] * ls.vg[0][vi];
          const float voiceOutR = filtered[1][vi] * ls.envGain[vi] * ls.vg[1][vi];
-         mVoices[vi].lastOut = (voiceOutL + voiceOutR) * 0.5f;
+         mVoices[vi].lastL = voiceOutL;
+         mVoices[vi].lastR = voiceOutR;
          sumL += voiceOutL;
          sumR += voiceOutR;
       }
@@ -1309,6 +1322,13 @@ public:
       const bool stolen = v.active && v.note != note;
       const bool wasInactive = !v.active;
 
+      if (stolen)
+      {
+         mStealL.Take(v.lastL);
+         mStealR.Take(v.lastR);
+         v.lastL = v.lastR = 0.0f;
+      }
+
       v.active = true;
       v.held = true;
       v.note = note;
@@ -1337,6 +1357,9 @@ public:
          }
       }
 
+      if (fresh)
+         v.velGain.Snap(velocity * velocity);
+
       mLastNotePitch = (float)note;
       mHasLastNote = true;
 
@@ -1346,6 +1369,7 @@ public:
       const float releaseMs = mMailbox.SmoothedValue(kRelease);
 
       v.ampEnv.SetADSR(attackMs, decayMs, sustainLevel, releaseMs);
+      v.ampEnv.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
       if (stolen)
          v.ampEnv.ResetLevel();
       v.ampEnv.NoteOn();
@@ -1467,4 +1491,7 @@ private:
    std::atomic<int> mFilterType { kAFilterLadder };
    std::atomic<int> mSync { 0 };
    std::atomic<int> mAnalog { 1 };
+   std::atomic<int> mSnap { 0 };
+   // The tail of a voice cut by a steal.
+   DspMath::StealFade mStealL, mStealR;
 };

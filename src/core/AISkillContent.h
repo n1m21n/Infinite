@@ -795,8 +795,8 @@ expr <dst> <param|key> <expression>        glob <name> <expression>
   `art/prism/gen_prism.py` is the easiest way to iterate.
 - **A missing key is today's default.** Leave out what you do not change: modulators get fps-independent
   maths and seeded S&H, samplers play at the right pitch on every device rate, and so on. Only a node with
-  a `flags` line, in a file with no `rev 4` line, loads as a patch the GUI saved before those fixes; if
-  you write `flags` (to bypass a node), put `rev 4` on the line after the header. LFO/Random
+  a `flags` line, in a file with no `rev 5` line, loads as a patch the GUI saved before those fixes; if
+  you write `flags` (to bypass a node), put `rev 5` on the line after the header. LFO/Random
   `i rateMode`: 1 synced to `f rateBeats`, 2 `f rateHz`. LFO `i phaseMode`: 0 transport, 1 free,
   2 retrigger (`trig` input).
   Always write `f seed <n>` on Random and on an S&H LFO: without it the seed is the session's next
@@ -829,7 +829,7 @@ Do not edit between the markers; run the script. Use the `node` line exactly as 
 first, then the type name), then `--describe "<type>"` for parameters.
 
 <!-- generated:begin -->
-413 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
+414 node types. `node <index> <category> <type>`; inputs are `slot name:kind`, outputs `label:kind`; `p` is the number of saved parameters; `bypass` marks single-input nodes that can be bypassed.
 
 
 ### 3D
@@ -857,7 +857,7 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Delete` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Delete Selected` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Depth Projection` | depth:image, color:image | out:geometry | 35 |  |
-| `Difference` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
+| `Difference` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 29 |  |
 | `Disc` | texture:image | out:geometry | 52 | bypass |
 | `Displacement` | geo:geometry, texture:image | out:geometry | 31 |  |
 | `Distribute Points in Grid` | none | out:geometry | 8 | bypass |
@@ -876,25 +876,25 @@ first, then the type name), then `--describe "<type>"` for parameters.
 | `Geometry` | texture:image | out:geometry | 52 | bypass |
 | `Group 3D` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry, geo_e:geometry, geo_f:geometry, geo_g:geometry, geo_h:geometry | out:geometry | 10 |  |
 )AISKILL"
-R"AISKILL(| `HDRI` | none | out:environment | 61 | bypass |
+R"AISKILL(| `HDRI` | none | out:environment | 62 | bypass |
 | `Helix` | texture:image | out:geometry | 52 | bypass |
 | `Icosphere` | texture:image | out:geometry | 52 | bypass |
 | `Image to Points` | input:image | out:geometry | 10 | bypass |
 | `Inset` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Instance on Points` | points:geometry, shape:geometry, cloud:geometry | out:geometry | 25 |  |
-| `Intersect` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
-| `Join Geometry` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
+| `Intersect` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 29 |  |
+| `Join Geometry` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 29 |  |
 | `Klein Bottle` | texture:image | out:geometry | 52 | bypass |
 | `L-System` | none | out:geometry | 21 | bypass |
 | `Light` | none | out:light | 32 | bypass |
 | `Liquid` | source:geometry, collider:geometry, wind:geometry, walker:geometry | out:geometry | 31 |  |
 | `Mapping` | geo:geometry | out:geometry | 12 | bypass |
-| `Material` | geo:geometry, albedo:image, roughness:image, metallic:image, normal:image, ao:image, emission:image, clearcoat:image, sheen:image, opacity:image, transmission:image, field:image, layer:geometry, mask:image | out:geometry | 47 |  |
+| `Material` | geo:geometry, albedo:image, roughness:image, metallic:image, normal:image, ao:image, emission:image, clearcoat:image, sheen:image, opacity:image, transmission:image, specular:image, field:image, layer:geometry, mask:image | out:geometry | 53 |  |
 | `Merge by Distance` | geo:geometry | out:geometry | 1 | bypass |
-| `Mesh to Edges` | geo:geometry | out:geometry | 22 | bypass |
-| `Mesh to Faces` | geo:geometry | out:geometry | 22 | bypass |
-| `Mesh to Points` | geo:geometry | out:geometry | 22 | bypass |
-| `Metaballs` | cloud:geometry | out:geometry | 28 | bypass |
+| `Mesh to Edges` | geo:geometry | out:geometry | 28 | bypass |
+| `Mesh to Faces` | geo:geometry | out:geometry | 28 | bypass |
+| `Mesh to Points` | geo:geometry | out:geometry | 28 | bypass |
+| `Metaballs` | cloud:geometry | out:geometry | 34 | bypass |
 | `Mirror` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `Mobius Strip` | texture:image | out:geometry | 52 | bypass |
 | `Model 3D` | texture:image | out:geometry | 346 | bypass |
@@ -941,7 +941,7 @@ R"AISKILL(| `HDRI` | none | out:environment | 61 | bypass |
 | `Tube` | texture:image | out:geometry | 52 | bypass |
 | `Twist` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
 | `UV Project` | geo:geometry, guide:geometry | out:geometry | 90 | bypass |
-| `Union` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 23 |  |
+| `Union` | geo_a:geometry, geo_b:geometry, geo_c:geometry, geo_d:geometry | out:geometry | 29 |  |
 | `Voronoi Cells` | points:geometry | out:geometry | 4 | bypass |
 | `Walker` | ground:geometry, wind:geometry | out:geometry | 35 |  |
 | `Wind Field` | wind:geometry | out:geometry | 17 | bypass |
@@ -1035,7 +1035,7 @@ R"AISKILL(| `HDRI` | none | out:environment | 61 | bypass |
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Resynthesize` | input:image | out:image | 19 | bypass |
+| `Resynthesize` | input:image | out:image | 20 | bypass |
 | `addnoise` | input:image | out:image | 2 | bypass |
 | `bloom` | input:image | out:image | 5 | bypass |
 | `boxblur` | input:image | out:image | 4 | bypass |
@@ -1102,7 +1102,7 @@ R"AISKILL(| `shape blur` | input:image | out:image | 4 | bypass |
 | `Macro Step Gate` | none | out:modulator | 4 | bypass |
 | `Macro Toggle` | none | out:modulator | 3 | bypass |
 | `Macro Trigger` | none | out:modulator | 3 | bypass |
-| `Macro XY` | none | x:modulator, y:modulator | 7 | bypass |
+| `Macro XY` | none | x:modulator, y:modulator | 8 | bypass |
 
 ### Modulators
 
@@ -1159,7 +1159,7 @@ R"AISKILL(| `shape blur` | input:image | out:image | 4 | bypass |
 | `Keyboard` | none | out:note | 5 | bypass |
 | `MIDI File` | none | out:note | 7 | bypass |
 | `MIDI Notes` | none | out:note | 7 | hardware: refused headless, bypass |
-| `Note Capturer` | notes:note | out:note | 2 | bypass |
+| `Note Capturer` | notes:note | out:note | 3 | bypass |
 | `Note Echo` | notes:note | out:note | 7 | bypass |
 | `Note Filter` | notes:note | out:note | 6 | bypass |
 | `Note Merge` | in_1:note, in_2:note, in_3:note, in_4:note | out:note | 0 |  |
@@ -1225,7 +1225,7 @@ R"AISKILL(| `shape blur` | input:image | out:image | 4 | bypass |
 | `Circle` | none | out:image | 20 | bypass |
 | `Crescent` | none | out:image | 20 | bypass |
 | `Cross` | none | out:image | 20 | bypass |
-| `Draw` | input:image | out:image | 13 | bypass |
+| `Draw` | input:image | out:image | 15 | bypass |
 | `Ellipse` | none | out:image | 20 | bypass |
 | `FieldPixel` | none | out:image | 10 | bypass |
 | `Formula` | none | out:image | 25 | bypass |
@@ -1259,34 +1259,35 @@ R"AISKILL(| `shape blur` | input:image | out:image | 4 | bypass |
 
 | Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
-| `Analog` | notes:note | out:audio | 33 | bypass |
+| `Analog` | notes:note | out:audio | 34 | bypass |
 | `Drum Sequencer` | none | out:audio, 1:audio, 2:audio, 3:audio, 4:audio, 5:audio, 6:audio, 7:audio, 8:audio | 439 | bypass |
-| `Equation Synth` | notes:note | out:audio | 31 | bypass |
-| `FM` | notes:note | out:audio | 35 | bypass |
+| `Equation Synth` | notes:note | out:audio | 32 | bypass |
+| `FM` | notes:note | out:audio | 36 | bypass |
 | `Field Synth` | notes:note, in:audio | out:audio | 14 | bypass |
 | `Generate Samples` | notes:note | out:audio | 29 | bypass |
 | `Grain Molder` | notes:note, record_in:audio | out:audio | 16 | bypass |
 | `Granular` | record_in:audio | out:audio | 21 | bypass |
 | `Looper` | audio:audio | out:audio | 10 | bypass |
 | `MPC` | notes:note | out:audio | 177 | bypass |
+| `Membrane` | notes:note | out:audio | 8 | bypass |
 | `Metallic` | notes:note | out:audio | 15 | bypass |
 | `Molder` | record_in:audio | out:audio | 17 | bypass |
-| `Oscillator` | notes:note, fm_in:audio | out:audio | 22 | bypass |
+| `Oscillator` | notes:note, fm_in:audio | out:audio | 23 | bypass |
 | `Partials` | notes:note | out:audio | 11 | bypass |
 | `PaulStretch` | record_in:audio | out:audio | 15 | bypass |
 | `Piano` | notes:note | out:audio | 10 | bypass |
 | `Sampler` | notes:note, record_in:audio | out:audio | 15 | bypass |
 | `Slicer` | notes:note, record_in:audio | out:audio | 13 | bypass |
-| `Spectral Synth` | image:image, note:note | out:audio | 33 | bypass |
+| `Spectral Synth` | image:image, note:note | out:audio | 34 | bypass |
 | `String` | notes:note | out:audio | 12 | bypass |
-| `Wave Terrain` | texture:image, note:note | out:audio | 35 | bypass |
-| `Wavetable` | notes:note, fm_in:audio | out:audio | 73 | bypass |
-| `Wind` | notes:note | out:audio | 8 | bypass |
+| `Wave Terrain` | texture:image, note:note | out:audio | 36 | bypass |
+| `Wavetable` | notes:note, fm_in:audio | out:audio | 74 | bypass |
+)AISKILL"
+R"AISKILL(| `Wind` | notes:note | out:audio | 8 | bypass |
 
 ### Utility
 
-)AISKILL"
-R"AISKILL(| Type | Inputs | Outputs | p | Notes |
+| Type | Inputs | Outputs | p | Notes |
 |---|---|---|---|---|
 | `Audio Feedback` | audio:audio | out:audio | 3 | bypass |
 | `Audio In` | none | out:audio | 5 | hardware: refused headless, bypass |

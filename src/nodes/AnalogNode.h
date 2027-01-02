@@ -109,6 +109,7 @@ struct AnalogSynthParams
    int filterType = kAFilterLadder;
    bool sync = false;
    bool analog = true;
+   bool snap = false; // amp envelope keeps its hard corners
 };
 
 class AnalogNode : public INode, public IAudioSource, public VoiceMod::IVoiceModTarget
@@ -185,6 +186,9 @@ public:
    int filterType = kAFilterLadder;
    bool sync = false;
    bool analog = true;
+   bool snap = false;
+
+   void BeforeLoadRev5() override { snap = true; }
 
    NoteCable noteInput;
 

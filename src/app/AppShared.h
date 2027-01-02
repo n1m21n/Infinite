@@ -3892,7 +3892,7 @@ void AudioBareDropdown(const char* id, const std::vector<std::string>& options, 
 void DrawEnvelopePanel(const char* title, const char* curveId, float* attackMs, float* decayMs,
                           float* sustain, float* releaseMs, float* amount, float amountLo,
                           float amountHi, const char* amountFmt, ImU32 color,
-                          const ::ModShapes::Ahdsr* shape = nullptr);
+                          const ::ModShapes::Ahdsr* shape = nullptr, bool* snap = nullptr);
 
 void DrawWavetableBody(GraphNode& gn, WavetableNode* n);
 

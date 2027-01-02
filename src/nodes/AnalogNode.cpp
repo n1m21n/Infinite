@@ -51,6 +51,7 @@ void AnalogNode::CookIfNeeded(int frameId)
    params.filterType = filterType;
    params.sync = sync;
    params.analog = analog;
+   params.snap = snap;
 
    mAudioNode->PushParams(params);
 }
@@ -175,4 +176,5 @@ void AnalogNode::VisitParams(ParamVisitor& v)
    v.Int("filterType", filterType);
    v.Bool("sync", sync);
    v.Bool("analog", analog);
+   v.Bool("snap", snap);
 }

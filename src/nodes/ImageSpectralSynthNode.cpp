@@ -263,6 +263,7 @@ public:
       mAmpAdsr[1].store(n.ampDecay, std::memory_order_relaxed);
       mAmpAdsr[2].store(n.ampSustain, std::memory_order_relaxed);
       mAmpAdsr[3].store(n.ampRelease, std::memory_order_relaxed);
+      mSnap.store(n.snap ? 1 : 0, std::memory_order_relaxed);
 
       const float values[kNumSmoothedParams] = {
          n.volume,
@@ -381,18 +382,18 @@ public:
                v.velocity = event.velocity;
                v.age = ++mAgeCounter;
                v.ampEnv.SetADSR(ampA, ampD, ampS, ampR);
+               v.ampEnv.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
                v.ampEnv.NoteOn();
                v.playheadPos = (direction == 0) ? 0.0 : 1.0;
                v.pingPongDir = 1;
                mLastTriggeredVoice = vIdx;
 
-               for (int k = 0; k < kMaxPartials; k++)
-               {
-                  for (int u = 0; u < kMaxUnison; u++)
-                  {
-                     v.partials[k].phase[u] = (double)kVoicePhaseSeed[u] * 0.5;
-                  }
-               }
+               // A stolen voice keeps its phases, so the tone carries on at the
+               // new pitch instead of jumping.
+               if (!wasActive)
+                  for (int k = 0; k < kMaxPartials; k++)
+                     for (int u = 0; u < kMaxUnison; u++)
+                        v.partials[k].phase[u] = (double)kVoicePhaseSeed[u] * 0.5;
 
                const float baseHz = MidiNoteToHz(event.note + octave * 12 + semi);
                v.targetPitchRatio = baseHz / 261.63f; // relative to Middle C
@@ -650,6 +651,7 @@ public:
             // whatever env value lands at the end, exactly as it did
             // before, just now advancing at the correct rate.
             float env = 0.0f;
+            voice.ampEnv.SetSoft(mSnap.load(std::memory_order_relaxed) == 0);
             for (int i = 0; i < numFrames; i++)
                env = voice.ampEnv.Process();
 
@@ -894,6 +896,7 @@ private:
    std::atomic<bool> mPerVoiceScan { false };
    int mLastTriggeredVoice = -1;
 
+   std::atomic<int> mSnap{ 0 };
    std::atomic<float> mAmpAdsr[4] { 10.0f, 200.0f, 0.85f, 250.0f };
 
    // Running playhead state
@@ -1134,4 +1137,5 @@ void ImageSpectralSynthNode::VisitParams(ParamVisitor& v)
    v.Float("ampDecay", ampDecay);
    v.Float("ampSustain", ampSustain);
    v.Float("ampRelease", ampRelease);
+   v.Bool("snap", snap);
 }

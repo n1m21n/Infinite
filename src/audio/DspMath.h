@@ -165,6 +165,23 @@ namespace DspMath
       }
    };
 
+   // A voice's velocity gain, glided over about 3 ms when a new note re-hits a
+   // voice that is still sounding, so a different velocity is not a step.
+   // While the target holds still the value is exactly the target.
+   struct VelGlide
+   {
+      float value = 0.0f, k = 0.99f;
+
+      void SetSampleRate(double sampleRate) { k = (float)std::exp(-1.0 / (0.003 * std::max(1.0, sampleRate))); }
+      void Snap(float target) { value = target; }
+      float Next(float target)
+      {
+         if (value != target)
+            value = std::fabs(value - target) < 1e-5f ? target : target + (value - target) * k;
+         return value;
+      }
+   };
+
    // Soft ceiling: the identity below `knee`, then a tanh shoulder that is C1
    // at the knee and tops out at 1. For a feedback loop or a resonator that
    // must stay bounded without colouring anything at normal levels -
