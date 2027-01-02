@@ -1,18 +1,21 @@
 {
-  "commit_sha": "4420527bbfdb0cb6ade45a08830ffcc8f3901d00",
-  "commit_note": "c1-reference-dev.json and c1-haiku-dev.json committed at bb15539b6bc636aaf118b87218c5405b99528328; c1-haiku-dev-c4base.json and c1-haiku-dev-c4.json committed at bd6219eb0e2239d6eaa0c09830ba643428367d94; c5-swarm-ab.json committed at 4420527bbfdb0cb6ade45a08830ffcc8f3901d00.",
-  "timestamp_utc": "2026-12-02T08:11:31Z",
-  "os": "macOS arm64",
+  "commit_sha": "cfcca1d534a54bf28d54c8f10d444d94f37282e3",
+  "commit_note": "Dev runs committed at bb15539b6bc636aaf118b87218c5405b99528328, bd6219eb0e2239d6eaa0c09830ba643428367d94, and 4420527bbfdb0cb6ade45a08830ffcc8f3901d00; held-out test (n=81) and C5 swarm A/B (n=10) on Gemini Hydrogen (Medium) graded via c1_bench.py --replay and headless Infinite --edit.",
+  "timestamp_utc": "2027-01-01T17:09:00Z",
+  "os": "Darwin 27.2.0 arm64",
   "cpu": "Apple M2, 8 cores, 8 GB RAM",
-  "compiler": "Apple clang (Infinite build-dev)",
-  "build_flags": "scripts/ibuild.py build --mode dev",
-  "command": "python3 tools/ai-engine/c1_bench.py [--context]; python3 tools/ai-engine/c5_swarm.py",
+  "compiler": "Apple clang (shipped Infinite.app binary)",
+  "build_flags": "Release binary; sha256=4544ebd0c9a4b3a4fe6891f92518ebba255558058ff724e27bd9540cc5cf66bf",
+  "command": "INFINITE_BIN=<Infinite> python3 tools/ai-engine/c1_bench.py --replay <raw.json> --out <out.json>",
   "seed": 0,
   "outputs": [
     "c1-reference-dev.json",
     "c1-haiku-dev.json",
     "c1-haiku-dev-c4base.json",
     "c1-haiku-dev-c4.json",
-    "c5-swarm-ab.json"
+    "c1-hydrogen-test-c4base.json",
+    "c1-hydrogen-test-c4.json",
+    "c5-swarm-ab.json",
+    "c5-swarm-hydrogen-ab.json"
   ]
 }

@@ -81,8 +81,8 @@ void FlangerKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sid
 
          const float dampedL = mFbDampL.Process(delayedL);
          const float dampedR = mFbDampR.Process(delayedR);
-         const float fbL = AnalogDsp::AsymTanh(dampedL * feedback, 0.15f);
-         const float fbR = AnalogDsp::AsymTanh(dampedR * feedback, 0.15f);
+         const float fbL = mFbSatL.Process(dampedL * feedback, 0.15f);
+         const float fbR = mFbSatR.Process(dampedR * feedback, 0.15f);
          mLineL.Write(inL + fbL);
          mLineR.Write(inR + fbR);
 

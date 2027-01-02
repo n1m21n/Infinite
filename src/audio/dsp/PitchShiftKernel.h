@@ -98,6 +98,8 @@ public:
          mFilterL[i].Reset();
          mFilterR[i].Reset();
       }
+      mSatL.Reset();
+      mSatR.Reset();
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -137,4 +139,5 @@ private:
    float mJitterPhase = 0.0f;
    DspMath::TptSvf mFilterL[2];
    DspMath::TptSvf mFilterR[2];
+   AnalogDsp::AsymTanhAdaa mSatL, mSatR;
 };

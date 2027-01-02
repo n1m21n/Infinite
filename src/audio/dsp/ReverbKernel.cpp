@@ -343,8 +343,8 @@ void ReverbKernel::ProcessBlockSimd(const AudioBuffer& in, const AudioBuffer* /*
 
       if (analog)
       {
-         diffusedL = AnalogDsp::AsymTanh(diffusedL, 0.12f);
-         diffusedR = AnalogDsp::AsymTanh(diffusedR, 0.12f);
+         diffusedL = mInputSatL.Process(diffusedL, 0.12f);
+         diffusedR = mInputSatR.Process(diffusedR, 0.12f);
          mInputEnv += (std::fabs(inMono) - mInputEnv) * 0.001f;
          mInputEnv = DspMath::FlushDenormal(mInputEnv);
       }
@@ -702,6 +702,8 @@ void ReverbKernel::ProcessBlockScalar(const AudioBuffer& in, const AudioBuffer* 
    const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
 
    float blockDryPeak = 0.0f, blockWetPeak = 0.0f;
+   float prevDamping = -1.0f, cachedBaseCutoff = 18000.0f;
+   float prevCutoffHz = -1.0f, cachedDampCoeff = 0.0f;
 
    for (int i = 0; i < out.numFrames; i++)
    {
@@ -741,17 +743,27 @@ void ReverbKernel::ProcessBlockScalar(const AudioBuffer& in, const AudioBuffer* 
 
       if (analog)
       {
-         diffusedL = AnalogDsp::AsymTanh(diffusedL, 0.12f);
-         diffusedR = AnalogDsp::AsymTanh(diffusedR, 0.12f);
+         diffusedL = mInputSatL.Process(diffusedL, 0.12f);
+         diffusedR = mInputSatR.Process(diffusedR, 0.12f);
          mInputEnv += (std::fabs(inMono) - mInputEnv) * 0.001f;
          mInputEnv = DspMath::FlushDenormal(mInputEnv);
       }
 
       const float scaleFactor = 0.15f + 0.85f * size;
       const float dynamicAir = analog ? std::clamp(mInputEnv * 4.0f, 0.0f, 1.0f) : 1.0f;
-      const float baseCutoff = 18000.0f * std::pow(800.0f / 18000.0f, damping);
+      if (damping != prevDamping)
+      {
+         prevDamping = damping;
+         cachedBaseCutoff = 18000.0f * std::pow(800.0f / 18000.0f, damping);
+      }
+      const float baseCutoff = cachedBaseCutoff;
       const float cutoffHz = analog ? std::max(600.0f, baseCutoff * (1.0f - 0.20f * (1.0f - dynamicAir))) : baseCutoff;
-      const float dampCoeff = 1.0f - std::exp(-2.0f * 3.14159265f * cutoffHz / (float)mSampleRate);
+      if (cutoffHz != prevCutoffHz)
+      {
+         prevCutoffHz = cutoffHz;
+         cachedDampCoeff = 1.0f - std::exp(-2.0f * 3.14159265f * cutoffHz / (float)mSampleRate);
+      }
+      const float dampCoeff = cachedDampCoeff;
       const float modDepthSamples = analog ? 10.0f : 4.0f;
 
       float delayedOut[kNumLines];

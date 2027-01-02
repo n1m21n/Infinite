@@ -39,22 +39,34 @@ namespace
    // straight-line guess; the bracket always holds a root.
    inline double CrossingFraction(const float* h)
    {
+      if (h[2] == 0.0f)
+         return 0.0;
       double lo = 0.0, hi = 1.0;
       double t = (double)h[2] / ((double)h[2] - (double)h[3]);
       for (int it = 0; it < 8; it++)
       {
          const double v = Interp6(h, t);
+         if (std::fabs(v) <= 1.0e-15)
+            return t;
          if (v > 0.0)
             hi = t;
          else
             lo = t;
          const double d = (Interp6(h, t + 1.0e-4) - Interp6(h, t - 1.0e-4)) / 2.0e-4;
-         double next = (d > 0.0) ? t - v / d : 0.5 * (lo + hi);
-         if (!(next > lo && next < hi))
-            next = 0.5 * (lo + hi);
-         if (std::fabs(next - t) < 1.0e-9)
-            return next;
-         t = next;
+         if (d > 0.0)
+         {
+            const double step = -v / d;
+            if (std::fabs(step) < 1.0e-9)
+               return std::clamp(t + step, lo, hi);
+            const double next = t + step;
+            t = (next > lo && next < hi) ? next : 0.5 * (lo + hi);
+         }
+         else
+         {
+            t = 0.5 * (lo + hi);
+         }
+         if (hi - lo < 1.0e-9)
+            return t;
       }
       return t;
    }
@@ -185,10 +197,13 @@ void CycleShaperKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /
          }
 
          s.gate = s.gateTarget + (s.gate - s.gateTarget) * mGateCoeff;
-         if (s.gateTarget == 0.0f && s.gate < 1.0e-6f)
+         if (s.gateTarget == 1.0f && s.gate > 1.0f - 1.0e-5f)
+            s.gate = 1.0f;
+         else if (s.gateTarget == 0.0f && s.gate < 1.0e-6f)
          {
             s.gate = 0.0f;
             s.locked = false;
+            s.analogAdaa.Reset();
          }
 
          float y = 0.0f;
@@ -225,7 +240,9 @@ void CycleShaperKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /
             }
             y = s.amp * shape;
             if (analog)
-               y = AnalogDsp::AsymTanh(y);
+               y = s.analogAdaa.Process(y);
+            else
+               s.analogAdaa.Reset();
          }
 
          outData[i] = DspMath::FlushDenormal(s.gate * y + (1.0f - s.gate) * x);

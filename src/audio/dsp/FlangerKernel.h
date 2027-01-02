@@ -73,6 +73,8 @@ public:
       }
       mFbDampL.Reset();
       mFbDampR.Reset();
+      mFbSatL.Reset();
+      mFbSatR.Reset();
    }
 
    void PushParams(const AudioEffectNode& node, double sampleRate) override;
@@ -103,4 +105,5 @@ private:
 
    // Feedback-path damping - fixed cutoff, always on (both modes).
    AnalogDsp::OnePoleLP mFbDampL, mFbDampR;
+   AnalogDsp::AsymTanhAdaa mFbSatL, mFbSatR;
 };

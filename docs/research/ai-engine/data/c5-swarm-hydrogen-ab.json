@@ -1,0 +1,239 @@
+{
+  "model": "Gemini Hydrogen (Medium)",
+  "n": 10,
+  "single_pass": 6,
+  "single_pass_rate": 0.6,
+  "single_mean_ms": 6962,
+  "swarm_pass": 6,
+  "swarm_pass_rate": 0.6,
+  "swarm_mean_ms": 7244,
+  "latency_ratio": 1.04,
+  "rows": [
+    {
+      "id": "c5_av_01",
+      "brief": "Change the shape fillColor to warm amber [0.95, 0.65, 0.15] and insert a Vignette between src and out. Also turn the oscillator volume down to 0.35 and add a Reverb between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 6912,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 11198,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 2
+      }
+    },
+    {
+      "id": "c5_av_02",
+      "brief": "Set sizeX on src to 0.6 and add a Pixelate between src and out. Also insert a Delay between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 6275,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 5379,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 2
+      }
+    },
+    {
+      "id": "c5_av_03",
+      "brief": "Change src shapeType to Star and add a Gaussian Blur between src and out. Also add a Chorus between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 6880,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 6266,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 1
+      }
+    },
+    {
+      "id": "c5_av_04",
+      "brief": "Set src fillColor to [0.1, 0.9, 0.3] and insert a Halftone between src and out. Also set osc volume to 0.4 and insert a Delay between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 6586,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 6100,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 2
+      }
+    },
+    {
+      "id": "c5_av_05",
+      "brief": "Change src sizeX to 0.7 and add a Kaleidoscope between src and out. Also add a Filter between osc and spk.",
+      "single": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 6751,
+        "errors": [
+          "batch call 4 failed, nothing applied - add: unknown node type 'filter': `infinite find <words>` or list_node_types names"
+        ],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 6465,
+        "errors": [
+          "batch call 1 failed, nothing applied - add: unknown node type 'Filter': `infinite find <words>` or list_node_types names"
+        ],
+        "health_warnings": 0,
+        "n_slices": 1
+      }
+    },
+    {
+      "id": "c5_av_06",
+      "brief": "Change src fillColor to [0.95, 0.15, 0.55] and insert a Glow between src and out. Also insert a Distortion between osc and spk.",
+      "single": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 6667,
+        "errors": [
+          "batch call 1 failed, nothing applied - add: unknown node type 'glow': `infinite find <words>` or list_node_types names t"
+        ],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 5679,
+        "errors": [
+          "batch call 0 failed, nothing applied - add: unknown node type 'glow': `infinite find <words>` or list_node_types names t"
+        ],
+        "health_warnings": 0,
+        "n_slices": 1
+      }
+    },
+    {
+      "id": "c5_av_07",
+      "brief": "Set src shapeType to Polygon and add a Chromatic Aberration between src and out. Also set osc volume to 0.45 and add a Reverb between osc and spk.",
+      "single": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 8,
+        "ms": 7718,
+        "errors": [
+          "batch call 1 failed, nothing applied - add: unknown node type 'chromaticaberration': `infinite find <words>` or list_nod"
+        ],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 8,
+        "ms": 9728,
+        "errors": [
+          "batch call 1 failed, nothing applied - add: unknown node type 'chromaticaberration': `infinite find <words>` or list_nod"
+        ],
+        "health_warnings": 0,
+        "n_slices": 2
+      }
+    },
+    {
+      "id": "c5_av_08",
+      "brief": "Set src sizeX to 0.55 and insert an Edge Detect between src and out. Also insert a Flanger between osc and spk.",
+      "single": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 7876,
+        "errors": [
+          "batch call 1 failed, nothing applied - add: unknown node type 'edgedetect': `infinite find <words>` or list_node_types n"
+        ],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": false,
+        "compiled": false,
+        "n_calls": 7,
+        "ms": 10691,
+        "errors": [
+          "batch call 0 failed, nothing applied - add: unknown node type 'edgedetect': `infinite find <words>` or list_node_types n"
+        ],
+        "health_warnings": 0,
+        "n_slices": 1
+      }
+    },
+    {
+      "id": "c5_av_09",
+      "brief": "Change src fillColor to [0.9, 0.85, 0.1] and add a Pixelate between src and out. Also add a Phaser between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 7361,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 7,
+        "ms": 5539,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 1
+      }
+    },
+    {
+      "id": "c5_av_10",
+      "brief": "Change src sizeX to 0.3 and insert a Vignette between src and out. Also set osc volume to 0.5 and insert a Reverb between osc and spk.",
+      "single": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 6592,
+        "errors": [],
+        "health_warnings": 0
+      },
+      "swarm": {
+        "ok": true,
+        "compiled": true,
+        "n_calls": 8,
+        "ms": 5390,
+        "errors": [],
+        "health_warnings": 0,
+        "n_slices": 2
+      }
+    }
+  ]
+}

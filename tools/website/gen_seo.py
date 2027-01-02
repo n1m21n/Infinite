@@ -209,9 +209,9 @@ def main():
     blog_pages = [("blog/", 0.8)] + [("blog/" + q["slug"] + ".html", 0.7) for q in posts if "slug" in q]
     embed_pages = [("embeds/" + i["slug"] + ".html", 0.7) for i in json.load(open(os.path.join(W, "embeds/embeds.json")))["items"]]
     # Research reports (docs/research Lab Notes): every page under website/research, so a new report is listed without editing here.
-    research_pages = [("research/", 0.8)] + [("research/" + f, 0.7) for f in sorted(os.listdir(os.path.join(W, "research")))
-                                             if f.endswith(".html") and f != "index.html"]
-    pages = [("", 1.0), ("manual/", 0.9), ("manual/headless/", 0.8), ("manual/field/", 0.8), ("library.html", 0.8), ("samples/", 0.9), ("visualizer/", 0.9), ("3d/", 0.9), ("sfx/", 0.9), ("piano/", 0.7)] + blog_pages + research_pages + embed_pages + [("plugin.html", 0.9), ("buy.html", 0.9), ("releases.html", 0.7), ("developers.html", 0.7), ("game-developers.html", 0.7), ("chat.html", 0.7), ("field-coder.html", 0.8), ("field-coder-chat.html", 0.8), ("philosophy.html", 0.7), ("artists.html", 0.7), ("musicians.html", 0.7), ("vjs.html", 0.7), ("creative-coders.html", 0.7), ("embeds/", 0.8), ("benchmarks.html", 0.7), ("artworks.html", 0.6), ("privacy.html", 0.3), ("refund.html", 0.3), ("terms.html", 0.3), ("assets/library/catalog.json", 0.3), ("assets/benchmarks.json", 0.3), ("llms.txt", 0.6), ("llms-full.txt", 0.5)]
+    research_htmls = sorted(f for f in os.listdir(os.path.join(W, "research")) if f.endswith(".html") and f != "index.html")
+    research_pages = [("research/", 0.8)] + [("research/" + f, 0.7) for f in research_htmls]
+    pages = [("", 1.0), ("download.html", 0.9), ("compare.html", 0.8), ("press.html", 0.6), ("manual/", 0.9), ("manual/headless/", 0.8), ("manual/field/", 0.8), ("library.html", 0.8), ("samples/", 0.9), ("visualizer/", 0.9), ("3d/", 0.9), ("sfx/", 0.9), ("piano/", 0.7)] + blog_pages + research_pages + embed_pages + [("plugin.html", 0.9), ("buy.html", 0.9), ("releases.html", 0.7), ("developers.html", 0.7), ("game-developers.html", 0.7), ("chat.html", 0.7), ("field-coder.html", 0.8), ("field-coder-chat.html", 0.8), ("philosophy.html", 0.7), ("artists.html", 0.7), ("musicians.html", 0.7), ("vjs.html", 0.7), ("creative-coders.html", 0.7), ("embeds/", 0.8), ("benchmarks.html", 0.7), ("artworks.html", 0.6), ("privacy.html", 0.3), ("refund.html", 0.3), ("terms.html", 0.3), ("assets/library/catalog.json", 0.3), ("assets/benchmarks.json", 0.3), ("llms.txt", 0.6), ("llms-full.txt", 0.5)]
     seen = set(); urls = []
     for u, pr in pages + [(f"library/{i['id']}.html", 0.5) for i in its] + [(u, 0.8 if u == "nodes/" else 0.5) for u in gen_nodes.sitemap_paths()]:
         if u not in seen:   # one <loc> per page: the same page can come from more than one list
@@ -332,6 +332,7 @@ def main():
         f"- [Benchmarks]({BASE}benchmarks.html): measured CPU, latency, memory and video quality for Infinite against Ableton Live, Bitwig, Logic, Vital, VCV Rack, Blender, TouchDesigner and more, with method and limits stated",
         f"- [Benchmark Report (PDF)]({BASE}assets/Infinite_Benchmark_Report.pdf): the same report as a branded PDF",
         f"- [Benchmark data (JSON)]({BASE}assets/benchmarks.json): machine-readable results for the same tests",
+        f"- [Research]({BASE}research/): pre-registered technical reports on audio DSP, shaders, pitch correction, and AI patch editing with raw data and PDFs",
         f"- [Blog]({BASE}blog/): guides on audio-reactive visuals, headless rendering, Field language, plugin modulation and motion tracking (feed: {BASE}blog/feed.xml)",
         f"- [Art Gallery]({BASE}artworks.html): visuals and motion made with Infinite",
         f"- [Developers]({BASE}developers.html): headless command line, Python SDK and the twelve MCP tools, with what each needs",
@@ -363,8 +364,20 @@ def main():
         "- Pipeline & Live Sync: deterministic headless CLI (`--validate`, `--frame --batch`, `--render`, `--audio-summary`), `infinite-daw` Python SDK, 12 MCP tools (`npx -y infinite-engine init`), OSC/MIDI/NDI/Spout/Syphon, VST3/AU plugin, and MIT-licensed core source.", ""
     ]
 
+    research_section = ["## Research", "", f"- [Infinite Research index]({BASE}research/): pre-registered technical reports with reproducible scripts, raw data, and PDFs"]
+    for rf in research_htmls:
+        slug = rf[:-5]
+        raw_h = open(os.path.join(W, "research", rf), encoding="utf-8").read()
+        tm = re.search(r"<title>(.*?)</title>", raw_h, re.S)
+        dm = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', raw_h)
+        title = html.unescape(tm.group(1)).replace(" | Infinite Research", "").strip() if tm else slug
+        desc = html.unescape(dm.group(1)).strip() if dm else ""
+        pdf_note = f" ([PDF]({BASE}research/{slug}.pdf))" if os.path.exists(os.path.join(W, "research", slug + ".pdf")) else ""
+        research_section.append(f"- [{title}]({BASE}research/{rf}){pdf_note}: {desc}")
+    research_section.append("")
+
     # llms.txt: Curated concise index (capabilities & agent install first)
-    L_summary = title_section + agent_section + start_here + credit_section
+    L_summary = title_section + agent_section + start_here + research_section + credit_section
     for c in ("Templates", "Community", "AI Skills", "Extensions"):
         if c in byc:
             L_summary += [f"## Library: {c}", ""] + [f"- [{i['name']}]({i['page']}): {i['description']} (file: {i['file']})" for i in byc[c]] + [""]
@@ -381,7 +394,7 @@ def main():
     ]
 
     # llms-full.txt: Full uncompressed encyclopedia
-    L_full = title_section + agent_section + start_here + credit_section
+    L_full = title_section + agent_section + start_here + research_section + credit_section
     for c, v in byc.items():
         L_full += [f"## Library: {c}", ""] + [f"- [{i['name']}]({i['page']}): {i['description']} (file: {i['file']})" for i in v] + [""]
     L_full += ["## Nodes", ""] + gen_nodes.llms_lines() + [""]
