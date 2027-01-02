@@ -544,6 +544,7 @@ set(COMMON_SOURCES
     src/app/panels/HelpWindows.cpp
     src/app/panels/LibraryPanels.cpp
     src/app/panels/Minimap.cpp
+    src/app/panels/NodeDock.cpp
     src/app/panels/FindOverlay.cpp
     src/app/panels/CookOverlay.cpp
     src/app/panels/NoticeStack.cpp

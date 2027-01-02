@@ -412,6 +412,11 @@ namespace tok
    constexpr float live_edits_kept = 32.0f;
    constexpr float live_side_ratio = 0.4f;
    static_assert(hit_target >= hit_min, "shared hit target respects hit_min");
+   constexpr float node_dock_tile = 34.0f;
+   constexpr float node_dock_list_col_w = 190.0f;
+   constexpr float node_dock_list_max_h = 520.0f;
+   constexpr float node_dock_shadow_rings = 10.0f;
+   constexpr float node_dock_sheen_h_ratio = 0.5f;
    constexpr float action_button_glyph_box = 14.0f;
    constexpr float action_button_top = 14.0f;
    constexpr float action_button_lift_ratio = 0.06f;
@@ -3144,6 +3149,15 @@ namespace tok
    constexpr float vmpc_v = 100.0f;
    constexpr float vmpc_body_ratio = 4.0f;
    constexpr float vmpc_third_w_ratio = 3.0f;
+   constexpr int node_dock_fill_alpha = 252;
+   constexpr int node_dock_highlight_white = 255;
+   constexpr int node_dock_sheen_alpha_dark = 14;
+   constexpr int node_dock_sheen_alpha_light = 90;
+   constexpr int node_dock_rim_alpha_dark = 30;
+   constexpr int node_dock_rim_alpha_light = 160;
+   constexpr int node_dock_border_alpha = 120;
+   constexpr int node_dock_shadow_alpha = 7;
+   constexpr int node_dock_shadow_alpha_light = 2;
    constexpr int colour_dropper_grid = 11;
    constexpr int colour_dropper_result_frames = 30;
    constexpr int colour_dropper_commit_frames = 4;

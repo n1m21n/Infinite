@@ -1351,6 +1351,8 @@ extern ImVec2 gGraphScreenTL;
 extern ImVec2 gGraphScreenSize;
 
 extern bool gMinimapEnabled;
+extern bool gNodeDockEnabled;
+extern int gNodeDockGroups;      // one bit per dock button
 
 
 
@@ -6437,6 +6439,12 @@ void AudioPanicResume();
 void ClearOscListeners();
 
 void DrawMinimap();
+
+// NodeDock.cpp: the category buttons at the bottom left of the canvas.
+void DrawNodeDock();
+float NodeDockLift();            // height the dock takes from the canvas bottom, 0 when not shown
+int NodeDockGroupCount();
+const char* NodeDockGroupName(int group);
 
 // Find on the canvas (Cmd/Ctrl+F), src/app/panels/FindOverlay.cpp.
 void DrawFind();

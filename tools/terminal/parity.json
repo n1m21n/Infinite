@@ -299,6 +299,7 @@
   "panels/SettingsWindow.cpp:Show all cables": "settings cables* true",
   "panels/SettingsWindow.cpp:Show canvas grid": "settings canvasGrid",
   "panels/SettingsWindow.cpp:Show minimap": "settings minimap",
+  "panels/SettingsWindow.cpp:Show node icons": "settings nodeDock",
   "panels/SettingsWindow.cpp:Size": "settings minimapSize",
   "panels/SettingsWindow.cpp:Snap to grid": "settings snapToGrid",
   "panels/SettingsWindow.cpp:System default": "settings gpu 0",

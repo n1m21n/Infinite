@@ -479,6 +479,10 @@ namespace app
             if (val == "0")
                MovementLog::SetEnabled(false); // the one switch stops every writer, the movement log included
          }
+         else if (key == "nodeDockGroups")
+            gNodeDockGroups = atoi(val.c_str());
+         else if (key == "nodeDock")
+            gNodeDockEnabled = (val != "0");
          else if (key == "minimapEnabled")
             gMinimapEnabled = (val != "0");
          else if (key == "minimapCorner")
@@ -681,6 +685,8 @@ namespace app
       file << "minimapEnabled=" << (gMinimapEnabled ? 1 : 0) << "\n";
       file << "learnFromPlaying=" << (LearningLog::Enabled() ? 1 : 0) << "\n";
       file << "minimapCorner=" << gMinimapCorner << "\n";
+      file << "nodeDock=" << (gNodeDockEnabled ? 1 : 0) << "\n";
+      file << "nodeDockGroups=" << gNodeDockGroups << "\n";
       file << "minimapSize=" << gMinimapSize << "\n";
       file << "minimapOpacity=" << gMinimapOpacity << "\n";
       file << "v3d.miniAxes=" << gView3DPrefs.miniAxes << "\n";

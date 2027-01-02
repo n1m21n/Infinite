@@ -838,6 +838,8 @@ bool gHeadlessNeedProbe = false;
    ImVec2 gGraphScreenSize(0.0f, 0.0f);
   // captured the same way, for the minimap overlay
    bool gMinimapEnabled = false;
+   bool gNodeDockEnabled = true;
+   int gNodeDockGroups = 31;
 
    std::vector<ProjectorWindow> gProjectorWindows;
 

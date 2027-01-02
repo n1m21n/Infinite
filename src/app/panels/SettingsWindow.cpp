@@ -45,7 +45,7 @@ namespace app
          { "appearance", 0, nullptr }, { "theme", 0, "Theme Preset & Palette" }, { "node-colors", 0, "Node Module Category Colors" },
          { "cable-colors", 0, "Cable Category Colors" }, { "cards", 0, "Node Card Styling" }, { "display", 0, "Display" },
          { "backdrop", 0, "Transparency Backdrop" }, { "canvas", 1, nullptr }, { "grid", 1, "Grid & Canvas" },
-         { "minimap", 1, "Minimap" }, { "cables", 1, "Cable Visibility" }, { "audio", 2, nullptr },
+         { "node-icons", 1, "Node icons" }, { "minimap", 1, "Minimap" }, { "cables", 1, "Cable Visibility" }, { "audio", 2, nullptr },
          { "devices", 2, "Audio Devices & Format" }, { "midi", 2, "MIDI Inputs" }, { "general", 3, nullptr },
          { "autosave", 3, "Autosave" }, { "performance", 3, "Performance & Rendering" }, { "movement-log", 3, "Movement Log" },
          { "learning", 3, "Learning" }, { "diagnostics", 3, "Diagnostics" }, { "updates", 3, "Application & Updates" }, { "daw-plugin", 9, nullptr }, { "daw-sync", 9, nullptr },
@@ -472,6 +472,23 @@ namespace app
                SaveWorkspaceSettings();
             ImGui::TextWrapped("%s", T("For a trackpad or pen with no scroll. Hold Alt and drag with the right button: up and down zoom and scroll like the wheel (up zooms in), left and right scroll sideways. Ctrl and Shift work as with the wheel."));
             ImGui::TextDisabled("%s", T("The Menu key or Shift+F10 opens the menu under the pointer, with this on or off."));
+
+            ImGui::Spacing();
+            FormParts::Section(T("Node icons"));
+            if (FormParts::Switch(L("Show node icons"), &gNodeDockEnabled))
+               SaveWorkspaceSettings();
+            if (gNodeDockEnabled)
+               for (int g = 0; g < NodeDockGroupCount(); g++)
+               {
+                  bool on = (gNodeDockGroups & (1 << g)) != 0;
+                  ImGui::PushID(g);
+                  if (FormParts::Switch(T(NodeDockGroupName(g)), &on))
+                  {
+                     gNodeDockGroups ^= 1 << g;
+                     SaveWorkspaceSettings();
+                  }
+                  ImGui::PopID();
+               }
 
             ImGui::Spacing();
             FormParts::Section(T("Minimap"));
