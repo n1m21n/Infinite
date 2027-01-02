@@ -330,22 +330,15 @@ namespace Terrain
       // One round: the land rises, rivers cut it, steep ground slides, and
       // part of what was cut settles where the water slows down.
       void Erode(const Settings& s, Water& w, const std::vector<float>& rise, std::vector<float>& h, std::vector<float>& soil,
-                 std::vector<float>& load, const std::vector<float>& hard, const float* areaPowLut, int areaLutSize,
-                 float hair, uint32_t chance)
+                 std::vector<float>& load, std::vector<float>& minUpH, const std::vector<float>& hard,
+                 const float* areaPowLut, int areaLutSize, float hair, uint32_t chance)
       {
          const int n = w.n;
          // The limit differs from place to place, as rock does, so no slope is a flat plane.
          const float steep = std::tan(s.steepest * kTau / 360.0f);
          const float cut = 0.12f * s.erosion * s.erosion;
-         const float cutSize = cut * s.size;
-         const float invN2 = 1.0f / ((float)n * (float)n);
          const float cellOrth = w.cell;
          const float cellDiag = w.cell * kDiagonal;
-         const float invCellOrth = 1.0f / cellOrth;
-         const float invCellDiag = 1.0f / cellDiag;
-         const float invSlowOrth = 1.0f / (cellOrth * 0.25f);
-         const float invSlowDiag = 1.0f / (cellDiag * 0.25f);
-         const int off[8] = { 1, -1, n, -n, n + 1, -n + 1, n - 1, -n - 1 };
 
          // Rain and frost round off what the rivers leave sharp.
          load = h;
@@ -384,7 +377,6 @@ namespace Terrain
             const int d = std::abs(i - j);
             const bool isOrth = (d == 1 || d == n);
             const float reach = isOrth ? cellOrth : cellDiag;
-            const float invReach = isOrth ? invCellOrth : invCellDiag;
             const float a = ap[i];
             const int ai = (int)a;
             const float p = (ai < areaLutSize) ? areaPowLut[ai] : std::pow(a / ((float)n * n), 0.45f);
@@ -397,6 +389,13 @@ namespace Terrain
          }
          if (s.settle <= 0.0f)
             return;
+
+         // Because reverse `order` visits every upstream cell `up` (to[up] == i)
+         // strictly before `i`, pushing `hp[i]` into `minUpH[j]` replaces the
+         // 8-neighbour random-access scan with a single edge push (100% identical).
+         constexpr float kNoUp = 1e30f;
+         minUpH.assign(h.size(), kNoUp);
+         float* __restrict upMin = minUpH.data();
          const float settleAmt = s.settle;
          for (size_t k = ordSize; k-- > 0;)
          {
@@ -407,24 +406,16 @@ namespace Terrain
             const int d = std::abs(i - j);
             const float reach = (d == 1 || d == n) ? cellOrth : cellDiag;
             const float slow = std::max(0.0f, 1.0f - (hi - hp[j]) / (reach * 0.25f));
-            // Never above a neighbour that drains in here, so no dam forms.
-            float room = 0.0f;
-            bool fed = false;
-            for (int dir = 0; dir < 8; dir++)
-            {
-               const int up = i + off[dir];
-               if (top[up] == i)
-               {
-                  const float diff = hp[up] - hi;
-                  room = fed ? std::min(room, diff) : diff;
-                  fed = true;
-               }
-            }
+            const float uMin = upMin[i];
+            const float room = (uMin < kNoUp) ? (uMin - hi) : 0.0f;
             const float li = lp[i];
             const float drop = std::min(li * settleAmt * slow * slow, std::max(0.0f, room) * 0.5f);
-            hp[i] = hi + drop;
+            const float newH = hi + drop;
+            hp[i] = newH;
             sp[i] = sp[i] * 0.9f + drop;
             lp[j] += li - drop;
+            if (newH < upMin[j])
+               upMin[j] = newH;
          }
       }
 
@@ -434,31 +425,66 @@ namespace Terrain
       {
          const float cell = s.size / (float)(n - 1);
          std::vector<float> was;
+         std::vector<float> jitX, jitY;
          const uint32_t seed = (uint32_t)s.seed * 104729u;
          float patch = s.size / (s.scale * 14.0f), amp = s.gullies * 0.09f;
          for (int octave = 0; octave < 3 && patch > cell * 4.0f; octave++, patch *= 0.5f, amp *= 0.5f)
          {
             was = h;
             const int r = std::max(1, (int)(patch * 0.35f / cell));
+            const int maxC = (int)std::floor((n - 1) * cell / patch) + 1;
+            const int gridW = maxC + 3; // covers cx + ox in [-1 .. maxC + 1]
+            jitX.resize((size_t)gridW * gridW);
+            jitY.resize((size_t)gridW * gridW);
+            const uint32_t octSeed = seed + (uint32_t)octave;
+            for (int gy = -1; gy <= maxC + 1; ++gy)
+            {
+               const size_t rowOff = (size_t)(gy + 1) * gridW;
+               for (int gx = -1; gx <= maxC + 1; ++gx)
+               {
+                  const uint32_t k = Hash(gx, gy, octSeed);
+                  jitX[rowOff + (gx + 1)] = (float)gx + Unit(k);
+                  jitY[rowOff + (gx + 1)] = (float)gy + Unit(k * 0x9e3779b1u);
+               }
+            }
+
+            const float* __restrict wp = was.data();
+            float* __restrict hp = h.data();
+            const float* __restrict jx = jitX.data();
+            const float* __restrict jy = jitY.data();
+            const float scaleOut = amp * patch * 4.0f;
+
             Rows(n, [&](int y) {
                const int y0 = std::max(0, y - r), y1 = std::min(n - 1, y + r);
+               const float py = y * cell / patch;
+               const int cy = (int)std::floor(py);
+               const size_t rowY = (size_t)y * n;
+               const size_t rowY0 = (size_t)y0 * n;
+               const size_t rowY1 = (size_t)y1 * n;
+               const size_t jRow0 = (size_t)(cy + 0) * gridW;
+               const size_t jRow1 = (size_t)(cy + 1) * gridW;
+               const size_t jRow2 = (size_t)(cy + 2) * gridW;
+
                for (int x = 0; x < n; x++)
                {
                   const int x0 = std::max(0, x - r), x1 = std::min(n - 1, x + r);
-                  const float gx = (was[(size_t)y * n + x1] - was[(size_t)y * n + x0]) / ((x1 - x0) * cell);
-                  const float gy = (was[(size_t)y1 * n + x] - was[(size_t)y0 * n + x]) / ((y1 - y0) * cell);
+                  const float gx = (wp[rowY + x1] - wp[rowY + x0]) / ((x1 - x0) * cell);
+                  const float gy = (wp[rowY1 + x] - wp[rowY0 + x]) / ((y1 - y0) * cell);
                   const float g = std::sqrt(gx * gx + gy * gy);
                   if (g < 1e-4f)
                      continue;
-                  const float ax = -gy / g, ay = gx / g;   // across the slope
-                  const float px = x * cell / patch, py = y * cell / patch;
-                  const int cx = (int)std::floor(px), cy = (int)std::floor(py);
+                  const float ax = -gy / g, ay = gx / g;
+                  const float px = x * cell / patch;
+                  const int cx = (int)std::floor(px);
                   float sum = 0.0f, weight = 1e-6f;
-                  for (int oy = -1; oy <= 1; oy++)
-                     for (int ox = -1; ox <= 1; ox++)
+                  const size_t jRows[3] = { jRow0, jRow1, jRow2 };
+                  for (int oy = 0; oy < 3; oy++)
+                  {
+                     const size_t jr = jRows[oy] + (size_t)cx;
+                     for (int ox = 0; ox < 3; ox++)
                      {
-                        const uint32_t k = Hash(cx + ox, cy + oy, seed + (uint32_t)octave);
-                        const float dx = px - (cx + ox + Unit(k)), dy = py - (cy + oy + Unit(k * 0x9e3779b1u));
+                        const float dx = px - jx[jr + ox];
+                        const float dy = py - jy[jr + ox];
                         const float near = 1.0f - (dx * dx + dy * dy) / 2.25f;
                         if (near <= 0.0f)
                            continue;
@@ -466,7 +492,8 @@ namespace Terrain
                         sum += a * std::cos(kTau * (dx * ax + dy * ay) * 1.6f);
                         weight += a;
                      }
-                  h[(size_t)y * n + x] += amp * patch * 4.0f * (g / (g + 0.35f)) * (sum / weight - 0.5f);
+                  }
+                  hp[rowY + x] += scaleOut * (g / (g + 0.35f)) * (sum / weight - 0.5f);
                }
             });
          }
@@ -572,7 +599,7 @@ namespace Terrain
             for (int a = 1; a < kAreaLutSize; ++a)
                areaPowLut[a] = std::pow((float)a / ((float)n * n), 0.45f);
             for (int r = 0; r < rounds; r++)
-               Erode(s, w, rise, h, soil, load, hard, areaPowLut, kAreaLutSize, hair, (uint32_t)(s.seed * 31 + (int)level * 1000 + r));
+               Erode(s, w, rise, h, soil, load, tmp, hard, areaPowLut, kAreaLutSize, hair, (uint32_t)(s.seed * 31 + (int)level * 1000 + r));
          }
       }
 
