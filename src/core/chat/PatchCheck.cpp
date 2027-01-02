@@ -189,6 +189,11 @@ namespace chat
             else if (sound && code == "W_SILENT" && !in.liveSound &&
                      !Asked(in.ask, { "silent", "silence", "mute", "muted", "no sound", "no audio" }))
                add(code, "The sound is silent.");
+            // Nothing plugged into the sink at all: the render refuses before it can call it silent or black.
+            else if (sound && code == "E_NO_AUDIO" && !Asked(in.ask, { "silent", "silence", "mute", "muted", "no sound", "no audio", "disconnect", "unplug" }))
+               add(code, "Nothing reaches Audio Out, so there is no sound.");
+            else if (!sound && code == "W_OUTPUT_EMPTY" && !Asked(in.ask, { "black", "blank", "no picture", "disconnect", "unplug" }))
+               add(code, "Nothing is connected to the Output, so the picture is blank.");
             else if (!sound && code == "W_BLACK_FRAME" && !Asked(in.ask, { "black", "blank", "no picture" }))
                add(code, "The picture is completely black.");
          }
