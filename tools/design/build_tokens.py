@@ -96,7 +96,7 @@ def build():
     for k, v, dep in entries(b.get("page", {})):
         L.append(line("float", f"page_{k}", v, dep))
     # Docked panels (StageLayout): each panel's floor and the room the canvas keeps.
-    for grp in ("dock", "cell", "hit", "arrange", "chat", "perf"):   # panel floors, knob-row cells, per-panel layout
+    for grp in ("dock", "cell", "hit", "arrange", "chat", "perf", "live"):   # panel floors, knob-row cells, per-panel layout
         for k, v, dep in entries(b.get(grp, {})):
             L.append(line("float", f"{grp}_{k}", v, dep))
     if "target" in b.get("hit", {}):

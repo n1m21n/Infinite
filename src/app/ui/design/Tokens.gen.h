@@ -370,6 +370,10 @@ namespace tok
    constexpr float chat_autoscroll_max = 24.0f;
    constexpr float perf_pad_inset_x = 16.0f;
    constexpr float perf_pad_inset_y = 30.0f;
+   constexpr float live_thumb_w = 320.0f;
+   constexpr float live_code_lines = 9.0f;
+   constexpr float live_edits_kept = 32.0f;
+   constexpr float live_side_ratio = 0.4f;
    static_assert(hit_target >= hit_min, "shared hit target respects hit_min");
    constexpr float action_button_glyph_box = 14.0f;
    constexpr float action_button_top = 14.0f;
