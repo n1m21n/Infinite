@@ -1,5 +1,6 @@
 // Patch build, settings files, autosave, new patch (moved verbatim from main.cpp).
 #include "app/graph/GroupCollapse.h"
+#include "app/graph/Live.h"
 #include "app/panels/FieldPatcherPanel.h"
 #include "app/ui/design/UiFmt.h"
 #include "app/ui/design/components/PanelRail.h"
@@ -636,6 +637,8 @@ namespace app
             gFieldPatcherHeight = std::max(tok::patch_io_load_workspace_settings_min_sm, std::strtof(val.c_str(), nullptr));
          else if (key == "panelRailOrder")
             gRailOrder = val;
+         else if (key == "liveScreen")
+            app::live::LoadPrefs(val);
          else if (key == "panelFieldPatcherDock")
             gFieldPatcherDock = atoi(val.c_str()) == 3 ? 3 : 0;
          else if (key == "panelTerminalOpen")
@@ -763,6 +766,7 @@ namespace app
       file << "panelFieldPatcherH=" << gFieldPatcherHeight << "\n";
       file << "panelFieldPatcherDock=" << gFieldPatcherDock << "\n";
       file << "panelRailOrder=" << gRailOrder << "\n";
+      file << "liveScreen=" << app::live::SavePrefs() << "\n";
       file << "panelTerminalOpen=" << ((Platform::PluginModeActive() ? gTerminalOpenInApp : gTerminalOpen) ? 1 : 0) << "\n";
       file << "panelTerminalH=" << gTerminalHeight << "\n";
       file << "panelTerminalDock=" << gTerminalDock << "\n";

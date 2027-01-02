@@ -4927,3 +4927,76 @@ audio off	audio apagado
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Pon un nodo Macro en un grupo y conéctalo a un ajuste. Se convierte en un control de la caja plegada, así puedes tocar el grupo sin abrirlo.
 Collapse / Expand Group	Contraer / expandir grupo
 Fold the selected group into one box, or open it again	Contraer el grupo seleccionado en una caja o volver a abrirlo
+ s ago	 s atrás
+Add sound	Añadir sonido
+Agent has not listened	El agente no ha escuchado
+Agent has not looked	El agente no ha mirado
+Agent heard, 	El agente escuchó, 
+Agent saw, 	El agente vio, 
+Agent's view	Vista del agente
+Aim: 	Objetivo: 
+Apply code	Aplicar código
+Audio is off, so there is no sound to record	El audio está apagado; no hay sonido que grabar
+Change card	Tarjeta de cambios
+Checked again: the problem is fixed.	Revisado de nuevo: el problema está resuelto.
+Checked the result and asked for one fix:	Se revisó el resultado y se pidió una corrección:
+Checking the result…	Revisando el resultado…
+Code in card	Código en la tarjeta
+Could not start recording	No se pudo iniciar la grabación
+Could not write to 	No se pudo escribir en 
+From the patch	Del parche
+Hand back to the agent	Devolver al agente
+Held	En tu poder
+Hide layer	Ocultar capa
+History bars	Compases de historial
+Hold the agent's changes	Retener los cambios del agente
+Just changed	Recién cambiado
+Keep the agent off this layer	Impedir que el agente toque esta capa
+Large	Grande
+Layer size	Tamaño de capa
+Leave the live screen	Salir de la pantalla en vivo
+Live screen	Pantalla en vivo
+Medium	Mediano
+Mic / line in	Micrófono / entrada de línea
+Names on picture	Nombres sobre la imagen
+Next, in beats: 	Siguiente, en pulsos: 
+Nothing in the patch makes sound yet	Nada en el parche produce sonido todavía
+Nothing is making sound yet	Todavía no suena nada
+Open in the patch	Abrir en el parche
+Peak dB: 	Pico dB: 
+Record takes	Las tomas graban
+Record this layer	Grabar esta capa
+Resume the agent's changes	Reanudar los cambios del agente
+Saved: 	Guardado: 
+Saving...	Guardando...
+Show hidden layers: 	Mostrar capas ocultas: 
+Show layer	Mostrar capa
+Show layers	Mostrar capas
+Show picture	Mostrar imagen
+Silent	En silencio
+Small	Pequeño
+Sound waves	Formas de onda
+Still wrong:	Sigue mal:
+Take back the last change	Deshacer el último cambio
+Take off the screen	Quitar de la pantalla
+Take over	Tomar el control
+The result could not be checked.	No se pudo revisar el resultado.
+There is no picture to record	No hay imagen que grabar
+Video fps	Fotogramas por segundo del vídeo
+You have it	Lo tienes tú
+Yours: the agent leaves it alone	Tuya: el agente no la toca
+about to change	a punto de cambiar
+changed	cambiado
+changing	cambiando
+changing: 	cambiando: 
+layer	capa
+stopped	detenido
+yours	tuya
+Before all of these	Antes de todos estos
+No changes yet	Aún no hay cambios
+Ask your agent for a beat: its layers show up here, and you mix them.	Pide un ritmo a tu agente: sus capas aparecen aquí y tú las mezclas.
+Mix it on the Live screen	Mézclalo en la pantalla en vivo
+Open chat	Abrir chat
+Record a loop that plays in time	Grabar un bucle que suena a tempo
+Tempo: drag sideways	Tempo: arrastra hacia los lados
+Yours: press to give it back	Tuyo: pulsa para devolverlo

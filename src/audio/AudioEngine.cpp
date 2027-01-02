@@ -1,3 +1,4 @@
+#include "audio/PartTap.h"
 #include "AudioEngine.h"
 #include "RtScope.h"
 #include <cstdlib>
@@ -721,7 +722,45 @@ void AudioEngine::ApplyNoteWiringIfNew(ProcessList* list)
       }
 
       queue->AdoptConsumers(count, heads);
+      bool feedsSound = false;
+      for (const NoteWire& wire : topo.noteWires)
+         if (wire.inbox == queue && wire.consumer != nullptr && wire.consumer->NoteOutbox() == nullptr)
+            feedsSound = true;
+      queue->SetFeedsSound(feedsSound);
    }
+
+   // The parts the live screen draws: whatever the person pinned, then whatever makes sound from nothing but
+   // notes or itself, plain nodes first so note makers (which have no sound) do not use up the lanes.
+   int part = 0;
+   for (int pass = 0; pass < 3; pass++)
+      for (AudioTopologyEntry& entry : topo.order)
+      {
+         if (entry.node == nullptr || (entry.pinned ? pass != 0 : pass != (entry.node->NoteOutbox() != nullptr ? 2 : 1)))
+            continue;
+         entry.partSlot = -1;
+         bool fed = entry.noteOnly;
+         for (int i = 0; i < entry.numInputs; i++)
+            fed = fed || entry.inputBufferIndices[i] >= 0;
+         if ((fed && !entry.pinned) || part >= PartTap::kParts)
+            continue;
+         entry.partSlot = part++;
+         PartTap::Part& p = PartTap::gParts[entry.partSlot];
+         if (p.node.exchange(entry.node, std::memory_order_relaxed) != entry.node)
+         {
+            for (std::atomic<int64_t>& at : p.at)
+               at.store(-1, std::memory_order_relaxed);
+            if (const LiveTap* ring = p.ring.load(std::memory_order_acquire))
+               p.since.store(ring->Written(), std::memory_order_relaxed);
+         }
+         int queues = 0;
+         for (const NoteWire& wire : topo.noteWires)
+            if (wire.consumer == entry.node && wire.inbox != nullptr && !wire.muted && queues < PartTap::kQueues)
+               p.queues[queues++].store(wire.inbox, std::memory_order_relaxed);
+         for (; queues < PartTap::kQueues; queues++)
+            p.queues[queues].store(nullptr, std::memory_order_relaxed);
+      }
+   for (; part < PartTap::kParts; part++)
+      PartTap::gParts[part].node.store(nullptr, std::memory_order_relaxed);
 
    // Every wire, including unconnected ones (inbox == nullptr, cursor == -1)
    // - ApplyNoteInbox forwards those through exactly like a connected one, so
@@ -1641,6 +1680,47 @@ void AudioEngine::RunEntry(AudioTopologyEntry& entry, ProcessList* list, int num
    entry.node->FinishNoteDrain();
    entry.node->ApplyBypass(dry, outputPtrs, numOuts, numFrames, mSampleRate.load(std::memory_order_relaxed));
    entry.node->ApplyBlockGain(outputPtrs, numOuts, numFrames, mSampleRate.load(std::memory_order_relaxed));
+   if (entry.partSlot >= 0 && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
+   {
+      const AudioBuffer& o = *outputPtrs[0];
+      const float* right = o.numChannels > 1 ? o.channels[1] : o.channels[0];
+      PartTap::Write(entry.partSlot, o.channels[0], right, numFrames,
+                     NoteTap::gBlockBeat.load(std::memory_order_relaxed), NoteTap::gBeatsPerSample.load(std::memory_order_relaxed));
+      if (LiveTap* ring = PartTap::gParts[entry.partSlot].ring.load(std::memory_order_acquire))
+         ring->Write(o.channels[0], right, numFrames, NoteTap::gBlockBeat.load(std::memory_order_relaxed));
+   }
+   if (entry.node == mTappedNode.load(std::memory_order_relaxed) && mOfflineTaps == nullptr && outputPtrs[0] != nullptr)
+   {
+      const AudioBuffer& o = *outputPtrs[0];
+      mNodeTap.Write(o.channels[0], o.numChannels > 1 ? o.channels[1] : o.channels[0], numFrames,
+                     NoteTap::gBlockBeat.load(std::memory_order_relaxed));
+   }
+   if (mOfflineTaps == nullptr)
+      for (const std::atomic<const AudioNode*>& quiet : mSilenced)
+         if (quiet.load(std::memory_order_relaxed) == entry.node)
+         {
+            for (int o = 0; o < numOuts; o++)
+               if (outputPtrs[o] != nullptr)
+                  for (int ch = 0; ch < outputPtrs[o]->numChannels; ch++)
+                     std::fill(outputPtrs[o]->channels[ch], outputPtrs[o]->channels[ch] + numFrames, 0.0f);
+            break;
+         }
+   // A take of the layer (above) is before the fader, as on a desk; what is heard and metered is after it.
+   if (mOfflineTaps == nullptr)
+   {
+      entry.node->ApplyMix(outputPtrs, numOuts, numFrames);
+      if (entry.partSlot >= 0 && outputPtrs[0] != nullptr)
+      {
+         const AudioBuffer& o = *outputPtrs[0];
+         float top = 0.0f;
+         for (int ch = 0; ch < o.numChannels; ch++)
+            for (int i = 0; i < numFrames; i++)
+               top = std::max(top, std::fabs(o.channels[ch][i]));
+         std::atomic<float>& level = PartTap::gParts[entry.partSlot].level;
+         if (top > level.load(std::memory_order_relaxed))
+            level.store(top, std::memory_order_relaxed);
+      }
+   }
    if (MeterRing* scope = entry.node->scopeRing.load(std::memory_order_acquire))
    {
       const int o = entry.node->scopeOutput.load(std::memory_order_relaxed);
@@ -1775,6 +1855,8 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
 
       transport.AdvanceAudioClock(frames);
       double segmentStageMs[kAudioStageCount] = { 0.0 };
+      NoteTap::SetBlock(transport.BlockStartBeats(),
+                        sampleRate > 0.0 ? (double)transport.BlockTempo() / 60.0 / sampleRate : 0.0);
       BeginCaptureSum(frames);
       if (tail != nullptr)
          RunTail(*tail, list, segment, segmentStageMs);
@@ -1831,6 +1913,8 @@ void AudioEngine::Process(float** buffers, int numChannels, int numFrames)
             }
          }
       AccumulateCheckWindow(peak, sumSq, (uint64_t)numFrames * (uint64_t)std::max(checkChannels, 1), nonFinite, over);
+      if (checkChannels > 0)
+         mLiveTap.Write(buffers[0], buffers[checkChannels - 1], numFrames, Transport::Instance().Beats());
       if (peak < mBlockPeakFloor.load(std::memory_order_relaxed))
          mBlockPeakFloor.store(peak, std::memory_order_relaxed);
       if (peak > mBlockPeakCeil.load(std::memory_order_relaxed))

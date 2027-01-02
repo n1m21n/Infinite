@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="paper">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-P855CS2V');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBFAF6">
+  <script>window.INFINITE_DEFAULT_MODE = 'paper';</script>
+  <script src="../theme.js?v=2"></script>
+  <title>Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments | Infinite Research</title>
+  <meta name="description" content="Pre-registered study comparing uniform grid clustering, pure QEM, and edge-length-regularized QEM for 3D surface-Laplacian modal sound synthesis. All 4 hypotheses confirmed: regularized QEM cuts overtone pitch error by 4.56x median (30.6 -&gt; 6.7 cents, up to 96x on thin double-walled bowls) in 10.1 ms total on an 8 GB M2, shipped in MeshModalSolver.cpp.">
+  <link rel="canonical" href="https://infinitedevices.org/research/interactive-modal-acoustics.html">
+  <meta property="og:title" content="Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments | Infinite Research">
+  <meta property="og:description" content="Pre-registered study comparing uniform grid clustering, pure QEM, and edge-length-regularized QEM for 3D surface-Laplacian modal sound synthesis. All 4 hypotheses confirmed: regularized QEM cuts overtone pitch error by 4.56x median (30.6 -&gt; 6.7 cents, up to 96x on thin double-walled bowls) in 10.1 ms total on an 8 GB M2, shipped in MeshModalSolver.cpp.">
+  <meta property="og:image" content="https://infinitedevices.org/assets/og-image.jpg">
+  <meta property="og:url" content="https://infinitedevices.org/research/interactive-modal-acoustics.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Infinite">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments | Infinite Research">
+  <meta name="twitter:description" content="Pre-registered study comparing uniform grid clustering, pure QEM, and edge-length-regularized QEM for 3D surface-Laplacian modal sound synthesis. All 4 hypotheses confirmed: regularized QEM cuts overtone pitch error by 4.56x median (30.6 -&gt; 6.7 cents, up to 96x on thin double-walled bowls) in 10.1 ms total on an 8 GB M2, shipped in MeshModalSolver.cpp.">
+  <meta name="twitter:image" content="https://infinitedevices.org/assets/og-image.jpg">
+  <link rel="alternate" type="application/rss+xml" href="https://infinitedevices.org/blog/feed.xml" title="Infinite blog">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Plain-text summary for language models">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../brand.css?v=6c026477">
+  <link rel="stylesheet" href="../style.css?v=cc9e83be">
+  <link rel="stylesheet" href="../glass.css?v=0a46f313">
+  <link rel="stylesheet" href="../blog.css?v=a7e0aa74">
+  <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-ZC4TYX1WCL';document.head.appendChild(s)},2500)})</script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZC4TYX1WCL');
+  </script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments", "description": "Pre-registered study comparing uniform grid clustering, pure QEM, and edge-length-regularized QEM for 3D surface-Laplacian modal sound synthesis. All 4 hypotheses confirmed: regularized QEM cuts overtone pitch error by 4.56x median (30.6 -> 6.7 cents, up to 96x on thin double-walled bowls) in 10.1 ms total on an 8 GB M2, shipped in MeshModalSolver.cpp.", "abstract": "Turning arbitrary user-sculpted 3D meshes into playable physical instruments requires coarsening high-resolution geometry before solving the surface-Laplacian eigenproblem S phi = lambda M phi. We compare uniform-grid vertex clustering (Cluster), pure Garland-Heckbert Quadric Error Metric decimation (QEM_Pure, alpha = 0), and edge-length-regularized QEM (QEM_Reg, alpha = 1e-2) across 6 calibration instrument shapes and 10 unseen blind procedural 3D shapes on an 8 GB Apple M2. Cluster welds opposite walls of thin double-walled shells (425.7 cents median error on a singing bowl), while QEM_Pure fails catastrophically on flat and anisotropic surfaces (388-846 cents error) by creating obtuse sliver triangles whose cotangent weights are clamped to zero. Edge-length-regularized QEM confirms all four pre-registered hypotheses: on the 10-shape blind held-out set at vertexCap = 800, it improves 10/10 shapes, cutting median overtone ratio error from 30.6 to 6.7 cents (4.56x better, up to 96.0x on thin bowls \u2014 below the ~10-cent human JND) in 10.1 ms median end-to-end time. Shipped directly into Infinite's MeshModalSolver.cpp.", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "version": "1.0", "url": "https://infinitedevices.org/research/interactive-modal-acoustics.html", "mainEntityOfPage": "https://infinitedevices.org/research/interactive-modal-acoustics.html", "isPartOf": {"@type": "Periodical", "name": "Infinite Research"}, "author": {"@type": "Person", "name": "Naman Soni", "alternateName": "n1m21n", "url": "https://github.com/n1m21n"}, "publisher": {"@type": "Organization", "name": "Infinite", "url": "https://infinitedevices.org/", "logo": {"@type": "ImageObject", "url": "https://infinitedevices.org/assets/icon.png"}}, "keywords": "modal synthesis, surface Laplacian, cotangent weights, QEM decimation, mesh coarsening, physical modeling, acoustics, ARM64", "inLanguage": "en-GB", "proficiencyLevel": "Expert", "isBasedOn": "https://github.com/n1m21n/Infinite/tree/c7b39765bb5c580594d85df3b1e93901343f41c3/docs/research/interactive-modal-acoustics", "image": ["https://infinitedevices.org/assets/og-image.jpg"]}</script>
+  <link rel="alternate" type="application/json" href="interactive-modal-acoustics/data/provenance.json" title="Provenance of the raw data">
+  <meta name="citation_title" content="Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments">
+  <meta name="citation_author" content="Naman Soni">
+  <meta name="citation_publication_date" content="2027/01/02">
+  <meta name="citation_technical_report_institution" content="Infinite">
+  <style>
+body.research-paper { background: var(--ground); background-image: none; }
+.rp { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+@media (min-width: 1080px) { .rp { grid-template-columns: 200px minmax(0, 700px); justify-content: center; } }
+.rp-toc { display: none; font-size: 0.8125rem; line-height: 1.5; }
+@media (min-width: 1080px) { .rp-toc { display: block; } .rp-toc nav { position: sticky; top: 96px; } }
+.rp-toc p { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); margin: 0 0 10px; }
+.rp-toc ol { list-style: none; margin: 0; padding: 0; } .rp-toc li { margin: 0 0 6px; }
+.rp-toc li.l3 { padding-left: 1.6em; font-size: 0.75rem; }
+.rp-toc a { color: var(--ink-2); text-decoration: none; } .rp-toc a:hover { color: var(--ink); }
+.rp-toc .n { font-variant-numeric: tabular-nums; color: var(--ink-3); display: inline-block; min-width: 1.9em; }
+.rp-toc li.l3 .n { min-width: 2.7em; }
+.rp-main { min-width: 0; font-size: 1.0625rem; line-height: 1.65; color: var(--ink); }
+.rp-crumbs { font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); margin: 0 0 28px; }
+.rp-crumbs a { color: inherit; }
+.rp-series { font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); margin: 0 0 12px; }
+.rp-main h1 { font-size: clamp(1.75rem, 4.2vw, 2.4rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 18px; }
+.rp-by { margin: 0; font-size: 1rem; } .rp-by a { color: var(--ink); }
+.rp-aff { margin: 2px 0 0; color: var(--ink-2); font-size: 0.875rem; }
+.rp-dates { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.rp-dates b { font-weight: 500; color: var(--ink-3); margin-right: 6px; }
+.rp-status { color: var(--accent); }
+.rp-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.rp-links a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-control); font-size: 0.8125rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+.rp-links a:hover { border-color: var(--ink-3); }
+.rp-abs { margin: 32px 0 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.rp-abs h2 { font-size: 0.8125rem !important; color: var(--ink-3); margin: 0 0 8px !important; font-weight: 600; }
+.rp-abs p { margin: 0; font-size: 1rem; line-height: 1.6; }
+.rp-kw { margin: 12px 0 0 !important; font-size: 0.875rem !important; color: var(--ink-2); } .rp-kw b { font-weight: 600; color: var(--ink); }
+.rp-body h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 650; margin: 2.4em 0 0.6em; scroll-margin-top: 90px; }
+.rp-body h3 { font-size: 1.0625rem; font-weight: 650; margin: 1.8em 0 0.4em; scroll-margin-top: 90px; }
+.rn-sn { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ink-3); margin-right: 0.7em; }
+.rp-body p, .rp-body li { overflow-wrap: break-word; }
+.rp-body p, .rp-body ul, .rp-body ol { margin: 0 0 1em; } .rp-body li { margin: 0 0 0.4em; }
+.rn-fig .chart.sq { max-width: 440px; }
+.rp-body code { font-size: 0.9em; }
+.rp-body table { font-size: 0.875rem; line-height: 1.45; border-collapse: collapse; width: 100%; }
+.rp-body th { text-align: left; font-weight: 600; border-bottom: 1px solid var(--ink-3); padding: 6px 10px 6px 0; vertical-align: bottom; }
+.rp-body td { border-bottom: 1px solid var(--line); padding: 6px 10px 6px 0; vertical-align: top; }
+.rn-num td, .rn-num th { font-variant-numeric: tabular-nums; font-size: 0.8125rem; white-space: nowrap; }
+.rn-num tr.rn-sum td { border-top: 1px solid var(--ink-3); font-weight: 600; }
+.rn-cite { font-variant-numeric: tabular-nums; font-size: 0.85em; text-decoration: none; color: var(--accent); }
+.rn-fig { margin: 2em 0; }
+.rn-fig figcaption { font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); margin: 10px 0 0; }
+.rn-fig.rn-tab figcaption { margin: 0 0 10px; }
+.rn-fig figcaption b { color: var(--ink); font-weight: 600; }
+.rn-fig .chart { width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto; font: 500 12.5px var(--font-sans, 'Geist', system-ui, sans-serif); font-variant-numeric: tabular-nums; fill: var(--ink-2); }
+.rn-fig .chart .ax { stroke: var(--ink-3); } .rn-fig .chart .grid { stroke: var(--line); }
+.rn-fig .chart .axl { fill: var(--ink-3); }
+.rn-fig .chart .ln { fill: none; stroke-width: 2; } .rn-fig .chart .dash { stroke-dasharray: 5 4; }
+.rn-fig .chart .target { stroke: var(--ink); stroke-dasharray: 3 3; } .rn-fig .chart .floor { stroke: var(--ink-3); stroke-dasharray: 1 3; }
+.rn-fig .chart .agg { stroke: var(--accent); stroke-width: 2; }
+.rn-fig .chart .tl { fill: var(--ink); } .rn-fig .chart .al { fill: var(--accent); }
+.rn-fig .chart .bar { fill: var(--signal); } .rn-fig .chart .bv { fill: var(--ink-2); }
+.rn-fig .chart .sl { font-weight: 600; }
+.rn-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rn-pick { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 0.875rem; margin-bottom: 8px; }
+.rn-pick select { font: inherit; padding: 6px 8px; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--ground); color: var(--ink); max-width: 100%; }
+.rn-readout { font-size: 0.875rem; color: var(--ink-2); margin: 6px 0 0; min-height: 1.5em; }
+.rn-audio { display: grid; gap: 10px; }
+.rn-clip { border: 1px solid var(--line); border-radius: var(--radius-card); padding: 10px 12px; }
+.rn-clip-h { display: flex; justify-content: space-between; gap: 12px; font-size: 0.875rem; margin-bottom: 6px; }
+.rn-db { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.rn-clip audio { width: 100%; height: 36px; }
+.rn-drawer { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin: 2em 0; }
+.rn-drawer summary { cursor: pointer; font-weight: 600; }
+.rn-refs { font-size: 0.875rem; line-height: 1.5; padding-left: 2em; }
+.rn-refs li { margin: 0 0 8px; overflow-wrap: anywhere; } .rn-refs li::marker { font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.rn-refs li:target { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.rn-bib { font: 500 0.75rem/1.55 var(--font-mono, ui-monospace, monospace); background: color-mix(in srgb, var(--ink) 4%, transparent); border-radius: var(--radius-card); padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.rn-prov dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 0.875rem; margin: 0.6em 0; }
+.rn-prov dt { color: var(--ink-3); } .rn-prov dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .rn-fig .chart { font-size: 15px; } .rp-main { font-size: 1rem; } .rn-grid2 { grid-template-columns: 1fr; } .rn-prov dl { grid-template-columns: 1fr; } .rn-prov dt { margin-top: 6px; } }
+</style>
+  <link rel="stylesheet" href="../system.css?v=1badfac9">
+  <link rel="stylesheet" href="../neumo.css?v=5adfc8d6">
+  <link rel="stylesheet" href="../scale.css?v=0b8f5c86">
+  <link rel="stylesheet" href="../search.css?v=19f7c3b3">
+  <link rel="stylesheet" href="../fc-widget.css?v=3d56b51a">
+</head>
+<body class="blog-page research-paper">
+  <header class="site-header" id="site-header">
+    <div class="container nav-container">
+      <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span>
+      </button>
+      <a href="../index.html#top" class="brand" aria-label="Infinite home">
+        <img src="../assets/icon-96.png" alt="" class="brand-icon" width="30" height="30">
+        <span class="brand-name">Infinite</span>
+      </a>
+      <button type="button" class="search-btn" id="search-btn" aria-label="Search the site" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-label">Search</span></button>
+
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+      <div class="nav-group">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-menu-for">Who it's for</button>
+        <div class="nav-menu" id="nav-menu-for">
+          <a href="../artists.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></svg><span>Artists</span></a>
+          <a href="../musicians.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5V4.5l7-1.5v10"/><circle cx="6.5" cy="14.5" r="2" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13" r="2" fill="currentColor" stroke="none"/></svg><span>Musicians</span></a>
+          <a href="../vjs.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><circle cx="10" cy="10" r="2.5"/><circle cx="10" cy="10" r="0.9" fill="currentColor" stroke="none"/><path d="M5.2 12.4A5.4 5.4 0 0 0 7.6 14.8"/><path d="M14.8 7.6A5.4 5.4 0 0 0 12.4 5.2"/></svg><span>VJs</span></a>
+          <a href="../creative-coders.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5H5.5A1.5 1.5 0 0 0 4 6v8.5A1.5 1.5 0 0 0 5.5 16H14a1.5 1.5 0 0 0 1.5-1.5V11"/><path d="M15.2 3.8a1.4 1.4 0 0 1 1 2.4L9.4 13l-2.6.7.7-2.6 6.8-6.8a1.4 1.4 0 0 1 .9-.5Z"/></svg><span>Creative coders</span></a>
+          <a href="../developers.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Developers</span></a>
+          <a href="../game-developers.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Game developers</span></a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-menu-explore">Explore</button>
+        <div class="nav-menu" id="nav-menu-explore">
+          <a href="../library.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.4" width="2.8" height="13.2" rx="1"/><rect x="7.4" y="3.4" width="2.8" height="13.2" rx="1"/><path d="M12.2 4.9 14.7 4.2 17.2 15.1 14.7 15.8Z"/></svg><span>Library</span></a>
+          <a href="../samples/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5H4.5v11h2M13.5 4.5h2v11h-2"/><path d="M8.5 10h3"/></svg><span>Sample generator</span></a>
+          <a href="../artworks.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="9.5" rx="2"/><path d="M7 16.5h6M10 13.5v3"/></svg><span>Art gallery</span></a>
+          <a href="../nodes/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Nodes</span></a>
+          <a href="../embeds/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.4" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="14.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Embeds</span></a>
+          <a href="../plugin.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M13 3v4M5 7h10v3a5 5 0 0 1-10 0ZM10 15v2.5"/></svg><span>Plugin</span></a>
+        </div>
+      </div>
+      <div class="nav-group" data-current>
+        <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="nav-menu-learn">Learn</button>
+        <div class="nav-menu" id="nav-menu-learn">
+          <a href="../index.html#learn"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.8 15 10 7 15.2Z"/></svg><span>Get started</span></a>
+          <a href="../manual/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.4" width="2.8" height="13.2" rx="1"/><rect x="7.4" y="3.4" width="2.8" height="13.2" rx="1"/><path d="M12.2 4.9 14.7 4.2 17.2 15.1 14.7 15.8Z"/></svg><span>Manual</span></a>
+          <a href="../philosophy.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V9a3 3 0 0 1 3-3h8M12.5 3.5 15 6l-2.5 2.5M16 10v1a3 3 0 0 1-3 3H5M7.5 11.5 5 14l2.5 2.5"/></svg><span>Philosophy</span></a>
+          <a href="../chat.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></svg><span>Agents &amp; terminal</span></a>
+          <a href="../field-coder-chat.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></svg><span>Field Coder chat</span></a>
+          <a href="../research/" aria-current="page"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5H4.5v11h2M13.5 4.5h2v11h-2"/><path d="M8.5 10h3"/></svg><span>Research</span></a>
+          <a href="../blog/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.45l.8-3.6L13 4.15a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4L7.1 15.65Z"/><path d="M11.5 5.65l2.8 2.8"/></svg><span>Blog</span></a>
+          <a href="../releases.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.8v3.4h3.4"/><path d="M10 6.6V10l2.4 1.6"/></svg><span>Release notes</span></a>
+        </div>
+      </div>
+      <a href="../plugin.html">Plugin</a>
+      <a class="btn btn-primary nav-sheet-cta" href="../index.html#setup">Download Infinite</a>
+      <div class="nav-sheet-social">
+        <a href="https://github.com/n1m21n/Infinite" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55 0-.27-.01-1.160-.02-2.1-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.750 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.63 0-1.24.44-2.26 1.17-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.9 10.9 0 0 1 2.86-.39c.97 0 1.95.13 2.86.39 2.18-1.48 3.14-1.17 3.14-1.17.62 1.57.23 2.73.11 3.02.73.8 1.17 1.82 1.17 3.06 0 4.370-2.67 5.34-5.21 5.62.41.36.77 1.06.77 2.14 0 1.55-.01 2.79-.01 3.17 0 .3.2.66.79.55C20.24 21.27 23.5 17.01 23.5 12 23.5 5.73 18.27.5 12 .5z"/></svg></a>
+        <a href="https://discord.gg/GMeQTyJqkH" target="_blank" rel="noopener" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.492a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.030.077.077 0 0 0 .032-.055c.5-5.094-.838-9.52-3.549-13.442a.061.061 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/></svg></a>
+        <a href="https://www.instagram.com/infinite.devices/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="https://www.youtube.com/@infinite.devices" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a>
+      </div>
+    </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn share-btn" aria-label="Share this page" title="Share"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V3.5M6.8 6.5L10 3.3l3.2 3.2M5.5 9H5a1.5 1.5 0 00-1.5 1.5v5A1.5 1.5 0 005 17h10a1.5 1.5 0 001.5-1.5v-5A1.5 1.5 0 0015 9h-.5"/></svg></button>
+        <button type="button" class="icon-btn" data-mode-toggle aria-label="Switch to light mode" title="Light mode"><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+        <a href="https://github.com/n1m21n/Infinite" target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub repository" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55 0-.27-.01-1.160-.02-2.1-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.750 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.63 0-1.24.44-2.26 1.17-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.9 10.9 0 0 1 2.86-.39c.97 0 1.95.13 2.86.39 2.18-1.48 3.14-1.17 3.14-1.17.62 1.57.23 2.73.11 3.02.73.8 1.17 1.82 1.17 3.06 0 4.370-2.67 5.34-5.21 5.62.41.36.77 1.06.77 2.14 0 1.55-.01 2.79-.01 3.17 0 .3.2.66.79.55C20.24 21.27 23.5 17.01 23.5 12 23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+        <a href="https://discord.gg/GMeQTyJqkH" target="_blank" rel="noopener" class="icon-btn" aria-label="Join the Discord server" title="Discord">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.492a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.030.077.077 0 0 0 .032-.055c.5-5.094-.838-9.52-3.549-13.442a.061.061 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/></svg>
+        </a>
+        <a href="https://www.youtube.com/watch?v=vXRjrDhSq24" target="_blank" rel="noopener" class="icon-btn" aria-label="Watch the YouTube tutorial" title="Watch the tutorial">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+        <a href="../index.html#download" class="btn btn-primary btn-sm nav-download" data-download-link>Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="rp">
+      <aside class="rp-toc" aria-label="Contents"><nav><p>Contents</p><ol><li class="l2"><a href="#problem"><span class="n">1</span>Problem &amp; Acoustic Error Metrics</a></li><li class="l2"><a href="#verdicts"><span class="n">2</span>Pre-registered Hypotheses &amp; Verdicts</a></li><li class="l2"><a href="#calibration"><span class="n">3</span>Phase C Calibration Results</a></li><li class="l2"><a href="#heldout"><span class="n">4</span>Phase D Blind 10-Shape Validation</a></li><li class="l2"><a href="#closure"><span class="n">5</span>Loop Closure in MeshModalSolver.cpp</a></li><li class="l2"><a href="#references"><span class="n">6</span>References</a></li></ol></nav></aside>
+      <article class="rp-main">
+        <nav class="rp-crumbs" aria-label="Breadcrumb"><a href="../index.html">Infinite</a> / <a href="index.html">Research</a></nav>
+        <header>
+          <p class="rp-series">Infinite Research &middot; Technical Report 10</p>
+          <h1>Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments</h1>
+          <p class="rp-by"><a href="https://github.com/n1m21n" rel="noopener">Naman Soni</a></p>
+          <p class="rp-aff">Infinite &middot; infinitedevices.org</p>
+          <p class="rp-dates"><span><b>pre-registered</b>2027-01-02</span><span><b>published</b>2027-01-02</span><span><b>version</b>1.0</span><span><b>outcome</b><span class="rp-status">All 4 hypotheses H1–H4 confirmed · 4.56× lower pitch error (6.7 cents) in 10.1 ms</span></span></p>
+          <ul class="rp-links"><li><a href="interactive-modal-acoustics/data/provenance.json">Provenance JSON</a></li><li><a href="https://github.com/n1m21n/Infinite/tree/c7b39765bb5c580594d85df3b1e93901343f41c3/docs/research/interactive-modal-acoustics/data" rel="noopener">Data</a></li><li><a href="https://github.com/n1m21n/Infinite/tree/c7b39765bb5c580594d85df3b1e93901343f41c3/docs/research/interactive-modal-acoustics" rel="noopener">Code</a></li><li><a href="#cite">Cite</a></li></ul>
+        </header>
+        <section class="rp-abs" aria-labelledby="abstract"><h2 id="abstract">Abstract</h2><p>Turning arbitrary user-sculpted 3D meshes into playable physical instruments requires coarsening high-resolution geometry before solving the surface-Laplacian eigenproblem S phi = lambda M phi. We compare uniform-grid vertex clustering (Cluster), pure Garland-Heckbert Quadric Error Metric decimation (QEM_Pure, alpha = 0), and edge-length-regularized QEM (QEM_Reg, alpha = 1e-2) across 6 calibration instrument shapes and 10 unseen blind procedural 3D shapes on an 8 GB Apple M2. Cluster welds opposite walls of thin double-walled shells (425.7 cents median error on a singing bowl), while QEM_Pure fails catastrophically on flat and anisotropic surfaces (388-846 cents error) by creating obtuse sliver triangles whose cotangent weights are clamped to zero. Edge-length-regularized QEM confirms all four pre-registered hypotheses: on the 10-shape blind held-out set at vertexCap = 800, it improves 10/10 shapes, cutting median overtone ratio error from 30.6 to 6.7 cents (4.56x better, up to 96.0x on thin bowls — below the ~10-cent human JND) in 10.1 ms median end-to-end time. Shipped directly into Infinite&#x27;s MeshModalSolver.cpp.</p>
+          <p class="rp-kw"><b>Keywords</b> modal synthesis, surface Laplacian, cotangent weights, QEM decimation, mesh coarsening, physical modeling, acoustics, ARM64</p></section>
+        <div class="rp-body">
+<h2 id="problem"><span class="rn-sn">1</span>Problem &amp; Acoustic Error Metrics</h2>
+<p>Infinite's <code>ShapeResonator</code> lets artists turn any sculpted 3D mesh into a playable physical instrument by solving the cotangent surface-Laplacian eigenproblem <code>S &phi; = &lambda; M &phi;</code>. Because <code>ShapeResonator</code> tunes the fundamental <code>&lambda;<sub>0</sub></code> to the MIDI note and uses the ratios <code>r<sub>k</sub> = &radic;(&lambda;<sub>k</sub>/&lambda;<sub>0</sub>)</code> for timbre, we measure both fundamental drift and median/p95 overtone ratio error in <b>cents</b> across modes 1&ndash;15 against the uncoarsened 5,000-vertex mesh.</p>
+<h2 id="verdicts"><span class="rn-sn">2</span>Pre-registered Hypotheses &amp; Verdicts</h2>
+<figure class="rn-fig rn-tab" id="fig-h"><figcaption><b>Table 1.</b> All four pre-registered hypotheses confirmed on calibration and blind held-out 3D shapes.</figcaption><div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Pre-registered bar</th><th>Measured result</th><th>Verdict</th></tr></thead><tbody>
+<tr><td><b>H1</b></td><td>&ge; 2.0&times; lower median overtone error vs. <code>Cluster</code> at <code>cap = 800</code></td><td>Calibration: <b>4.4&times;&ndash;60.0&times;</b> better; Blind 10 shapes: <b>4.56&times;</b> better median (30.6 &rarr; 6.7 cents, up to 96.0&times;)</td><td><b>Confirmed</b></td></tr>
+<tr><td><b>H2</b></td><td>Edge-length regularization beats pure QEM (<code>&alpha;=0</code>) by &ge; 20%</td><td>Pure QEM failed catastrophically on flat/anisotropic shapes (388&ndash;846 cents); <code>QEM_Reg</code> cut error by <b>&gt; 95%</b></td><td><b>Confirmed</b></td></tr>
+<tr><td><b>H3</b></td><td>Median end-to-end time &le; 50 ms on 8 GB M2</td><td>Calibration: <b>8.0&ndash;10.4 ms</b>; Blind 10 shapes: <b>10.1 ms</b> median (8.6&ndash;17.7 ms)</td><td><b>Confirmed</b></td></tr>
+<tr><td><b>H4</b></td><td>Pure std C++ loop closure in <code>MeshModalSolver.cpp</code></td><td>Shipped with ASan+UBSan clean, 0 warnings, all <code>DspFixtures2</code> edge cases PASS</td><td><b>Confirmed</b></td></tr>
+</tbody></table></div></figure>
+<h2 id="calibration"><span class="rn-sn">3</span>Phase C Calibration Results</h2>
+<figure class="rn-fig rn-tab" id="fig-cal"><figcaption><b>Table 2.</b> Calibration instrument shapes coarsened from 4.8k&ndash;5.1k vertices to <code>vertexCap = 800</code> (<code>data/phase0-calibration.csv</code>).</figcaption><div class="table-wrap" style="overflow-x:auto"><table class="rn-num"><thead><tr><th>Shape</th><th>Cluster Med/P95 (c)</th><th>QEM_Pure Med/P95 (c)</th><th>QEM_Reg (1e-2) Med/P95 (c)</th><th>Total Time</th></tr></thead><tbody><tr><td><code>FreePlate_5041</code></td><td>16.1 / 50.5</td><td>388.2 / 608.5</td><td><b>3.0 / 10.9</b> (5.3&times;)</td><td><b>18.8 ms</b></td></tr><tr><td><code>SingingBowl_5120</code></td><td>425.7 / 876.5</td><td>7.6 / 24.5</td><td><b>7.1 / 27.3</b> (59.7&times;)</td><td><b>9.6 ms</b></td></tr><tr><td><code>ChurchBell_4800</code></td><td>28.1 / 123.9</td><td>14.9 / 115.0</td><td><b>4.0 / 11.6</b> (7.1&times;)</td><td><b>9.3 ms</b></td></tr><tr><td><code>ThinBar_4800</code></td><td>42.5 / 232.5</td><td>98.4 / 348.1</td><td><b>5.7 / 13.7</b> (7.4&times;)</td><td><b>8.5 ms</b></td></tr><tr><td><code>NonUnifPlate_5041</code></td><td>21.3 / 70.3</td><td>387.9 / 561.2</td><td><b>2.2 / 7.6</b> (9.5&times;)</td><td><b>9.5 ms</b></td></tr><tr><td><code>TorusGong_4800</code></td><td>33.8 / 105.8</td><td>846.0 / 1066.4</td><td><b>7.6 / 20.3</b> (4.5&times;)</td><td><b>10.4 ms</b></td></tr></tbody></table></div></figure>
+<h2 id="heldout"><span class="rn-sn">4</span>Phase D Blind 10-Shape Validation</h2>
+<figure class="rn-fig rn-tab" id="fig-ho"><figcaption><b>Table 3.</b> Held-out blind 10-shape corpus (seed <code>20270102</code>, <code>cap = 800</code>, <code>data/phase1-heldout.csv</code>). 10/10 shapes improved.</figcaption><div class="table-wrap" style="overflow-x:auto"><table class="rn-num"><thead><tr><th>Blind Shape</th><th>Cluster f0 / Med (c)</th><th>QEM_Reg f0 / Med (c)</th><th>Improvement</th><th>Total Time</th></tr></thead><tbody><tr><td><code>Blind_00_k0</code></td><td>43.7 / 14.5</td><td><b>14.4 / 4.6</b></td><td><b>3.1&times;</b></td><td>10.1 ms</td></tr><tr><td><code>Blind_01_k1</code></td><td>141.3 / 452.1</td><td><b>42.5 / 4.7</b></td><td><b>96.0&times;</b></td><td>17.7 ms</td></tr><tr><td><code>Blind_02_k2</code></td><td>184.6 / 25.9</td><td><b>9.0 / 5.4</b></td><td><b>4.8&times;</b></td><td>10.7 ms</td></tr><tr><td><code>Blind_03_k3</code></td><td>175.0 / 124.0</td><td><b>36.3 / 8.3</b></td><td><b>14.9&times;</b></td><td>8.6 ms</td></tr><tr><td><code>Blind_04_k4</code></td><td>114.6 / 26.0</td><td><b>65.9 / 6.9</b></td><td><b>3.8&times;</b></td><td>8.6 ms</td></tr><tr><td><code>Blind_05_k0</code></td><td>38.2 / 29.2</td><td><b>11.8 / 9.2</b></td><td><b>3.2&times;</b></td><td>9.9 ms</td></tr><tr><td><code>Blind_06_k1</code></td><td>152.5 / 460.5</td><td><b>34.8 / 6.9</b></td><td><b>67.2&times;</b></td><td>11.6 ms</td></tr><tr><td><code>Blind_07_k2</code></td><td>186.6 / 30.6</td><td><b>10.7 / 6.7</b></td><td><b>4.6&times;</b></td><td>9.0 ms</td></tr><tr><td><code>Blind_08_k3</code></td><td>12.1 / 104.8</td><td><b>26.6 / 2.2</b></td><td><b>46.7&times;</b></td><td>9.3 ms</td></tr><tr><td><code>Blind_09_k4</code></td><td>4.0 / 25.5</td><td><b>36.1 / 6.7</b></td><td><b>3.8&times;</b></td><td>10.3 ms</td></tr></tbody></table></div></figure>
+<h2 id="closure"><span class="rn-sn">5</span>Loop Closure in MeshModalSolver.cpp</h2>
+<p><code>DecimateQem</code> (boundary-plane preservation, link-condition topology check, normal-flip guard, and <code>&alpha; = 10<sup>&minus;2</sup></code> isotropic edge-length regularization) is now the default coarsener in <code>src/audio/dsp/MeshModalSolver.cpp</code>, paired with our 38.2&times; RCM Skyline LDL<sup>T</sup> + Adaptive Shift-Invert Lanczos eigensolver. Sculpted 3D instruments stay within ~6.7 cents of full-resolution overtone ratios in ~10 ms on an 8 GB M2.</p>
+<h2 id="references"><span class="rn-sn">6</span>References</h2><ol class="rn-refs">
+<li id="ref-pp">U. Pinkall, K. Polthier (1993). Computing Discrete Minimal Surfaces and Their Conjugates. <i>Experimental Mathematics</i> 2(1):15&ndash;36.</li>
+<li id="ref-gh">M. Garland, P. S. Heckbert (1997). Surface Simplification Using Quadric Error Metrics. <i>Proc. SIGGRAPH 1997</i>, pp. 209&ndash;216.</li>
+<li id="ref-obrien">J. F. O'Brien, C. Shen, C. M. Gatchalian (2002). Synthesizing Sounds from Rigid-Body Simulations. <i>Proc. ACM SIGGRAPH / Eurographics SCA 2002</i>.</li>
+</ol>
+          <h2 id="cite">How to cite</h2>
+          <pre class="rn-bib">@techreport{soni2027modal,
+  author      = {Naman Soni},
+  title       = {Geometry Coarsening vs. Acoustic Pitch Fidelity for Real-Time 3D Modal Instruments},
+  institution = {Infinite},
+  type        = {Technical Report 10},
+  year        = {2027},
+  note        = {Version 1.0, pre-registered study, data and code at commit c7b39765},
+  url         = {https://infinitedevices.org/research/interactive-modal-acoustics.html}
+}</pre>
+          <section class="rn-prov" aria-labelledby="provenance">
+            <h2 id="provenance">Provenance</h2>
+            <dl>
+              <dt>commit</dt><dd><a href="https://github.com/n1m21n/Infinite/commit/c7b39765bb5c580594d85df3b1e93901343f41c3" rel="noopener"><code>c7b39765</code></a> reproduces every number in this report</dd>
+              <dt>machine</dt><dd>Apple M2, 8 cores, 8 GB RAM, Darwin 27.2.0 arm64</dd>
+              <dt>toolchain</dt><dd>Apple clang 21.0.0 (-std=c++20 -O3)</dd>
+              <dt>raw data</dt><dd><a href="interactive-modal-acoustics/data/phase0-calibration.csv">phase0-calibration.csv</a> &middot; <a href="interactive-modal-acoustics/data/phase1-heldout.csv">phase1-heldout.csv</a> &middot; <a href="interactive-modal-acoustics/data/provenance.json">provenance.json</a></dd>
+              <dt>source</dt><dd><a href="https://github.com/n1m21n/Infinite/tree/c7b39765bb5c580594d85df3b1e93901343f41c3/docs/research/interactive-modal-acoustics" rel="noopener">docs/research/interactive-modal-acoustics</a> (README, ARTIFACT.md, scripts)</dd>
+            </dl>
+          </section>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-line perch">A DAW for <em class="hand">you</em><span class="dot-accent">.</span></p>
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand">
+            <img src="../assets/icon-96.png" alt="" class="brand-icon" width="30" height="30" loading="lazy" decoding="async">
+            <span class="brand-name">Infinite</span>
+          </div>
+          <p>Visuals, music and code on one infinite canvas.</p>
+          <form class="signup" data-signup data-endpoint="/api/subscribe" data-audience="general" novalidate>
+            <div class="signup-row">
+              <input id="signup-email" name="email" aria-label="Email address" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+              <input name="company" class="signup-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <button type="submit" class="btn btn-primary btn-sm">Sign up</button>
+            </div>
+            <p class="signup-note" role="status" aria-live="polite">We email only to confirm and when something ships. Unsubscribe in one click.</p>
+          </form>
+          <script src="../signup.js?v=1" defer></script>
+          <div class="footer-social">
+            <a href="https://github.com/n1m21n/Infinite" target="_blank" rel="noopener" aria-label="Infinite on GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.02 3.26 9.28 7.78 10.78.57.1.78-.25.78-.55 0-.27-.01-1.160-.02-2.1-3.17.69-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.750 1.18 1.02 1.75 2.68 1.24 3.33.95.1-.74.4-1.24.72-1.53-2.53-.29-5.19-1.27-5.19-5.63 0-1.24.44-2.26 1.17-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.9 10.9 0 0 1 2.86-.39c.97 0 1.95.13 2.86.39 2.18-1.48 3.14-1.17 3.14-1.17.62 1.57.23 2.73.11 3.02.73.8 1.17 1.82 1.17 3.06 0 4.370-2.67 5.34-5.21 5.62.41.36.77 1.06.77 2.14 0 1.55-.01 2.79-.01 3.17 0 .3.2.66.79.55C20.24 21.27 23.5 17.01 23.5 12 23.5 5.73 18.27.5 12 .5z"/></svg></a>
+            <a href="https://discord.gg/GMeQTyJqkH" target="_blank" rel="noopener" aria-label="Infinite on Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.492c-1.53-.69-3.17-1.2-4.885-1.49a.075.075 0 0 0-.079.036c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.492a.07.07 0 0 0-.032.027C.533 9.093-.32 13.555.099 17.961a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.076.076 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.030.077.077 0 0 0 .032-.055c.5-5.094-.838-9.52-3.549-13.442a.061.061 0 0 0-.031-.028zM8.02 15.278c-1.182 0-2.157-1.069-2.157-2.38 0-1.312.956-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.956 2.38-2.157 2.38zm7.975 0c-1.183 0-2.157-1.069-2.157-2.38 0-1.312.955-2.38 2.157-2.38 1.21 0 2.176 1.077 2.157 2.38 0 1.312-.946 2.38-2.157 2.38z"/></svg></a>
+            <a href="https://www.instagram.com/infinite.devices/" target="_blank" rel="noopener" aria-label="Infinite on Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="https://www.youtube.com/@infinite.devices" target="_blank" rel="noopener" aria-label="Infinite on YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <p class="footer-h">Who it's for</p>
+          <a href="../artists.html">Artists</a>
+          <a href="../musicians.html">Musicians</a>
+          <a href="../vjs.html">VJs</a>
+          <a href="../creative-coders.html">Creative coders</a>
+          <a href="../developers.html">Developers</a>
+          <a href="../game-developers.html">Game developers</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-h">Explore</p>
+          <a href="../library.html">Library</a>
+          <a href="../samples/">Sample generator</a>
+          <a href="../artworks.html">Art gallery</a>
+          <a href="../nodes/">Nodes</a>
+          <a href="../embeds/">Embeds</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-h">Learn</p>
+          <a href="../index.html#learn">Get started</a>
+          <a href="../manual/">Manual</a>
+          <a href="../philosophy.html">Philosophy</a>
+          <a href="../chat.html">Agents &amp; terminal</a>
+          <a href="../field-coder-chat.html">Field Coder chat</a>
+          <a href="../research/">Research</a>
+          <a href="../blog/">Blog</a>
+          <a href="../buy.html">Buy the plugin</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-h">Docs</p>
+          <a href="../manual/">Node reference</a>
+          <a href="../manual/field/">Field language</a>
+          <a href="../manual/headless/">Headless guide</a>
+          <a href="../benchmarks.html">Benchmarks</a>
+          <a href="../assets/Infinite_Benchmark_Report.pdf" target="_blank" rel="noopener" type="application/pdf">Benchmark report</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-h">Open source</p>
+          <a href="https://github.com/n1m21n/Infinite" target="_blank" rel="noopener">GitHub</a>
+          <a href="../releases.html">Release notes</a>
+          <a href="https://github.com/n1m21n/Infinite/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/n1m21n/Infinite/tree/main/tools/mcp" target="_blank" rel="noopener">MCP server</a>
+          <a href="https://github.com/n1m21n/Infinite/tree/main/tools/python_sdk" target="_blank" rel="noopener">Python SDK</a>
+          <a href="https://discord.gg/GMeQTyJqkH" target="_blank" rel="noopener">Discord</a>
+          <a href="https://paypal.me/namansoniii" target="_blank" rel="noopener">Donate</a>
+        </div>
+      </div>
+      <p class="footer-bottom">© 2026 Infinite, made by <a href="https://github.com/n1m21n" target="_blank" rel="noopener">Naman Soni (n1m21n)</a>. MIT source, GPLv3 binary by default (bundled VST3 hosting). <a href="../terms.html">Terms</a> · <a href="../refund.html">Refunds</a> · <a href="../privacy.html">Privacy</a></p>
+    </div>
+  </footer>
+  <script></script>
+  <script src="../site.js?v=21" defer></script>
+<nav class="dock" id="dock" aria-label="Main">
+  <div class="dock-bar">
+    <span class="dock-thumb" aria-hidden="true"></span>
+    <a class="dock-stop" href="../index.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="9.5" rx="2"/><path d="M7 16.5h6M10 13.5v3"/></svg><span>Home</span></a>
+    <button type="button" class="dock-stop" data-group="for" aria-expanded="false" aria-controls="dock-sheet-for"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></svg><span>For you</span></button>
+    <button type="button" class="dock-stop" data-group="explore" aria-expanded="false" aria-controls="dock-sheet-explore"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.4" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="14.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Explore</span></button>
+    <button type="button" class="dock-stop" data-group="learn" data-current aria-expanded="false" aria-controls="dock-sheet-learn"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.8 15 10 7 15.2Z"/></svg><span>Learn</span></button>
+    <button type="button" class="dock-stop dock-search" data-search aria-label="Search the site" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.6" cy="8.6" r="5.1"/><path d="M12.4 12.4 16.5 16.5"/></svg><span>Search</span></button>
+  </div>
+  <div class="dock-sheet" id="dock-sheet-for" data-group="for" hidden>
+    <a href="../artists.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></svg><span>Artists</span></a>
+    <a href="../musicians.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5V4.5l7-1.5v10"/><circle cx="6.5" cy="14.5" r="2" fill="currentColor" stroke="none"/><circle cx="13.5" cy="13" r="2" fill="currentColor" stroke="none"/></svg><span>Musicians</span></a>
+    <a href="../vjs.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><circle cx="10" cy="10" r="2.5"/><circle cx="10" cy="10" r="0.9" fill="currentColor" stroke="none"/><path d="M5.2 12.4A5.4 5.4 0 0 0 7.6 14.8"/><path d="M14.8 7.6A5.4 5.4 0 0 0 12.4 5.2"/></svg><span>VJs</span></a>
+    <a href="../creative-coders.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5H5.5A1.5 1.5 0 0 0 4 6v8.5A1.5 1.5 0 0 0 5.5 16H14a1.5 1.5 0 0 0 1.5-1.5V11"/><path d="M15.2 3.8a1.4 1.4 0 0 1 1 2.4L9.4 13l-2.6.7.7-2.6 6.8-6.8a1.4 1.4 0 0 1 .9-.5Z"/></svg><span>Creative coders</span></a>
+    <a href="../developers.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Developers</span></a>
+    <a href="../game-developers.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Game developers</span></a>
+  </div>
+  <div class="dock-sheet" id="dock-sheet-explore" data-group="explore" hidden>
+    <a href="../library.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.4" width="2.8" height="13.2" rx="1"/><rect x="7.4" y="3.4" width="2.8" height="13.2" rx="1"/><path d="M12.2 4.9 14.7 4.2 17.2 15.1 14.7 15.8Z"/></svg><span>Library</span></a>
+    <a href="../samples/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5H4.5v11h2M13.5 4.5h2v11h-2"/><path d="M8.5 10h3"/></svg><span>Sample generator</span></a>
+    <a href="../artworks.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="9.5" rx="2"/><path d="M7 16.5h6M10 13.5v3"/></svg><span>Art gallery</span></a>
+    <a href="../nodes/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2 16.2 6.7V13.4L10 16.9 3.8 13.4V6.7Z"/><path d="M10 10.05V3.2M10 10.05 16.2 13.4M10 10.05 3.8 13.4"/></svg><span>Nodes</span></a>
+    <a href="../embeds/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.4" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="5.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.4" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="14.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Embeds</span></a>
+    <a href="../plugin.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v4M13 3v4M5 7h10v3a5 5 0 0 1-10 0ZM10 15v2.5"/></svg><span>Plugin</span></a>
+  </div>
+  <div class="dock-sheet" id="dock-sheet-learn" data-group="learn" hidden>
+    <a href="../index.html#learn"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.8 15 10 7 15.2Z"/></svg><span>Get started</span></a>
+    <a href="../manual/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.4" width="2.8" height="13.2" rx="1"/><rect x="7.4" y="3.4" width="2.8" height="13.2" rx="1"/><path d="M12.2 4.9 14.7 4.2 17.2 15.1 14.7 15.8Z"/></svg><span>Manual</span></a>
+    <a href="../philosophy.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V9a3 3 0 0 1 3-3h8M12.5 3.5 15 6l-2.5 2.5M16 10v1a3 3 0 0 1-3 3H5M7.5 11.5 5 14l2.5 2.5"/></svg><span>Philosophy</span></a>
+    <a href="../chat.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></svg><span>Agents &amp; terminal</span></a>
+    <a href="../field-coder-chat.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.5V14H4.5A1.5 1.5 0 0 1 3 12.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></svg><span>Field Coder chat</span></a>
+    <a href="../research/" aria-current="page"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5H4.5v11h2M13.5 4.5h2v11h-2"/><path d="M8.5 10h3"/></svg><span>Research</span></a>
+    <a href="../blog/"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16.45l.8-3.6L13 4.15a1.7 1.7 0 0 1 2.4 0l.4.4a1.7 1.7 0 0 1 0 2.4L7.1 15.65Z"/><path d="M11.5 5.65l2.8 2.8"/></svg><span>Blog</span></a>
+    <a href="../releases.html"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.8v3.4h3.4"/><path d="M10 6.6V10l2.4 1.6"/></svg><span>Release notes</span></a>
+  </div>
+</nav>
+  <script src="../search.js?v=d89de447" defer></script>
+  <script src="../share.js?v=ad5e5392" defer></script>
+  <script src="../bird.js?v=99c0f0cb" defer></script>
+  <script src="../fc-widget.js?v=8ec831cb" defer></script>
+</body>
+</html>

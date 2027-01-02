@@ -81,6 +81,7 @@ menu\.StagePopupsA\.(Edit Expression|Enter Expression) => expr
 menu\.StagePopupsA\.(Enter Value) => set
 menu\.StagePopupsA\.(Full range|Around current|Invert) => mod
 menu\.StagePopupsA\.Add to Performance => perf:add
+menu\.StageMenuBar\.Live screen$ => live.screen
 menu\.StagePopupsA\.Help|key\.NodeHelp => describe
 key\.Find$ => list_nodes
 saved\.Node\.(typeName|params|x|y) => add

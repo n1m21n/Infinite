@@ -587,6 +587,7 @@ set(COMMON_SOURCES
     src/core/chat/AgentAuth.cpp
     src/core/chat/Onboarding.cpp
     src/core/chat/ChatDiff.cpp
+    src/core/chat/PatchCheck.cpp
     src/core/chat/ChatFiles.cpp
     src/core/chat/NodeFinder.cpp
     src/core/chat/FileFinder.cpp
@@ -600,6 +601,8 @@ set(COMMON_SOURCES
     src/app/panels/MixerPanel.cpp
     src/app/panels/MixerRender.cpp
     src/app/panels/PerfPanel.cpp
+    src/app/panels/LivePanels.cpp
+    src/app/panels/LiveScreen.cpp
     src/app/panels/SettingsWindow.cpp
     src/app/panels/ViewportPanel.cpp
     src/app/selftest/AudioStressTests.cpp
@@ -782,6 +785,10 @@ set(COMMON_SOURCES
     src/app/graph/ApiArrange.cpp
     src/app/graph/ApiWindow.cpp
     src/app/graph/ApiWhy.cpp
+    src/app/graph/Live.cpp
+    src/app/graph/LivePerson.cpp
+    src/app/graph/LiveRecord.cpp
+    src/app/graph/LiveScore.cpp
     src/app/graph/ApiMeasure.cpp
     src/app/graph/ApiLearn.cpp
     src/app/graph/RpcApp.cpp

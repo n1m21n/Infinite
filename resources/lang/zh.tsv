@@ -4928,3 +4928,76 @@ audio off	音频已关闭
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	把一个 Macro 节点放进编组,并用线缆连到某个设置上。它会成为折叠框上的控件,不用展开编组就能演奏。
 Collapse / Expand Group	折叠/展开组
 Fold the selected group into one box, or open it again	将所选组折叠为一个方框，或重新展开
+ s ago	秒前
+Add sound	添加声音
+Agent has not listened	智能体尚未聆听
+Agent has not looked	智能体尚未查看
+Agent heard, 	智能体听到，
+Agent saw, 	智能体看到，
+Agent's view	智能体视角
+Aim: 	目标：
+Apply code	应用代码
+Audio is off, so there is no sound to record	音频已关闭，没有可录制的声音
+Change card	更改卡片
+Checked again: the problem is fixed.	已再次检查：问题已解决。
+Checked the result and asked for one fix:	已检查结果并要求一处修复：
+Checking the result…	正在检查结果…
+Code in card	卡片中显示代码
+Could not start recording	无法开始录制
+Could not write to 	无法写入 
+From the patch	来自工程
+Hand back to the agent	交还给智能体
+Held	已锁定
+Hide layer	隐藏图层
+History bars	历史小节数
+Hold the agent's changes	暂缓智能体的更改
+Just changed	刚刚更改
+Keep the agent off this layer	禁止智能体改动此图层
+Large	大
+Layer size	图层大小
+Leave the live screen	退出现场屏幕
+Live screen	现场屏幕
+Medium	中
+Mic / line in	麦克风 / 线路输入
+Names on picture	画面上显示名称
+Next, in beats: 	下一项，节拍后：
+Nothing in the patch makes sound yet	工程中还没有任何发声节点
+Nothing is making sound yet	还没有任何声音
+Open in the patch	在工程中打开
+Peak dB: 	峰值 dB：
+Record takes	录制内容
+Record this layer	录制此图层
+Resume the agent's changes	恢复智能体的更改
+Saved: 	已保存：
+Saving...	正在保存...
+Show hidden layers: 	显示隐藏图层：
+Show layer	显示图层
+Show layers	显示图层列表
+Show picture	显示画面
+Silent	无声
+Small	小
+Sound waves	声音波形
+Still wrong:	仍有问题：
+Take back the last change	撤回上一次更改
+Take off the screen	从屏幕移除
+Take over	接管
+The result could not be checked.	无法检查结果。
+There is no picture to record	没有可录制的画面
+Video fps	视频帧率
+You have it	由你控制
+Yours: the agent leaves it alone	归你所有：智能体不会改动
+about to change	即将更改
+changed	已更改
+changing	更改中
+changing: 	正在更改：
+layer	图层
+stopped	已停止
+yours	你的
+Before all of these	这些更改之前
+No changes yet	还没有更改
+Ask your agent for a beat: its layers show up here, and you mix them.	向你的智能体要一段节奏：它的图层会出现在这里，由你来混音。
+Mix it on the Live screen	在实时画面中混音
+Open chat	打开聊天
+Record a loop that plays in time	录制一段按节拍播放的循环
+Tempo: drag sideways	速度：左右拖动
+Yours: press to give it back	你的：按下交还

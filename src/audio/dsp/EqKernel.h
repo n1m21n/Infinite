@@ -273,8 +273,113 @@ public:
    void ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*sidechain*/, AudioBuffer& out) override
    {
       const int numChannels = std::min({ in.numChannels, out.numChannels, kMaxChannels });
+      const int n = out.numFrames;
+      if (n <= 0 || numChannels <= 0)
+         return;
 
-      for (int i = 0; i < out.numFrames; i++)
+      constexpr int kTotalSlots = kNumBands * kMaxStagesPerBand * kCoeffsPerStage;
+      bool allSettled = true;
+      for (int slot = 0; slot < kTotalSlots; slot++)
+      {
+         if (!mMailbox.IsSettled(slot))
+         {
+            allSettled = false;
+            break;
+         }
+      }
+
+      if (allSettled)
+      {
+         struct StageSpec
+         {
+            int b, st;
+            float b0, b1, b2, a1, a2;
+            bool bypass;
+         };
+         StageSpec stages[kNumBands * kMaxStagesPerBand];
+         int numStages = 0;
+
+         for (int b = 0; b < kNumBands; b++)
+         {
+            for (int st = 0; st < kMaxStagesPerBand; st++)
+            {
+               const int base = (b * kMaxStagesPerBand + st) * kCoeffsPerStage;
+               const float b0 = mMailbox.SmoothedValue(base + 0);
+               const float b1 = mMailbox.SmoothedValue(base + 1);
+               const float b2 = mMailbox.SmoothedValue(base + 2);
+               float a1 = mMailbox.SmoothedValue(base + 3);
+               float a2 = std::min(mMailbox.SmoothedValue(base + 4), 1.0f - 4.0e-6f);
+               const float limit = 1.0f + a2 - 4.0e-6f;
+               a1 = std::max(-limit, std::min(limit, a1));
+
+               const bool isBypass = (b0 == 1.0f && b1 == 0.0f && b2 == 0.0f && a1 == 0.0f && a2 == 0.0f);
+               stages[numStages++] = { b, st, b0, b1, b2, a1, a2, isBypass };
+            }
+         }
+
+         for (int ch = 0; ch < numChannels; ch++)
+         {
+            const float* src = in.channels[ch];
+            float* dst = out.channels[ch];
+            bool wroteDst = false;
+            float last1 = src[n - 1] + 1.0e-20f;
+            float last2 = (n >= 2) ? (src[n - 2] + 1.0e-20f) : last1;
+
+            for (int k = 0; k < numStages; k++)
+            {
+               const StageSpec& sk = stages[k];
+               DspMath::Biquad& bq = mBiquad[sk.b][sk.st][ch];
+               if (sk.bypass)
+               {
+                  // Exact-position history sync so re-enabling this band mid-audio is glitch-free.
+                  bq.b0 = 1.0f; bq.b1 = 0.0f; bq.b2 = 0.0f; bq.a1 = 0.0f; bq.a2 = 0.0f;
+                  bq.x2 = (n >= 2) ? last2 : bq.x1;
+                  bq.x1 = last1;
+                  bq.y2 = (n >= 2) ? last2 : bq.y1;
+                  bq.y1 = last1;
+                  continue;
+               }
+               const float b0 = sk.b0, b1 = sk.b1, b2 = sk.b2, a1 = sk.a1, a2 = sk.a2;
+               float x1 = bq.x1, x2 = bq.x2, y1 = bq.y1, y2 = bq.y2;
+               if (!wroteDst)
+               {
+                  for (int i = 0; i < n; i++)
+                  {
+                     const float x = src[i] + 1.0e-20f;
+                     const float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+                     x2 = x1; x1 = x;
+                     y2 = y1; y1 = y;
+                     dst[i] = y;
+                  }
+                  wroteDst = true;
+               }
+               else
+               {
+                  for (int i = 0; i < n; i++)
+                  {
+                     const float x = dst[i];
+                     const float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+                     x2 = x1; x1 = x;
+                     y2 = y1; y1 = y;
+                     dst[i] = y;
+                  }
+               }
+               bq.b0 = b0; bq.b1 = b1; bq.b2 = b2; bq.a1 = a1; bq.a2 = a2;
+               bq.x1 = x1; bq.x2 = x2; bq.y1 = y1; bq.y2 = y2;
+               last1 = y1;
+               last2 = y2;
+            }
+
+            if (!wroteDst)
+            {
+               for (int i = 0; i < n; i++)
+                  dst[i] = src[i] + 1.0e-20f;
+            }
+         }
+         return;
+      }
+
+      for (int i = 0; i < n; i++)
       {
          float coeffs[kNumBands][kMaxStagesPerBand][kCoeffsPerStage];
          for (int b = 0; b < kNumBands; b++)

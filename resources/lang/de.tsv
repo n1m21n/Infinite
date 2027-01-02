@@ -4927,3 +4927,76 @@ audio off	Audio aus
 Put a Macro node in a group and cable it to a setting. It becomes a control on the folded box, so you can play the group without opening it.	Setze einen Macro-Node in eine Gruppe und verbinde ihn per Kabel mit einer Einstellung. Er wird zum Regler auf der eingeklappten Box, sodass du die Gruppe spielen kannst, ohne sie zu öffnen.
 Collapse / Expand Group	Gruppe ein- / ausklappen
 Fold the selected group into one box, or open it again	Die ausgewählte Gruppe zu einem Kasten einklappen oder wieder öffnen
+ s ago	 s her
+Add sound	Klang hinzufügen
+Agent has not listened	Agent hat noch nicht gehört
+Agent has not looked	Agent hat noch nicht geschaut
+Agent heard, 	Agent hörte, 
+Agent saw, 	Agent sah, 
+Agent's view	Sicht des Agenten
+Aim: 	Ziel: 
+Apply code	Code anwenden
+Audio is off, so there is no sound to record	Audio ist aus, es gibt keinen Ton zum Aufnehmen
+Change card	Änderungskarte
+Checked again: the problem is fixed.	Erneut geprüft: Das Problem ist behoben.
+Checked the result and asked for one fix:	Ergebnis geprüft und eine Korrektur verlangt:
+Checking the result…	Ergebnis wird geprüft…
+Code in card	Code in der Karte
+Could not start recording	Aufnahme konnte nicht gestartet werden
+Could not write to 	Schreiben nicht möglich nach 
+From the patch	Aus dem Patch
+Hand back to the agent	An den Agenten zurückgeben
+Held	Gehalten
+Hide layer	Ebene ausblenden
+History bars	Takte im Verlauf
+Hold the agent's changes	Änderungen des Agenten anhalten
+Just changed	Gerade geändert
+Keep the agent off this layer	Agent von dieser Ebene fernhalten
+Large	Groß
+Layer size	Ebenengröße
+Leave the live screen	Live-Ansicht verlassen
+Live screen	Live-Ansicht
+Medium	Mittel
+Mic / line in	Mikrofon / Line-In
+Names on picture	Namen im Bild
+Next, in beats: 	Als Nächstes, in Schlägen: 
+Nothing in the patch makes sound yet	Noch erzeugt nichts im Patch Klang
+Nothing is making sound yet	Noch ist nichts zu hören
+Open in the patch	Im Patch öffnen
+Peak dB: 	Spitze dB: 
+Record takes	Takes enthalten
+Record this layer	Diese Ebene aufnehmen
+Resume the agent's changes	Änderungen des Agenten fortsetzen
+Saved: 	Gespeichert: 
+Saving...	Speichern...
+Show hidden layers: 	Ausgeblendete Ebenen zeigen: 
+Show layer	Ebene einblenden
+Show layers	Ebenen zeigen
+Show picture	Bild zeigen
+Silent	Stumm
+Small	Klein
+Sound waves	Wellenformen
+Still wrong:	Immer noch falsch:
+Take back the last change	Letzte Änderung zurücknehmen
+Take off the screen	Vom Bildschirm nehmen
+Take over	Übernehmen
+The result could not be checked.	Das Ergebnis konnte nicht geprüft werden.
+There is no picture to record	Es gibt kein Bild zum Aufnehmen
+Video fps	Video-Bildrate
+You have it	Du hast die Kontrolle
+Yours: the agent leaves it alone	Deine: Der Agent lässt sie in Ruhe
+about to change	ändert sich gleich
+changed	geändert
+changing	ändert sich
+changing: 	ändert: 
+layer	Ebene
+stopped	angehalten
+yours	deine
+Before all of these	Vor all diesen
+No changes yet	Noch keine Änderungen
+Ask your agent for a beat: its layers show up here, and you mix them.	Bitte deinen Agenten um einen Beat: Seine Ebenen erscheinen hier, und du mischst sie.
+Mix it on the Live screen	Auf dem Live-Bildschirm mischen
+Open chat	Chat öffnen
+Record a loop that plays in time	Loop aufnehmen, der im Takt läuft
+Tempo: drag sideways	Tempo: seitlich ziehen
+Yours: press to give it back	Deins: drücken zum Zurückgeben

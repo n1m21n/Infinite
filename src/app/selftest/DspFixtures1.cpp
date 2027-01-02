@@ -2561,7 +2561,9 @@ bool RunWavetableShaperFixture()
    {
       const int table = 1; // Harmonics - has real high-order content to remove
       const float position = 0.5f, driveDb = 12.0f, bias = 0.0f;
-      const float smoothSteps[] = { 0.0f, 0.33f, 0.66f, 1.0f };
+      // On this table smooth 0..0.33 selects mips that hold the same harmonics, so those two outputs are equal
+      // and "strictly less" between them only ever passed by float rounding.
+      const float smoothSteps[] = { 0.0f, 0.5f, 0.66f, 1.0f };
       float prevEnergy = -1.0f;
       bool monotoneOk = true;
       const int kNumPoints = 2000;
