@@ -14,6 +14,7 @@ void SaturatorKernel::PrepareToPlay(double sampleRate, int /*maxBlockSize*/)
    mFeedbackDelay = std::max(1, (int)std::lround(kFeedbackDelaySec * sampleRate));
    mFeedbackLpCoef = (float)std::exp(-2.0 * M_PI * kFeedbackLowpassHz / sampleRate);
    mSwitchStep = (float)(1.0 / std::max(1.0, kRoutingFadeSec * sampleRate));
+   mModelSwitch.Prepare(sampleRate);
    for (int ch = 0; ch < kMaxChannels; ch++)
    {
       mLowSplit[ch].Prepare(osRate, kLowCrossoverHz);
@@ -48,6 +49,7 @@ void SaturatorKernel::Reset()
    mFeedbackPos = 0;
    mActiveRouting = mRouting.load(std::memory_order_relaxed);
    mSwitchGain = 1.0f;
+   mModelSwitch.Reset();
    mHasCachedCurves = false;
    mHasCachedOutput = false;
    mHasCachedBounds = false;
@@ -93,9 +95,10 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, kMaxChannels));
    const int target = mRouting.load(std::memory_order_relaxed);
-   int models[kStages];
+   int wanted[kStages];
    for (int s = 0; s < kStages; s++)
-      models[s] = mModel[s].load(std::memory_order_relaxed);
+      wanted[s] = mModel[s].load(std::memory_order_relaxed);
+   const int modelTarget = PackModels(wanted);
    const int factor = mOversampler.Factor();
 
    for (int i = 0; i < out.numFrames; i++)
@@ -115,6 +118,15 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
       }
       else if (mSwitchGain < 1.0f)
          mSwitchGain = std::min(1.0f, mSwitchGain + mSwitchStep);
+      if (mModelSwitch.Tick(modelTarget))
+         for (int ch = 0; ch < kMaxChannels; ch++)
+         {
+            for (int s = 0; s < kStages; s++)
+               mAdaa[s][ch].Reset();
+            mSerialAdaa[ch].Reset();
+         }
+      const int packed = mModelSwitch.Active();
+      const int models[kStages] = { packed & 15, (packed >> 4) & 15, (packed >> 8) & 15 };
       const int routing = mActiveRouting;
       const bool midSide = routing == kMidSide && numChannels >= 2;
 
@@ -249,7 +261,7 @@ void SaturatorKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*s
          const float y = mDcBlockers[ch].Process(mOversampler.Down(ch, os[ch]));
          if (routing == kFeedback)
             mFeedbackLine[ch][(size_t)mFeedbackPos] = y;
-         out.channels[ch][i] = y * outputGain * mSwitchGain;
+         out.channels[ch][i] = y * outputGain * mSwitchGain * mModelSwitch.Gain();
       }
       if (routing == kFeedback && ++mFeedbackPos >= mFeedbackDelay)
          mFeedbackPos = 0;

@@ -76,6 +76,8 @@ struct GraphNode
    // ditto: true if any param on this node has a Shift-drag gesture recording
    // looping on it (GestureRecorder::Playbacks()).
    bool hasGestureParams = false;
+   // ditto: a DAW can automate a param here (gHostParams, plugin engine only).
+   bool hasHostParams = false;
 
    // The one answer to "does something other than the hand write this node's
    // params every frame?" Every such writer in ApplyModulationAndPalette goes
@@ -87,7 +89,7 @@ struct GraphNode
    bool IsParamDriven() const
    {
       return hasModulatedParams || hasPaletteColors || hasExpressionParams ||
-             hasPerfPanelParams || hasGestureParams;
+             hasPerfPanelParams || hasGestureParams || hasHostParams;
    }
 
    // Where to place the node the first frame it appears (canvas coords).

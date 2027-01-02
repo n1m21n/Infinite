@@ -3621,7 +3621,7 @@ namespace Field
          float32x4_t pc = vfmaq_f32(vdupq_n_f32(-1.388731625493765e-3f), r2, vdupq_n_f32(2.443315711809948e-5f));
          pc = vfmaq_f32(vdupq_n_f32(4.166664568298827e-2f), r2, pc);
          pc = vmulq_f32(pc, vmulq_f32(r2, r2));
-         pc = vfmaq_f32(vdupq_n_f32(1.0f), r2, vdupq_n_f32(-0.5f)) + pc;
+         pc = vaddq_f32(vfmaq_f32(vdupq_n_f32(1.0f), r2, vdupq_n_f32(-0.5f)), pc);
 
          uint32x4_t useCos = vtstq_u32(vreinterpretq_u32_s32(qi), vdupq_n_u32(1));
          float32x4_t res = vbslq_f32(useCos, pc, ps);

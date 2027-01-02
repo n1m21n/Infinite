@@ -11,6 +11,7 @@
 #include "app/ui/design/ColourDropper.h"
 #include "app/frame/FrameCtx.h"
 #include "plugin/engine/PluginView.h"
+#include "app/PluginGraphics.h"
 
 namespace app
 {
@@ -373,7 +374,7 @@ void DrawFramePump(FrameCtx& fc)
       // harness (it would sit inside every fixture's sample window) except
       // for the edit bench, which measures exactly this.
       static bool sWarmShaders = !HeadlessJobActive() && (getenv("INFINITE_EXITAFTER") == nullptr || getenv("INFINITE_BENCH_B3EDITS") != nullptr);
-      if (sWarmShaders && frameId >= 30)
+      if (sWarmShaders && frameId >= 30 && !GraphicsDormant()) // a shader built with no context is cached broken
          sWarmShaders = FilterNode::WarmNextShader();
 
       // Apply any RemoteControl RPC requests queued by the network thread
@@ -501,7 +502,8 @@ void DrawFramePump(FrameCtx& fc)
             ApplyUiScale(window, true);
          }
       }
-      if (gHeadlessJob.mode != Headless::Mode::Describe) // a listing paints nothing (Startup.cpp)
+      // A listing paints nothing, and a dormant plugin engine has nothing to paint with (Startup.cpp).
+      if (gHeadlessJob.mode != Headless::Mode::Describe && !GraphicsDormant())
          ImGui_ImplOpenGL3_NewFrame();
       ImGui_ImplGlfw_NewFrame();
       // Plugin mode: the view in the DAW is this window's screen, mouse and keyboard.
@@ -509,7 +511,7 @@ void DrawFramePump(FrameCtx& fc)
       // Lazy-load the full font stack and media/sample browser indexes the first
       // time a DAW plugin editor is actually opened.
       static bool sPluginUiWarmed = false;
-      if (Platform::PluginModeActive() && !sPluginUiWarmed && (PluginView::Open() || PluginView::Popped()))
+      if (Platform::PluginModeActive() && !GraphicsDormant() && !sPluginUiWarmed && (PluginView::Open() || PluginView::Popped()))
       {
          sPluginUiWarmed = true;
          UiScale::RequestRescale();

@@ -11,6 +11,7 @@ void BitcrushKernel::PushParams(const AudioEffectNode& node, double /*sampleRate
    mMailbox.Push(kBits, node.Param("bits"));
    mAnalog.store(node.Param("analog") != 0.0f ? 1 : 0, std::memory_order_relaxed);
    mDither.store(node.Param("dither") != 0.0f ? 1 : 0, std::memory_order_relaxed);
+   mOldSound.store(node.OldSound() ? 1 : 0, std::memory_order_relaxed);
 }
 
 namespace
@@ -32,6 +33,7 @@ void BitcrushKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 2));
    const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
    const bool dither = mDither.load(std::memory_order_relaxed) != 0;
+   const bool oldSound = mOldSound.load(std::memory_order_relaxed) != 0;
    static const float kMu = 255.0f;
    static const float kInvLogMu = 1.0f / logf(1.0f + kMu);
    static const float kInvMu = 1.0f / kMu;
@@ -109,6 +111,13 @@ void BitcrushKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* /*si
          if (numChannels >= 2)
             out.channels[1][i] = QuantizeWithStep(mHoldR, mLastStep, dither ? Tpdf() : 0.0f);
       }
+
+      // A 2^N level converter reaches one step further down than up (1 bit
+      // is the levels -1 and 0), and the analog warmth stage is lopsided
+      // too: both leave DC, -10 dB of it at 1 bit. Block it after the crush.
+      if (!oldSound)
+         for (int ch = 0; ch < numChannels; ch++)
+            out.channels[ch][i] = mDcBlockers[ch].Process(out.channels[ch][i]);
 
       mPhase += phaseInc;
       for (int ch = 2; ch < out.numChannels; ch++)

@@ -1,0 +1,53 @@
+infinite-patch 1
+# plugin_engine_check: host MIDI -> synth -> three gains -> out, each gain driven a different way.
+# Gain "macro": Macro Knob on host slot 1 (0 -> -60 dB, 1 -> 0 dB).
+# Gain "knob": the knob itself on host slot 2 (0 -> -60 dB).
+# Gain "ccamp": MIDI CC 7 learned on a device that is not here, so it follows the host (0 -> 0 dB, 127 -> -60 dB).
+node 1 Notes MIDI Notes
+  id midi
+  pos 0 0
+end
+node 2 Synths Analog
+  id synth
+  pos 400 0
+end
+node 3 Utility Gain
+  id macro
+  pos 800 0
+end
+node 4 Utility Gain
+  id knobamp
+  pos 1200 0
+end
+node 5 Utility Gain
+  id ccamp
+  pos 1600 0
+end
+node 6 Utility Audio Out
+  id speakers
+  pos 2000 0
+end
+node 7 Macros Macro Knob
+  id level
+  pos 800 300
+  s label Level
+  f value 1
+  i hostSlot 1
+end
+node 8 Modulators MIDI CC
+  id cc
+  pos 1600 300
+  i device 987654
+  i channel 0
+  i controller 7
+  f low 0
+  f high 1
+end
+note synth 0 midi
+aud macro 0 synth
+aud knobamp 0 macro
+aud ccamp 0 knobamp
+aud speakers 0 ccamp
+mod macro gainDb level 0 0 1 0 -60 0
+mod ccamp gainDb cc 0 0 1 0 0 -60
+hostparam 1 4 0

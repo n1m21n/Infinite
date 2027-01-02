@@ -7,6 +7,7 @@
 #include "IEffectKernel.h"
 #include "DelayKernel.h" // reuses DelayLine - Hermite-interpolated fractional read, already proven by Delay
 #include "AnalogPrimitives.h"
+#include "SwitchFade.h"
 #include "audio/DspMath.h"
 #include "audio/MusicTime.h"
 #include "audio/ParamMailbox.h"
@@ -35,6 +36,7 @@ public:
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
       mDelaySlew.SetTimeConstant(0.05f, sampleRate);
+      mSwitch.Prepare(sampleRate);
       const int maxSamples = (int)std::ceil(kMaxDelayMs * 0.001 * sampleRate) + 8;
       mLineL.Prepare(maxSamples);
       mLineR.Prepare(maxSamples);
@@ -54,6 +56,7 @@ public:
       mLineR.Reset();
       mPhase = 0.0;
       mDelaySlewInit = false;
+      mSwitch.Reset();
       mDriftLfo.Reset();
       for (int i = 0; i < 2; i++)
       {
@@ -76,6 +79,7 @@ private:
    std::atomic<int> mSync { 0 };
    std::atomic<int> mRateDiv { MusicTime::kQuarter };
    std::atomic<int> mAnalog { 0 };
+   SwitchFade mSwitch; // taps and analog: (taps << 1) | analog
 
    // A jump in the delay time would sweep the line at many samples per sample, a pitch whoop; this slews it.
    DspMath::OnePole mDelaySlew;

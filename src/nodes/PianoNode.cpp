@@ -234,6 +234,12 @@ public:
       mBoard.Design(BoardSpec(), mSampleRate);
       mElectric.Prepare(mSampleRate);
       mSteal.SetSampleRate(mSampleRate);
+      for (int c = 0; c < 2; c++)
+      {
+         mCut[c].SetSampleRate(mSampleRate);
+         mCut[c].Reset();
+         mLast[c] = 0.0f;
+      }
       Reset();
    }
 
@@ -279,7 +285,31 @@ public:
       mRelease.store(n.release, std::memory_order_relaxed);
    }
 
-   void ProcessBlock(const AudioBuffer* const* /*inputs*/, int /*numInputs*/, AudioBuffer& output) override
+   // A model switch stops what is ringing; the level it was cut at is let
+   // fall away over a few milliseconds so the stop is not a click.
+   void ProcessBlock(const AudioBuffer* const* inputs, int numInputs, AudioBuffer& output) override
+   {
+      if (output.numChannels <= 0 || output.numFrames <= 0)
+         return;
+      const int model = mModel.load(std::memory_order_relaxed);
+      if (model != mPlayingModel)
+         for (int c = 0; c < 2; c++)
+            mCut[c].Take(mLast[c]);
+      Render(inputs, numInputs, output);
+      for (int c = 0; c < std::min(2, output.numChannels); c++)
+      {
+         float* out = output.channels[c];
+         if (!out)
+            continue;
+         for (int i = 0; i < output.numFrames; i++)
+            out[i] += mCut[c].Next();
+         mLast[c] = out[output.numFrames - 1];
+      }
+      if (output.numChannels == 1)
+         mLast[1] = mLast[0];
+   }
+
+   void Render(const AudioBuffer* const* /*inputs*/, int /*numInputs*/, AudioBuffer& output)
    {
       if (output.numChannels <= 0 || output.numFrames <= 0)
          return;
@@ -766,6 +796,8 @@ private:
    int mSympOpen = 0;
    DenseBody::Bank mBoard;
    DspMath::StealFade mSteal;
+   DspMath::StealFade mCut[2]; // model switch
+   float mLast[2] = {};
    ElectricPiano::Engine mElectric;
    int mPlayingModel = PianoNode::kGrand;
 

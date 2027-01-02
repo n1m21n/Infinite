@@ -3,6 +3,8 @@
 #include "audio/dsp/SimdF4.h"
 #include "nodes/AudioEffectNode.h"
 
+#include <type_traits>
+
 namespace
 {
    inline float HorizontalSum(VoiceSimd::F4 v)
@@ -351,7 +353,9 @@ void ResonatorBankKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer*
    if (steady)
    {
       const float gainScale = mCurrentGainScale;
-      auto dispatchSteady = [&]<int G>() {
+      // A generic lambda rather than a template one: the project is C++17 and MSVC holds to it.
+      auto dispatchSteady = [&](auto groupCount) {
+         constexpr int G = decltype(groupCount)::value;
          if (analog)
             ProcessSteadyImpl<G, true>(numFrames, in0, in1, out0, out1, mS1, mS2, mCurG, mCurK, panLBuf, panRBuf, gainScale);
          else
@@ -359,10 +363,10 @@ void ResonatorBankKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer*
       };
       switch (groups)
       {
-         case 1: dispatchSteady.template operator()<1>(); break;
-         case 2: dispatchSteady.template operator()<2>(); break;
-         case 3: dispatchSteady.template operator()<3>(); break;
-         case 4: dispatchSteady.template operator()<4>(); break;
+         case 1: dispatchSteady(std::integral_constant<int, 1>{}); break;
+         case 2: dispatchSteady(std::integral_constant<int, 2>{}); break;
+         case 3: dispatchSteady(std::integral_constant<int, 3>{}); break;
+         case 4: dispatchSteady(std::integral_constant<int, 4>{}); break;
          default: break;
       }
       return;

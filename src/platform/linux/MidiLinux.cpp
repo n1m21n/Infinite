@@ -728,8 +728,6 @@ namespace Platform
          return 0;
 
       const uint64_t w = gState.ringWrite.load(std::memory_order_acquire);
-      if (cursor == 0)
-         cursor = w;
       if (w - cursor > kNoteRingCapacity)
          cursor = w - kNoteRingCapacity;
 

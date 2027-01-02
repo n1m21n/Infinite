@@ -17,6 +17,8 @@ void DelayKernel::PushParams(const AudioEffectNode& node, double sampleRate)
                   std::memory_order_relaxed);
    mAnalog.store(node.Param("analog") != 0.0f ? 1 : 0, std::memory_order_relaxed);
 
+   mOldSound.store(node.OldSound() ? 1 : 0, std::memory_order_relaxed);
+
    mMailbox.Push(kFeedbackPct, node.Param("feedback"));
    mMailbox.Push(kTone, node.Param("tone"));
    mMailbox.Push(kFreeMs, node.Param("timeMs"));
@@ -62,6 +64,43 @@ namespace
    }
 }
 
+void DelayKernel::EnterMode(int previous, int mode)
+{
+   const int changed = previous ^ mode;
+   if ((changed & 1) != 0) // bounce
+   {
+      if ((mode & 1) != 0)
+      {
+         mLineA.Reset();
+         mLineB.Reset();
+         mFilterA.Reset();
+         mFilterB.Reset();
+      }
+      else
+      {
+         mLine.Reset();
+         mLineFilter.Reset();
+      }
+   }
+   if ((changed & 2) != 0) // analog: same lines, its own filters and time smoother
+   {
+      mDelaySmootherInit = false;
+      mDelaySmootherAnalogInit = false;
+      mAnalogLp.Reset();
+      mAnalogHp.Reset();
+      mAnalogLpA.Reset();
+      mAnalogHpA.Reset();
+      mAnalogLpB.Reset();
+      mAnalogHpB.Reset();
+      for (int k = 0; k < kDiffuseStages; k++)
+      {
+         mDiffuse[k].Reset();
+         mDiffuseA[k].Reset();
+         mDiffuseB[k].Reset();
+      }
+   }
+}
+
 void DelayKernel::ProcessBlock(const AudioBuffer& in, const AudioBuffer* sidechain, AudioBuffer& out)
 {
    ProcessBlockWithMod(in, sidechain, out, AudioMod::BlockView());
@@ -71,11 +110,13 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
                                       const AudioMod::BlockView& mod)
 {
    const int numChannels = std::min(in.numChannels, std::min(out.numChannels, 2));
-   const bool bounce = mBounce.load(std::memory_order_relaxed) != 0;
+   const int modeTarget = (mBounce.load(std::memory_order_relaxed) != 0 ? 1 : 0) |
+                          (mAnalog.load(std::memory_order_relaxed) != 0 ? 2 : 0);
+   const bool oldSound = mOldSound.load(std::memory_order_relaxed) != 0;
    const bool sync = mSync.load(std::memory_order_relaxed) != 0;
    const int rateDiv = mRateDiv.load(std::memory_order_relaxed);
-   const bool analog = mAnalog.load(std::memory_order_relaxed) != 0;
-   const int lineCapacitySamples = (int)std::ceil(kMaxDelaySeconds * (float)mSampleRate) - 8;
+   // The line holds kMaxDelaySeconds + 8 samples; the old limit stopped 8 short of it.
+   const int lineCapacitySamples = (int)std::ceil(kMaxDelaySeconds * (float)mSampleRate) - (oldSound ? 8 : 0);
    const float* feedbackMod = mod.Active() ? mod.BufferFor(mFeedbackParam.load(std::memory_order_relaxed)) : nullptr;
    const float* toneMod = mod.Active() ? mod.BufferFor(mToneParam.load(std::memory_order_relaxed)) : nullptr;
    const float* timeMod = mod.Active() ? mod.BufferFor(mTimeMsParam.load(std::memory_order_relaxed)) : nullptr;
@@ -92,6 +133,12 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
       const float pan = std::clamp(panMod != nullptr ? panMod[i] : mMailbox.SmoothedValue(kPan), -1.0f, 1.0f);
       const float ducking = std::clamp(duckMod != nullptr ? duckMod[i] : mMailbox.SmoothedValue(kDucking), 0.0f, 1.0f);
 
+      const int previousMode = mSwitch.Active();
+      if (mSwitch.Tick(modeTarget))
+         EnterMode(previousMode, mSwitch.Active());
+      const bool bounce = (mSwitch.Active() & 1) != 0;
+      const bool analog = (mSwitch.Active() & 2) != 0;
+
       // Time: tempo-synced RateDivision or a free millisecond value, run
       // through its own slow (20ms) smoother so a time change sweeps rather
       // than zippers.
@@ -100,6 +147,11 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
       {
          const double bpm = std::max(1.0, (double)Transport::Instance().Tempo());
          baseSeconds = (float)(MusicTime::BeatsFor((MusicTime::RateDivision)rateDiv) * 60.0 / bpm);
+         // A division longer than the line is halved until it fits, so the
+         // repeats stay on the grid instead of landing wherever 4 s falls.
+         if (!oldSound)
+            while (baseSeconds > kMaxDelaySeconds + 1.0e-4f)
+               baseSeconds *= 0.5f;
       }
       else
       {
@@ -157,6 +209,12 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
       mDryEnv = dryAbs + (mDryEnv - dryAbs) * duckCoeff;
       const float duckGain = 1.0f - ducking * std::clamp(mDryEnv * 8.0f, 0.0f, 1.0f);
 
+      // The tilt adds up to half the signal again at one end of the band,
+      // inside the feedback loop: 80 % feedback grew instead of decaying.
+      // Scaled so the boosted end is unity and the other end falls further.
+      const float toneScale = oldSound ? 1.0f : 1.0f / (1.0f + 0.5f * std::min(1.0f, std::fabs(tone)));
+      const float loopFeedback = feedbackFrac * toneScale;
+
       float wetL, wetR;
       if (analog)
       {
@@ -173,8 +231,8 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
             const float outB = mLineB.Read(delaySamples);
             const float tapA = diffuse(mDiffuseA, outA, mLineA.Read(loopSamples));
             const float tapB = diffuse(mDiffuseB, outB, mLineB.Read(loopSamples));
-            float fbA = mFilterA.Process(tapA * feedbackFrac, tone, (float)mSampleRate);
-            float fbB = mFilterB.Process(tapB * feedbackFrac, tone, (float)mSampleRate);
+            float fbA = mFilterA.Process(tapA * loopFeedback, tone, (float)mSampleRate);
+            float fbB = mFilterB.Process(tapB * loopFeedback, tone, (float)mSampleRate);
             fbA = TapeSaturate(mAnalogLpA.Process(mAnalogHpA.Process(fbA)), saturation);
             fbB = TapeSaturate(mAnalogLpB.Process(mAnalogHpB.Process(fbB)), saturation);
             mLineA.Write(inMono + fbB);
@@ -186,7 +244,7 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
          {
             const float delayed = mLine.Read(delaySamples);
             const float tap = diffuse(mDiffuse, delayed, mLine.Read(loopSamples));
-            float fb = mLineFilter.Process(tap * feedbackFrac, tone, (float)mSampleRate);
+            float fb = mLineFilter.Process(tap * loopFeedback, tone, (float)mSampleRate);
             fb = TapeSaturate(mAnalogLp.Process(mAnalogHp.Process(fb)), saturation);
             mLine.Write(inMono + fb);
             wetL = wetR = SoftClipOutput(delayed);
@@ -198,8 +256,8 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
          {
             const float outA = mLineA.Read(delaySamples);
             const float outB = mLineB.Read(delaySamples);
-            const float fbA = mFilterA.Process(outA * feedbackFrac, tone, (float)mSampleRate);
-            const float fbB = mFilterB.Process(outB * feedbackFrac, tone, (float)mSampleRate);
+            const float fbA = mFilterA.Process(outA * loopFeedback, tone, (float)mSampleRate);
+            const float fbB = mFilterB.Process(outB * loopFeedback, tone, (float)mSampleRate);
             mLineA.Write(LineCeiling(inMono + fbB));
             mLineB.Write(LineCeiling(fbA));
             wetL = SoftClipOutput(outA);
@@ -208,7 +266,7 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
          else
          {
             const float delayed = mLine.Read(delaySamples);
-            const float fb = mLineFilter.Process(delayed * feedbackFrac, tone, (float)mSampleRate);
+            const float fb = mLineFilter.Process(delayed * loopFeedback, tone, (float)mSampleRate);
             mLine.Write(LineCeiling(inMono + fb));
             wetL = wetR = SoftClipOutput(delayed);
          }
@@ -220,9 +278,10 @@ void DelayKernel::ProcessBlockWithMod(const AudioBuffer& in, const AudioBuffer* 
       const float leftGain = 1.0f - std::max(0.0f, pan);
       const float rightGain = 1.0f - std::max(0.0f, -pan);
 
-      out.channels[0][i] = wetL * leftGain * duckGain;
+      const float fade = mSwitch.Gain();
+      out.channels[0][i] = wetL * leftGain * duckGain * fade;
       if (numChannels >= 2)
-         out.channels[1][i] = wetR * rightGain * duckGain;
+         out.channels[1][i] = wetR * rightGain * duckGain * fade;
       for (int ch = 2; ch < numChannels; ch++)
          out.channels[ch][i] = 0.0f;
 

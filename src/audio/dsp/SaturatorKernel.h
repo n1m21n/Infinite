@@ -8,6 +8,7 @@
 
 #include "IEffectKernel.h"
 #include "MinPhaseOversampler.h"
+#include "SwitchFade.h"
 #include "audio/DspMath.h"
 #include "audio/ParamMailbox.h"
 
@@ -536,6 +537,8 @@ private:
    float Serial(int ch, float x, const SaturatorDsp::Curve* c);
    float RunStage(int stage, int slot, float x, const SaturatorDsp::Curve& c);
    void ClearRoutingState();
+   // The three models packed into one number, for mModelSwitch.
+   static int PackModels(const int* models) { return models[0] | (models[1] << 4) | (models[2] << 8); }
 
    ParamMailbox mMailbox;
    std::atomic<int> mModel[kStages] {};
@@ -543,6 +546,7 @@ private:
    int mActiveRouting = SaturatorDsp::kSerial; // the graph running now; trails mRouting by a fade
    float mSwitchGain = 1.0f;                   // wet gain through a routing change
    float mSwitchStep = 1.0f / 240.0f;
+   SwitchFade mModelSwitch; // a stage's curve changed: a hard switch clicked
    double mSampleRate = 44100.0;
 
    MinPhaseOversampler mOversampler;

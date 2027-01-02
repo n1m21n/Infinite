@@ -371,6 +371,8 @@ void AudioEffectNode::VisitParams(ParamVisitor& v)
    mix = std::clamp(mix, 0.0f, 1.0f);
    for (size_t i = 0; i < mDef.params.size(); i++)
       mParamValues[i] = std::clamp(mParamValues[i], mDef.params[i].minVal, mDef.params[i].maxVal);
+   if (mDef.hasOldSound)
+      v.Bool("oldSound", oldSound);
    if (mDef.hasFile)
       v.Text("file", filePath);
 }
