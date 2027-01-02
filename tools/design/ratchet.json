@@ -188,7 +188,6 @@
    "src/app/frame/FrameTests2.cpp": 8,
    "src/app/frame/FrameTests5.cpp": 4,
    "src/app/frame/StageFramePump.cpp": 2,
-   "src/app/frame/StagePopupsA.cpp": 1,
    "src/app/graph/RpcApp.cpp": 4
   },
   "key_wrappers": {
@@ -282,6 +281,7 @@
   "src/app/bodies/VmpcBody.cpp": 5,
   "src/app/frame/CanvasLink.cpp": 1,
   "src/app/frame/StageLinks.cpp": 1,
+  "src/app/graph/GroupCollapse.cpp": 1,
   "src/app/panels/ArrangePanel.cpp": 33,
   "src/app/panels/ArrangeSessionGrid.cpp": 10,
   "src/app/panels/ArrangeSupport2.cpp": 1,

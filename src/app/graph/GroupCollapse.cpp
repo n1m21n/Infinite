@@ -6,6 +6,10 @@
 #include <vector>
 
 #include "app/graph/GroupLibrary.h"
+#include "app/ui/design/TokenColors.h"
+#include "app/ui/design/components/AudioViz.h"
+#include "audio/AudioEngine.h"
+#include "audio/AudioNode.h"
 #include "app/ui/design/components/ColourChip.h"
 #include "app/ui/design/components/FieldWell.h"
 #include "app/ui/design/components/FormParts.h"
@@ -46,9 +50,123 @@ namespace
       return n->GetOutputWidth() > 0 ? kVideo : kOther;
    }
 
+   // A hand control node and how wide its widget is; nullptr/0 for anything else.
+   struct Control
+   {
+      GraphNode* node = nullptr;
+      float width = 0.0f;
+   };
+
+   float ControlWidth(INode* n)
+   {
+      if (dynamic_cast<MacroXYNode*>(n) != nullptr || dynamic_cast<MacroRadioSelectorNode*>(n) != nullptr ||
+          dynamic_cast<MacroStepGateNode*>(n) != nullptr)
+         return kMacroWideCell;
+      if (dynamic_cast<MacroKnobNode*>(n) != nullptr || dynamic_cast<MacroSliderNode*>(n) != nullptr ||
+          dynamic_cast<MacroBipolarKnobNode*>(n) != nullptr || dynamic_cast<MacroToggleNode*>(n) != nullptr ||
+          dynamic_cast<MacroTriggerNode*>(n) != nullptr || dynamic_cast<MacroNumBoxNode*>(n) != nullptr)
+         return kMacroCell;
+      return 0.0f;
+   }
+
+   // The folded box's controls: the Macro nodes inside the group that drive something, in the order they sit on
+   // the canvas (top to bottom, then left to right).
+   std::vector<Control> CollectControls(const std::set<int>& members)
+   {
+      std::vector<Control> controls;
+      for (int index : members)
+      {
+         GraphNode* m = FindNodeByIndex(index);
+         const float width = m != nullptr ? ControlWidth(m->node.get()) : 0.0f;
+         if (width <= 0.0f)
+            continue;
+         bool drives = false;
+         for (const auto& link : Modulation::Instance().Links())
+            drives = drives || link.second.nodeIndex == index;
+         for (const LinkInfo& l : gLinks)
+            drives = drives || GraphNode::NodeIndexFromPin(l.srcPin) == index;
+         if (drives)
+            controls.push_back({ m, width });
+      }
+      std::stable_sort(controls.begin(), controls.end(), [](const Control& a, const Control& b) {
+         return a.node->liveY != b.node->liveY ? a.node->liveY < b.node->liveY : a.node->liveX < b.node->liveX;
+      });
+      return controls;
+   }
+
+   void DrawControl(GraphNode& m)
+   {
+      INode* n = m.node.get();
+      // The member's own param ids, so what is mapped to the control (or drives it) stays attached.
+      BeginNodeParams(m.index);
+      ImGui::PushID(m.index);
+      if (auto* knob = dynamic_cast<MacroKnobNode*>(n)) DrawMacroKnobBody(knob);
+      else if (auto* slider = dynamic_cast<MacroSliderNode*>(n)) DrawMacroSliderBody(slider);
+      else if (auto* bipolar = dynamic_cast<MacroBipolarKnobNode*>(n)) DrawMacroBipolarKnobBody(bipolar);
+      else if (auto* xy = dynamic_cast<MacroXYNode*>(n)) DrawMacroXYBody(xy);
+      else if (auto* toggle = dynamic_cast<MacroToggleNode*>(n)) DrawMacroToggleBody(toggle);
+      else if (auto* trigger = dynamic_cast<MacroTriggerNode*>(n)) DrawMacroTriggerBody(trigger);
+      else if (auto* num = dynamic_cast<MacroNumBoxNode*>(n)) DrawMacroNumBoxBody(num);
+      else if (auto* radio = dynamic_cast<MacroRadioSelectorNode*>(n)) DrawMacroRadioSelectorBody(radio);
+      else if (auto* gate = dynamic_cast<MacroStepGateNode*>(n)) DrawMacroStepGateBody(gate);
+      ImGui::PopID();
+   }
+
+   // What the group sounds like, for a box that has no picture: the last second of the output pin's peaks.
+   void DrawGroupWave(GroupNode* n, int pin, float width)
+   {
+      GraphNode* src = FindNodeByIndex(GraphNode::NodeIndexFromPin(pin));
+      auto* audio = src != nullptr ? dynamic_cast<IAudioSource*>(src->node.get()) : nullptr;
+      AudioNode* node = audio != nullptr ? audio->GetAudioNode() : nullptr;
+      if (node == nullptr)
+         return;
+      MeterRing* ring = node->scopeRing.load(std::memory_order_acquire);
+      if (ring == nullptr)
+      {
+         node->scopeOutput.store(audio->AudioOutputSlotForPin(GraphNode::OffsetFromPin(pin) - GraphNode::kOutputBase),
+                                 std::memory_order_relaxed);
+         ring = new MeterRing();
+         node->scopeRing.store(ring, std::memory_order_release);
+      }
+      float fresh[64];
+      for (int got = ring->Read(fresh, 64); got > 0; got = ring->Read(fresh, 64))
+         for (int i = 0; i < got; i++)
+         {
+            n->wave[n->waveHead] = fresh[i];
+            n->waveHead = (n->waveHead + 1) % GroupNode::kWaveColumns;
+         }
+
+      const bool running = AudioEngine::Instance().SampleRate() > 0.0;
+      const float h = tok::preview_group_wave_h;
+      // ui-content-begin: node visualizer: the signal picture (trace, spectrum, meter, grid)
+      const ImVec2 origin = ImGui::GetCursorScreenPos();
+      const ImVec2 br(origin.x + width, origin.y + h);
+      const AudioViz::Frame frame = AudioViz::Begin(origin, width, h);
+      ImDrawList* dl = ImGui::GetWindowDrawList();
+      const float mid = origin.y + h * 0.5f;
+      AudioViz::MidLine(dl, origin.x, br.x, mid);
+      const float column = width / GroupNode::kWaveColumns;
+      if (running)
+         for (int i = 0; i < GroupNode::kWaveColumns; i++)
+         {
+            // Square root, so a quiet pad still reads as sound.
+            const float v = std::sqrt(std::min(1.0f, n->wave[(n->waveHead + i) % GroupNode::kWaveColumns]));
+            const float x = origin.x + i * column + column * 0.5f;
+            const float half = v * h * 0.5f;
+            if (half > 0.0f)
+               dl->AddLine(ImVec2(x, mid - half), ImVec2(x, mid + half), tok::Base(tok::col::accent), tok::preview_group_wave_stroke);
+         }
+      else
+         AudioViz::IdleLabel(frame, T("audio off"));
+      AudioViz::End(frame);
+      // ui-content-end
+      Ui::Claim(ImVec2(width, h));
+   }
+
    // What the box shows: the pins where cables cross the group's edge, plus the finished picture and sound so
    // they can be cabled out of a collapsed group, plus the open inputs of the chain's first nodes.
-   void CollectPins(const std::set<int>& members, std::vector<BoxPin>& inputs, std::vector<BoxPin>& outputs)
+   void CollectPins(const std::set<int>& members, const std::set<int>& onBox, std::vector<BoxPin>& inputs,
+                    std::vector<BoxPin>& outputs)
    {
       std::set<int> inPins, outPins, fedMembers, feedsMember[2];
       auto inside = [&](int pin) { return members.count(GraphNode::NodeIndexFromPin(pin)) != 0; };
@@ -150,6 +268,8 @@ namespace
          GraphNode* dst = FindNodeByIndex(link.first.first);
          if (dst == nullptr || members.count(link.first.first) == 0 || members.count(link.second.nodeIndex) != 0)
             continue;
+         if (onBox.count(link.first.first) != 0)
+            continue;   // a shown control carries its own pin
          const ParamRef* ref = Modulation::Instance().KnownParam(link.first.first, link.first.second);
          inputs.push_back({ dst->ParamPinId(link.first.second),
                             NodeTitle(*dst) + " " + (ref != nullptr && !ref->name.empty() ? ref->name : std::string("mod")), 1 });
@@ -269,8 +389,17 @@ void SetGroupCollapsed(GraphNode& gn, GroupNode* n, bool collapsed)
 void DrawCollapsedGroupNode(GraphNode& gn, GroupNode* n)
 {
    const std::set<int>& members = gGroupMembers[n];
+   const std::vector<Control> controls = CollectControls(members);
+   std::set<int> onBox;
+   float cell = 0.0f;
+   for (const Control& c : controls)
+   {
+      onBox.insert(c.node->index);
+      cell = std::max(cell, c.width);
+   }
+   const int columns = controls.size() > (size_t)tok::preview_group_controls_one_column ? 2 : 1;
    std::vector<BoxPin> inputs, outputs;
-   CollectPins(members, inputs, outputs);
+   CollectPins(members, onBox, inputs, outputs);
 
    const CategoryColors::UiTheme& t = CategoryColors::CurrentUiTheme();
    const float dim = n->on ? 1.0f : tok::node_dimmed_alpha;
@@ -279,7 +408,17 @@ void DrawCollapsedGroupNode(GraphNode& gn, GroupNode* n)
    ed::BeginNode(gn.NodeId());
    gInsideNodeCanvas = true;
    ImGui::PushID(gn.index);
-   const float width = std::max(kPreviewSize, tok::preview_group_node_min);
+   const float gap = tok::space_2;
+   const float controlsW = columns * cell + (columns - 1) * gap;
+   const float width = std::max({ kPreviewSize, tok::preview_group_node_min, controlsW });
+   // An empty claim that puts the next item in the middle of the card.
+   auto centre = [&](float w) {
+      if (w < width)
+      {
+         Ui::Claim(ImVec2((width - w) * 0.5f, 0.0f));
+         Ui::SameRow(Ui::Space::None);
+      }
+   };
    const float left = ImGui::GetCursorPosX();
 
    for (const BoxPin& p : inputs)
@@ -310,16 +449,42 @@ void DrawCollapsedGroupNode(GraphNode& gn, GroupNode* n)
    DrawGroupName(n, width - (ImGui::GetCursorPosX() - left));
    ImGui::TextDisabled(members.size() == 1 ? T("%d node") : T("%d nodes"), (int)members.size());
 
-   // The finished picture, live.
+   // The finished picture, live; a group that only makes sound shows its waveform instead.
+   bool pictured = false;
    for (const BoxPin& p : outputs)
    {
       GraphNode* src = p.order == kVideo ? FindNodeByIndex(GraphNode::NodeIndexFromPin(p.pin)) : nullptr;
       if (src != nullptr)
       {
+         centre(kPreviewSize);
          DrawPreview(src->node.get());
+         pictured = true;
          break;
       }
    }
+   if (!pictured)
+      for (const BoxPin& p : outputs)
+         if (p.order == kAudio)
+         {
+            DrawGroupWave(n, p.pin, width);
+            break;
+         }
+
+   for (size_t i = 0; i < controls.size(); i++)
+   {
+      if (i % columns != 0)
+         Ui::SameRow(Ui::Space::S2);
+      else
+      {
+         Ui::Spacer(Ui::Space::S2);
+         centre(controlsW);
+      }
+      ImGui::BeginGroup();
+      Ui::Claim(ImVec2(cell, 0.0f));
+      DrawControl(*controls[i].node);
+      ImGui::EndGroup();
+   }
+   BeginNodeParams(gn.index);
    Ui::Claim(ImVec2(width, 0.0f));
 
    for (const BoxPin& p : outputs)

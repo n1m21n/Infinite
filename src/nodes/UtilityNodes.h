@@ -94,6 +94,11 @@ public:
    float offsetX = 0.0f, offsetY = 0.0f;
    std::string membersText;
 
+   // The folded box's waveform history (peaks, oldest at waveHead). UI state, not saved.
+   static constexpr int kWaveColumns = 96;
+   float wave[kWaveColumns] = {};
+   int waveHead = 0;
+
    // The power button in the frame. Off stops the members cooking (pictures
    // hold black, sound fades out); on, they cook again.
    bool on = true;

@@ -2,6 +2,7 @@
 
 #include "AudioBuffer.h"
 #include "CompensationDelay.h"
+#include "MeterRing.h"
 #include "NoteEventQueue.h"
 
 #include <atomic>
@@ -33,7 +34,11 @@ inline std::atomic<uint64_t> gClipSampleDriftReseeks { 0 };
 class AudioNode
 {
 public:
-   virtual ~AudioNode() { delete noteDrain.load(std::memory_order_relaxed); }
+   virtual ~AudioNode()
+   {
+      delete noteDrain.load(std::memory_order_relaxed);
+      delete scopeRing.load(std::memory_order_relaxed);
+   }
    virtual void PrepareToPlay(double sampleRate, int maxBlockSize) {}
 
    // Main thread only. Sample rate this node was last PrepareToPlay'd at, or
@@ -62,6 +67,35 @@ public:
    // Smoothed ProcessBlock time in ms, written by the audio thread only while AudioEngine::SetNodeCostMeasure(true)
    // (the canvas Cook times overlay); read by the main thread.
    std::atomic<float> costMs { 0.0f };
+
+   // ---- output scope ----
+   // A folded group's waveform: one peak per kScopeDecimation frames of one output. The main thread makes the
+   // ring the first time a box asks for it; until then the audio thread does nothing here.
+   static constexpr int kScopeDecimation = 512;
+   std::atomic<MeterRing*> scopeRing { nullptr };
+   std::atomic<int> scopeOutput { 0 };
+   float scopePeak = 0.0f;   // audio thread only
+   int scopeFrames = 0;      // audio thread only
+
+   // Audio thread only.
+   void TapScope(MeterRing& ring, const AudioBuffer& out, int numFrames)
+   {
+      for (int i = 0; i < numFrames; i++)
+      {
+         for (int ch = 0; ch < out.numChannels; ch++)
+         {
+            const float v = out.channels[ch][i] < 0.0f ? -out.channels[ch][i] : out.channels[ch][i];
+            if (v > scopePeak)
+               scopePeak = v;
+         }
+         if (++scopeFrames >= kScopeDecimation)
+         {
+            ring.Write(&scopePeak, 1);
+            scopePeak = 0.0f;
+            scopeFrames = 0;
+         }
+      }
+   }
 
    // ---- group power ----
    // A group switched off fades this node's outputs to silence over
