@@ -186,9 +186,9 @@ Mesh MeshOps::Fur(const Mesh& in, const FurParams& prm, const Polyline* guide)
    out.indices.resize(baseInds + strands * indsPerStrand);
    out.vertexColor.resize((baseVerts + strands * vertsPerStrand) * 3);
    if (!in.faceMask.empty())
-      out.faceMask.resize(nf + strands * (size_t)segs * 2, 1);
+      out.faceMask.resize(out.faceMask.size() + strands * (size_t)segs * 2, 1);
    if (!in.selectionGroup.empty())
-      out.selectionGroup.resize(nf + strands * (size_t)segs * 2, 0xFFFFFFF0u);
+      out.selectionGroup.resize(out.selectionGroup.size() + strands * (size_t)segs * 2, 0xFFFFFFF0u);
 
    // Precompute segment parameter tables (segs <= 32, pts <= 33).
    float tTable[33];

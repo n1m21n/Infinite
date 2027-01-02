@@ -4,7 +4,7 @@
 #include <cstring>
 #include <vector>
 
-#include "audio/dsp/SimdF4.h"
+#include "SimdF4.h"
 
 // Portable stand-in for the subset of vDSP's real FFT API the two nodes that
 // use it depend on (AudioFilePlayerAudioNode in AnalyzeNodes.cpp and
