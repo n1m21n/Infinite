@@ -1,4 +1,5 @@
 // Split out of main(): see docs/plans/main-split/README.md (Block C)
+#include "app/graph/Live.h"
 #include "app/ui/design/components/ReorderDrag.h"
 #include "app/graph/NodeParams.h"
 #include "app/ui/design/components/Thumb.h"
@@ -407,6 +408,10 @@ void DrawMenuBar(FrameCtx& fc)
                   }
                   MenuParts::EndMenu();
                }
+
+               bool liveScreen = live::ScreenShown();
+               if (MenuParts::Check(L("Live screen"), &liveScreen, nullptr))
+                  live::ShowScreen(liveScreen);
 
                if (MenuParts::SubMenu(L("Mixer")))
                {
