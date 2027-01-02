@@ -185,9 +185,11 @@ namespace app::live
          return true;
       }
 
-      // A node's title, numbered when several share it ("field synth 2").
+      // The id the author gave the node ("bass"), else its title, numbered when several share it ("field synth 2").
       std::string PartName(const GraphNode& gn)
       {
+         if (!gn.patchId.empty())
+            return gn.patchId;
          const std::string title = NodeTitle(gn);
          int before = 0;
          for (const GraphNode& other : gNodes)
@@ -385,6 +387,17 @@ namespace app::live
       }
 
       // The node, its code or value before, and whether every call only sets a value.
+      // A saved number without its float tail ("0.400000006" reads as 0.4); other text as it is.
+      std::string Short(const std::string& text)
+      {
+         char* end = nullptr;
+         const double v = std::strtod(text.c_str(), &end);
+         if (text.empty() || end == nullptr || *end != '\0')
+            return text;
+         const double round = std::round(v * 10000.0) / 10000.0;
+         return round == std::floor(round) ? std::to_string((long long)round) : json(round).dump();
+      }
+
       void Describe(Queued& q)
       {
          q.inverse.clear();
@@ -429,7 +442,7 @@ namespace app::live
                const std::string now = value.is_string() ? value.get<std::string>() : value.dump();
                // A value reads as "old -> new"; code is shown as its lines.
                q.edit.before = code ? old : std::string();
-               q.edit.after = code ? now : old + "  ->  " + now;
+               q.edit.after = code ? now : Short(old) + "  ->  " + Short(now);
             }
          }
       }
@@ -882,6 +895,8 @@ namespace app::live
       const int64_t first = (int64_t)std::floor(out.from / step);
       const int64_t nowSlot = (int64_t)std::floor(out.now / step);
       const int64_t bar = (int64_t)std::lround(out.beatsPerBar / step);
+      const std::map<const void*, std::string> voices = Voices();
+      std::vector<std::pair<int, Lane>> found;
       for (int i = 0; i < PartTap::kParts; i++)
       {
          const PartTap::Part& part = PartTap::gParts[i];
@@ -917,6 +932,9 @@ namespace app::live
             (s <= nowSlot ? lane.peaks : lane.again).push_back(peak);
             sounds = sounds || peak > 0.001f;
          }
+         for (const auto& q : part.queues)
+            if (const auto v = voices.find(q.load()); v != voices.end())
+               lane.from += (lane.from.empty() ? "" : ", ") + v->second;
          std::map<int, size_t> open;
          for (const Raw& e : sShown)
          {
@@ -934,11 +952,14 @@ namespace app::live
                lane.notes[open[e.voice]].length = e.beat - lane.notes[open[e.voice]].beat, open.erase(e.voice);
          }
          if (sounds || !lane.notes.empty())
-            out.lanes.push_back(std::move(lane));
+            found.push_back({ owner->index, std::move(lane) });
       }
+      // In the order the nodes were made, so a layer keeps its place while the patch changes.
+      std::sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+      for (auto& [index, lane] : found)
+         out.lanes.push_back(std::move(lane));
       return out;
    }
-   const score::Bar* LastBar() { return sBars.empty() ? nullptr : &sBars.back(); }
    void ShowScreen(bool on) { sScreen = on; }
 
    Heard Listen(double seconds, int slices)

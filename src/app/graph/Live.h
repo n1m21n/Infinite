@@ -22,7 +22,7 @@ namespace app::live
       double appliedBeat = -1.0;         // -1: still waiting
       std::string result;                // "" while waiting or being watched: "landed", "refused: ...", "taken back: ..."
       std::vector<std::string> wants;    // what it is meant to do ("brighter")
-      std::vector<std::string> verdicts; // one a want, once a whole bar has played after it
+      std::vector<std::string> verdicts; // one a want, once a whole bar has played after it (the agent's, never drawn)
       int wantsMet = 0;
    };
 
@@ -57,8 +57,6 @@ namespace app::live
    };
    const Sensed& AgentSensed();
 
-   const score::Bar* LastBar();              // the newest rated bar, or null
-
    // The lanes of the live screen: each instrument's sound against the beat, and what is coming.
    struct Blip
    {
@@ -67,7 +65,8 @@ namespace app::live
    };
    struct Lane
    {
-      std::string name;
+      std::string name;             // the node's id if it has one, else its title
+      std::string from;             // what sends it notes
       bool changing = false;        // the waiting or latest edit reaches it
       std::vector<float> peaks;     // 0..1, a column each from `from` to now
       std::vector<float> again;     // from now on: the bar before, which is what plays if nothing changes

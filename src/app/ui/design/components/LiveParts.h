@@ -7,6 +7,7 @@
 #include <vector>
 #include "app/AppShared.h"
 #include "app/ui/design/TokenColors.h"
+#include "core/CategoryColors.h"
 #include "app/ui/design/UiLayout.h"
 #include "app/ui/design/UiType.h"
 #include "app/ui/design/components/Surface.h"
@@ -128,15 +129,54 @@ namespace LiveParts
       }
    }
 
-   // One part's lane: its name, the sound that has played (solid), and from the playhead on what plays if
-   // nothing changes (outline only). `cut` is the column a waiting change lands on; past it nothing is drawn,
-   // because that sound does not exist yet.
-   inline void Lane(ImDrawList* dl, const UiLayout::Rect& r, const std::vector<float>& peaks, const std::vector<float>& again,
-                    int columns, int cut, bool changing)
+   // A colour a layer keeps, from the theme's category colours.
+   inline ImU32 Hue(int index)
+   {
+      const std::vector<std::string>& names = CategoryColors::CategoryNames();
+      const CategoryColors::Color c = CategoryColors::ColorFor(names[(size_t)index % names.size()]);
+      return ImGui::GetColorU32(ImVec4(c.r, c.g, c.b, 1.0f));
+   }
+   inline std::string PitchName(int pitch)
+   {
+      static const char* kNames[] = { "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" };
+      return std::string(kNames[pitch % IM_ARRAYSIZE(kNames)]) + std::to_string(pitch / IM_ARRAYSIZE(kNames) - 1);
+   }
+   inline float Wheel(const UiLayout::Rect& r)
+   {
+      return ImGui::IsMouseHoveringRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom())) ? ImGui::GetIO().MouseWheel : 0.0f;
+   }
+   inline void Clip(ImDrawList* dl, const UiLayout::Rect& r) { dl->PushClipRect(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), true); }
+   inline void Unclip(ImDrawList* dl) { dl->PopClipRect(); }
+   inline void Chip(ImDrawList* dl, ImVec2 at, ImU32 hue, float line)
+   {
+      dl->AddRectFilled(ImVec2(at.x, at.y + tok::space_0_5), ImVec2(at.x + tok::space_2, at.y + line - tok::space_0_5), hue, tok::radius_control);
+   }
+   // A small filled tag, so "about to change" is found without relying on the layer's colour.
+   inline void Flag(ImDrawList* dl, ImVec2 at, const char* text)
+   {
+      const ImVec2 size = ImGui::CalcTextSize(text);
+      ImVec4 accent = app::AccentEmphasisSelected();
+      accent.w = tok::alpha_fill_on;
+      dl->AddRectFilled(at, ImVec2(at.x + size.x + tok::space_2, at.y + size.y), ImGui::GetColorU32(accent), tok::radius_control);
+      dl->AddText(ImVec2(at.x + tok::space_1, at.y), Ink(1.0f), text);
+   }
+   inline void Rule(ImDrawList* dl, const UiLayout::Rect& r)
+   {
+      dl->AddLine(ImVec2(r.x, r.y), ImVec2(r.Right(), r.y), Surface::Ink(Surface::Tone::Hover), tok::border_hairline);
+   }
+   inline void Strip(ImDrawList* dl, const UiLayout::Rect& r)
+   {
+      dl->AddRectFilled(ImVec2(r.x, r.y), ImVec2(r.Right(), r.Bottom()), Ink(tok::alpha_fill_rest * 0.5f), tok::radius_control);
+   }
+
+   // A layer's sound: what has played (solid), and from the playhead on what plays if nothing changes (outline
+   // only). `cut` is the column a waiting change lands on; past it nothing is drawn, because that sound does not
+   // exist yet.
+   inline void Wave(ImDrawList* dl, const UiLayout::Rect& r, const std::vector<float>& peaks, const std::vector<float>& again,
+                    int columns, int cut, ImU32 hue)
    {
       const float step = r.w / (float)std::max(1, columns);
       const float mid = r.CenterY(), half = r.h * 0.5f;
-      const ImU32 solid = changing ? ImGui::GetColorU32(app::AccentEmphasisSelected()) : Ink(tok::alpha_head);
       float top = tok::alpha_fill_rest;
       for (float v : peaks)
          top = std::max(top, v);
@@ -146,7 +186,7 @@ namespace LiveParts
       {
          const float a = std::max(peaks[i] / top * half, tok::border_hairline * 0.5f);
          const float x = r.x + step * (float)i;
-         dl->AddRectFilled(ImVec2(x, mid - a), ImVec2(x + std::max(step, tok::border_hairline), mid + a), solid);
+         dl->AddRectFilled(ImVec2(x, mid - a), ImVec2(x + std::max(step, tok::border_hairline), mid + a), hue);
       }
       for (size_t i = 0; i < again.size(); i++)
       {
@@ -155,20 +195,20 @@ namespace LiveParts
             break;
          const float a = again[i] / top * half, b = (i + 1 < again.size() ? again[i + 1] : again[i]) / top * half;
          const float x = r.x + step * (float)col;
-         dl->AddLine(ImVec2(x, mid - a), ImVec2(x + step, mid - b), Ink(tok::alpha_head), tok::border_hairline);
-         dl->AddLine(ImVec2(x, mid + a), ImVec2(x + step, mid + b), Ink(tok::alpha_head), tok::border_hairline);
+         dl->AddLine(ImVec2(x, mid - a), ImVec2(x + step, mid - b), hue, tok::border_hairline);
+         dl->AddLine(ImVec2(x, mid + a), ImVec2(x + step, mid + b), hue, tok::border_hairline);
       }
    }
 
-   // A note on a lane: where it starts, how long it is, and how high (0 low to 1 high). Outlined when expected.
-   inline void Note(ImDrawList* dl, const UiLayout::Rect& r, float from, float to, float high, bool expected)
+   // A note: where it starts, how long it is, and how high (0 low to 1 high). Outlined when expected.
+   inline void Note(ImDrawList* dl, const UiLayout::Rect& r, float from, float to, float high, ImU32 hue, bool expected)
    {
-      const float y = r.Bottom() - tok::space_1 - high * (r.h - tok::space_2);
-      const ImVec2 a(r.x + from * r.w, y), b(r.x + std::max(to * r.w, from * r.w + tok::space_1), y + tok::space_1);
+      const float y = r.Bottom() - tok::space_1 - tok::space_1 - high * (r.h - tok::space_3);
+      const ImVec2 a(r.x + from * r.w, y), b(r.x + std::max(to * r.w - tok::border_hairline, from * r.w + tok::space_1), y + tok::space_1);
       if (expected)
-         dl->AddRect(a, b, Ink(tok::alpha_head));
+         dl->AddRect(a, b, hue);
       else
-         dl->AddRectFilled(a, b, Ink(1.0f));
+         dl->AddRectFilled(a, b, hue);
    }
 
    // The bar and beat grid behind the lanes, the playhead, and where the change lands.
