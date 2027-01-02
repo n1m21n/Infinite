@@ -173,16 +173,21 @@ namespace SpatialMaster
       void Prepare(double sr)
       {
          mLook = std::clamp((int)std::lround(0.0015 * sr), 8, kMaxLook);
+         mInvLook = 1.0 / (double)mLook;
          mRel = 1.0f - std::exp(-1.0f / (0.08f * (float)sr));
          Reset();
       }
       void Reset()
       {
          for (int i = 0; i < kRing; i++)
-            mDel[0][i] = mDel[1][i] = 0.0f, mGt[i] = 1.0f, mEnv[i] = 1.0f;
+            mDel[0][i] = mDel[1][i] = 0.0f, mEnv[i] = 1.0f;
          mPos = 0;
+         mDeqHead = 0;
+         mDeqTail = 0;
          mEnvCur = 1.0f;
-         mEnvSum = (float)mLook;
+         mEnvSum = (double)mLook;
+         mEnvEpochSum = 0.0;
+         mEnvEpochCount = 0;
          mX[0][0] = mX[0][1] = mX[0][2] = mX[1][0] = mX[1][1] = mX[1][2] = 0.0f;
       }
       void SetCeilingDb(float db) { mCeil = std::pow(10.0f, db / 20.0f); }
@@ -212,20 +217,34 @@ namespace SpatialMaster
          const float gt = (enabled && peak > mCeil) ? mCeil / peak : 1.0f;
          mDel[0][mPos & m] = in[0];
          mDel[1][mPos & m] = in[1];
-         mGt[mPos & m] = gt;
 
-         float wmin = 1.0f;
-         for (int i = 0; i < mLook; i++)
-            wmin = std::min(wmin, mGt[(mPos - i) & m]);
+         // O(1) amortized sliding-window minimum over the last mLook gt values.
+         if (mDeqHead != mDeqTail && (mPos - mDeqIdx[mDeqHead & m]) >= (unsigned)mLook)
+            mDeqHead++;
+         while (mDeqHead != mDeqTail && mDeqVal[(mDeqTail - 1) & m] >= gt)
+            mDeqTail--;
+         mDeqIdx[mDeqTail & m] = mPos;
+         mDeqVal[mDeqTail & m] = gt;
+         mDeqTail++;
+         const float wmin = mDeqVal[mDeqHead & m];
+
          if (wmin < mEnvCur)
             mEnvCur = wmin;
          else
             mEnvCur += mRel * (wmin - mEnvCur);
-         // Running sum of the last mLook env values.
-         const float old = mEnv[(mPos - mLook) & m];
+
+         // O(1) worst-case drift-free boxcar average over the last mLook env values.
+         const float old = mEnv[(mPos - (unsigned)mLook) & m];
          mEnv[mPos & m] = mEnvCur;
-         mEnvSum += mEnvCur - old;
-         const float g = mEnvSum / (float)mLook;
+         mEnvSum += (double)mEnvCur - (double)old;
+         mEnvEpochSum += (double)mEnvCur;
+         if (++mEnvEpochCount == mLook)
+         {
+            mEnvSum = mEnvEpochSum;
+            mEnvEpochSum = 0.0;
+            mEnvEpochCount = 0;
+         }
+         const float g = (float)(mEnvSum * mInvLook);
 
          const unsigned dp = (mPos - (unsigned)(mLook - 1)) & m;
          l = mDel[0][dp] * g;
@@ -236,11 +255,18 @@ namespace SpatialMaster
 
    private:
       int mLook = 64;
+      double mInvLook = 1.0 / 64.0;
       float mRel = 0.0003f, mCeil = 0.891f;
       float mDel[2][kRing] = {};
-      float mGt[kRing] = {}, mEnv[kRing] = {};
+      unsigned mDeqIdx[kRing] = {};
+      float mDeqVal[kRing] = {};
+      unsigned mDeqHead = 0, mDeqTail = 0;
+      float mEnv[kRing] = {};
       float mX[2][3] = {};
-      float mEnvCur = 1.0f, mEnvSum = 64.0f, mBlockTp = 0.0f, mMinGain = 1.0f, mLastRedDb = 0.0f;
+      float mEnvCur = 1.0f;
+      double mEnvSum = 64.0, mEnvEpochSum = 0.0;
+      int mEnvEpochCount = 0;
+      float mBlockTp = 0.0f, mMinGain = 1.0f, mLastRedDb = 0.0f;
       unsigned mPos = 0;
    };
 
