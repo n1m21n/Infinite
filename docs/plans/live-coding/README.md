@@ -104,3 +104,5 @@ Headless captures: [change waiting](shots/1-change-waiting.jpg), [change landed]
 ## Not in this round
 
 Sample-accurate edits, a network stream, plugins in the offline measures, several people editing at once.
+
+Every bar also gets a score with what was played, heard and seen: [SCORE.md](SCORE.md).
