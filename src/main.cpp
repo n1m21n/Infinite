@@ -1,5 +1,6 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "app/graph/LearningLog.h"
+#include "app/graph/Live.h"
 #include "app/frame/FrameCtx.h"
 #include "app/frame/FrameTests.h"
 #include "core/SelfUpdate.h"
@@ -227,6 +228,9 @@ int main(int argc, char** argv)
          std::filesystem::remove(marker, ec);
       }
    }
+
+   // Before the watchdog below: a movie left unfinished does not play at all.
+   app::live::FinishTakes();
 
    // A teardown step that never returns (an audio driver, a plugin, a socket) must not keep a show machine
    // hanging: the process is gone 4 s after the window closes, whatever is still running.

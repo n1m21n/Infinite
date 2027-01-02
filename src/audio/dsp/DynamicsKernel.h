@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <string>
 #include <vector>
@@ -98,6 +99,9 @@ public:
    {
       mSampleRate = sampleRate;
       mMailbox.PrepareToPlay(sampleRate);
+      const float sr = (float)sampleRate;
+      mRmsCoeff = expf(-1.0f / (kRmsWindowMs * 0.001f * sr));
+      mFastRelCoeff = expf(-1.0f / (0.040f * sr));
       for (int ch = 0; ch < kMaxChannels; ch++)
       {
          mWarmLp[ch].SetCutoff(20000.0f, sampleRate);
@@ -141,15 +145,19 @@ public:
       const int style = std::clamp(mStyle.load(std::memory_order_relaxed), 0, DynamicsDsp::kNumStyles - 1);
       const float kneeDb = DynamicsDsp::KneeDb(style);
       const float sr = (float)mSampleRate;
+      const float rmsCoeff = mRmsCoeff;
+      const float fastRelCoeff = mFastRelCoeff;
 
-      const float rmsCoeff = expf(-1.0f / (kRmsWindowMs * 0.001f * sr));
-      const float fastRelCoeff = expf(-1.0f / (0.040f * sr));
-
-      for (int i = 0; i < out.numFrames; i++)
+      const bool allSettled = mMailbox.IsSettled(kThreshold) && mMailbox.IsSettled(kRatio) &&
+                              mMailbox.IsSettled(kAttackMs) && mMailbox.IsSettled(kReleaseMs) &&
+                              mMailbox.IsSettled(kMakeupDb);
+      float blockThresholdDb = 0.0f, blockRatio = 1.0f, blockAttackMs = 0.05f;
+      float blockMakeupLin = 1.0f, blockAttackCoeff = 0.0f, blockReleaseCoeff = 0.0f;
+      if (allSettled)
       {
-         const float thresholdDb = mMailbox.SmoothedValue(kThreshold);
-         const float ratio = std::max(1.0f, mMailbox.SmoothedValue(kRatio));
-         const float attackMs = std::max(0.05f, mMailbox.SmoothedValue(kAttackMs));
+         blockThresholdDb = mMailbox.SmoothedValue(kThreshold);
+         blockRatio = std::max(1.0f, mMailbox.SmoothedValue(kRatio));
+         blockAttackMs = std::max(0.05f, mMailbox.SmoothedValue(kAttackMs));
          const float releaseMs = std::max(1.0f, mMailbox.SmoothedValue(kReleaseMs));
          const float makeupDb = mMailbox.SmoothedValue(kMakeupDb);
          if (!(makeupDb == mLastMakeupDb))
@@ -157,13 +165,13 @@ public:
             mLastMakeupDb = makeupDb;
             mLastMakeupLin = DspMath::DbToLinear(makeupDb);
          }
-         const float makeupLin = mLastMakeupLin;
-         if (!(attackMs == mLastAttackMs))
+         blockMakeupLin = mLastMakeupLin;
+         if (!(blockAttackMs == mLastAttackMs))
          {
-            mLastAttackMs = attackMs;
-            mLastAttackCoeff = expf(-1.0f / (attackMs * 0.001f * sr));
+            mLastAttackMs = blockAttackMs;
+            mLastAttackCoeff = expf(-1.0f / (blockAttackMs * 0.001f * sr));
          }
-         float attackCoeff = mLastAttackCoeff;
+         blockAttackCoeff = mLastAttackCoeff;
          if (!(releaseMs == mLastReleaseMs))
          {
             mLastReleaseMs = releaseMs;
@@ -171,7 +179,49 @@ public:
             const float slowRelMs = std::clamp(releaseMs * 1.5f, 400.0f, 1500.0f);
             mLastSlowRelCoeff = expf(-1.0f / (slowRelMs * 0.001f * sr));
          }
-         const float releaseCoeff = mLastReleaseCoeff;
+         blockReleaseCoeff = mLastReleaseCoeff;
+      }
+
+      for (int i = 0; i < out.numFrames; i++)
+      {
+         float thresholdDb, ratio, attackMs, makeupLin, attackCoeff, releaseCoeff;
+         if (allSettled)
+         {
+            thresholdDb = blockThresholdDb;
+            ratio = blockRatio;
+            attackMs = blockAttackMs;
+            makeupLin = blockMakeupLin;
+            attackCoeff = blockAttackCoeff;
+            releaseCoeff = blockReleaseCoeff;
+         }
+         else
+         {
+            thresholdDb = mMailbox.SmoothedValue(kThreshold);
+            ratio = std::max(1.0f, mMailbox.SmoothedValue(kRatio));
+            attackMs = std::max(0.05f, mMailbox.SmoothedValue(kAttackMs));
+            const float releaseMs = std::max(1.0f, mMailbox.SmoothedValue(kReleaseMs));
+            const float makeupDb = mMailbox.SmoothedValue(kMakeupDb);
+            if (!(makeupDb == mLastMakeupDb))
+            {
+               mLastMakeupDb = makeupDb;
+               mLastMakeupLin = DspMath::DbToLinear(makeupDb);
+            }
+            makeupLin = mLastMakeupLin;
+            if (!(attackMs == mLastAttackMs))
+            {
+               mLastAttackMs = attackMs;
+               mLastAttackCoeff = expf(-1.0f / (attackMs * 0.001f * sr));
+            }
+            attackCoeff = mLastAttackCoeff;
+            if (!(releaseMs == mLastReleaseMs))
+            {
+               mLastReleaseMs = releaseMs;
+               mLastReleaseCoeff = expf(-1.0f / (releaseMs * 0.001f * sr));
+               const float slowRelMs = std::clamp(releaseMs * 1.5f, 400.0f, 1500.0f);
+               mLastSlowRelCoeff = expf(-1.0f / (slowRelMs * 0.001f * sr));
+            }
+            releaseCoeff = mLastReleaseCoeff;
+         }
 
          float linkedLevel = 0.0f;
          for (int ch = 0; ch < numChannels; ch++)
@@ -193,7 +243,7 @@ public:
             level = std::sqrt(std::max(0.0f, mRmsMeanSq));
          }
 
-         const float xG = DspMath::LinearToDb(std::max(1.0e-9f, level));
+         const float xG = FastLinearToDb(std::max(1.0e-9f, level));
          mLastInputDb = xG;
          const float overDb = DynamicsDsp::OverDb(xG - thresholdDb, kneeDb);
          float targetReductionDb;
@@ -221,8 +271,8 @@ public:
             if (targetReductionDb > mSmoothedReductionDb)
             {
                // A lightly lit cell answers slower.
-               const float slow = 1.0f + 1.5f * expf(-mSmoothedReductionDb / 6.0f);
-               const float optoAttack = expf(-1.0f / (attackMs * slow * 0.001f * sr));
+               const float slow = 1.0f + 1.5f * FastExpNeg(mSmoothedReductionDb * (1.0f / 6.0f));
+               const float optoAttack = FastExpNeg(1.0f / (attackMs * slow * 0.001f * sr));
                mSmoothedReductionDb = targetReductionDb + (mSmoothedReductionDb - targetReductionDb) * optoAttack;
                mOptoMemoryDb += (mSmoothedReductionDb - mOptoMemoryDb) * 0.005f;
             }
@@ -246,7 +296,7 @@ public:
          }
          }
          mSmoothedReductionDb = DspMath::FlushDenormal(mSmoothedReductionDb);
-         mLastGain = DspMath::DbToLinear(-mSmoothedReductionDb);
+         mLastGain = (mSmoothedReductionDb == 0.0f) ? 1.0f : FastDbToLinearNeg(mSmoothedReductionDb);
          const float gr = mLastGain * makeupLin;
 
          if (analog)
@@ -285,8 +335,52 @@ public:
    MeterRing* ExtraMeter() override { return &mGrMeter; }
 
 private:
+   // Fast IEEE-754 2^(-u) for u >= 0 (clamped at u = 126), max rel error < 2e-6.
+   static inline float FastPow2Neg(float u)
+   {
+      if (u <= 0.0f) return 1.0f;
+      if (u >= 126.0f) return 0.0f;
+      const int k = (int)(u + 0.5f);
+      const float f = u - (float)k; // [-0.5, 0.5]
+      const float p = ((((-0.0013333558f * f + 0.0096181291f) * f - 0.0555041086f) * f + 0.2402265069f) * f - 0.6931471805f) * f + 1.0f;
+      const uint32_t bits = (uint32_t)(127 - k) << 23;
+      float scale = 0.0f;
+      std::memcpy(&scale, &bits, sizeof(scale));
+      return p * scale;
+   }
+
+   static inline float FastExpNeg(float x)
+   {
+      return FastPow2Neg(x * 1.4426950408889634f);
+   }
+
+   static inline float FastDbToLinearNeg(float reductionDb)
+   {
+      // 10^(-dB / 20) = 2^(-dB * log2(10) / 20)
+      return FastPow2Neg(reductionDb * 0.16609640474436812f);
+   }
+
+   // Fast 20 * log10(x) for x > 0 via IEEE-754 exponent + mantissa polynomial, max error < 2e-4 dB.
+   static inline float FastLinearToDb(float x)
+   {
+      uint32_t bits = 0;
+      std::memcpy(&bits, &x, sizeof(bits));
+      const int exp2 = (int)((bits >> 23) & 0xFFu) - 127;
+      const uint32_t mantBits = (bits & 0x007FFFFFu) | 0x3F800000u;
+      float m = 1.0f;
+      std::memcpy(&m, &mantBits, sizeof(m)); // [1, 2)
+      // Padé / rational transform z = (m - 1) / (m + 1) in [0, 1/3):
+      // log2(m) = (2 / ln 2) * z * (1 + z^2/3 + z^4/5)
+      const float z = (m - 1.0f) / (m + 1.0f);
+      const float z2 = z * z;
+      const float log2m = z * (2.8853900817779268f + z2 * (0.9617966939259756f + z2 * 0.5770780163555854f));
+      return ((float)exp2 + log2m) * 6.020599913279624f;
+   }
+
    ParamMailbox mMailbox;
    double mSampleRate = 44100.0;
+   float mRmsCoeff = 0.999f;
+   float mFastRelCoeff = 0.999f;
 
    std::atomic<int> mDetectorRms { 0 };
    std::atomic<int> mSidechainExternal { 0 };

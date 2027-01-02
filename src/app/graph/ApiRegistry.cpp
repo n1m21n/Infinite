@@ -210,6 +210,7 @@ namespace app::api
          DeclareFieldBoxes();
          DeclareStudio();
          DeclareWhy();
+         DeclareLive();
          DeclareMeasure();
          DeclareTree();
          DeclareScript();

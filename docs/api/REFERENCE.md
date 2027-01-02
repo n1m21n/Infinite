@@ -1,6 +1,6 @@
 # Infinite API
 
-Contract 1.0, 210 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
+Contract 1.0, 217 commands. Written by `tools/api/contract.py --write`; the same text comes from `infinite api.help name=<command>`.
 
 [analysis](#analysis) · [animation](#animation) · [audio](#audio) · [curves](#curves) · [field](#field) · [files](#files) · [help](#help) · [instruments](#instruments) · [live](#live) · [materials](#materials) · [mesh](#mesh) · [mixer](#mixer) · [modulation](#modulation) · [nodes](#nodes) · [patch](#patch) · [performance](#performance) · [render](#render) · [scene](#scene) · [scene3d](#scene3d) · [simulation](#simulation) · [timeline](#timeline) · [tree](#tree) · [view2d](#view2d) · [window](#window)
 
@@ -1100,6 +1100,112 @@ Answers: slot
 
 ```json
 {"key": "freq", "node": 1}
+```
+
+### live.back
+
+Take back the last live edit, or everything after a change in live.status's list
+
+| argument | type | |
+|---|---|---|
+| `to` | int | a change id: the patch as it was just after it; 0: before the first |
+
+Answers: took_back
+
+```json
+{}
+```
+
+### live.edit
+
+Change the running patch on the beat; the edit is watched and taken back if the sound breaks or goes silent
+
+| argument | type | |
+|---|---|---|
+| `calls` | list | needed; as propose takes them |
+| `at` | now / beat / bar | default bar |
+| `label` | text | default live_edit |
+| `allow_silence` | bool | default false |
+| `want` | any | words such as brighter, busier or more colourful; live.status says how each went |
+
+Answers: id, lands_at_beat, in_beats
+
+```json
+{"calls": [{"method": "set_param", "params": {"name": "volume", "node": "tone", "value": 0.5}}], "label": "darker"}
+```
+
+### live.hear
+
+Listen to what is playing now: the real output of the last seconds, measured, with a spectrogram (cooks the patch)
+
+| argument | type | |
+|---|---|---|
+| `seconds` | number 0.2 to 10 | default 4 |
+| `picture` | bool | default true |
+| `wav` | bool | default false; also write it to a WAV file |
+| `layer` | text | one layer's own sound, by its name; what the person hears does not change |
+
+Answers: peak_db, rms_db, lufs, silent, clipped_samples, broken_samples, ends_at_beat, png, wav
+
+```json
+{"seconds": 2}
+```
+
+### live.score
+
+The live score of the last bars: notes and chords as played, and parts rated 0-100 from the real sound and picture
+
+| argument | type | |
+|---|---|---|
+| `bars` | int 1 to 8 | default 1 |
+
+Answers: text, bars
+
+```json
+{"bars": 2}
+```
+
+### live.screen
+
+Show or hide the screen a person watches
+
+| argument | type | |
+|---|---|---|
+| `show` | bool | default true |
+
+Answers: shown
+
+```json
+{"show": true}
+```
+
+### live.see
+
+Look at the picture playing now, and the last few half a second apart (cooks the patch)
+
+| argument | type | |
+|---|---|---|
+| `size` | int 16 to 4096 | default 768 |
+| `history` | bool | default true |
+
+Answers: png, history_png, history_beats, beat
+
+```json
+{"size": 512}
+```
+
+### live.status
+
+The beat now, edits waiting and what became of the last ones, what the person holds, mutes, solos, mixes and changed, dropouts
+
+| argument | type | |
+|---|---|---|
+| `since` | int | default 0; only changes newer than this id: pass back the seq from last time |
+
+Answers: playing, bpm, beat, waiting, done, paused, taken_over, held, held_knobs, muted, soloed, mix, changes, seq, audio_dropouts
+
+```json
+{}
 ```
 
 ### projector

@@ -12,6 +12,7 @@
 #include "core/chat/ReplyLinks.h"
 #include "core/chat/ChatGuide.h"
 #include "core/chat/NodeFinder.h"
+#include "core/chat/PatchCheck.h"
 #include "core/AgentDocs.h"
 
 #include <algorithm>
@@ -1005,6 +1006,54 @@ namespace app
             check(c.find("Gemini: Lowered the cutoff.") != std::string::npos && c.find("make a pad") == std::string::npos, "an agent catches up on what others said since");
          }
       }
+      // The check after a turn: what it looks at, and what it calls wrong.
+      {
+         const auto node = [](int i, const char* type, const char* extra = "")
+         { return "node " + std::to_string(i) + " Cat " + type + "\n  pos 0 0\n  flags 0 0 0 0\n" + extra + "end\n"; };
+         const std::string sound = node(1, "Notes") + node(2, "Wavetable", "  level 1\n") + node(3, "Audio Out") + "note 2 0 1 0\naud 3 0 2 0\n";
+         const std::string picture = node(4, "Shape", "  size 1\n") + node(5, "Output") + "cable 5 0 4 0\n";
+         const auto plan = [](const std::string& before, const std::string& after, const std::string& ask = "make it")
+         {
+            chat::CheckInput in;
+            in.before = before, in.after = after, in.ask = ask;
+            return chat::PlanCheck(in);
+         };
+         check(plan("", sound).sound && !plan("", sound).picture && plan("", sound).problems.empty(), "a new synth chain is listened to, not looked at");
+         check(plan("", picture).picture && !plan("", picture).sound, "a new picture chain is looked at, not listened to");
+         std::string moved = sound + picture;
+         moved.replace(moved.find("pos 0 0"), 7, "pos 9 9");
+         check(!plan(sound + picture, moved).sound && !plan(sound + picture, moved).picture, "moving a node checks nothing");
+         std::string bigger = sound + picture;
+         bigger.replace(bigger.find("size 1"), 6, "size 2");
+         check(!plan(sound + picture, bigger).sound && plan(sound + picture, bigger).picture, "a picture edit leaves the sound alone");
+         const auto loose = plan(picture, picture + node(9, "Noise"));
+         check(loose.problems.size() == 1 && loose.problems[0].code == "W_UNCONNECTED", "an added node wired to nothing is a problem");
+         check(plan(picture, picture + node(9, "Noise"), "add a noise but don't connect it").problems.empty(), "unless that was asked");
+         check(plan(picture, picture + node(9, "Noise") + node(8, "Syphon Out") + "cable 8 0 9 0\n").problems.empty(), "or it goes to another output");
+
+         const nlohmann::json silent = { { "errors", nlohmann::json::array() }, { "warnings", { { { "code", "W_SILENT" } }, { { "code", "W_CLIPPING" } } } } };
+         const auto codes = [&](const nlohmann::json& status, const std::string& ask, bool isSound, bool live = false)
+         {
+            chat::CheckInput in;
+            in.ask = ask, in.liveSound = live;
+            std::string out;
+            for (const auto& p : chat::ReadCheckStatus(status, in, isSound))
+               out += p.code + " ";
+            return out;
+         };
+         check(codes(silent, "make a pad", true) == "W_SILENT W_CLIPPING ", "silence and clipping are read");
+         check(codes(silent, "mute everything", true) == "W_CLIPPING ", "silence the user asked for is left alone");
+         check(codes(silent, "make a pad", true, true) == "W_CLIPPING ", "a played instrument is not called silent");
+         const nlohmann::json black = { { "warnings", { { { "code", "W_BLACK_FRAME" } } } } };
+         check(codes(black, "make a ring", false) == "W_BLACK_FRAME " && codes(black, "fade to black", false).empty(), "a black picture, unless asked for");
+         const nlohmann::json broken = { { "errors", { { { "code", "W_NONFINITE" } }, { { "code", "E_SKETCH_COMPILE" }, { "message", "line 1" } }, { { "code", "E_TIMEOUT" } } } } };
+         check(codes(broken, "x", true) == "W_NONFINITE E_SKETCH_COMPILE ", "broken values and code errors; a timeout is not the patch's fault");
+         check(codes(nlohmann::json(), "x", true).empty(), "no result is no finding");
+         const nlohmann::json unfed = { { "errors", { { { "code", "E_NO_AUDIO" } }, { { "code", "W_OUTPUT_EMPTY" } } } } };
+         check(codes(unfed, "x", true) == "E_NO_AUDIO " && codes(unfed, "x", false) == "W_OUTPUT_EMPTY " && codes(unfed, "unplug it", false).empty(),
+               "a sink with nothing plugged in is read");
+      }
+
       std::printf("CHATTEST %s\n", ok ? "PASS" : "FAIL");
       return ok;
    }
