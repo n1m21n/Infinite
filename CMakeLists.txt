@@ -598,6 +598,7 @@ set(COMMON_SOURCES
     src/app/panels/MixerPanel.cpp
     src/app/panels/MixerRender.cpp
     src/app/panels/PerfPanel.cpp
+    src/app/panels/LiveScreen.cpp
     src/app/panels/SettingsWindow.cpp
     src/app/panels/ViewportPanel.cpp
     src/app/selftest/AudioStressTests.cpp

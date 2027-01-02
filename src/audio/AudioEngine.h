@@ -8,6 +8,7 @@
 
 #include "AudioBuffer.h"
 #include "AudioCaptureRing.h"
+#include "LiveTap.h"
 #include "ClipPeakRing.h"
 #include "AudioNode.h"
 #include "AudioWorkerPool.h"
@@ -477,6 +478,9 @@ public:
       uint64_t over = 0; // samples above full scale
    };
    void ResetCheckWindow();
+
+   // What was actually played, the last seconds of it.
+   const LiveTap& Live() const { return mLiveTap; }
    CheckWindow ReadCheckWindow() const;
    float MasterOverPeak() const;
    float MasterOverPeakHold() const;
@@ -733,6 +737,7 @@ private:
    std::atomic<float> mBlockPeakFloor { 1e9f };
    std::atomic<float> mBlockPeakCeil { 0.0f };
    void AccumulateCheckWindow(float peak, double sumSq, uint64_t samples, uint64_t nonFinite, uint64_t over);
+   LiveTap mLiveTap;
    std::atomic<uint32_t> mCheckResetReq { 0 }, mCheckResetAck { 0 };
    std::atomic<float> mCheckPeak { 0.0f };
    std::atomic<double> mCheckSumSq { 0.0 };

@@ -119,6 +119,7 @@ namespace app::api
    void DeclareFieldBoxes();
    void DeclareStudio();
    void DeclareWhy();
+   void DeclareLive();
    void DeclareMeasure();
    void DeclareTree();
    void DeclareScript();
