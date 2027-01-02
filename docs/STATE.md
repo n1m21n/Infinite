@@ -39,7 +39,7 @@ Crawler flags (`tools/crawl/baseline.tsv`) are for review, not confirmed bugs.
 
 | Works | Broken or in progress | Next |
 |---|---|---|
-| 403 user-facing types across 3D, effects, compositing, sources, modulators, audio, notes, synths, shader, utility, macros, prediction | Fluid divergence above its bound | fix or restate the bound |
+| 403 user-facing types across 3D, effects, compositing, sources, modulators, audio, notes, synths, shader, utility, macros, prediction; Fluid multigrid solver upgraded (coarser levels + obstacle-aware prolongation + multi-V-cycle: CPU twin 120-iter divergence `0.00916 / 0.02823 → 0.000011`, awaiting GPU CI confirmation) | Fluid GPU `COMPAUDIT` confirmation on CI | confirm on CI |
 | Save/load, modulation and teardown sweeps | Instance on Points: CPU `PointPose`/`Rebuild` cut 2.07× (`f43b53066`: 494.1 µs → 238.6 µs at 10k points); full-frame 3.1 ms vs 1.3 ms target awaiting end-to-end re-profile | re-profile full frame |
 | | 457 audio parameter rows accepted as "no audible change" | review the largest: VMPC, MPC, Wavetable |
 | | `node_param_audit.md` out of date; Field Modulator not referenced by any test found | regenerate, add a test |

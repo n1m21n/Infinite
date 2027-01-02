@@ -83,8 +83,8 @@ private:
    GLUtil::Fbo mVel[2], mPressure[2], mDiv, mCurl, mObs, mDye[2], mOut;
    // The pressure solve is a multigrid V-cycle: level 0 is the simulation grid
    // (mPressure, mDiv, mObs, with the residual in mCurl's place), levels 1.. are
-   // each half the size of the one before.
-   static constexpr int kMaxLevels = 5;
+   // each half the size of the one before, down to >= 8 cells on the short side.
+   static constexpr int kMaxLevels = 8;
    GLUtil::Fbo mLvP[kMaxLevels][2], mLvRhs[kMaxLevels], mLvRes[kMaxLevels], mLvObs[kMaxLevels];
    int mLvW[kMaxLevels] = {}, mLvH[kMaxLevels] = {}, mLevels = 1;
    int mVelCur = 0, mPressCur = 0, mDyeCur = 0;
