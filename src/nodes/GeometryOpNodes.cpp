@@ -1522,37 +1522,93 @@ void InstanceOnPointsNode::BuildCloudTransforms() const
 
 Mat4 InstanceOnPointsNode::PointPose(const float pt[3], const float nIn[3], int i) const
 {
-   Mat4 m = Mat4::Identity();
-   if (rotationRandom > 0.0f)
+   Mat4 m;
+   // Closed-form 3x3 rotation R = RotationX(ax) * RotationY(ay) (column-major).
+   float r00 = 1.0f, r10 = 0.0f, r20 = 0.0f;
+   float r01 = 0.0f, r11 = 1.0f, r21 = 0.0f;
+   float r02 = 0.0f, r12 = 0.0f, r22 = 1.0f;
+   const bool hasRot = rotationRandom > 0.0f;
+   if (hasRot)
    {
-      const float r1 = Rand01(seed, i * 3 + 1);
-      const float r2 = Rand01(seed, i * 3 + 2);
-      m = Mat4::Multiply(Mat4::RotationY(r1 * 6.28318530f * rotationRandom), m);
-      m = Mat4::Multiply(Mat4::RotationX(r2 * 6.28318530f * rotationRandom), m);
+      const float scaleRad = 6.28318530f * rotationRandom;
+      const float ay = Rand01(seed, i * 3 + 1) * scaleRad;
+      const float ax = Rand01(seed, i * 3 + 2) * scaleRad;
+      const float sy = std::sin(ay), cy = std::cos(ay);
+      const float sx = std::sin(ax), cx = std::cos(ax);
+      r00 = cy;   r10 = sx * sy;  r20 = -cx * sy;
+      r01 = 0.0f; r11 = cx;       r21 = sx;
+      r02 = sy;   r12 = -sx * cy; r22 = cx * cy;
    }
+
    float n[3] = { nIn[0], nIn[1], nIn[2] };
-   const float len = std::sqrt(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
-   if (len > 1e-6f) { n[0] /= len; n[1] /= len; n[2] /= len; }
+   float len = 0.0f;
+   if (alignToNormal || normalOffset != 0.0f)
+   {
+      len = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+      if (len > 1e-6f)
+      {
+         const float invLen = 1.0f / len;
+         n[0] *= invLen; n[1] *= invLen; n[2] *= invLen;
+      }
+   }
+
    if (alignToNormal && len > 1e-6f)
    {
-      // Build a basis whose Y axis is the point normal, so instances stand
-      // up off the surface instead of all facing the same way.
-      float up[3] = { 0, 1, 0 };
-      if (std::fabs(n[1]) > 0.99f) { up[0] = 1; up[1] = 0; }
-      float t[3] = { up[1]*n[2] - up[2]*n[1], up[2]*n[0] - up[0]*n[2], up[0]*n[1] - up[1]*n[0] };
-      const float tl = std::sqrt(t[0]*t[0] + t[1]*t[1] + t[2]*t[2]);
-      if (tl > 1e-6f) { t[0] /= tl; t[1] /= tl; t[2] /= tl; }
-      // t x n, so the basis (t, n, b) is right-handed; n x t would mirror every instance and turn its winding inside out.
-      const float b[3] = { t[1]*n[2] - t[2]*n[1], t[2]*n[0] - t[0]*n[2], t[0]*n[1] - t[1]*n[0] };
-      Mat4 basis;
-      basis.m[0] = t[0]; basis.m[1] = t[1]; basis.m[2] = t[2];
-      basis.m[4] = n[0]; basis.m[5] = n[1]; basis.m[6] = n[2];
-      basis.m[8] = b[0]; basis.m[9] = b[1]; basis.m[10] = b[2];
-      m = Mat4::Multiply(basis, m);
+      // Build right-handed basis (t, n, b) whose Y axis is the point normal,
+      // then multiply basis * R directly in 3x3 (eliminates 4x4 Mat4::Multiply).
+      float tx, ty, tz;
+      if (std::fabs(n[1]) > 0.99f)
+      {
+         // up = (1, 0, 0) -> up x n = (0, -n[2], n[1])
+         tx = 0.0f; ty = -n[2]; tz = n[1];
+      }
+      else
+      {
+         // up = (0, 1, 0) -> up x n = (n[2], 0, -n[0])
+         tx = n[2]; ty = 0.0f; tz = -n[0];
+      }
+      const float tl = std::sqrt(tx * tx + ty * ty + tz * tz);
+      if (tl > 1e-6f)
+      {
+         const float invTl = 1.0f / tl;
+         tx *= invTl; ty *= invTl; tz *= invTl;
+      }
+      // b = t x n
+      const float bx = ty * n[2] - tz * n[1];
+      const float by = tz * n[0] - tx * n[2];
+      const float bz = tx * n[1] - ty * n[0];
+
+      if (hasRot)
+      {
+         m.m[0]  = tx * r00 + n[0] * r10 + bx * r20;
+         m.m[1]  = ty * r00 + n[1] * r10 + by * r20;
+         m.m[2]  = tz * r00 + n[2] * r10 + bz * r20;
+         m.m[4]  = tx * r01 + n[0] * r11 + bx * r21;
+         m.m[5]  = ty * r01 + n[1] * r11 + by * r21;
+         m.m[6]  = tz * r01 + n[2] * r11 + bz * r21;
+         m.m[8]  = tx * r02 + n[0] * r12 + bx * r22;
+         m.m[9]  = ty * r02 + n[1] * r12 + by * r22;
+         m.m[10] = tz * r02 + n[2] * r12 + bz * r22;
+      }
+      else
+      {
+         m.m[0] = tx; m.m[1] = ty; m.m[2] = tz;
+         m.m[4] = n[0]; m.m[5] = n[1]; m.m[6] = n[2];
+         m.m[8] = bx; m.m[9] = by; m.m[10] = bz;
+      }
    }
-   return Mat4::Multiply(Mat4::Translation(pt[0] + n[0] * normalOffset,
-                                           pt[1] + n[1] * normalOffset,
-                                           pt[2] + n[2] * normalOffset), m);
+   else if (hasRot)
+   {
+      m.m[0] = r00; m.m[1] = r10; m.m[2] = r20;
+      m.m[4] = r01; m.m[5] = r11; m.m[6] = r21;
+      m.m[8] = r02; m.m[9] = r12; m.m[10] = r22;
+   }
+
+   // Translation(t) * R writes the 4th column directly.
+   m.m[12] = pt[0] + n[0] * normalOffset;
+   m.m[13] = pt[1] + n[1] * normalOffset;
+   m.m[14] = pt[2] + n[2] * normalOffset;
+   return m;
 }
 
 Material InstanceOnPointsNode::GetMaterial() const
@@ -1641,43 +1697,62 @@ void InstanceOnPointsNode::Rebuild()
    // transform (move/rotate/scale the Helix, say) has to be applied before
    // sampling or it never reaches the instances scattered on it.
    const Mat4 pointModel = pointSource->GetModelMatrix();
-   std::vector<MeshPoint> points;
+   const bool pointIdent = (pointModel == Mat4::Identity());
    if (pointsAreCloud)
    {
       // Every live particle is a point, whatever pointMode says: a cloud has no edges or faces to sample.
       const std::vector<Particle>& cloud = *pointSource->GetPointCloud();
+      const size_t cap = (maxPoints > 0) ? std::min(cloud.size(), (size_t)maxPoints) : cloud.size();
+      mPoses.reserve(cap);
+      mScaleJitter.reserve(cap);
+      mColors.reserve(cap * 3);
       float nm[9] = {};
-      pointModel.NormalMatrix(nm);
-      const Mat4& m = pointModel;
+      if (!pointIdent)
+         pointModel.NormalMatrix(nm);
+      const Mat4& pm = pointModel;
+      int i = 0;
       for (const Particle& q : cloud)
       {
          if (!q.alive)
             continue;
-         if (maxPoints > 0 && (int)points.size() >= maxPoints)
+         if (maxPoints > 0 && i >= maxPoints)
             break;
-         MeshPoint mp;
-         mp.px = m.m[0] * q.px + m.m[4] * q.py + m.m[8] * q.pz + m.m[12];
-         mp.py = m.m[1] * q.px + m.m[5] * q.py + m.m[9] * q.pz + m.m[13];
-         mp.pz = m.m[2] * q.px + m.m[6] * q.py + m.m[10] * q.pz + m.m[14];
-         float nx = nm[0] * q.nx + nm[3] * q.ny + nm[6] * q.nz, ny = nm[1] * q.nx + nm[4] * q.ny + nm[7] * q.nz,
-               nz = nm[2] * q.nx + nm[5] * q.ny + nm[8] * q.nz;
-         const float len = std::sqrt(nx * nx + ny * ny + nz * nz);
-         if (len > 1e-6f) { nx /= len; ny /= len; nz /= len; }
-         mp.nx = nx; mp.ny = ny; mp.nz = nz;
-         mp.scale = q.scale;
-         mp.index = (int)points.size();
-         mp.r = q.r; mp.g = q.g; mp.b = q.b;
-         points.push_back(mp);
+         float wp[3] = { q.px, q.py, q.pz };
+         float wn[3] = { q.nx, q.ny, q.nz };
+         if (!pointIdent)
+         {
+            wp[0] = pm.m[0] * q.px + pm.m[4] * q.py + pm.m[8] * q.pz + pm.m[12];
+            wp[1] = pm.m[1] * q.px + pm.m[5] * q.py + pm.m[9] * q.pz + pm.m[13];
+            wp[2] = pm.m[2] * q.px + pm.m[6] * q.py + pm.m[10] * q.pz + pm.m[14];
+            wn[0] = nm[0] * q.nx + nm[3] * q.ny + nm[6] * q.nz;
+            wn[1] = nm[1] * q.nx + nm[4] * q.ny + nm[7] * q.nz;
+            wn[2] = nm[2] * q.nx + nm[5] * q.ny + nm[8] * q.nz;
+         }
+         const float r0 = Rand01(seed, i * 3 + 0);
+         mScaleJitter.push_back(1.0f + (r0 - 0.5f) * 2.0f * scaleRandom);
+         mPoses.push_back(PointPose(wp, wn, i));
+         mColors.push_back(q.r);
+         mColors.push_back(q.g);
+         mColors.push_back(q.b);
+         i++;
       }
+      mPoseShapeModel = shapeModel;
+      mPosesValid = true;
+      ApplyScale();
+      return;
    }
+
+   // HasGeometry(), not Empty(): a vertices-only mesh (Points to Vertices'
+   // output) has no faces/edges to sample in modes 1/2, but pointMode 0
+   // (vertices) works directly off vertex positions and doesn't touch
+   // indices at all - see MeshOps::ToPoints.
+   if (!srcLocal.HasGeometry())
+      return;
+   std::vector<MeshPoint> points;
+   if (pointIdent)
+      points = MeshOps::ToPoints(srcLocal, pointMode, maxPoints);
    else
    {
-      // HasGeometry(), not Empty(): a vertices-only mesh (Points to Vertices'
-      // output) has no faces/edges to sample in modes 1/2, but pointMode 0
-      // (vertices) works directly off vertex positions and doesn't touch
-      // indices at all - see MeshOps::ToPoints.
-      if (!srcLocal.HasGeometry())
-         return;
       const Mesh src = MeshOps::Transform(srcLocal, pointModel);
       points = MeshOps::ToPoints(src, pointMode, maxPoints);
    }
