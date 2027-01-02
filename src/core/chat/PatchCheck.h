@@ -15,6 +15,9 @@ namespace chat
       std::string text;  // plain words, shown to the user and sent to the agent
    };
 
+   // A headless run that takes longer than this is given up on.
+   inline constexpr double kCheckRunSeconds = 45.0;
+
    struct CheckPlan
    {
       bool sound = false;                  // render some audio offline and measure it
